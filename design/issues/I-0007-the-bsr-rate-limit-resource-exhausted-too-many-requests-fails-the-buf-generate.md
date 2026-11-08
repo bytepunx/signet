@@ -3,11 +3,11 @@ id: I-0007
 title: "The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out"
 class: blocker
 status: open
-count: 4
-cost: 21m
+count: 5
+cost: 19m
 first_reported: 2026-10-29T18:07:14Z
-last_reported: 2026-11-06T07:37:40Z
-updated: 2026-11-06T07:37:40Z
+last_reported: 2026-11-08T00:40:55Z
+updated: 2026-11-08T00:40:55Z
 ---
 
 # I-0007 The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out
@@ -32,6 +32,10 @@ S-0031: two close-outs stopped at the test tier on resource_exhausted from buf g
 ### 2026-11-06T07:37:40Z
 Story: S-0029.
 S-0029: the close-out stopped at the test tier at f2b2e47 (job S-0029-20261106T073646Z, 40s) on a docs-only change. test.sh failed server, client-go, client-python, client-typescript, client-rust and client-csharp; client-elixir passed. Running scripts/test-client-go.sh in the worktree shows `Failure: resource_exhausted: too many requests` from buf generate. The same cause as S-0031's TH-0021. The change is not the cause.
+
+### 2026-11-08T00:40:55Z
+Story: S-0035.
+S-0035: the close-out stopped at the test tier. Five client components (client-go, client-python, client-typescript, client-rust, client-csharp) failed in buf generate with resource_exhausted: too many requests, and client-elixir had one failing test (lock_test.exs:133). The story changes only scripts/, system-flow.yaml, and docs/operators. BUF_TOKEN is unset in the agent environment.
 
 ## Remediation
 
