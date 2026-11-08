@@ -1,0 +1,73 @@
+---
+title: Deploying signet into the local kluster
+updated: 2026-11-08
+status: active
+topics: [kluster, deployment, testing]
+---
+
+# Deploying signet into the local kluster
+
+`flai serve` deploys each story in review into a namespace of its own in the project's local k3d cluster, made by `bytepunx/kluster`, and deploys main into the default namespace on each acceptance. How flai runs the cluster is in system-flow's `design/system/kluster.md`. This page covers what this project's three scripts do, and what they need.
+
+The `kluster:` block of `system-flow.yaml` names them:
+
+```yaml
+kluster:
+  config: kluster.yaml
+  build: [scripts/kluster-build.sh]
+  deploy: [scripts/kluster-deploy.sh]
+  teardown: [scripts/kluster-teardown.sh]
+```
+
+## Prerequisites
+
+| Tool | Used by |
+|------|---------|
+| `docker` | `kluster-build.sh` |
+| `helm` | `kluster-deploy.sh`, `kluster-teardown.sh` |
+| `kubectl` | `kluster-deploy.sh`, `kluster-teardown.sh` |
+
+A script exits 127 naming a missing tool. The scripts run on the host, as the operator.
+
+## Names
+
+`scripts/kluster-env.sh` defines the names the three scripts share.
+
+| Name | Default namespace (`signet`) | A story's namespace (`s-0035`) |
+|------|------------------------------|--------------------------------|
+| Helm release | `signet` | `signet-s-0035` |
+| Image | `ghcr.io/bytepunx/signetd:main-<12 hex digits>` | `ghcr.io/bytepunx/signetd:s-0035-<12 hex digits>` |
+| Master key secret | `signet-master-key` (field `master.key`) | the same, in the story's namespace |
+| Database and audit secret | `signet-secrets` (`SIGNET_DB_CONN_STRING`, `SIGNET_AUDIT_CHAIN_KEY`) | the same, in the story's namespace |
+
+The release name carries the namespace because the chart's ClusterRole and ClusterRoleBinding are cluster-scoped and named after the release: two namespaces cannot share one release name.
+
+| Setting | Where | Default | Meaning |
+|---------|-------|---------|---------|
+| `SIGNET_KLUSTER_TRUST_DOMAIN` | Environment of the deploy | `dev.cluster.local` | The SPIFFE trust domain, kluster's default |
+| `SIGNET_KLUSTER_UNSEAL_ATTEMPTS` | Environment of the deploy | `24` | Checks of the log for the unseal line |
+| `SIGNET_KLUSTER_POLL_SECONDS` | Environment of the deploy | `5` | Seconds between those checks |
+
+## Build
+
+`scripts/kluster-build.sh` builds the `signetd` target of `server/Dockerfile` with the context `server/`, and lists the image in the file `FLAI_KLUSTER_IMAGES` names. flai loads it into every node of the cluster. Only `signetd` is built: the chart runs only it.
+
+## Deploy
+
+`scripts/kluster-deploy.sh` is idempotent. A second run at a new commit upgrades the release in place. It:
+
+1. Makes the namespace.
+1. Makes the master key secret and the database and audit secret, each only when absent, so a redeploy keeps the master key and the audit chain key.
+1. Runs `helm upgrade --install` of `server/deploy/helm/signet` with the values of kluster's own signet addon: the SPIRE socket, auto-unseal, the in-chart CockroachDB, and admin cluster access without TLS (a disposable local cluster). The image is the one flai loaded, with `image.pullPolicy=Never`.
+1. Waits for the CockroachDB StatefulSet and the Deployment, then for `unsealed via Kubernetes Secret` in signetd's log, and fails with the last log lines when it does not appear.
+1. Prints the release, namespace, image, chart version, and the in-cluster names of the workload port (`<release>.<namespace>.svc.cluster.local:8443`) and the admin port (`:8444`).
+
+`scripts/kluster-deploy.sh --dry-run` renders the chart with `helm template` and writes nothing to the cluster.
+
+## Teardown
+
+`scripts/kluster-teardown.sh` runs before flai deletes the namespace. It uninstalls the release when it exists, then deletes any `<release>-tokenreview` ClusterRole and ClusterRoleBinding left behind by an interrupted deploy. A release already gone is not an error. Each namespace has its own CockroachDB, so nothing in a shared service needs removing.
+
+## Tests
+
+`scripts/test-kluster-env.sh`, `test-kluster-build.sh`, `test-kluster-deploy.sh`, and `test-kluster-teardown.sh` run from `scripts/test.sh`. They put fake `docker`, `helm`, and `kubectl` first on `PATH`. The deploy test also renders the chart for real in the pinned `alpine/helm` image, so a value the chart's schema rejects fails there; it skips that part, with a message, when Docker or the image is not available.

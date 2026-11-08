@@ -30,5 +30,10 @@ Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI cal
 | `archive-old-repos.sh` | Dry run of pointing the three old repositories here and archiving them; `--apply` does it (operator) |
 | `build-echo-images.sh` | Builds the test-only echo image of one or more clients, `ghcr.io/bytepunx/signet-echo-<language>:<tag>`; `--tag`, `--push`; the smoke-images workflow and `smoke.sh` call it |
 | `smoke.sh` | Builds the echo images tagged `local` (`make smoke`), then runs the external signet-smoke-test harness when `SIGNET_SMOKE_TEST_DIR` names a checkout, or says it did not run |
+| `kluster-env.sh` | Sourced by the three scripts below: the namespace, image, Helm release, secret, and trust-domain names, and `require_tool` |
+| `kluster-build.sh` | The kluster `build` command: builds the `signetd` image and lists it in `FLAI_KLUSTER_IMAGES` |
+| `kluster-deploy.sh` | The kluster `deploy` command: installs `server/deploy/helm/signet` into `FLAI_KLUSTER_NAMESPACE` with kluster's dev values, keeping existing secrets; `--dry-run` renders only |
+| `kluster-teardown.sh` | The kluster `teardown` command: uninstalls the release and removes its leftover cluster-scoped objects |
+| `test-kluster-env.sh`, `test-kluster-build.sh`, `test-kluster-deploy.sh`, `test-kluster-teardown.sh` | Test the four scripts above against fake `docker`, `helm`, and `kubectl`; the deploy test also renders the chart in the `alpine/helm` image; `test.sh` runs them |
 
 Docker and network access to the Buf Schema Registry and the package registries are the only prerequisites of the `test-*.sh` scripts. `make test-<component>` runs one of them, such as `make test-client-go`.
