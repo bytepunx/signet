@@ -6,7 +6,7 @@ title: Local test path for signet through kluster
 status: backlog
 owner: alex
 created: 2026-11-06T17:38:11Z
-updated: 2026-11-06T17:38:11Z
+updated: 2026-11-08T00:03:14Z
 transitions: []
 tags: [server]
 topics: [release, ci, github, testing]
@@ -36,6 +36,7 @@ Done when:
 - kluster depends on the admin stubs at their mono-repo module path (`github.com/bytepunx/signet/server`), not the retired `github.com/bytepunx/signet` v0.10.4 path, which can no longer be bumped.
 
 ## Stories
+- S-0035 Write the project's kluster build, deploy, and teardown scripts and name them in the kluster: block
 
 ## Notes
 
