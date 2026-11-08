@@ -50,3 +50,6 @@ agent:
     effort: high
 kluster:
   config: kluster.yaml
+  build: [scripts/kluster-build.sh]
+  deploy: [scripts/kluster-deploy.sh]
+  teardown: [scripts/kluster-teardown.sh]
