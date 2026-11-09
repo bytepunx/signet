@@ -3,14 +3,70 @@ id: E-0003
 type: epic
 nature: feature
 title: Local test path for signet through kluster
-status: backlog
+status: done
 owner: alex
 created: 2026-11-06T17:38:11Z
-updated: 2026-11-08T00:03:14Z
-transitions: []
+updated: 2026-11-09T05:49:46Z
+transitions:
+  - to: ready
+    at: 2026-11-08T00:09:25Z
+    by: alex
+  - to: in-progress
+    at: 2026-11-08T00:09:49Z
+    by: agent-S-0035
+  - to: review
+    at: 2026-11-08T01:10:21Z
+    by: agent-S-0035
+  - to: in-progress
+    at: 2026-11-09T04:32:04Z
+    by: alex
+  - to: review
+    at: 2026-11-09T04:49:46Z
+    by: alex
+  - to: done
+    at: 2026-11-09T05:49:46Z
+    by: alex
 tags: [server]
 topics: [release, ci, github, testing]
 touches: [server/deploy/helm/signet, scripts, Makefile, docs/operators]
+usage:
+  source: sum
+  seconds: 2776
+  priced_by: harness
+  turns:
+    - day: 2026-11-08
+      ceremony: 2
+      test_runs: 2
+      hand_edits: 2
+      work: 58
+  models:
+    - model: claude-sonnet-5-5
+      input: 172
+      output: 52994
+      cache_read: 11391854
+      cache_write: 233823
+      cost: 2.5161
+  strategic:
+    - kind: planner
+      seconds: 371
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 60
+          output: 26784
+          cache_read: 2702003
+          cache_write: 130673
+          cost: 1.0609
+    - kind: orchestrator
+      seconds: 113
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 54
+          output: 392
+          cache_read: 1255256
+          cache_write: 250235
+          cost: 1.3222
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2h
@@ -41,3 +97,9 @@ Done when:
 ## Notes
 
 Found 2026-11-06 while reviewing the state of the mono-repo move: `server/v0.11.3` and chart 0.11.3 published green, kluster picks them up only through the unpinned `> 0.0.0` constraint, and `smoke-images.yml` failed on `main` for all five images with `denied: permission_denied: write_package`, because the `signet-echo-*` packages on ghcr.io were created by the retired `signet-clients` repository and this repository's Actions have no write access to them (an operator fix in each package's settings, see the issue recorded alongside this epic).
+- 2026-11-08T00:09:25Z: moved to ready: follows S-0035, which moved to ready
+- 2026-11-08T00:09:49Z: moved to in-progress: follows S-0035, which moved to in-progress
+- 2026-11-08T01:10:21Z: moved to review: follows S-0035, which moved to review
+- 2026-11-09T04:32:04Z: moved to in-progress: follows S-0035, which moved to in-progress
+- 2026-11-09T04:49:46Z: moved to review: follows S-0035, which moved to review
+- 2026-11-09T05:49:46Z: moved to done: follows S-0035, which moved to done
