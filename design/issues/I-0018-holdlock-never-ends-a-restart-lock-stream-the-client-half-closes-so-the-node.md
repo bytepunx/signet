@@ -7,7 +7,7 @@ count: 1
 cost: 30m
 first_reported: 2026-11-29T08:12:47Z
 last_reported: 2026-11-29T08:12:47Z
-updated: 2026-11-29T08:12:47Z
+updated: 2026-11-29T08:13:00Z
 ---
 
 # I-0018 holdLock never ends a restart-lock stream the client half-closes, so the Node and Go clients' lock release never resolves
@@ -37,3 +37,5 @@ One recorded occurrence in the authstar project, 30m, which was the cause behind
 - time_lost_per_cycle: 30m
 
 ## Remediation
+
+Story S-0036 remediates this issue, created from it at 2026-11-29T08:13:00Z.
