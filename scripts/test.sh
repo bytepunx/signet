@@ -16,6 +16,11 @@ if ! scripts/test-ensure-client-elixir-image.sh; then
   echo "test.sh: ensure-client-elixir-image FAILED" >&2
   failed="${failed} ensure-client-elixir-image"
 fi
+echo "test.sh: elixir-lock"
+if ! scripts/test-elixir-lock.sh; then
+  echo "test.sh: elixir-lock FAILED" >&2
+  failed="${failed} elixir-lock"
+fi
 echo "test.sh: check-release-head"
 if ! scripts/test-check-release-head.sh; then
   echo "test.sh: check-release-head FAILED" >&2
