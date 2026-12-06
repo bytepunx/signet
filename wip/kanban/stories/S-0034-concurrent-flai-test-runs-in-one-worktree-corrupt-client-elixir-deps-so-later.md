@@ -3,25 +3,40 @@ id: S-0034
 type: story
 nature: improvement
 title: Concurrent flai test runs in one worktree corrupt client-elixir/deps, so later runs fail in mix compile
-status: ready
+status: in-progress
 owner: alex
 created: 2026-11-06T08:37:57Z
-updated: 2026-12-06T22:44:54Z
+updated: 2026-12-06T22:59:00Z
 transitions:
   - to: ready
     at: 2026-12-06T22:16:46Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-06T22:52:35Z
+    by: agent-S-0034
 tags: [client-elixir, scripts]
-touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, scripts/elixir-lock.sh, scripts/test-elixir-lock.sh, scripts/test.sh, scripts/README.md, design/tech/elixir.md]
+touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, scripts/elixir-lock.sh, scripts/test-elixir-lock.sh, scripts/test.sh, scripts/README.md, design/tech/elixir.md, ".github/workflows/ci.yml", design/issues/I-0028-integration-client-elixir-sh-and-publish-client-elixir-sh-fail-at-stub.md, design/issues/summary.md, design/issues/I-0012-concurrent-flai-test-runs-in-one-worktree-corrupt-client-elixir-deps-so-later.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 382
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-06
+      hand_edits: 1
+      work: 17
+  models:
+    - model: claude-sonnet-5-5
+      input: 70
+      output: 331
+      cache_read: 3353405
+      cache_write: 166741
+      cost: 1.1535
   strategic:
     - kind: orchestrator
       seconds: 12
@@ -58,8 +73,8 @@ finalized:
 This story remediates [I-0012](../../../design/issues/I-0012-concurrent-flai-test-runs-in-one-worktree-corrupt-client-elixir-deps-so-later.md), "Concurrent flai test runs in one worktree corrupt client-elixir/deps, so later runs fail in mix compile". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0012 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0012 is closed with `flai issue close I-0012 --reason` saying what fixed it
+- [x] The cause I-0012 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0012 is closed with `flai issue close I-0012 --reason` saying what fixed it
 
 ## Tasks
 - T-0133 Add a per-worktree lock helper for the Elixir scripts, with a test that runs it concurrently

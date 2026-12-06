@@ -3,15 +3,36 @@ id: T-0133
 type: task
 nature: improvement
 title: Add a per-worktree lock helper for the Elixir scripts, with a test that runs it concurrently
-status: backlog
+status: done
 parent: S-0034
 owner: alex
 created: 2026-12-06T08:31:41Z
-updated: 2026-12-06T08:31:41Z
-transitions: []
+updated: 2026-12-06T22:56:00Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:53:23Z
+    by: agent-S-0034
+  - to: in-progress
+    at: 2026-12-06T22:53:24Z
+    by: agent-S-0034
+  - to: done
+    at: 2026-12-06T22:56:00Z
+    by: agent-S-0034
 stream: S-0034
 tags: [scripts, client-elixir]
 touches: [scripts/elixir-lock.sh, scripts/test-elixir-lock.sh, scripts/test.sh]
+usage:
+  source: log
+  seconds: 156
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 16
+      output: 51
+      cache_read: 773643
+      cache_write: 21423
+      cost: 0.2605
 ---
 # T-0133 Add a per-worktree lock helper for the Elixir scripts, with a test that runs it concurrently
 

@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 11
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 21
-      cache_read: 354628
-      cache_write: 4365
-      cost: 0.1221
+      input: 5
+      output: 583
+      cache_read: 354148
+      cache_write: 4846
+      cost: 0.0606
 ---
 # T-0134 Grant the verify tool to the orchestrator role under accept_reviews
 

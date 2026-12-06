@@ -3,10 +3,10 @@ id: S-0038
 type: story
 nature: remediation
 title: Address blocking issue in signet clients
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-06T08:53:51Z
-updated: 2026-12-06T22:43:57Z
+updated: 2026-12-06T23:05:42Z
 transitions:
   - to: ready
     at: 2026-12-06T08:53:51Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T22:15:20Z
     by: agent-S-0038
+  - to: review
+    at: 2026-12-06T22:52:29Z
+    by: agent-S-0038
+  - to: done
+    at: 2026-12-06T23:05:42Z
+    by: alex
 tags: [client-rust]
 topics: [restart-lock]
 touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, design/issues/I-0023-the-rust-test-tier-can-test-another-worktree-s-build-because-every-worktree.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
@@ -24,19 +30,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 848
-  estimated: true
-  priced_by: estimate
+  seconds: 2234
+  priced_by: harness
   turns:
     - day: 2026-12-06
-      work: 10
+      ceremony: 1
+      hand_edits: 1
+      work: 118
   models:
     - model: claude-sonnet-5-5
-      input: 64
-      output: 288
-      cache_read: 3090640
-      cache_write: 248654
-      cost: 1.1569
+      input: 320
+      output: 67307
+      cache_read: 24426564
+      cache_write: 354318
+      cost: 4.2734
   strategic:
     - kind: planner
       seconds: 2073
@@ -49,15 +56,15 @@ usage:
           cache_write: 167099
           cost: 2.4103
     - kind: orchestrator
-      seconds: 62
+      seconds: 73
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 25
-          output: 216
-          cache_read: 699041
-          cache_write: 146399
-          cost: 0.5796
+          input: 33
+          output: 297
+          cache_read: 874073
+          cache_write: 197596
+          cost: 0.728
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h
@@ -87,6 +94,17 @@ signet_client::acquire_lock (0.6.0, and the same on signet's main in client-rust
 - T-0145 Confirm the other five clients send their first lock request without waiting on signetd
 
 ## Notes
+
+### Verification
+
+Criterion 1 was verified by running each client against a stand-in server that, like signetd, sends nothing before the first request:
+
+- Rust: `main`'s client hangs against a Go gRPC server, and the fixed client acquires and releases. Three new tests in `client-rust/src/restart.rs` cover the same.
+- Go, Python, TypeScript, C#, and Elixir: each acquires and releases. None needed a change.
+
+Not verified: the real `signetd` binary and SPIFFE mTLS. The kluster namespace was not deployed, because S-0024 and S-0025 held both namespaces `kluster.agent_namespaces` allows.
+
+The fix reaches a Rust service only when `signet-client` is published and the service upgrades. E-0004 records that the Rust release of 2026-11-06 failed, so check that the new version reaches crates.io.
 
 ### Planning
 

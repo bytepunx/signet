@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 10
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 44
-      cache_read: 313581
-      cache_write: 7876
-      cost: 0.1094
+      input: 5
+      output: 543
+      cache_read: 317751
+      cache_write: 3707
+      cost: 0.052
 ---
 # T-0124 Confirm flai check reports no roles.baseline finding on the story branch
 

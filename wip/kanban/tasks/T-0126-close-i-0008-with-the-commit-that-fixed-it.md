@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 3
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
       input: 2
-      output: 2
-      cache_read: 112716
-      cache_write: 1080
-      cost: 0.0387
+      output: 192
+      cache_read: 112484
+      cache_write: 1312
+      cost: 0.0184
 ---
 # T-0126 Close I-0008 with the commit that fixed it
 

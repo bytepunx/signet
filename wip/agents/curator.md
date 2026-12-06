@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 7.5150
-accrued_seconds: 903
-tasks_completed: 28
-last_run: 2026-12-06T22:39:20Z
+accrued_cost: 7.9931
+accrued_seconds: 966
+tasks_completed: 29
+last_run: 2026-12-06T22:46:01Z
 ---
 
 # Curator activity
@@ -235,3 +235,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0040
 - Seconds: 42
 - Cost: 0.4228 USD, estimated
+
+### 2026-12-06T22:46:01Z
+
+- Summary: Wrote D-0041 (the stub cache restores with `tar -m` for cargo's sake, from S-0023); merged the S-0023 fix and D-0031's duplicate answer into D-0024, leaving D-0031 as a pointer to it; absorbed none; `flai digest compact` compacted none.
+- Trigger: accepted S-0023
+- Items: D-0024, D-0031, D-0041
+- Seconds: 63
+- Cost: 0.4781 USD, estimated

@@ -3,16 +3,37 @@ id: T-0135
 type: task
 nature: improvement
 title: Hold the lock for the whole run of the three Elixir scripts
-status: backlog
+status: done
 parent: S-0034
 owner: alex
 created: 2026-12-06T08:31:45Z
-updated: 2026-12-06T08:31:45Z
-transitions: []
+updated: 2026-12-06T22:58:24Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:56:00Z
+    by: agent-S-0034
+  - to: in-progress
+    at: 2026-12-06T22:56:00Z
+    by: agent-S-0034
+  - to: done
+    at: 2026-12-06T22:58:24Z
+    by: agent-S-0034
 stream: S-0034
 tags: [scripts, client-elixir]
-touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh]
+touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, ".github/workflows/ci.yml"]
 after: [T-0133]
+usage:
+  source: log
+  seconds: 144
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 22
+      output: 139
+      cache_read: 1249550
+      cache_write: 20923
+      cost: 0.4163
 ---
 # T-0135 Hold the lock for the whole run of the three Elixir scripts
 

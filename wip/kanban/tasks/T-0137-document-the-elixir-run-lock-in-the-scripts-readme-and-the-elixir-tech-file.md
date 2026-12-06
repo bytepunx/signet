@@ -3,16 +3,37 @@ id: T-0137
 type: task
 nature: improvement
 title: Document the Elixir run lock in the scripts README and the Elixir tech file
-status: backlog
+status: done
 parent: S-0034
 owner: alex
 created: 2026-12-06T08:31:49Z
-updated: 2026-12-06T08:31:49Z
-transitions: []
+updated: 2026-12-06T22:58:56Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:58:29Z
+    by: agent-S-0034
+  - to: in-progress
+    at: 2026-12-06T22:58:29Z
+    by: agent-S-0034
+  - to: done
+    at: 2026-12-06T22:58:56Z
+    by: agent-S-0034
 stream: S-0034
 tags: [scripts, client-elixir, docs]
 touches: [scripts/README.md, design/tech/elixir.md]
 after: [T-0133]
+usage:
+  source: log
+  seconds: 27
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 12
+      output: 26
+      cache_read: 587072
+      cache_write: 10716
+      cost: 0.1959
 ---
 # T-0137 Document the Elixir run lock in the scripts README and the Elixir tech file
 

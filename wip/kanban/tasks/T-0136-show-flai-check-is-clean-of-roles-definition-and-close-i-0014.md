@@ -3,16 +3,37 @@ id: T-0136
 type: task
 nature: remediation
 title: Show flai check is clean of roles.definition and close I-0014
-status: backlog
+status: done
 parent: S-0025
 owner: alex
 created: 2026-12-06T08:31:49Z
-updated: 2026-12-06T08:31:49Z
-transitions: []
+updated: 2026-12-06T22:46:57Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:46:31Z
+    by: agent-S-0025
+  - to: in-progress
+    at: 2026-12-06T22:46:31Z
+    by: agent-S-0025
+  - to: done
+    at: 2026-12-06T22:46:57Z
+    by: agent-S-0025
 stream: S-0025
 tags: [flai, issue]
 touches: [design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 after: [T-0134]
+usage:
+  source: log
+  seconds: 26
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 13
+      output: 1498
+      cache_read: 909823
+      cache_write: 12449
+      cost: 0.1558
 ---
 # T-0136 Show flai check is clean of roles.definition and close I-0014
 

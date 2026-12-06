@@ -6,7 +6,7 @@ title: "flai check finds `item.blocked-closed` outside the story at close-out"
 status: backlog
 owner: alex
 created: 2026-11-05T22:45:47Z
-updated: 2026-12-06T22:38:34Z
+updated: 2026-12-06T22:55:52Z
 transitions: []
 tags: [remediation]
 touches: [design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md]
@@ -21,31 +21,31 @@ usage:
   models: []
   strategic:
     - kind: planner
+      seconds: 171
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 79
+          output: 24362
+          cache_read: 2345357
+          cache_write: 184845
+          cost: 1.2774
+    - kind: orchestrator
       seconds: 124
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 63
-          output: 17390
-          cache_read: 1878282
-          cache_write: 121131
-          cost: 0.9061
-    - kind: orchestrator
-      seconds: 71
-      estimated: true
-      models:
-        - model: claude-sonnet-5-5
-          input: 36
-          output: 339
-          cache_read: 948640
-          cache_write: 165409
-          cost: 0.7571
+          input: 66
+          output: 562
+          cache_read: 1834623
+          cache_write: 274502
+          cost: 1.4105
 forecast:
   duration: 10m
-  delivery: 2026-12-06T23:40:00Z
-  basis: "Its own forecast of 10m; 3rd in the pull order with an in-progress limit of 4, behind S-0022, S-0024, S-0025, S-0038, S-0026 and S-0034."
-  by: flai
-  at: 2026-12-06T22:38:34Z
+  delivery: 2026-12-06T23:12:00Z
+  basis: "Kept at 10m over flai's 2m: the close-out job alone took about 4 to 5 minutes for three stories today. Delivery assumes an immediate move to ready and room in review."
+  by: planner-S-0030
+  at: 2026-12-06T22:55:52Z
 finalized:
   by: alex
   at: 2026-12-06T08:43:09Z
@@ -67,13 +67,14 @@ This story remediates [I-0010](../../../design/issues/I-0010-flai-check-finds-it
 
 ### Planning
 
-Revisited 2026-12-06 after TH-0034 was resolved: keep S-0030 with its one task, T-0139; no cost of delay is needed.
+Revisited again on 2026-12-06. The plan stands. TH-0034 settled that the story is kept and needs no cost of delay, and TH-0047 approved the plan.
 
-- Cause: already fixed. All three instances of I-0010 name the archived S-0010 story, whose second blocked interval was left open. S-0032 closed it (`until: 2026-11-06T07:42:53Z`), and I-0010 is `closed` with the reason "fixed by S-0032". `flai check --strict` on main showed no `item.blocked-closed` today.
+- Cause: gone. Both blocked intervals of the archived S-0010 story have an `until`. The second is `2026-11-06T07:42:53Z`, from S-0032's fix. I-0010 is `closed` as "fixed by S-0032". `flai check --strict` on main reports no `item.blocked-closed`. Its one error, a `roles.definition` on the orchestrator's role file, is a different finding.
 - Test: none fits. The cause was one stale data file, not a defect in this repository.
-- Tasks: T-0139 alone, in one layer, unchanged.
-- Touches: `design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md`, declared (first taken from layout). The task changes it only if the closure needs repair. `flai touches suggest` also listed, as co-change, I-0008, I-0009, and `design/issues/summary.md`. I left them out: this story changes none of them. No folder touches.
-- After: none. S-0032's fix is already on main.
-- Forecast: 10m, lowered from 30m. S-0032, which fixed this and another finding, took 419s of agent time. flai's own 2m counts two criteria and one touch, and no close-out.
-- Cost of delay: none written, as TH-0034 settled. `flai cod` has no inputs and no epic to work from.
+- Tasks: T-0139 alone, in one layer. Its words, touches, and `after` are unchanged.
+- Touches: `design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md`, declared (first taken from layout). The task changes it only if the closure needs repair. `flai touches suggest` also lists, as co-change, I-0009 and `design/issues/summary.md` (3 of 4 commits) and I-0008 (2 of 4). I left them out: this story changes none of them. No folder touches.
+- After: none.
+- Forecast duration: 10m, kept. flai gives 2m (32 s per unit of size over 5 done improvement stories, size 3). That is too low, because the close-out job alone took 3m53s to 5m5s for S-0024, S-0025, and S-0026 today.
+- Forecast delivery: 2026-12-06T23:12:00Z, which is flai's 23:04 plus the extra 8m. It assumes the story moves to ready at once and review has room.
+- Cost of delay: none written, as TH-0034 settled. `flai cod` still fails, with no inputs and no epic to work from.
 - Promotion: `flai promote --candidates` leaves S-0030 out for "no cost of delay value", so it stays in backlog until the operator moves it to ready.

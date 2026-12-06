@@ -14,18 +14,14 @@ cited: []
 
 # D-0031 S-0035 close-out stops at the test tier on the BSR rate limit, not on its own files: how do I proceed: I've set the environment variables. lets try this again
 
-The operator, alex, answered TH-0025 at 2026-11-08T00:58:39Z.
-
-What was asked:
-
-```text
-All six tasks are done and committed on story/S-0035. Criteria 1 and 2 are ticked. Criterion 3 is left unticked: agents cannot run `flai kluster` (see the story's Notes).
-```
+The operator, alex, answered TH-0025 at 2026-11-08T00:58:39Z. S-0035's close-out had stopped at the test tier on the BSR rate limit.
 
 The answer:
 
 ```text
 I've set the environment variables. lets try this again
 ```
+
+This states the same fact as D-0024, which now holds it: rely on that entry.
 
 Source: TH-0025.

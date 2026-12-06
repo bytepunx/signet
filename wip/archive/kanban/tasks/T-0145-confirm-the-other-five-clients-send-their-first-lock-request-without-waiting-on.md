@@ -22,16 +22,16 @@ stream: S-0038
 tags: [restart-lock]
 usage:
   source: log
-  seconds: 837
+  seconds: 1354
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 23
-      output: 108
-      cache_read: 1147086
-      cache_write: 45670
-      cost: 0.4132
+      input: 57
+      output: 12017
+      cache_read: 4360953
+      cache_write: 63258
+      cost: 0.763
 ---
 # T-0145 Confirm the other five clients send their first lock request without waiting on signetd
 

@@ -3,10 +3,10 @@ id: S-0024
 type: story
 nature: improvement
 title: "flai check finds `roles.baseline` outside the story at close-out"
-status: in-progress
+status: review
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T22:38:18Z
+updated: 2026-12-06T22:59:12Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:20Z
@@ -14,9 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T22:38:18Z
     by: agent-S-0024
+  - to: review
+    at: 2026-12-06T22:59:12Z
+    by: agent-S-0024
 tags: [flai, issue]
 topics: [roles, planning]
-touches: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
+touches: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0027-a-story-with-nothing-to-deploy-takes-one-of-the-two-kluster-agent-namespaces-so.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -24,20 +27,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 50
-  estimated: true
-  priced_by: estimate
+  seconds: 1259
+  priced_by: harness
   turns:
     - day: 2026-12-06
-      hand_edits: 1
-      work: 12
+      hand_edits: 3
+      work: 92
   models:
     - model: claude-sonnet-5-5
-      input: 28
-      output: 240
-      cache_read: 1089679
-      cache_write: 100960
-      cost: 0.4054
+      input: 198
+      output: 22069
+      cache_read: 12907429
+      cache_write: 150586
+      cost: 2.1142
   strategic:
     - kind: planner
       seconds: 11
@@ -50,15 +52,15 @@ usage:
           cache_write: 14300
           cost: 0.2015
     - kind: orchestrator
-      seconds: 19
+      seconds: 31
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 8
-          output: 65
-          cache_read: 177452
-          cache_write: 27928
-          cost: 0.1423
+          input: 16
+          output: 143
+          cache_read: 353453
+          cache_write: 79043
+          cost: 0.2904
 cost_of_delay:
   value: 2.5
   by: alex
@@ -80,8 +82,8 @@ finalized:
 This story remediates [I-0008](../../../design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md), "flai check finds `roles.baseline` outside the story at close-out". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0008 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0008 is closed with `flai issue close I-0008 --reason` saying what fixed it
+- [x] The cause I-0008 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0008 is closed with `flai issue close I-0008 --reason` saying what fixed it
 
 ## Tasks
 - T-0124 Confirm flai check reports no roles.baseline finding on the story branch
@@ -118,3 +120,9 @@ Observed 2026-12-06 with flai 1.115.15 on `story/S-0024` at 790df06.
 - Reproduction: in a scratch copy of the branch with the four files removed, `flai check` printed one `roles.baseline` warning per file, as in I-0008's instances. With the files restored it printed none. The copy was deleted.
 - Branches: `main`, `story/S-0022` (7a30a6f), `story/S-0023` (f730073), `story/S-0024`, `story/S-0025` (790df06), `story/S-0038` (bb6ddb0), and `story/S-0039` (acfcbbf) each hold the four files.
 - Test: none added. The check is flai's own, over files the template provides.
+
+### Kluster
+
+The deploy passed at a37cfdd (job S-0024-deploy-20261206T225039Z), and the close-out counts it at the head bcf3a3f. Neither criterion can be verified in a cluster: the branch changes only `design/issues/` markdown.
+
+The deploy held one of two agent namespace slots, and the deploys of S-0038 (22:52:12Z) and S-0026 (22:54:17Z) were refused meanwhile (I-0027). A teardown (job S-0024-teardown-20261206T225345Z) was requested and was still queued when the story moved to review.

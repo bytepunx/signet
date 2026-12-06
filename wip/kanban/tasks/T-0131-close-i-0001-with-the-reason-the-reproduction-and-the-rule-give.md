@@ -3,16 +3,37 @@ id: T-0131
 type: task
 nature: remediation
 title: Close I-0001 with the reason the reproduction and the rule give
-status: backlog
+status: done
 parent: S-0026
 owner: alex
 created: 2026-12-06T08:31:26Z
-updated: 2026-12-06T08:31:26Z
-transitions: []
+updated: 2026-12-06T22:48:48Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:48:36Z
+    by: agent-S-0026
+  - to: in-progress
+    at: 2026-12-06T22:48:36Z
+    by: agent-S-0026
+  - to: done
+    at: 2026-12-06T22:48:48Z
+    by: agent-S-0026
 stream: S-0026
 tags: [docs]
 touches: [design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/summary.md]
 after: [T-0127, T-0129]
+usage:
+  source: log
+  seconds: 12
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 2
+      output: 689
+      cache_read: 157043
+      cache_write: 3357
+      cost: 0.036
 ---
 # T-0131 Close I-0001 with the reason the reproduction and the rule give
 

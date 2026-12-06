@@ -3,10 +3,10 @@ id: S-0025
 type: story
 nature: improvement
 title: "flai check finds `roles.definition` outside the story at close-out"
-status: in-progress
+status: review
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T22:38:19Z
+updated: 2026-12-06T22:56:26Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:21Z
@@ -14,9 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T22:38:19Z
     by: agent-S-0025
+  - to: review
+    at: 2026-12-06T22:56:26Z
+    by: agent-S-0025
 tags: [flai, roles]
 topics: [roles, orchestration]
-touches: [design/workflows/roles/orchestrator.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
+touches: [design/workflows/roles/orchestrator.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -24,30 +27,30 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 48
-  estimated: true
-  priced_by: estimate
+  seconds: 1094
+  priced_by: harness
   turns:
     - day: 2026-12-06
-      work: 12
+      hand_edits: 2
+      work: 76
   models:
     - model: claude-sonnet-5-5
-      input: 28
-      output: 149
-      cache_read: 1028966
-      cache_write: 109191
-      cost: 0.387
+      input: 164
+      output: 18828
+      cache_read: 11435616
+      cache_write: 156474
+      cost: 1.9581
   strategic:
     - kind: orchestrator
-      seconds: 19
+      seconds: 29
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 6
-          output: 65
-          cache_read: 177452
-          cache_write: 27926
-          cost: 0.1423
+          input: 12
+          output: 118
+          cache_read: 288401
+          cache_write: 76790
+          cost: 0.2462
 cost_of_delay:
   value: 150
   by: planner-S-0025
@@ -71,8 +74,8 @@ This story remediates [I-0009](../../../design/issues/I-0009-flai-check-finds-ro
 I-0009 is closed: S-0032 fixed its cause, the four copies under `.claude/agents/`. The same finding came back with another cause, recorded as [I-0014](../../../design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md): `design/workflows/roles/orchestrator.md` lists `mcp__flai__verify` in `definition.tools`, which its rules do not grant. This story fixes that one.
 
 ## Acceptance criteria
-- [ ] The cause I-0009 and I-0014 describe no longer occurs: `flai check` reports no `roles.definition` finding, with `flai check` itself as the test that reproduces it
-- [ ] I-0014 is closed with `flai issue close I-0014 --reason` saying what fixed it
+- [x] The cause I-0009 and I-0014 describe no longer occurs: `flai check` reports no `roles.definition` finding, with `flai check` itself as the test that reproduces it
+- [x] I-0014 is closed with `flai issue close I-0014 --reason` saying what fixed it
 
 ## Tasks
 - T-0134 Grant the verify tool to the orchestrator role under accept_reviews
@@ -99,3 +102,13 @@ I-0009 is closed: S-0032 fixed its cause, the four copies under `.claude/agents/
 **Figures.** Cost of delay 150 USD a week, from `planning.hour_rate` 150 in `system-flow.yaml`, as the planners of S-0028 and S-0037 did, since the operator gave no inputs. Forecast 20m (flai gave 2m).
 
 **Tasks.** The first changes the role file. The second, after it, proves the fix with `flai check` and closes I-0014. No story in `after`.
+
+**Result (2026-12-06, on `story/S-0025`).**
+
+- Before the change, `flai check` reported 1 error: `roles.definition` on `design/workflows/roles/orchestrator.md`.
+- After it, `flai check` reports 0 errors and no `roles.*` finding, for the role files or `.claude/agents/`.
+- `flai check --strict` also reports no `roles.*` finding. It still exits 1 on 6 `issues.no-story` warnings about other issues, which a story's own check leaves out.
+- `flai role definition orchestrator` still lists `mcp__flai__verify`. After `flai role definition --write`, the four links under `.claude/agents/` still point into `.flai-cache/agents/` and resolve.
+- The grant has no effect today: `accept_reviews` is not on in `system-flow.yaml`.
+- The role file is a copy of flai's template, so a later template update may rewrite it and bring the finding back. The fix belongs upstream in flai's template too, which this repository cannot change.
+- The close-out passed at `2f4a714`, and the `s-0025` namespace deployed at that commit. No cluster checks ran: the `checks` host action is off. Neither criterion depends on the cluster.

@@ -3,16 +3,19 @@ id: S-0022
 type: story
 nature: remediation
 title: "flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted"
-status: in-progress
+status: review
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-12-06T22:38:37Z
+updated: 2026-12-06T22:44:55Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:18Z
     by: orchestrator
   - to: in-progress
     at: 2026-12-06T21:43:54Z
+    by: agent-S-0022
+  - to: review
+    at: 2026-12-06T22:44:55Z
     by: agent-S-0022
 blocked:
   - from: 2026-12-06T22:14:11Z
@@ -27,21 +30,21 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1022
+  seconds: 1412
   priced_by: harness
   turns:
     - day: 2026-12-06
-      ceremony: 1
+      ceremony: 2
       test_runs: 2
-      hand_edits: 1
-      work: 34
+      hand_edits: 2
+      work: 82
   models:
     - model: claude-sonnet-5-5
-      input: 84
-      output: 24912
-      cache_read: 4823284
-      cache_write: 142166
-      cost: 1.3003
+      input: 188
+      output: 32678
+      cache_read: 14051110
+      cache_write: 180117
+      cost: 2.4527
   strategic:
     - kind: planner
       seconds: 155
@@ -54,15 +57,15 @@ usage:
           cache_write: 20569
           cost: 0.1637
     - kind: orchestrator
-      seconds: 41
+      seconds: 53
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 14
-          output: 129
-          cache_read: 318896
-          cache_write: 103215
-          cost: 0.2863
+          input: 22
+          output: 207
+          cache_read: 493869
+          cache_write: 152354
+          cost: 0.4329
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

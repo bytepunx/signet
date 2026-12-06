@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 837
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 29
-      output: 78
-      cache_read: 1685902
-      cache_write: 114612
-      cost: 0.6238
+      input: 24
+      output: 4988
+      cache_read: 1810301
+      cache_write: 26259
+      cost: 0.3167
 ---
 # T-0144 Queue the first restart-lock request before the Rust client awaits the call
 

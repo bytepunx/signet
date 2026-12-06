@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 28.8884
-accrued_seconds: 158710
-tasks_completed: 188
-last_run: 2026-12-06T22:42:40Z
+accrued_cost: 30.5228
+accrued_seconds: 158907
+tasks_completed: 202
+last_run: 2026-12-06T23:00:12Z
 ---
 
 # Orchestrator activity
@@ -1327,6 +1327,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 20
 - Cost: 0.1210 USD, estimated
+
+### 2026-12-06T22:45:42Z
+
+- Summary: Left S-0022 in review for the operator: orchestration.permissions.accept_reviews is off (only plan_backlog_stories, promote_to_ready and order_ready are on), so nothing was verified, accepted or threaded; a close-out job was running at its head a399c1dd88ff, after a pass at 40b4612fa1a1.
+- Items: S-0022
+- Seconds: 12
+- Cost: 0.1466 USD, estimated
+
+### 2026-12-06T22:46:00Z
+
+- Summary: S-0022 is still in review and is yours to accept. `accept_reviews` is off in `system-flow.yaml`, so I did not verify it, accept it or open a thread on it. I logged that decision.
+- Items: none
+- Seconds: 18
+- Cost: 0.0617 USD, estimated
+
+### 2026-12-06T22:53:14Z
+
+- Summary: Left S-0038 in review for the operator: orchestration.permissions.accept_reviews is off; its last flai verify passed at branch head 8081dddc5eea, kluster namespace not deployed; no diff review, acceptance, or thread by the orchestrator.
+- Items: S-0038
+- Seconds: 11
+- Cost: 0.1484 USD, estimated
+
+### 2026-12-06T22:53:26Z
+
+- Summary: ## Outcome
+- Items: none
+- Seconds: 12
+- Cost: 0.0647 USD, estimated
+
+### 2026-12-06T22:55:10Z
+
+- Summary: Started the planner on S-0030 (plan candidate: no cost of delay value; ready column 0/5); promoted and ordered nothing (no candidates by fifo; S-0040 is a draft and finalize_drafts is off).
+- Items: S-0030
+- Seconds: 12
+- Cost: 0.2550 USD, estimated
+
+### 2026-12-06T22:55:21Z
+
+- Summary: Left S-0026 in review for the operator because accept_reviews is off; review is full (3 of 3: S-0022, S-0026, S-0038), so no story can be pulled until one is accepted or sent back.
+- Items: S-0026
+- Seconds: 11
+- Cost: 0.0000 USD
+
+### 2026-12-06T22:55:38Z
+
+- Summary: **Review is full (3 of 3), so no story can be pulled until you accept or send one back.** `accept_reviews` is off, so those acceptances are yours.
+- Items: none
+- Seconds: 17
+- Cost: 0.0848 USD, estimated
+
+### 2026-12-06T22:56:53Z
+
+- Summary: Answered TH-0050, citing no source
+- Items: S-0030
+- Seconds: 23
+- Cost: 0.2419 USD, estimated
+
+### 2026-12-06T22:57:11Z
+
+- Summary: Approved S-0030's unchanged plan (T-0139 only, forecast 10m) and resolved TH-0050; not promoted (fifo candidates: none; S-0030 has no cost of delay value), so the operator moves it to ready or cancels it; flai plan --candidates no longer lists it.
+- Items: S-0030
+- Seconds: 18
+- Cost: 0.1565 USD, estimated
+
+### 2026-12-06T22:57:24Z
+
+- Summary: I approved the plan for S-0030 and resolved TH-0050. The story stays in backlog, because it has no cost of delay value and so isn't a promotion candidate.
+- Items: none
+- Seconds: 13
+- Cost: 0.0389 USD, estimated
+
+### 2026-12-06T22:57:49Z
+
+- Summary: Left S-0025 in review for the operator: orchestration.permissions.accept_reviews is off; its last flai verify passed at branch head 2f4a714; review holds 4 stories against a limit of 3, so no ready story can be pulled until one is accepted or sent back.
+- Items: S-0025
+- Seconds: 10
+- Cost: 0.1039 USD, estimated
+
+### 2026-12-06T22:58:04Z
+
+- Summary: ## S-0025 stays in review for you
+- Items: none
+- Seconds: 15
+- Cost: 0.1196 USD, estimated
+
+### 2026-12-06T22:59:59Z
+
+- Summary: Left S-0024 in review for the operator: accept_reviews is off in system-flow.yaml; its last flai verify passed at the branch head bcf3a3f739c8, and review holds 5 stories against a limit of 3.
+- Items: S-0024
+- Seconds: 12
+- Cost: 0.1481 USD, estimated
+
+### 2026-12-06T23:00:12Z
+
+- Summary: I left S-0024 in review for you to accept or send back, because `accept_reviews` is off in `system-flow.yaml`.
+- Items: none
+- Seconds: 13
+- Cost: 0.0643 USD, estimated
 
 ## Refusals
 
