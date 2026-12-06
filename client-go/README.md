@@ -129,6 +129,11 @@ lock.Release() // release the lock for the next waiting replica
 os.Exit(0)      // Kubernetes restarts the pod; the new process fetches fresh config
 ```
 
+`Release` half-closes the lock stream and waits up to 1s for the server to end it. A server
+that does not end the stream (older signetd) has the call cancelled after that grace, which
+frees the lock server-side, so `Release` always returns within about a second and reports no
+error for the cancellation. `Release` is idempotent.
+
 `Lock.Lost()` reports if the lock is lost unexpectedly (stream error, missed heartbeats)
 before you call `Release` — treat that as "another replica may now restart concurrently."
 

@@ -12,6 +12,12 @@ import (
 const (
 	watchBackoffMin = 1 * time.Second
 	watchBackoffMax = 30 * time.Second
+
+	// lockReleaseGrace is how long Release waits, after half-closing the
+	// stream, for the server to end it before cancelling the call. A server
+	// that ends the stream on half-close does so well inside this; one that
+	// does not (older signetd) has the lock freed by the cancellation.
+	lockReleaseGrace = 1 * time.Second
 )
 
 // lockStream is the subset of signetv1.SecretsService_AcquireRestartLockClient
@@ -124,6 +130,8 @@ type Lock struct {
 	lost       chan error
 	lostOnce   sync.Once
 	cancelHB   context.CancelFunc
+	cancelCall context.CancelFunc // cancels the context the stream was opened with
+	grace      time.Duration      // how long Release waits for the server to end the stream
 	recvDoneCh chan struct{}
 }
 
@@ -151,7 +159,12 @@ func (l *Lock) Lost() <-chan error {
 }
 
 // Release closes the lock stream, releasing the lock for the next waiting
-// replica. Safe to call once; idempotent.
+// replica. It half-closes the stream and waits up to a short grace period
+// (1s) for the server to end it; if the server has not by then (older
+// signetd never ends the stream on half-close), Release cancels the call,
+// which frees the lock server-side, and returns without error. Release
+// therefore never blocks longer than about the grace period. Safe to call
+// more than once; later calls are no-ops.
 func (l *Lock) Release() error {
 	l.mu.Lock()
 	if l.released {
@@ -163,7 +176,20 @@ func (l *Lock) Release() error {
 
 	l.cancelHB()
 	err := l.stream.CloseSend()
-	<-l.recvDoneCh // wait for the recv loop to observe the close and exit
+
+	timer := time.NewTimer(l.grace)
+	defer timer.Stop()
+	select {
+	case <-l.recvDoneCh: // the server ended the stream: clean release
+	case <-timer.C:
+		// The server did not end the stream. Cancelling the call frees the
+		// lock server-side; this is not an error.
+	}
+	// Always cancel: after a clean end it only releases the context's
+	// resources; after the grace it aborts the call. Recv returns promptly
+	// once the call is cancelled, so waiting here leaks no goroutine.
+	l.cancelCall()
+	<-l.recvDoneCh
 	return err
 }
 
@@ -194,14 +220,21 @@ func AcquireLock(ctx context.Context, client signetv1.SecretsServiceClient, name
 		return nil, fmt.Errorf("signet: ttl must be > 0, got %s", ttl)
 	}
 
-	stream, err := client.AcquireRestartLock(ctx)
+	// The stream gets its own cancellable context so Release can abort the
+	// call if the server does not end it after the client half-closes.
+	callCtx, cancelCall := context.WithCancel(ctx)
+	stream, err := client.AcquireRestartLock(callCtx)
 	if err != nil {
+		cancelCall()
 		return nil, fmt.Errorf("signet: open AcquireRestartLock stream: %w", err)
 	}
-	return acquireLock(ctx, stream, namespace, service, ttl)
+	return acquireLock(callCtx, cancelCall, stream, namespace, service, ttl)
 }
 
-func acquireLock(ctx context.Context, stream lockStream, namespace, service string, ttl time.Duration) (*Lock, error) {
+// acquireLock takes ctx as the context stream was opened with and cancelCall
+// as its cancel function. On failure it cancels the call; on success the
+// returned Lock owns cancelCall and calls it from Release.
+func acquireLock(ctx context.Context, cancelCall context.CancelFunc, stream lockStream, namespace, service string, ttl time.Duration) (*Lock, error) {
 	ttlSecs := int32(ttl / time.Second)
 	if ttlSecs <= 0 {
 		ttlSecs = 1
@@ -212,6 +245,7 @@ func acquireLock(ctx context.Context, stream lockStream, namespace, service stri
 		Service:    service,
 		TtlSeconds: ttlSecs,
 	}); err != nil {
+		cancelCall()
 		return nil, fmt.Errorf("signet: send initial AcquireRestartLock request: %w", err)
 	}
 
@@ -220,6 +254,8 @@ func acquireLock(ctx context.Context, stream lockStream, namespace, service stri
 		stream:     stream,
 		lost:       make(chan error, 1),
 		cancelHB:   cancelHB,
+		cancelCall: cancelCall,
+		grace:      lockReleaseGrace,
 		recvDoneCh: make(chan struct{}),
 	}
 
@@ -230,10 +266,12 @@ func acquireLock(ctx context.Context, stream lockStream, namespace, service stri
 	case err := <-acquired:
 		if err != nil {
 			cancelHB()
+			cancelCall()
 			return nil, err
 		}
 	case <-ctx.Done():
 		cancelHB()
+		cancelCall()
 		return nil, ctx.Err()
 	}
 

@@ -19,6 +19,13 @@ type fakeLockStream struct {
 	responses chan lockRecvResult
 	sent      []*signetv1.AcquireRestartLockRequest
 	closed    bool
+
+	// holdOpen makes the fake behave like an old server: CloseSend does not
+	// end the stream; Recv keeps blocking until callCtx is cancelled.
+	holdOpen bool
+	callCtx  context.Context
+	// cancelWoke records that a Recv was ended by cancellation of callCtx.
+	cancelWoke bool
 }
 
 type lockRecvResult struct {
@@ -49,11 +56,22 @@ func (f *fakeLockStream) Send(req *signetv1.AcquireRestartLockRequest) error {
 }
 
 func (f *fakeLockStream) Recv() (*signetv1.AcquireRestartLockResponse, error) {
-	r, ok := <-f.responses
-	if !ok {
-		return nil, errors.New("stream closed")
+	var done <-chan struct{} // nil (blocks forever) unless the fake models a call context
+	if f.callCtx != nil {
+		done = f.callCtx.Done()
 	}
-	return r.resp, r.err
+	select {
+	case r, ok := <-f.responses:
+		if !ok {
+			return nil, errors.New("stream closed")
+		}
+		return r.resp, r.err
+	case <-done:
+		f.mu.Lock()
+		f.cancelWoke = true
+		f.mu.Unlock()
+		return nil, f.callCtx.Err()
+	}
 }
 
 func (f *fakeLockStream) CloseSend() error {
@@ -63,8 +81,16 @@ func (f *fakeLockStream) CloseSend() error {
 		return nil
 	}
 	f.closed = true
-	close(f.responses)
+	if !f.holdOpen {
+		close(f.responses)
+	}
 	return nil
+}
+
+func (f *fakeLockStream) canceled() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.cancelWoke
 }
 
 func (f *fakeLockStream) sentCount() int {
@@ -113,7 +139,7 @@ func TestAcquireLock_QueuePositionThenAcquired(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	lock, err := acquireLock(ctx, stream, "ns", "svc", 4*time.Second)
+	lock, err := acquireLock(ctx, cancel, stream, "ns", "svc", 4*time.Second)
 	if err != nil {
 		t.Fatalf("acquireLock: %v", err)
 	}
@@ -135,7 +161,7 @@ func TestAcquireLock_StreamErrorBeforeAcquired(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	_, err := acquireLock(ctx, stream, "ns", "svc", 4*time.Second)
+	_, err := acquireLock(ctx, cancel, stream, "ns", "svc", 4*time.Second)
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -150,7 +176,7 @@ func TestAcquireLock_HeartbeatIntervalIsTTLOverFour(t *testing.T) {
 
 	// ttl=4s => heartbeat interval = 1s. Wait ~2.5s and expect >=2 heartbeats
 	// sent (in addition to the 1 initial request).
-	lock, err := acquireLock(ctx, stream, "ns", "svc", 4*time.Second)
+	lock, err := acquireLock(ctx, cancel, stream, "ns", "svc", 4*time.Second)
 	if err != nil {
 		t.Fatalf("acquireLock: %v", err)
 	}
@@ -170,7 +196,7 @@ func TestLock_TTLExtendedUpdatesExpiresAt(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	lock, err := acquireLock(ctx, stream, "ns", "svc", 4*time.Second)
+	lock, err := acquireLock(ctx, cancel, stream, "ns", "svc", 4*time.Second)
 	if err != nil {
 		t.Fatalf("acquireLock: %v", err)
 	}
@@ -199,7 +225,7 @@ func TestLock_ReleaseIsIdempotent(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	lock, err := acquireLock(ctx, stream, "ns", "svc", 4*time.Second)
+	lock, err := acquireLock(ctx, cancel, stream, "ns", "svc", 4*time.Second)
 	if err != nil {
 		t.Fatalf("acquireLock: %v", err)
 	}
@@ -212,6 +238,86 @@ func TestLock_ReleaseIsIdempotent(t *testing.T) {
 	}
 }
 
+// acquireWithCallCtx acquires a lock on stream the way AcquireLock does: the
+// stream's calls run under their own cancellable context, which the Lock
+// cancels on Release. It returns that context so tests can observe it.
+func acquireWithCallCtx(t *testing.T, stream *fakeLockStream) (*Lock, context.Context) {
+	t.Helper()
+	callCtx, cancelCall := context.WithCancel(context.Background())
+	t.Cleanup(cancelCall)
+	stream.callCtx = callCtx
+	lock, err := acquireLock(callCtx, cancelCall, stream, "ns", "svc", 4*time.Second)
+	if err != nil {
+		t.Fatalf("acquireLock: %v", err)
+	}
+	return lock, callCtx
+}
+
+func TestLock_ReleaseCancelsCallWhenServerNeverEndsStream(t *testing.T) {
+	stream := newFakeLockStream(4)
+	stream.holdOpen = true
+	stream.pushResp(acquiredResp("tok-1", time.Now().Add(30*time.Second)))
+
+	lock, callCtx := acquireWithCallCtx(t, stream)
+	lock.grace = 100 * time.Millisecond
+
+	start := time.Now()
+	released := make(chan error, 1)
+	go func() { released <- lock.Release() }()
+
+	select {
+	case err := <-released:
+		if err != nil {
+			t.Fatalf("Release after grace expiry returned %v, want nil", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Release hung against a stream the server never ends")
+	}
+	elapsed := time.Since(start)
+	if elapsed < lock.grace {
+		t.Errorf("Release took %v, want >= grace %v (the server had not ended the stream)", elapsed, lock.grace)
+	}
+	if elapsed > lock.grace+time.Second {
+		t.Errorf("Release took %v, want about grace %v", elapsed, lock.grace)
+	}
+	if callCtx.Err() == nil || !stream.canceled() {
+		t.Error("expected the call to be cancelled after the grace expired")
+	}
+
+	if err := lock.Release(); err != nil {
+		t.Errorf("second Release should be a no-op, got: %v", err)
+	}
+	select {
+	case err := <-lock.Lost():
+		t.Fatalf("Lost() fired after a Release that had to cancel: %v", err)
+	case <-time.After(200 * time.Millisecond):
+	}
+}
+
+func TestLock_ReleaseReturnsPromptlyWhenServerEndsStream(t *testing.T) {
+	stream := newFakeLockStream(4) // CloseSend ends the stream, like a fixed server
+	stream.pushResp(acquiredResp("tok-1", time.Now().Add(30*time.Second)))
+
+	lock, _ := acquireWithCallCtx(t, stream)
+	lock.grace = 5 * time.Second
+
+	start := time.Now()
+	if err := lock.Release(); err != nil {
+		t.Fatalf("Release: %v", err)
+	}
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Errorf("Release took %v, want it to return well inside the %v grace", elapsed, lock.grace)
+	}
+	if stream.canceled() {
+		t.Error("Release cancelled the call although the server ended the stream")
+	}
+	select {
+	case err := <-lock.Lost():
+		t.Fatalf("Lost() fired after a clean Release: %v", err)
+	case <-time.After(200 * time.Millisecond):
+	}
+}
+
 func TestLock_LostReportedOnUnexpectedStreamError(t *testing.T) {
 	stream := newFakeLockStream(4)
 	stream.pushResp(acquiredResp("tok-1", time.Now().Add(4*time.Second)))
@@ -219,7 +325,7 @@ func TestLock_LostReportedOnUnexpectedStreamError(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	lock, err := acquireLock(ctx, stream, "ns", "svc", 4*time.Second)
+	lock, err := acquireLock(ctx, cancel, stream, "ns", "svc", 4*time.Second)
 	if err != nil {
 		t.Fatalf("acquireLock: %v", err)
 	}
@@ -245,7 +351,7 @@ func TestLock_ReleaseDoesNotReportLost(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	lock, err := acquireLock(ctx, stream, "ns", "svc", 4*time.Second)
+	lock, err := acquireLock(ctx, cancel, stream, "ns", "svc", 4*time.Second)
 	if err != nil {
 		t.Fatalf("acquireLock: %v", err)
 	}
