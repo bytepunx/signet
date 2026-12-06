@@ -6,7 +6,7 @@ title: item_new refuses an epic given touches with unrelated doc.topic findings
 status: ready
 owner: alex
 created: 2026-11-05T19:24:46Z
-updated: 2026-12-06T22:20:31Z
+updated: 2026-12-06T22:38:34Z
 transitions:
   - to: ready
     at: 2026-12-06T22:16:46Z
@@ -43,10 +43,10 @@ cost_of_delay:
   at: 2026-12-06T08:31:08Z
 forecast:
   duration: 30m
-  delivery: 2026-12-07T05:20:00Z
-  basis: "Its own forecast of 30m; 3rd in the pull order with an in-progress limit of 4, behind S-0022, S-0023, S-0038, S-0039, S-0024 and S-0025."
+  delivery: 2026-12-07T02:20:00Z
+  basis: "Its own forecast of 30m; 1st in the pull order with an in-progress limit of 4, behind S-0022, S-0024, S-0025 and S-0038."
   by: flai
-  at: 2026-12-06T22:20:31Z
+  at: 2026-12-06T22:38:34Z
 finalized:
   by: alex
   at: 2026-12-06T21:37:24Z
