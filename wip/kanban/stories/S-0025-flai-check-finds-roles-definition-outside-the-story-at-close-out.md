@@ -3,14 +3,17 @@ id: S-0025
 type: story
 nature: improvement
 title: "flai check finds `roles.definition` outside the story at close-out"
-status: ready
+status: in-progress
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T22:20:31Z
+updated: 2026-12-06T22:38:19Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:21Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-06T22:38:19Z
+    by: agent-S-0025
 tags: [flai, roles]
 topics: [roles, orchestration]
 touches: [design/workflows/roles/orchestrator.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]

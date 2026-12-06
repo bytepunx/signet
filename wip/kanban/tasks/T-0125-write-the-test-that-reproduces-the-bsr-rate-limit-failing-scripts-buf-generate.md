@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 87
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 16
-      output: 119
-      cache_read: 857779
-      cache_write: 22074
-      cost: 0.3224
+      input: 12
+      output: 4739
+      cache_read: 903258
+      cache_write: 19623
+      cost: 0.2109
 ---
 # T-0125 Write the test that reproduces the BSR rate limit failing scripts/buf-generate.sh
 

@@ -3,10 +3,10 @@ id: E-0004
 type: epic
 nature: remediation
 title: Every signet release publishes its server, chart, and all six clients, and consumers can pin them
-status: in-progress
+status: review
 owner: alex
 created: 2026-11-29T13:34:43Z
-updated: 2026-12-06T08:30:49Z
+updated: 2026-12-06T22:38:12Z
 transitions:
   - to: ready
     at: 2026-12-06T08:30:45Z
@@ -14,25 +14,27 @@ transitions:
   - to: in-progress
     at: 2026-12-06T08:30:49Z
     by: agent-S-0028
+  - to: review
+    at: 2026-12-06T22:38:12Z
+    by: agent-S-0023
 tags: []
 topics: [release]
 usage:
   source: sum
-  seconds: 8111
-  estimated: true
-  priced_by: estimate
+  seconds: 9218
+  priced_by: harness
   turns:
     - day: 2026-12-06
-      ceremony: 9
+      ceremony: 10
       hand_edits: 3
-      work: 503
+      work: 534
   models:
     - model: claude-sonnet-5-5
-      input: 1194
-      output: 137387
-      cache_read: 94832404
-      cache_write: 1839980
-      cost: 17.9025
+      input: 1276
+      output: 194907
+      cache_read: 102229703
+      cache_write: 1902905
+      cost: 19.079
   strategic:
     - kind: planner
       seconds: 425
@@ -51,15 +53,15 @@ usage:
           cache_write: 796931
           cost: 6.8155
     - kind: orchestrator
-      seconds: 259
+      seconds: 267
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 191
-          output: 1481
-          cache_read: 5291326
-          cache_write: 1063873
-          cost: 4.3766
+          input: 195
+          output: 1517
+          cache_read: 5365262
+          cache_write: 1087891
+          cost: 4.4406
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2h
@@ -96,3 +98,4 @@ The epic is done when:
 - The drafts about flai itself (S-0022, S-0024, S-0025, S-0026, S-0030, S-0034) are not part of this epic.
 - 2026-12-06T08:30:45Z: moved to ready: follows S-0028, which moved to ready
 - 2026-12-06T08:30:49Z: moved to in-progress: follows S-0028, which moved to in-progress
+- 2026-12-06T22:38:12Z: moved to review: follows S-0023, which moved to review

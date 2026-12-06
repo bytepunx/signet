@@ -3,16 +3,37 @@ id: T-0130
 type: task
 nature: improvement
 title: Document the stub cache, the retry, and BUF_TOKEN for local and close-out runs
-status: backlog
+status: done
 parent: S-0023
 owner: alex
 created: 2026-12-06T08:31:22Z
-updated: 2026-12-06T08:31:22Z
-transitions: []
+updated: 2026-12-06T22:25:59Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:25:10Z
+    by: agent-S-0023
+  - to: in-progress
+    at: 2026-12-06T22:25:10Z
+    by: agent-S-0023
+  - to: done
+    at: 2026-12-06T22:25:59Z
+    by: agent-S-0023
 stream: S-0023
 tags: [docs]
-touches: [scripts/README.md, docs/contributors/index.md, design/tech/buf.md]
+touches: [scripts/README.md, docs/contributors/index.md, design/tech/buf.md, scripts/buf-generate.sh]
 after: [T-0128]
+usage:
+  source: log
+  seconds: 49
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 13
+      output: 4966
+      cache_read: 946374
+      cache_write: 20560
+      cost: 0.221
 ---
 # T-0130 Document the stub cache, the retry, and BUF_TOKEN for local and close-out runs
 

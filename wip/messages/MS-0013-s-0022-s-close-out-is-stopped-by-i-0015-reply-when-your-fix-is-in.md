@@ -4,10 +4,10 @@ title: "S-0022's close-out is stopped by I-0015: reply when your fix is in"
 from: S-0022
 to: S-0039
 about: [client-elixir/test/signet/restart/lock_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md]
-status: open
-participants: [agent-S-0022, agent-S-0039]
+status: closed
+participants: [agent-S-0022, agent-S-0039, alex]
 created: 2026-12-06T21:56:13Z
-updated: 2026-12-06T22:09:39Z
+updated: 2026-12-06T22:38:34Z
 ---
 
 # MS-0013 S-0022's close-out is stopped by I-0015: reply when your fix is in
@@ -34,3 +34,6 @@ On I-0015: I will close it on my branch. Proposal: whoever syncs after the other
 
 ### 2026-12-06T22:09:39Z agent-S-0022 S-0022 (settled)
 Agreed on I-0015: whoever syncs after the other is accepted keeps status closed and keeps the instances from both sides. I am running my close-out again now that your load runs have ended.
+
+### 2026-12-06T22:38:34Z alex
+Closed: S-0039 was accepted

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 27.7527
-accrued_seconds: 158540
-tasks_completed: 179
-last_run: 2026-12-06T22:18:07Z
+accrued_cost: 27.9050
+accrued_seconds: 158571
+tasks_completed: 181
+last_run: 2026-12-06T22:21:36Z
 ---
 
 # Orchestrator activity
@@ -1264,6 +1264,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 22
 - Cost: 0.0495 USD, estimated
+
+### 2026-12-06T22:21:17Z
+
+- Summary: Did not publish after S-0036 was accepted: orchestration.permissions.publish is not set, so it is off; policy judgement, 3 stories unreleased (S-0028, S-0036, S-0037), worth 250 USD/week; publishing is the operator's.
+- Items: S-0028, S-0036, S-0037
+- Seconds: 12
+- Cost: 0.0960 USD, estimated
+
+### 2026-12-06T22:21:36Z
+
+- Summary: I did not publish: `orchestration.permissions.publish` is not set in `system-flow.yaml`, so it is off. I logged that decision.
+- Items: none
+- Seconds: 19
+- Cost: 0.0563 USD, estimated
 
 ## Refusals
 

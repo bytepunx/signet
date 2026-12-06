@@ -3,10 +3,10 @@ id: S-0039
 type: story
 nature: remediation
 title: A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-06T08:56:12Z
-updated: 2026-12-06T22:18:28Z
+updated: 2026-12-06T22:38:34Z
 transitions:
   - to: ready
     at: 2026-12-06T21:36:46Z
@@ -14,8 +14,14 @@ transitions:
   - to: in-progress
     at: 2026-12-06T21:36:48Z
     by: agent
+  - to: review
+    at: 2026-12-06T22:38:14Z
+    by: agent-S-0039
+  - to: done
+    at: 2026-12-06T22:38:34Z
+    by: alex
 tags: [client-elixir]
-touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, client-elixir/test/support/fake_restart_streams.ex, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
+touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, client-elixir/test/support/fake_restart_streams.ex, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/I-0022-the-close-out-keeps-only-the-tail-of-scripts-test-sh-so-a-component-that-fails.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -23,19 +29,18 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2190
-  estimated: true
-  priced_by: estimate
+  seconds: 3687
+  priced_by: harness
   turns:
     - day: 2026-12-06
-      work: 20
+      work: 80
   models:
     - model: claude-sonnet-5-5
-      input: 74
-      output: 278
-      cache_read: 3911057
-      cache_write: 187477
-      cost: 1.6147
+      input: 202
+      output: 42264
+      cache_read: 15062305
+      cache_write: 252033
+      cost: 2.8632
   strategic:
     - kind: orchestrator
       seconds: 9

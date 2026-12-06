@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 6.7206
-accrued_seconds: 818
-tasks_completed: 26
-last_run: 2026-12-06T22:16:03Z
+accrued_cost: 7.0922
+accrued_seconds: 861
+tasks_completed: 27
+last_run: 2026-12-06T22:21:18Z
 ---
 
 # Curator activity
@@ -219,3 +219,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0036, D-0038, D-0039
 - Seconds: 65
 - Cost: 0.4781 USD, estimated
+
+### 2026-12-06T22:21:18Z
+
+- Summary: Found nothing to take in: wrote, merged, absorbed and compacted no entries, because S-0036's only harvested candidate was a task-ordering note and its I-0018 fix is already in `server/docs/restart-lock.md` and the Go, TypeScript, Python and C# client READMEs (`flai digest harvest --since` omitted I-0018, closed at 08:59Z although S-0036 was accepted at 22:20Z, so a fix like this can slip past a run).
+- Trigger: accepted S-0036
+- Items: none
+- Seconds: 43
+- Cost: 0.3716 USD, estimated

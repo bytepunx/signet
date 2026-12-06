@@ -3,11 +3,11 @@ id: T-0145
 type: task
 nature: research
 title: Confirm the other five clients send their first lock request without waiting on signetd
-status: in-progress
+status: done
 parent: S-0038
 owner: alex
 created: 2026-12-06T21:41:25Z
-updated: 2026-12-06T22:15:31Z
+updated: 2026-12-06T22:38:05Z
 transitions:
   - to: ready
     at: 2026-12-06T22:15:31Z
@@ -15,8 +15,23 @@ transitions:
   - to: in-progress
     at: 2026-12-06T22:15:31Z
     by: agent-S-0038
+  - to: done
+    at: 2026-12-06T22:38:05Z
+    by: agent-S-0038
 stream: S-0038
 tags: [restart-lock]
+usage:
+  source: log
+  seconds: 837
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 23
+      output: 108
+      cache_read: 1147086
+      cache_write: 45670
+      cost: 0.4132
 ---
 # T-0145 Confirm the other five clients send their first lock request without waiting on signetd
 

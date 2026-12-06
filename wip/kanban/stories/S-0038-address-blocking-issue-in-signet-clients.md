@@ -6,7 +6,7 @@ title: Address blocking issue in signet clients
 status: in-progress
 owner: alex
 created: 2026-12-06T08:53:51Z
-updated: 2026-12-06T22:15:20Z
+updated: 2026-12-06T22:38:07Z
 transitions:
   - to: ready
     at: 2026-12-06T08:53:51Z
@@ -16,16 +16,27 @@ transitions:
     by: agent-S-0038
 tags: [client-rust]
 topics: [restart-lock]
-touches: [client-rust/src/restart.rs, client-rust/Cargo.toml, client-rust/README.md]
+touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, design/issues/I-0023-the-rust-test-tier-can-test-another-worktree-s-build-because-every-worktree.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 848
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-06
+      work: 10
+  models:
+    - model: claude-sonnet-5-5
+      input: 64
+      output: 288
+      cache_read: 3090640
+      cache_write: 248654
+      cost: 1.1569
   strategic:
     - kind: planner
       seconds: 2073
@@ -69,7 +80,7 @@ forecast:
 signet_client::acquire_lock (0.6.0, and the same on signet's main in client-rust/src/restart.rs) awaits the AcquireRestartLock call, which waits for the response headers, before it sends its first request on the stream. Signet's handler (server/internal/api/locks.go) begins with stream.Recv() and sends nothing before that request arrives. So each side waits for the other, forever. The Node services use a different client and are not affected. Portcullis never restarted under the lock; its earlier restarts were deploy rollouts.
 
 ## Acceptance criteria
-- [ ] The blocking/deadlock issue no longer exists in any of the client implementations
+- [x] The blocking/deadlock issue no longer exists in any of the client implementations
 
 ## Tasks
 - T-0144 Queue the first restart-lock request before the Rust client awaits the call

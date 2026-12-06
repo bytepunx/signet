@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 147
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 24
-      output: 144
-      cache_read: 1819142
-      cache_write: 37217
-      cost: 0.6803
+      input: 25
+      output: 9999
+      cache_read: 1905731
+      cache_write: 41401
+      cost: 0.445
 ---
 # T-0128 Make scripts/buf-generate.sh serve unchanged inputs from a cache and retry the BSR rate limit
 

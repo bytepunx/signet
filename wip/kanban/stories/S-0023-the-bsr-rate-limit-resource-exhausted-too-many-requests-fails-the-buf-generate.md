@@ -3,11 +3,11 @@ id: S-0023
 type: story
 nature: remediation
 title: "The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out"
-status: in-progress
+status: review
 parent: E-0004
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T22:14:37Z
+updated: 2026-12-06T22:38:12Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:19Z
@@ -15,9 +15,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T22:14:37Z
     by: agent-S-0023
+  - to: review
+    at: 2026-12-06T22:38:12Z
+    by: agent-S-0023
 tags: [ci]
 topics: [ci, buf]
-touches: [scripts/buf-generate.sh, scripts/test-buf-generate.sh, scripts/test.sh, scripts/README.md, docs/contributors/index.md, design/tech/buf.md, design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md, design/issues/I-0005-bsr-rate-limit-fails-stub-generation-in-the-whole-suite-test-tier-when-buf-token-is-not-set.md, design/issues/summary.md]
+touches: [scripts/buf-generate.sh, scripts/test-buf-generate.sh, scripts/test.sh, scripts/README.md, docs/contributors/index.md, design/tech/buf.md, design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md, design/issues/I-0005-bsr-rate-limit-fails-stub-generation-in-the-whole-suite-test-tier-when-buf-token-is-not-set.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -25,20 +28,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 315
-  estimated: true
-  priced_by: estimate
+  seconds: 1422
+  priced_by: harness
   turns:
     - day: 2026-12-06
+      ceremony: 1
       hand_edits: 2
-      work: 20
+      work: 51
   models:
     - model: claude-sonnet-5-5
-      input: 64
-      output: 461
-      cache_read: 3652966
-      cache_write: 177138
-      cost: 1.4036
+      input: 146
+      output: 57981
+      cache_read: 11050265
+      cache_write: 240063
+      cost: 2.5801
   strategic:
     - kind: planner
       seconds: 69
@@ -85,9 +88,9 @@ finalized:
 This story remediates [I-0007](../../../design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md), "The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out", and [I-0005](../../../design/issues/I-0005-bsr-rate-limit-fails-stub-generation-in-the-whole-suite-test-tier-when-buf-token-is-not-set.md), "BSR rate limit fails stub generation in the whole-suite test tier when BUF_TOKEN is not set". The two are one cause: local test and close-out runs generate stubs from the BSR with no `BUF_TOKEN` in the environment. Neither issue recommends a solution yet: propose one from their instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0007 and I-0005 describe no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0007 is closed with `flai issue close I-0007 --reason` saying what fixed it
-- [ ] I-0005 is closed with `flai issue close I-0005 --reason` saying what fixed it
+- [x] The cause I-0007 and I-0005 describe no longer occurs, with a test that reproduces it where one fits
+- [x] I-0007 is closed with `flai issue close I-0007 --reason` saying what fixed it
+- [x] I-0005 is closed with `flai issue close I-0005 --reason` saying what fixed it
 
 ## Tasks
 - T-0125 Write the test that reproduces the BSR rate limit failing scripts/buf-generate.sh

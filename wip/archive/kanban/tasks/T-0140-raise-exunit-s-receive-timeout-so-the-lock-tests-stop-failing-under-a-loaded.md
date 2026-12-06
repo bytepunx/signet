@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 1856
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 38
-      output: 129
-      cache_read: 2325621
-      cache_write: 54802
-      cost: 0.9378
+      input: 32
+      output: 6637
+      cache_read: 2365471
+      cache_write: 39581
+      cost: 0.4497
 ---
 # T-0140 Raise ExUnit's receive timeout so the lock tests stop failing under a loaded host, with a stress run that reproduced it
 
