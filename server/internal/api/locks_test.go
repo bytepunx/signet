@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"io"
 	"sync"
 	"testing"
 	"time"
@@ -96,10 +97,17 @@ func (f *fakeLockStream) Recv() (*signetv1.AcquireRestartLockRequest, error) {
 	select {
 	case <-f.ctx.Done():
 		return nil, f.ctx.Err()
-	case msg := <-f.recvCh:
+	case msg, ok := <-f.recvCh:
+		if !ok {
+			return nil, io.EOF // client half-closed (CloseSend)
+		}
 		return msg, nil
 	}
 }
+
+// closeSend simulates the client half-closing its send side: queued messages
+// are still delivered, then Recv returns io.EOF.
+func (f *fakeLockStream) closeSend() { close(f.recvCh) }
 
 func (f *fakeLockStream) Context() context.Context     { return f.ctx }
 func (f *fakeLockStream) SetHeader(metadata.MD) error  { return nil }
@@ -432,4 +440,116 @@ func TestAcquireRestartLock_ReleasedOnStreamClose(t *testing.T) {
 	}
 	cancel2()
 	<-done2
+}
+
+func TestAcquireRestartLock_HalfCloseReleasesHeldLock(t *testing.T) {
+	srv, ls, _ := newLockServer()
+	ctx, cancel := context.WithCancel(spiffeCtx("spiffe://x/y"))
+	defer cancel()
+	stream := newFakeLockStream(ctx)
+	stream.sendInit("ns", "svc", 30)
+
+	done := make(chan error, 1)
+	go func() { done <- srv.AcquireRestartLock(stream) }()
+
+	select {
+	case msg := <-stream.sendCh:
+		if msg.MessageType != signetv1.AcquireRestartLockResponse_MESSAGE_TYPE_ACQUIRED {
+			t.Fatalf("want ACQUIRED, got %v", msg.MessageType)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("timed out waiting for ACQUIRED")
+	}
+
+	// Half-close only: the context is NOT cancelled.
+	stream.closeSend()
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("want nil from handler after half-close, got %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("handler did not return after client half-close")
+	}
+
+	ls.mu.Lock()
+	held := len(ls.held)
+	ls.mu.Unlock()
+	if held != 0 {
+		t.Errorf("lock still held after half-close: %d records", held)
+	}
+}
+
+func TestAcquireRestartLock_HalfCloseWhileQueuedLeavesQueue(t *testing.T) {
+	srv, ls, lm := newLockServer()
+
+	// Holder acquires the lock.
+	holderCtx, holderCancel := context.WithCancel(spiffeCtx("spiffe://x/y"))
+	defer holderCancel()
+	holderStream := newFakeLockStream(holderCtx)
+	holderStream.sendInit("ns", "svc", 30)
+	holderDone := make(chan error, 1)
+	go func() { holderDone <- srv.AcquireRestartLock(holderStream) }()
+	select {
+	case <-holderStream.sendCh: // consume ACQUIRED
+	case <-time.After(2 * time.Second):
+		t.Fatal("holder: timed out waiting for ACQUIRED")
+	}
+
+	// Waiter queues, then half-closes without cancelling.
+	wCtx, wCancel := context.WithCancel(spiffeCtx("spiffe://x/y"))
+	defer wCancel()
+	wStream := newFakeLockStream(wCtx)
+	wStream.sendInit("ns", "svc", 30)
+	wDone := make(chan error, 1)
+	go func() { wDone <- srv.AcquireRestartLock(wStream) }()
+	select {
+	case msg := <-wStream.sendCh:
+		if msg.MessageType != signetv1.AcquireRestartLockResponse_MESSAGE_TYPE_QUEUE_POSITION {
+			t.Fatalf("waiter: want QUEUE_POSITION, got %v", msg.MessageType)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("waiter: timed out waiting for QUEUE_POSITION")
+	}
+
+	wStream.closeSend()
+
+	select {
+	case err := <-wDone:
+		if err != nil {
+			t.Errorf("want nil from queued handler after half-close, got %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("queued handler did not return after client half-close")
+	}
+
+	lm.mu.Lock()
+	queued := len(lm.queues[lockManagerKey("ns", "svc")])
+	lm.mu.Unlock()
+	if queued != 0 {
+		t.Errorf("waiter still queued after half-close: %d", queued)
+	}
+
+	// Releasing the holder must not grant the lock to the departed waiter.
+	holderStream.closeSend()
+	select {
+	case <-holderDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("holder did not return after half-close")
+	}
+	lm.NotifyFirst("ns", "svc")
+	time.Sleep(50 * time.Millisecond)
+
+	ls.mu.Lock()
+	held := len(ls.held)
+	ls.mu.Unlock()
+	if held != 0 {
+		t.Errorf("lock granted to a waiter that had half-closed: %d records held", held)
+	}
+	select {
+	case msg := <-wStream.sendCh:
+		t.Errorf("departed waiter received %v after half-close", msg.MessageType)
+	default:
+	}
 }

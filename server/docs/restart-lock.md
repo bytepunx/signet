@@ -21,7 +21,8 @@ of fleet size.
 The lock is modelled as an open gRPC stream:
 
 - **Held** = stream is open
-- **Released** = stream closed (gracefully or due to client disconnect)
+- **Released** = stream closed (gracefully, by half-close, or due to client
+  disconnect)
 
 This eliminates the need for an explicit release call, handles crashed process
 managers automatically (TCP disconnect = release), and lets waiting clients block
@@ -64,6 +65,11 @@ AcquireRestartLockRequest             ─→ enter queue
 [drain and stop old child]
 close stream                          ─→ lock released, next waiter notified
 ```
+
+A client half-closing its send side (`CloseSend`) is treated as closing the
+stream: if it holds the lock, the lock is released and the stream ends; if it is
+still queued, it leaves the queue and is never granted the lock. Heartbeats sent
+before the half-close are processed best-effort.
 
 No event is sent until the lock is granted. Position updates are delivered as
 the queue shrinks (preceding holders release or disconnect).

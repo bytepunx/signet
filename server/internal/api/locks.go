@@ -22,7 +22,9 @@ type heartbeatMsg struct{ ttlSeconds int32 }
 // AcquireRestartLock is a bidirectional streaming handler that serialises rolling
 // restarts for a given (namespace, service). Clients block here until the lock is
 // granted, then hold it by keeping the stream open. Closing the stream releases
-// the lock and unblocks the next waiter.
+// the lock and unblocks the next waiter. "Closing" means either the client
+// cancelling or disconnecting, or the client half-closing its send side
+// (CloseSend); a half-close ends the handler and with it the stream.
 //
 // Message flow:
 //
@@ -31,7 +33,8 @@ type heartbeatMsg struct{ ttlSeconds int32 }
 //	server → client  : ACQUIRED{token, expires_at}
 //	client → server  : heartbeat=true  (to extend TTL while holding)
 //	server → client  : TTL_EXTENDED{expires_at}
-//	client closes stream → lock released
+//	client closes stream (cancel, disconnect, or half-close) → lock released;
+//	a queued waiter that closes its stream leaves the queue and is never granted
 func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signetv1.AcquireRestartLockRequest, signetv1.AcquireRestartLockResponse]) error {
 	ctx := stream.Context()
 
@@ -61,8 +64,13 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 	// --- 3. Drain incoming messages into a heartbeat channel ---
 	// The goroutine runs for the lifetime of the stream so heartbeats are not
 	// buffered in the gRPC layer while the handler is in its select loop.
+	// When Recv fails (io.EOF on a client half-close, or an error once the
+	// stream is cancelled) it closes eofCh, which ends the handler: the client
+	// can send no more heartbeats, so it has released the lock or left the queue.
 	hbCh := make(chan heartbeatMsg, 8)
+	eofCh := make(chan struct{})
 	go func() {
+		defer close(eofCh)
 		for {
 			msg, err := stream.Recv()
 			if err != nil {
@@ -78,6 +86,10 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 	}()
 
 	// --- 4. Attempt immediate acquisition ---
+	// A client that half-closed straight after its request wants nothing.
+	if closed(eofCh) {
+		return nil
+	}
 	token, err := newLockToken()
 	if err != nil {
 		return status.Errorf(codes.Internal, "generate lock token: %v", err)
@@ -87,7 +99,7 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 		return toGRPCError(err)
 	}
 	if acquired {
-		return s.holdLock(ctx, stream, ns, svc, token, ttl, expiresAt, hbCh)
+		return s.holdLock(ctx, stream, ns, svc, token, ttl, expiresAt, hbCh, eofCh)
 	}
 
 	// --- 5. Join the wait queue ---
@@ -109,7 +121,7 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 		if acquired {
 			s.lockMgr.Dequeue(ns, svc, waiter)
 			dequeued = true
-			return s.holdLock(ctx, stream, ns, svc, token, ttl, expiresAt, hbCh)
+			return s.holdLock(ctx, stream, ns, svc, token, ttl, expiresAt, hbCh, eofCh)
 		}
 	}
 
@@ -127,6 +139,10 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 		case <-ctx.Done():
 			return ctx.Err()
 
+		case <-eofCh:
+			// Client half-closed while queued; the deferred Dequeue removes it.
+			return nil
+
 		case newPos := <-waiter.posUpdates:
 			if err := stream.Send(&signetv1.AcquireRestartLockResponse{
 				MessageType: signetv1.AcquireRestartLockResponse_MESSAGE_TYPE_QUEUE_POSITION,
@@ -136,6 +152,9 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 			}
 
 		case <-waiter.notify:
+			if closed(eofCh) {
+				return nil
+			}
 			expiresAt, acquired, err = s.lockMgr.TryAcquire(ctx, ns, svc, token, ttl)
 			if err != nil {
 				return toGRPCError(err)
@@ -144,11 +163,21 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 				// Remove from queue now so remaining waiters get updated positions.
 				s.lockMgr.Dequeue(ns, svc, waiter)
 				dequeued = true
-				return s.holdLock(ctx, stream, ns, svc, token, ttl, expiresAt, hbCh)
+				return s.holdLock(ctx, stream, ns, svc, token, ttl, expiresAt, hbCh, eofCh)
 			}
 			// Lost the DB race (another signet instance's waiter won).
 			// Stay at position 1; the sweeper will trigger NotifyFirst again.
 		}
+	}
+}
+
+// closed reports whether ch is closed, without blocking.
+func closed(ch <-chan struct{}) bool {
+	select {
+	case <-ch:
+		return true
+	default:
+		return false
 	}
 }
 
@@ -161,6 +190,7 @@ func (s *SecretsServer) holdLock(
 	originalTTL time.Duration,
 	expiresAt time.Time,
 	hbCh <-chan heartbeatMsg,
+	eofCh <-chan struct{},
 ) error {
 	defer s.lockMgr.Release(context.Background(), ns, svc, token)
 
@@ -176,6 +206,10 @@ func (s *SecretsServer) holdLock(
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
+
+		case <-eofCh:
+			// Client half-closed: release the lock (deferred) and end the stream.
+			return nil
 
 		case hb := <-hbCh:
 			extendBy := originalTTL
