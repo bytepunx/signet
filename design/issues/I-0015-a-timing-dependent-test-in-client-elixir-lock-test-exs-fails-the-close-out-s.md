@@ -41,6 +41,10 @@ S-0037 close-out, 2026-12-06T21:36Z at 6e4f443: stopped at the test tier on one 
 Story: S-0036.
 Occurred again.
 
+### 2026-12-06T21:44:51Z
+Story: S-0036.
+Occurred again.
+
 ### 2026-12-06T21:48:27Z
 Story: S-0037.
 S-0037 close-out, second run, 2026-12-06T21:44Z at 307dc3f: stopped again at the test tier on one failing test in client-elixir/test/signet/restart/lock_test.exs (acquired/2, lines 22 and 142; 96 tests, 1 failure), with other stories' agents running on the host.
@@ -51,6 +55,8 @@ S-0037 close-out, third run, 2026-12-06T21:48Z at 76eaed2: stopped again at the 
 
 ## Impact
 S-0036 close-out, 2026-12-06T21:36Z, at eb5ec87 after the rebase onto main: the test tier stopped at client-elixir (96 tests, 1 failure, test/signet/restart/lock_test.exs:46) while other stories' agents were running on the host. The story changes no Elixir file.
+
+S-0036 close-out, 2026-12-06T21:40Z, at 2b2cd03: a second consecutive stop at client-elixir (96 tests, 1 failure, test/signet/restart/lock_test.exs:149) with other stories' agents running on the host. The story changes no Elixir file. S-0039 is working the fix.
 
 ## Remediation
 
