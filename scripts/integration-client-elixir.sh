@@ -8,9 +8,15 @@
 # client-elixir/tests/integration/ with the :integration tag included, which
 # mix test alone excludes.
 #
+# One run holds scripts/elixir-lock.sh to its end, so a second Elixir script
+# run in this worktree waits for the first (I-0012).
+#
 #   scripts/integration-client-elixir.sh
 set -eu
 cd "$(dirname "$0")/.."
+
+. scripts/elixir-lock.sh
+elixir_lock_acquire
 
 image="signet-client-elixir:toolchain"
 scripts/ensure-client-elixir-image.sh

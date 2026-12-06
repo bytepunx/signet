@@ -10,6 +10,9 @@
 # HEX_API_KEY in the environment; BUF_TOKEN is passed through when set. The
 # dry run needs neither: it generates the stubs, fetches dependencies, and
 # runs mix hex.build, which prints the package's version and files.
+#
+# One run holds scripts/elixir-lock.sh to its end, so a second Elixir script
+# run in this worktree waits for the first (I-0012).
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -33,6 +36,9 @@ if [ "${dry_run}" -eq 0 ] && [ -z "${HEX_API_KEY:-}" ]; then
   echo "publish-client-elixir.sh: HEX_API_KEY is not set" >&2
   exit 1
 fi
+
+. scripts/elixir-lock.sh
+elixir_lock_acquire
 
 image="signet-client-elixir:toolchain"
 scripts/ensure-client-elixir-image.sh

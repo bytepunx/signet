@@ -8,10 +8,16 @@
 # generates the stubs, fetches dependencies, compiles with warnings as errors,
 # and runs mix test. deps/, _build/, and lib/gen/ stay on the host, gitignored.
 #
+# One run holds scripts/elixir-lock.sh to its end, so a second Elixir script
+# run in this worktree waits for the first (I-0012).
+#
 #   scripts/test-client-elixir.sh            # mix test
 #   scripts/test-client-elixir.sh mix format # any other mix or buf command
 set -eu
 cd "$(dirname "$0")/.."
+
+. scripts/elixir-lock.sh
+elixir_lock_acquire
 
 image="signet-client-elixir:toolchain"
 scripts/ensure-client-elixir-image.sh
