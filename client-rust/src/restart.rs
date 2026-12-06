@@ -57,7 +57,9 @@ pub enum RestartError {
     #[error("signet: ttl must be > 0, got {0:?}")]
     InvalidTtl(Duration),
 
-    /// Opening the `AcquireRestartLock` bidirectional stream failed.
+    /// Opening the `AcquireRestartLock` bidirectional stream failed. This
+    /// includes signetd refusing the first request (for example with
+    /// `PERMISSION_DENIED`), because the refusal is the call's only answer.
     #[error("signet: open AcquireRestartLock stream: {0}")]
     OpenStream(String),
 
@@ -286,6 +288,17 @@ pub async fn acquire_lock(
     let service = service.into();
 
     let (tx, rx) = mpsc::channel(4);
+    // Queued before the call is awaited: signetd sends nothing, response
+    // headers included, until it has read this request, and tonic's call
+    // resolves only on those headers.
+    tx.send(AcquireRestartLockRequest {
+        namespace,
+        service,
+        ttl_seconds: ttl_secs,
+        heartbeat: false,
+    })
+    .await
+    .map_err(|e| RestartError::Send(e.to_string()))?;
     let response = client
         .acquire_restart_lock(ReceiverStream::new(rx))
         .await
@@ -296,26 +309,16 @@ pub async fn acquire_lock(
         inbound: response.into_inner(),
     };
 
-    acquire_lock_with(stream, namespace, service, ttl_secs).await
+    acquire_lock_with(stream, ttl_secs).await
 }
 
 /// The generic core of [`acquire_lock`], tested directly against
-/// hand-written [`LockStream`] fakes.
+/// hand-written [`LockStream`] fakes: waits for `ACQUIRED` on a stream whose
+/// first request is already on its way, then holds the lock.
 async fn acquire_lock_with<S: LockStream + Send + 'static>(
     mut stream: S,
-    namespace: String,
-    service: String,
     ttl_secs: i32,
 ) -> Result<Lock, RestartError> {
-    stream
-        .send(AcquireRestartLockRequest {
-            namespace,
-            service,
-            ttl_seconds: ttl_secs,
-            heartbeat: false,
-        })
-        .await?;
-
     let (token, expires_at) = loop {
         match stream.recv().await? {
             Some(resp) if resp.message_type == MessageType::Acquired as i32 => {
@@ -808,12 +811,12 @@ mod tests {
         handle.push_resp(queue_position_resp(1));
         handle.push_resp(acquired_resp("tok-1", 30));
 
-        let lock = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4)
+        let lock = acquire_lock_with(stream, 4)
             .await
             .expect("acquire_lock_with");
 
         assert_eq!(lock.token(), "tok-1");
-        assert_eq!(handle.sent_count(), 1, "expected exactly 1 initial send before any heartbeat");
+        assert_eq!(handle.sent_count(), 0, "nothing is sent while waiting for ACQUIRED");
 
         lock.release().await.unwrap();
     }
@@ -825,7 +828,7 @@ mod tests {
 
         let result = tokio::time::timeout(
             Duration::from_secs(5),
-            acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4),
+            acquire_lock_with(stream, 4),
         )
         .await
         .expect("acquire_lock_with should not hang");
@@ -839,7 +842,7 @@ mod tests {
         let (stream, handle) = FakeLockHandle::new();
         drop(handle); // drop the sender half without pushing anything -> recv() sees a closed channel
 
-        let err = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4)
+        let err = acquire_lock_with(stream, 4)
             .await
             .unwrap_err();
         assert!(err.to_string().contains("stream closed"));
@@ -857,16 +860,15 @@ mod tests {
         // ttl_secs parameter without going through validate_ttl. Here we use
         // ttl_secs=1 (=> 250ms interval) for a fast, still-comfortably-above
         // scheduling-noise test.
-        let lock = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 1)
+        let lock = acquire_lock_with(stream, 1)
             .await
             .expect("acquire_lock_with");
 
         tokio::time::sleep(Duration::from_millis(650)).await;
 
-        // 250ms interval, ~650ms elapsed => expect >=2 heartbeats (in
-        // addition to the 1 initial request).
+        // 250ms interval, ~650ms elapsed => expect >=2 heartbeats.
         let sent = handle.sent_count();
-        assert!(sent >= 3, "sent_count={sent}, want >= 3 (1 initial + >=2 heartbeats)");
+        assert!(sent >= 2, "sent_count={sent}, want >= 2 heartbeats");
 
         lock.release().await.unwrap();
     }
@@ -876,7 +878,7 @@ mod tests {
         let (stream, handle) = FakeLockHandle::new();
         handle.push_resp(acquired_resp("tok-1", 4));
 
-        let lock = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4)
+        let lock = acquire_lock_with(stream, 4)
             .await
             .expect("acquire_lock_with");
 
@@ -906,7 +908,7 @@ mod tests {
         let (stream, handle) = FakeLockHandle::new();
         handle.push_resp(acquired_resp("tok-1", 30));
 
-        let lock = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4)
+        let lock = acquire_lock_with(stream, 4)
             .await
             .expect("acquire_lock_with");
 
@@ -919,7 +921,7 @@ mod tests {
         let (stream, handle) = FakeLockHandle::new();
         handle.push_resp(acquired_resp("tok-1", 4));
 
-        let lock = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4)
+        let lock = acquire_lock_with(stream, 4)
             .await
             .expect("acquire_lock_with");
 
@@ -939,7 +941,7 @@ mod tests {
         let (stream, handle) = FakeLockHandle::new();
         handle.push_resp(acquired_resp("tok-1", 30));
 
-        let lock = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4)
+        let lock = acquire_lock_with(stream, 4)
             .await
             .expect("acquire_lock_with");
 
@@ -969,12 +971,211 @@ mod tests {
         let (stream, handle) = FakeLockHandle::new();
         handle.push_resp(acquired_resp("tok-1", 30));
 
-        let lock = acquire_lock_with(stream, "ns".to_string(), "svc".to_string(), 4)
+        let lock = acquire_lock_with(stream, 4)
             .await
             .expect("acquire_lock_with");
 
         assert!(lock.lost().borrow().is_none());
         lock.release().await.unwrap();
+    }
+
+    /// `acquire_lock` against an in-process gRPC server that, like signetd,
+    /// sends nothing (response headers included) until it has read the first
+    /// request. A fake [`LockStream`] has no headers to wait for.
+    mod grpc_server {
+        use super::*;
+        use crate::signet::v1::secrets_service_server::{SecretsService, SecretsServiceServer};
+        use crate::signet::v1::{
+            GetConfigRequest, GetConfigResponse, GetSecretRequest, GetSecretResponse,
+            GetServiceBundleRequest, GetServiceBundleResponse, GetServiceConfigRequest,
+            GetServiceConfigResponse, WatchSecretRequest, WatchSecretResponse,
+            WatchServiceConfigRequest, WatchServiceConfigResponse,
+        };
+        use tonic::transport::server::TcpIncoming;
+        use tonic::transport::Server;
+        use tonic::{Request, Response, Status, Streaming};
+
+        /// Serves one `AcquireRestartLock` stream: the answers given, or a
+        /// refusal with the given code. Everything it reads goes to `received`,
+        /// which closes when that stream ends.
+        struct LockServer {
+            answer: Result<Vec<AcquireRestartLockResponse>, tonic::Code>,
+            received: StdMutex<Option<mpsc::UnboundedSender<AcquireRestartLockRequest>>>,
+        }
+
+        fn unused<T>() -> Result<T, Status> {
+            Err(Status::unimplemented("not used by these tests"))
+        }
+
+        #[tonic::async_trait]
+        impl SecretsService for LockServer {
+            type WatchSecretStream = ReceiverStream<Result<WatchSecretResponse, Status>>;
+            type WatchServiceConfigStream =
+                ReceiverStream<Result<WatchServiceConfigResponse, Status>>;
+            type WatchServiceBundleStream =
+                ReceiverStream<Result<WatchServiceBundleResponse, Status>>;
+            type AcquireRestartLockStream =
+                ReceiverStream<Result<AcquireRestartLockResponse, Status>>;
+
+            async fn acquire_restart_lock(
+                &self,
+                request: Request<Streaming<AcquireRestartLockRequest>>,
+            ) -> Result<Response<Self::AcquireRestartLockStream>, Status> {
+                let received = self.received.lock().unwrap().take().expect("one stream");
+                let mut inbound = request.into_inner();
+                let first = inbound
+                    .message()
+                    .await?
+                    .ok_or_else(|| Status::invalid_argument("no initial request"))?;
+                let _ = received.send(first);
+
+                let answers = self
+                    .answer
+                    .clone()
+                    .map_err(|code| Status::new(code, "refused by the test server"))?;
+                let (tx, rx) = mpsc::channel(answers.len().max(1));
+                for answer in answers {
+                    tx.try_send(Ok(answer)).expect("channel sized to the answers");
+                }
+                tokio::spawn(async move {
+                    while let Ok(Some(req)) = inbound.message().await {
+                        let _ = received.send(req);
+                    }
+                    // Held until here so the response stream stays open.
+                    drop(tx);
+                });
+                Ok(Response::new(ReceiverStream::new(rx)))
+            }
+
+            async fn get_secret(
+                &self,
+                _: Request<GetSecretRequest>,
+            ) -> Result<Response<GetSecretResponse>, Status> {
+                unused()
+            }
+
+            async fn watch_secret(
+                &self,
+                _: Request<WatchSecretRequest>,
+            ) -> Result<Response<Self::WatchSecretStream>, Status> {
+                unused()
+            }
+
+            async fn get_config(
+                &self,
+                _: Request<GetConfigRequest>,
+            ) -> Result<Response<GetConfigResponse>, Status> {
+                unused()
+            }
+
+            async fn get_service_config(
+                &self,
+                _: Request<GetServiceConfigRequest>,
+            ) -> Result<Response<GetServiceConfigResponse>, Status> {
+                unused()
+            }
+
+            async fn watch_service_config(
+                &self,
+                _: Request<WatchServiceConfigRequest>,
+            ) -> Result<Response<Self::WatchServiceConfigStream>, Status> {
+                unused()
+            }
+
+            async fn get_service_bundle(
+                &self,
+                _: Request<GetServiceBundleRequest>,
+            ) -> Result<Response<GetServiceBundleResponse>, Status> {
+                unused()
+            }
+
+            async fn watch_service_bundle(
+                &self,
+                _: Request<WatchServiceBundleRequest>,
+            ) -> Result<Response<Self::WatchServiceBundleStream>, Status> {
+                unused()
+            }
+        }
+
+        /// Longer than any of these exchanges on loopback; reached only on a
+        /// deadlock.
+        const DEADLOCK: Duration = Duration::from_secs(5);
+
+        /// Calls the public [`acquire_lock`] against a [`LockServer`].
+        async fn acquire_from(
+            answer: Result<Vec<AcquireRestartLockResponse>, tonic::Code>,
+        ) -> (
+            Result<Lock, RestartError>,
+            mpsc::UnboundedReceiver<AcquireRestartLockRequest>,
+        ) {
+            let (received_tx, received_rx) = mpsc::unbounded_channel();
+            let incoming = TcpIncoming::bind("127.0.0.1:0".parse().unwrap()).expect("bind");
+            let addr = incoming.local_addr().expect("local address");
+            let server = SecretsServiceServer::new(LockServer {
+                answer,
+                received: StdMutex::new(Some(received_tx)),
+            });
+            tokio::spawn(Server::builder().add_service(server).serve_with_incoming(incoming));
+            let channel = Endpoint::from_shared(format!("http://{addr}"))
+                .expect("endpoint")
+                .connect()
+                .await
+                .expect("connect");
+
+            let client = SecretsServiceClient::new(channel);
+            let result = tokio::time::timeout(
+                DEADLOCK,
+                acquire_lock(client, "ns", "svc", Duration::from_secs(30)),
+            )
+            .await
+            .expect("acquire_lock deadlocked with the server");
+            (result, received_rx)
+        }
+
+        async fn assert_acquires_with_one_request(answers: Vec<AcquireRestartLockResponse>) {
+            let (result, mut received) = acquire_from(Ok(answers)).await;
+            let lock = result.expect("acquire_lock");
+            assert_eq!(lock.token(), "tok-1");
+            lock.release().await.unwrap();
+
+            assert_eq!(
+                received.recv().await,
+                Some(AcquireRestartLockRequest {
+                    namespace: "ns".to_string(),
+                    service: "svc".to_string(),
+                    ttl_seconds: 30,
+                    heartbeat: false,
+                })
+            );
+            let after = tokio::time::timeout(DEADLOCK, received.recv())
+                .await
+                .expect("server stream never ended after release");
+            assert_eq!(after, None, "the initial request must be sent once only");
+        }
+
+        #[tokio::test]
+        async fn acquired_at_once() {
+            assert_acquires_with_one_request(vec![acquired_resp("tok-1", 30)]).await;
+        }
+
+        #[tokio::test]
+        async fn queued_then_acquired() {
+            assert_acquires_with_one_request(vec![
+                queue_position_resp(1),
+                acquired_resp("tok-1", 30),
+            ])
+            .await;
+        }
+
+        #[tokio::test]
+        async fn refusal_of_the_first_request_is_an_open_stream_error() {
+            let (result, _received) = acquire_from(Err(tonic::Code::PermissionDenied)).await;
+            let err = result.unwrap_err();
+            assert!(
+                matches!(&err, RestartError::OpenStream(status) if status.contains("refused by the test server")),
+                "expected OpenStream carrying the refusal, got {err:?}"
+            );
+        }
     }
 
     // ---- WatchServiceBundle fakes ----

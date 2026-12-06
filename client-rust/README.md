@@ -123,8 +123,8 @@ honestly-stated limitations remain, both discovered while implementing this and 
 blocking (the restart-coordination logic — the more novel/valuable half of this library —
 works against any caller-supplied `tonic::transport::Channel`, SPIFFE or not):
 
-- **No live end-to-end verification.** Everything in this crate is tested against
-  hand-written fakes with no live network connection (see "Testing" below), by design —
+- **No live end-to-end verification.** Nothing in this crate is tested against a live
+  signet server or SPIRE agent (see "Testing" below), by design —
   but that means `dial_workload`'s actual TLS handshake plumbing (the custom
   `tower::Service<Uri>` connector bridging `tokio-rustls` into tonic's `Channel`) has only
   been verified to *compile* and type-check against the real `spiffe`/`spiffe-rustls`/
@@ -200,6 +200,11 @@ std::process::exit(0);  // Kubernetes restarts the pod; the new process fetches 
 `Lock::lost()` reports if the lock is lost unexpectedly (stream error, missed heartbeats)
 before you call `release()` — treat that as "another replica may now restart concurrently."
 
+`acquire_lock` queues its first request before it awaits the `AcquireRestartLock` call,
+because signet sends nothing, response headers included, until it has read that request.
+A request signet refuses (for example with `PERMISSION_DENIED`) returns
+`RestartError::OpenStream`.
+
 Heartbeats are sent at `ttl / 4`, not `ttl / 2` — this was a real bug found (and already
 fixed) in [kickr](https://github.com/bytepunx/kickr)'s own restart-lock client, and is
 called out explicitly in
@@ -232,16 +237,21 @@ deliberately diverges from a literal Go-to-Rust port, and why.
 cargo test
 ```
 
-Every test runs against hand-written fakes (implementing the same internal
-`LockStream`/`WatchStream` traits the real `tonic`-backed streams implement) — no live
-network connection or signet instance required, mirroring the fake-based pattern in
-`../go/restart_test.go`. 29 unit tests plus a doctest cover:
+No test needs a signet instance or any network beyond loopback. Most run against
+hand-written fakes (implementing the same internal `LockStream`/`WatchStream` traits the
+real `tonic`-backed streams implement), mirroring the fake-based pattern in
+`../go/restart_test.go`. A fake stream has no response headers to wait for, so
+`acquire_lock` is also run against an in-process gRPC server that, like signet, answers
+nothing until it has read the first request. The tests cover:
 
 - `acquire_lock` rejects `ttl <= 0` with a specific `RestartError::InvalidTtl`, before ever
   opening a stream (and `validate_ttl`'s whole-second truncation/flooring is tested
   directly).
-- `QUEUE_POSITION` → `QUEUE_POSITION` → `ACQUIRED` handoff, and that exactly one request is
-  sent before any heartbeat.
+- `acquire_lock` against that server: `ACQUIRED` at once, and `QUEUE_POSITION` then
+  `ACQUIRED`, each with exactly one initial request and no deadlock; a refused first
+  request returns `RestartError::OpenStream`.
+- `QUEUE_POSITION` → `QUEUE_POSITION` → `ACQUIRED` handoff, with nothing sent while
+  waiting.
 - A stream error, and a clean stream close, before `ACQUIRED` both surface as a clear
   `Result::Err` (never a hang or panic) — verified with an explicit `tokio::time::timeout`
   guard.
