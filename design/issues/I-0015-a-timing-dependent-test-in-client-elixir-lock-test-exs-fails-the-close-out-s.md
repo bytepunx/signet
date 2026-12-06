@@ -3,11 +3,11 @@ id: I-0015
 title: A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
 class: defect
 status: closed
-count: 9
+count: 10
 cost: 7m
 first_reported: 2026-11-08T01:05:14Z
-last_reported: 2026-12-06T21:51:56Z
-updated: 2026-12-06T22:13:19Z
+last_reported: 2026-12-06T22:25:09Z
+updated: 2026-12-06T22:25:09Z
 ---
 
 # I-0015 A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
@@ -56,6 +56,10 @@ Occurred again.
 ### 2026-12-06T21:51:56Z
 Story: S-0037.
 S-0037 close-out, third run, 2026-12-06T21:48Z at 76eaed2: stopped again at the test tier on one failing test in client-elixir/test/signet/restart/lock_test.exs (acquire/2, lines 17 and 83; 96 tests, 1 failure), while S-0039's CPU-load runs were on the host.
+
+### 2026-12-06T22:25:09Z
+Story: S-0023.
+S-0023: flai test on the scripts T-0128 changed ran scripts/test.sh, and client-elixir failed with 96 tests, 1 failure, at test/signet/restart/lock_test.exs:83, before S-0039's fix was on main. Every other component passed.
 
 ## Impact
 S-0036 close-out, 2026-12-06T21:36Z, at eb5ec87 after the rebase onto main: the test tier stopped at client-elixir (96 tests, 1 failure, test/signet/restart/lock_test.exs:46) while other stories' agents were running on the host. The story changes no Elixir file.
