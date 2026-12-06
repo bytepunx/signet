@@ -170,6 +170,11 @@ func (s *GitOpsServer) validateBundleScope(ctx context.Context, dir, secretsPath
 			return nil
 		}
 		base := filepath.Join(dir, filepath.FromSlash(root))
+		// A root the bundle does not hold is empty, not an error: a bundle
+		// may carry config without secrets, or the reverse.
+		if _, statErr := os.Stat(base); os.IsNotExist(statErr) {
+			return nil
+		}
 		return filepath.WalkDir(base, func(path string, d os.DirEntry, walkErr error) error {
 			if walkErr != nil || d.IsDir() || !strings.HasSuffix(path, ".yaml") {
 				return walkErr

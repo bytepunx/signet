@@ -184,3 +184,50 @@ func TestValidateBundleScope_ConfigPathUsesEmptySecretName(t *testing.T) {
 	require.True(t, nameSeen)
 	assert.Empty(t, gotName)
 }
+
+// TestValidateBundleScope_ConfigOnlyBundlePasses verifies a bundle holding
+// config and no secrets directory is scope-checked for its config file alone
+// rather than failing on the absent secrets directory.
+func TestValidateBundleScope_ConfigOnlyBundlePasses(t *testing.T) {
+	dir := t.TempDir()
+	writeYAML(t, filepath.Join(dir, "config", "authstar", "tower.yaml"))
+
+	calls := 0
+	srv := &GitOpsServer{checker: &scopeCheckerFunc{allow: func(context.Context, string, string, string, string, string) error {
+		calls++
+		return nil
+	}}}
+
+	err := srv.validateBundleScope(context.Background(), dir, "secrets/", "config/", "spiffe://cluster.local/ns/authstar/sa/tower")
+	require.NoError(t, err)
+	assert.Equal(t, 1, calls, "the checker must be called once, for the config file")
+}
+
+// TestValidateBundleScope_SecretsOnlyBundleWithConfigPathPasses verifies a
+// bundle that names a config path it holds no directory for is not rejected.
+func TestValidateBundleScope_SecretsOnlyBundleWithConfigPathPasses(t *testing.T) {
+	dir := t.TempDir()
+	writeYAML(t, filepath.Join(dir, "secrets", "authstar", "tower", "tenant-key.yaml"))
+
+	srv := &GitOpsServer{checker: &scopeCheckerFunc{allow: func(context.Context, string, string, string, string, string) error {
+		return nil
+	}}}
+
+	err := srv.validateBundleScope(context.Background(), dir, "secrets/", "config/", "spiffe://cluster.local/ns/authstar/sa/tower")
+	require.NoError(t, err)
+}
+
+// TestValidateBundleScope_OutOfScopeConfigRejected verifies the scope check
+// of a config file that does exist is unchanged: out of scope is denied.
+func TestValidateBundleScope_OutOfScopeConfigRejected(t *testing.T) {
+	dir := t.TempDir()
+	writeYAML(t, filepath.Join(dir, "config", "payments", "api.yaml"))
+
+	srv := &GitOpsServer{checker: &scopeCheckerFunc{allow: func(context.Context, string, string, string, string, string) error {
+		return auth.ErrUnauthorized
+	}}}
+
+	err := srv.validateBundleScope(context.Background(), dir, "secrets/", "config/", "spiffe://cluster.local/ns/authstar/sa/tower")
+	require.Error(t, err)
+	assert.Equal(t, codes.PermissionDenied, status.Code(err))
+}
