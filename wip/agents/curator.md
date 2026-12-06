@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 9.8483
-accrued_seconds: 1179
-tasks_completed: 33
-last_run: 2026-12-06T23:26:19Z
+accrued_cost: 10.7437
+accrued_seconds: 1294
+tasks_completed: 35
+last_run: 2026-12-06T23:32:10Z
 ---
 
 # Curator activity
@@ -275,3 +275,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0024, D-0031, D-0045
 - Seconds: 56
 - Cost: 0.4809 USD, estimated
+
+### 2026-12-06T23:31:16Z
+
+- Summary: Wrote D-0046 (CI path filters must list helper scripts; `scripts/ensure-client-elixir-image.sh` is missing from the `client-elixir` filter), D-0047 (`flai test` runs the whole suite) and D-0048 (shell lock design) from S-0034; merged S-0030 into D-0044 and S-0030 and I-0010 into D-0045; absorbed none; `flai digest compact` compacted none.
+- Trigger: accepted S-0034
+- Items: D-0044, D-0045, D-0046, D-0047, D-0048
+- Seconds: 77
+- Cost: 0.5031 USD, estimated
+
+### 2026-12-06T23:32:10Z
+
+- Summary: Found nothing to take in since 2026-12-06T23:31:16Z: wrote no entries, merged none, absorbed none (no design document, convention or ADR states any of the 18 active entries' facts), and `flai digest compact` compacted none.
+- Trigger: accepted S-0030
+- Items: none
+- Seconds: 38
+- Cost: 0.3923 USD, estimated

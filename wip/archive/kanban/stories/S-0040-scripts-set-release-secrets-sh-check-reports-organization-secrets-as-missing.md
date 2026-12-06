@@ -3,10 +3,10 @@ id: S-0040
 type: story
 nature: remediation
 title: scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-06T21:16:16Z
-updated: 2026-12-06T23:22:51Z
+updated: 2026-12-06T23:39:20Z
 transitions:
   - to: ready
     at: 2026-12-06T23:06:31Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T23:19:54Z
     by: agent-S-0040
+  - to: review
+    at: 2026-12-06T23:36:15Z
+    by: agent-S-0040
+  - to: done
+    at: 2026-12-06T23:39:20Z
+    by: alex
 tags: [release, scripts]
 topics: [release, ci]
 touches: [scripts/set-release-secrets.sh, scripts/test-set-release-secrets.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", docs/operators/release.md, design/system/release.md, design/issues/I-0019-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md, design/issues/summary.md, design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md]
@@ -24,21 +30,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 177
-  estimated: true
-  priced_by: estimate
+  seconds: 986
+  priced_by: harness
   turns:
     - day: 2026-12-06
       ceremony: 1
-      hand_edits: 1
-      work: 17
+      hand_edits: 4
+      work: 44
   models:
     - model: claude-sonnet-5-5
-      input: 54
-      output: 227
-      cache_read: 2898254
-      cache_write: 157309
-      cost: 0.9918
+      input: 120
+      output: 36110
+      cache_read: 8529402
+      cache_write: 195938
+      cost: 1.9673
   strategic:
     - kind: planner
       seconds: 129
@@ -57,15 +62,15 @@ usage:
           cache_write: 257559
           cost: 1.058
     - kind: orchestrator
-      seconds: 173
+      seconds: 183
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 64
-          output: 483
-          cache_read: 2270128
-          cache_write: 269029
-          cost: 1.7126
+          input: 72
+          output: 560
+          cache_read: 2445550
+          cache_write: 315286
+          cost: 1.8582
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -143,4 +148,3 @@ Figures:
 - `NUGET_USER` is in neither the repository's list nor the organization's, so `check` still reports it `missing` and exits 1. `release-client-csharp.yml` reads it. Setting it is the operator's.
 - `set` writes repository secrets, which override the organization secret of the same name. It was run only against a fake `gh`.
 - No kluster deploy was made. The branch changes only scripts, a workflow, and documents, so a deploy would check nothing here and would take one of the two agent namespaces (I-0027).
-- The `set-release-secrets.sh` row of `scripts/README.md` is left as it was, because it sits next to lines S-0034 changes. The test's row says what `check` counts.

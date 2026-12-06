@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 16
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 30
-      cache_read: 456784
-      cache_write: 2505
-      cost: 0.1491
+      input: 7
+      output: 1967
+      cache_read: 464651
+      cache_write: 10674
+      cost: 0.1072
 ---
 # T-0143 Confirm check against bytepunx/signet and close I-0019
 

@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 64
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 12
-      output: 33
-      cache_read: 651296
-      cache_write: 21602
-      cost: 0.2184
+      input: 10
+      output: 2882
+      cache_read: 680757
+      cache_write: 15638
+      cost: 0.157
 ---
 # T-0142 Count organization secrets shared with the repository in set-release-secrets.sh check, with a test and the docs
 

@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 68
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 18
-      output: 48
-      cache_read: 1145016
-      cache_write: 22305
-      cost: 0.3789
+      input: 17
+      output: 5000
+      cache_read: 1180951
+      cache_write: 27129
+      cost: 0.2724
 ---
 # T-0146 Make set-release-secrets.sh set store each secret's value, not a hyphen, with a test
 
