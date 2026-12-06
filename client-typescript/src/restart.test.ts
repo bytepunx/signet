@@ -27,6 +27,14 @@ class FakeLockStream implements LockStream {
   private readonly queue: QueueItem<AcquireRestartLockResponse>[] = [];
   private readonly waiters: Array<(item: QueueItem<AcquireRestartLockResponse>) => void> = [];
   private closed = false;
+  /** True once cancel() has been called. */
+  cancelled = false;
+
+  /**
+   * endsOnHalfClose=false models an older signetd that never ends the stream
+   * on a half-close: recv() stays pending after closeSend() until cancel().
+   */
+  constructor(private readonly endsOnHalfClose = true) {}
 
   pushResp(resp: AcquireRestartLockResponse): void {
     this.push({ resp });
@@ -55,7 +63,7 @@ class FakeLockStream implements LockStream {
       };
       if (this.queue.length > 0) {
         deliver(this.queue.shift()!);
-      } else if (this.closed) {
+      } else if (this.closed && (this.endsOnHalfClose || this.cancelled)) {
         reject(new Error("stream closed"));
       } else {
         this.waiters.push(deliver);
@@ -66,6 +74,16 @@ class FakeLockStream implements LockStream {
   closeSend(): void {
     if (this.closed) return;
     this.closed = true;
+    if (this.endsOnHalfClose) this.endWaiters();
+  }
+
+  cancel(): void {
+    this.cancelled = true;
+    this.closed = true;
+    this.endWaiters();
+  }
+
+  private endWaiters(): void {
     while (this.waiters.length > 0) {
       this.waiters.shift()!({ err: new Error("stream closed") });
     }
@@ -280,6 +298,43 @@ test("acquireLock rejects when the signal aborts while waiting for ACQUIRED", as
   controller.abort(new Error("shutting down"));
 
   await assert.rejects(() => promise, /AcquireRestartLock.*aborted.*shutting down/);
+});
+
+test("release resolves against a server that never ends the stream, by cancelling the call", async () => {
+  const stream = new FakeLockStream(false);
+  stream.pushResp(acquiredResp("tok-1", new Date(Date.now() + 30_000)));
+
+  const lock = await acquireLockWithStream(stream, "ns", "svc", 4, { releaseGraceMs: 50 });
+  const result = await raceTimeout(lock.release(), 2000, TIMEOUT);
+  assert.notEqual(result, TIMEOUT, "release() never resolved against a stream that does not end on half-close");
+  assert.equal(stream.cancelled, true, "expected the call to be cancelled after the grace");
+
+  // Cancelling after release must not surface as loss.
+  const lost = await raceTimeout(lock.lost, 200, TIMEOUT);
+  assert.equal(lost, TIMEOUT, "lost fired after release() cancelled the call");
+});
+
+test("release does not wait the full grace or cancel when the server ends the stream", async () => {
+  const stream = new FakeLockStream(true);
+  stream.pushResp(acquiredResp("tok-1", new Date(Date.now() + 30_000)));
+
+  const lock = await acquireLockWithStream(stream, "ns", "svc", 4, { releaseGraceMs: 5000 });
+  const start = Date.now();
+  await lock.release();
+  const elapsed = Date.now() - start;
+  assert.ok(elapsed < 1000, `release() took ${elapsed}ms, want well under the 5000ms grace`);
+  assert.equal(stream.cancelled, false, "call was cancelled although the server ended the stream");
+});
+
+test("aborting a queued acquire cancels the call", async () => {
+  const stream = new FakeLockStream(false);
+  stream.pushResp(queuePositionResp(1));
+  const controller = new AbortController();
+  const promise = acquireLockWithStream(stream, "ns", "svc", 4, { signal: controller.signal });
+  controller.abort(new Error("shutting down"));
+
+  await assert.rejects(() => promise, /AcquireRestartLock.*aborted.*shutting down/);
+  assert.equal(stream.cancelled, true, "expected the queued call to be cancelled on abort");
 });
 
 // ---------------------------------------------------------------------------

@@ -330,6 +330,13 @@ await lock.release(); // release the lock for the next waiting replica
 process.exit(0); // Kubernetes restarts the pod; the new process fetches fresh config
 ```
 
+`release()` half-closes the lock stream and waits up to one second for signet to end it, then
+cancels the call, so it resolves even against an older signet server that never ends the
+stream on a half-close (the lock is freed server-side once the call is cancelled). A cancel
+after `release()` is not reported as loss. Likewise, aborting the `signal` of an
+`acquireLock` that is still queued cancels the call, so it does not stay in the server's
+queue and later get granted the lock.
+
 `lock.lost` is a Promise that resolves with an `Error` if the lock is lost unexpectedly
 (stream error, or the server closing the stream) before you call `release()` — never
 settling at all after a clean `release()`, so it safely distinguishes loss from an

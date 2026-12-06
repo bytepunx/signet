@@ -21,6 +21,10 @@ import { AbortRaceError, abortedError, asError, errMessage, raceAbort } from "./
 
 const DEFAULT_BACKOFF_MIN_MS = 1000;
 const DEFAULT_BACKOFF_MAX_MS = 30000;
+// How long release() waits, after half-closing, for the server to end the
+// stream before cancelling the call. A server that ends the stream on a
+// half-close does so well inside this; older signetd never does.
+const DEFAULT_RELEASE_GRACE_MS = 1000;
 
 // ---------------------------------------------------------------------------
 // Stream abstractions
@@ -36,6 +40,13 @@ export interface LockStream {
   send(req: AcquireRestartLockRequest): void;
   recv(): Promise<AcquireRestartLockResponse>;
   closeSend(): void;
+  /**
+   * Cancels the underlying call, ending the stream from this side. Optional so
+   * existing implementers keep compiling; when present, Lock.release() calls
+   * it if the server has not ended the stream shortly after closeSend(), and
+   * an aborted acquire calls it so a queued request does not stay queued.
+   */
+  cancel?(): void;
 }
 
 /**
@@ -73,6 +84,10 @@ export function lockStreamFromGrpc(
       if (sendClosed) return;
       sendClosed = true;
       stream.end();
+    },
+    cancel() {
+      sendClosed = true;
+      stream.cancel();
     },
   };
 }
@@ -292,6 +307,12 @@ export interface AcquireLockOptions {
   signal?: AbortSignal;
   /** Overrides the derived ttlSeconds/4 heartbeat interval, mainly for tests. */
   heartbeatIntervalMs?: number;
+  /**
+   * Overrides how long release() waits for the server to end the stream after
+   * the half-close, before cancelling the call (default 1000ms), mainly for
+   * tests.
+   */
+  releaseGraceMs?: number;
 }
 
 /**
@@ -308,6 +329,7 @@ export interface AcquireLockOptions {
  */
 export class Lock extends EventEmitter {
   private readonly stream: LockStream;
+  private readonly releaseGraceMs: number;
   private _token = "";
   private _expiresAt: Date | undefined;
   private released = false;
@@ -318,9 +340,10 @@ export class Lock extends EventEmitter {
   private readonly lostPromise: Promise<Error>;
   private resolveLost!: (err: Error) => void;
 
-  constructor(stream: LockStream) {
+  constructor(stream: LockStream, releaseGraceMs: number = DEFAULT_RELEASE_GRACE_MS) {
     super();
     this.stream = stream;
+    this.releaseGraceMs = releaseGraceMs;
     this.recvDone = new Promise((resolve) => {
       this.resolveRecvDone = resolve;
     });
@@ -350,7 +373,12 @@ export class Lock extends EventEmitter {
     return this.lostPromise;
   }
 
-  /** Closes the lock stream, releasing the lock for the next waiting replica. Idempotent. */
+  /**
+   * Closes the lock stream, releasing the lock for the next waiting replica.
+   * Idempotent. Half-closes the stream and waits a short grace for the server
+   * to end it; a server that never ends the stream on a half-close (older
+   * signetd) gets the call cancelled instead, so release() always resolves.
+   */
   async release(): Promise<void> {
     if (this.released) return;
     this.released = true;
@@ -358,7 +386,27 @@ export class Lock extends EventEmitter {
     try {
       this.stream.closeSend();
     } finally {
-      await this.recvDone; // wait for the recv loop to observe the close and exit
+      await this.awaitStreamEnd();
+    }
+  }
+
+  /** Waits for the recv loop to exit, cancelling the call once the grace elapses. */
+  private async awaitStreamEnd(): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const graceElapsed = new Promise<boolean>((resolve) => {
+      timer = setTimeout(() => resolve(true), this.releaseGraceMs);
+    });
+    try {
+      const timedOut = await Promise.race([this.recvDone.then(() => false), graceElapsed]);
+      if (timedOut) {
+        try {
+          this.stream.cancel?.();
+        } catch {
+          // best-effort: the lock is freed server-side when the call or connection ends
+        }
+      }
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -431,7 +479,7 @@ export async function acquireLockWithStream(
     throw new Error(`signet: send initial AcquireRestartLock request: ${errMessage(err)}`);
   }
 
-  const lock = new Lock(stream);
+  const lock = new Lock(stream, opts.releaseGraceMs);
   let gotAcquired = false;
 
   const acquired = new Promise<void>((resolve, reject) => {
@@ -489,11 +537,18 @@ export async function acquireLockWithStream(
   } catch (err) {
     // Aborted (or otherwise failed) before acquisition: best-effort close so
     // the background recv loop above doesn't run forever waiting on a
-    // stream nobody will read from again.
+    // stream nobody will read from again, then cancel the call so a server
+    // that ignores the half-close does not keep this request queued and
+    // later grant the lock to a waiter that gave up.
     try {
       stream.closeSend();
     } catch {
       // ignore — closeSend is already documented as best-effort here
+    }
+    try {
+      stream.cancel?.();
+    } catch {
+      // ignore — cancel is best-effort too
     }
     if (err instanceof AbortRaceError) {
       throw abortedError(signal, "AcquireRestartLock");
