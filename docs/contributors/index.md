@@ -1,6 +1,6 @@
 ---
 title: Contributors guide
-updated: 2026-11-06
+updated: 2026-12-06
 status: active
 ---
 
@@ -26,6 +26,37 @@ Run `make test` for every component, or `make test-<component>` for one. [`scrip
 ## Schema changes
 
 Every component builds against `proto/`. After you change a `.proto` file, regenerate the stubs of each component that commits them (`scripts/buf-generate.sh <component>`); the test scripts of `server/`, `client-go/`, and `client-typescript/` fail when the committed stubs have drifted.
+
+### Stub generation and the Buf Schema Registry
+
+The server and every client but Elixir generate with remote plugins, which run on the Buf Schema Registry (BSR). The BSR rate limits anonymous calls. `scripts/buf-generate.sh` calls it as little as it can.
+
+**Cache.** The output of a run that passed is kept in `signet-buf-generate/` inside the git common directory, which every worktree shares. A later run with unchanged inputs uses it, with no Docker and no BSR call, and says so. The inputs are the `buf` image, the component, the arguments, the template, `proto/buf.yaml`, `proto/buf.lock`, and every file under `proto/proto/`.
+
+These runs are never cached:
+
+- a run with arguments other than `--template <file>`
+- a template with an input other than `../proto/proto`, or with an `out` folder outside the component
+- a checkout where git or a SHA-256 tool is missing
+
+A plugin that the BSR publishes again at the same pinned version does not change the cache key. CI starts with an empty cache. To generate afresh here, set `BUF_GENERATE_NO_CACHE=1`, or clear the cache:
+
+```bash
+rm -rf "$(git rev-parse --git-common-dir)/signet-buf-generate"
+```
+
+**Settings.** All are environment variables.
+
+| Variable | Default | Does |
+|----------|---------|------|
+| `BUF_TOKEN` | unset | A BSR token. Calls are authenticated, which lifts the anonymous rate limit. CI sets it from the GitHub Actions secret `BSR_AUTH_TOKEN` |
+| `BUF_GENERATE_NO_CACHE` | unset | `1` neither reads nor writes the cache |
+| `BUF_GENERATE_ATTEMPTS` | `3` | Calls in all while the BSR rate limits them |
+| `BUF_GENERATE_RETRY_WAIT` | `20` | Seconds before the second call, doubling after each |
+
+Set `BUF_TOKEN` in the environment of whatever runs the tests: your shell, and `flai serve`, which runs a story's close-out. Never commit a token.
+
+**`resource_exhausted: too many requests`.** The script has already retried. Set `BUF_TOKEN` if it is not set. Otherwise wait and run again. Any other failure is not retried.
 
 ## Git hooks
 

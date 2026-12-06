@@ -12,7 +12,8 @@ Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI cal
 | `test-check-release-head.sh` | Tests the check and `fetch.sh` against throwaway repositories with a bare origin, including the I-0011 shape; `test.sh` runs it |
 | `lint-md.sh` | Lints every markdown file with `.markdownlint.yaml` through `npx` |
 | `set-client-python-version.sh` | Writes a release version, from a `client-python/v*` tag or a bare version, into `client-python/pyproject.toml` |
-| `buf-generate.sh` | Runs `buf generate` for one component inside the pinned `bufbuild/buf` image; the test scripts of the generating components call it |
+| `buf-generate.sh` | Runs `buf generate` for one component inside the pinned `bufbuild/buf` image, serves unchanged inputs from a cache the worktrees share, and retries the BSR rate limit; the test scripts of the generating components call it. The cache and the variables `BUF_TOKEN`, `BUF_GENERATE_NO_CACHE`, `BUF_GENERATE_ATTEMPTS`, and `BUF_GENERATE_RETRY_WAIT` are in the [contributors guide](../docs/contributors/index.md#stub-generation-and-the-buf-schema-registry) |
+| `test-buf-generate.sh` | Tests the script above against a fake `docker` in throwaway repositories, offline: the cache, the retry, and the hint on a lasting rate limit (I-0007, I-0005); `test.sh` runs it |
 | `check-server-chart.sh` | Helm lint and render checks for the server chart, inside Docker; `test-server.sh` calls it |
 | `test-server.sh` | Server `go test -race`, `golangci-lint`, `make build`, stub drift, and the chart checks, inside Docker |
 | `test-proto.sh` | `buf lint` and `buf breaking` against the last `proto/v*` tag (skipped when there is none), inside Docker |
@@ -39,4 +40,4 @@ Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI cal
 | `kluster-teardown.sh` | The kluster `teardown` command: uninstalls the release and removes its leftover cluster-scoped objects |
 | `test-kluster-env.sh`, `test-kluster-build.sh`, `test-kluster-deploy.sh`, `test-kluster-teardown.sh` | Test the four scripts above against fake `docker`, `helm`, and `kubectl`; the deploy test also renders the chart in the `alpine/helm` image; `test.sh` runs them |
 
-Docker and network access to the Buf Schema Registry and the package registries are the only prerequisites of the `test-*.sh` scripts. `make test-<component>` runs one of them, such as `make test-client-go`.
+Docker and network access to the Buf Schema Registry and the package registries are the only prerequisites of the component test scripts, `test-<component>.sh`. `make test-<component>` runs one of them, such as `make test-client-go`.

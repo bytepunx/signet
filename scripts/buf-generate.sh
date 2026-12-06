@@ -134,7 +134,7 @@ while :; do
   if [ "${attempt}" -ge "${attempts}" ]; then
     echo "buf-generate.sh: the BSR rate limit failed every attempt (${attempts})" >&2
     if [ -z "${BUF_TOKEN:-}" ]; then
-      echo "buf-generate.sh: BUF_TOKEN is not set, so the calls were anonymous. Set BUF_TOKEN (the repository secret BSR_AUTH_TOKEN) in the environment of the process that runs this script, flai serve included, or wait and run again" >&2
+      echo "buf-generate.sh: BUF_TOKEN is not set, so the calls were anonymous. Set BUF_TOKEN (CI takes it from the secret BSR_AUTH_TOKEN) in the environment of the process that runs this script, flai serve included, or wait and run again" >&2
     else
       echo "buf-generate.sh: BUF_TOKEN is set; wait and run again" >&2
     fi
