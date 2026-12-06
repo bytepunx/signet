@@ -1,0 +1,24 @@
+---
+id: I-0023
+title: The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume
+class: defect
+status: open
+count: 1
+cost: 5m
+first_reported: 2026-12-06T22:33:20Z
+last_reported: 2026-12-06T22:33:20Z
+updated: 2026-12-06T22:33:20Z
+---
+
+# I-0023 The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume
+
+## Description
+The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume
+
+## Instances
+
+### 2026-12-06T22:33:20Z
+Story: S-0038.
+scripts/test-client-rust.sh mounts every worktree's client-rust at /app with the one volume signet-client-rust-target. cargo judges freshness by mtime, so a build another worktree made after this one's sources were written counts as fresh. In S-0038 a filtered run found 0 of the new tests (34 filtered out) until the sources were touched. A passing Rust tier, in a close-out too, may therefore not test the branch. Possible fix: a target volume per worktree, or touch the sources before cargo test.
+
+## Remediation
