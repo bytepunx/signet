@@ -23,9 +23,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 50
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-06
+      hand_edits: 1
+      work: 12
+  models:
+    - model: claude-sonnet-5-5
+      input: 28
+      output: 240
+      cache_read: 1089679
+      cache_write: 100960
+      cost: 0.4054
   strategic:
     - kind: planner
       seconds: 11
@@ -96,3 +108,13 @@ Forecast: 30m, adjusted up from flai's 2m (median 32 s per size unit over 5 impr
 Cost of delay: not set. The story has no inputs from the operator and no epic to take a share of; `flai cod S-0024` refuses. The question is on the plan's thread.
 
 Task order: T-0124 (layer 1), then T-0126 (layer 2, after T-0124, since the closing reason cites its evidence). T-0125 is not this story's.
+
+### Evidence (T-0124)
+
+Observed 2026-12-06 with flai 1.115.15 on `story/S-0024` at 790df06.
+
+- Fix: 8e371d0 added `analyzer.md`, `curator.md`, `orchestrator.md`, and `planner.md` under `design/workflows/roles/`. All four are tracked.
+- Check: `flai check` and `flai check --strict` print no `roles.baseline`. The one `roles.definition` error on `orchestrator.md` is I-0014 and S-0025's, and is left alone.
+- Reproduction: in a scratch copy of the branch with the four files removed, `flai check` printed one `roles.baseline` warning per file, as in I-0008's instances. With the files restored it printed none. The copy was deleted.
+- Branches: `main`, `story/S-0022` (7a30a6f), `story/S-0023` (f730073), `story/S-0024`, `story/S-0025` (790df06), `story/S-0038` (bb6ddb0), and `story/S-0039` (acfcbbf) each hold the four files.
+- Test: none added. The check is flai's own, over files the template provides.

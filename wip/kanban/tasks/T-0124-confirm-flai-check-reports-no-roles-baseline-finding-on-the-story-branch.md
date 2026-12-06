@@ -3,15 +3,36 @@ id: T-0124
 type: task
 nature: research
 title: Confirm flai check reports no roles.baseline finding on the story branch
-status: backlog
+status: done
 parent: S-0024
 owner: alex
 created: 2026-12-06T08:31:04Z
-updated: 2026-12-06T08:31:04Z
-transitions: []
+updated: 2026-12-06T22:38:56Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:38:46Z
+    by: agent-S-0024
+  - to: in-progress
+    at: 2026-12-06T22:38:46Z
+    by: agent-S-0024
+  - to: done
+    at: 2026-12-06T22:38:56Z
+    by: agent-S-0024
 stream: S-0024
 tags: [flai, issue]
 touches: [wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
+usage:
+  source: log
+  seconds: 10
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 6
+      output: 44
+      cache_read: 313581
+      cache_write: 7876
+      cost: 0.1094
 ---
 # T-0124 Confirm flai check reports no roles.baseline finding on the story branch
 

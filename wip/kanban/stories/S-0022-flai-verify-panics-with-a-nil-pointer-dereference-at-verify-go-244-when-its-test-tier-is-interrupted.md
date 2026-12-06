@@ -6,7 +6,7 @@ title: "flai verify panics with a nil pointer dereference at verify.go:244 when 
 status: in-progress
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-12-06T22:14:11Z
+updated: 2026-12-06T22:38:37Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:18Z
@@ -16,6 +16,7 @@ transitions:
     by: agent-S-0022
 blocked:
   - from: 2026-12-06T22:14:11Z
+    until: 2026-12-06T22:38:37Z
     reason: awaiting the operator on TH-0049
 tags: []
 touches: [design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
@@ -53,15 +54,15 @@ usage:
           cache_write: 20569
           cost: 0.1637
     - kind: orchestrator
-      seconds: 36
+      seconds: 41
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 12
-          output: 111
-          cache_read: 256873
-          cache_write: 81116
-          cost: 0.2311
+          input: 14
+          output: 129
+          cache_read: 318896
+          cache_write: 103215
+          cost: 0.2863
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -117,3 +118,5 @@ Figures:
 - The operator kept the story (TH-0040). Nothing in signet's code changed; the change closes I-0004.
 - Correction to Planning and to T-0138's Work: the first release with the fix is `flai/v1.115.2`, not `flai/v1.115.10`. I-0004's closing reason says 1.115.2.
 - Criterion 1 was verified on a scratch copy of system-flow: `TestVerifyInterruptedUnderRecordIssuesReportsTheStop` fails with the nil pointer dereference at 0ace978b6, before the fix, and passes at 11a663af0, the commit the host's flai 1.115.15 was built from.
+- Not deployed to the cluster: the branch changes only files in `design/issues`, so a namespace could verify neither criterion.
+- The branch also records occurrences of I-0015 (closed by S-0039) and I-0014 hit while closing out.

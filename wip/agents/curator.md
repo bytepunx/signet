@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 7.0922
-accrued_seconds: 861
-tasks_completed: 27
-last_run: 2026-12-06T22:21:18Z
+accrued_cost: 7.5150
+accrued_seconds: 903
+tasks_completed: 28
+last_run: 2026-12-06T22:39:20Z
 ---
 
 # Curator activity
@@ -227,3 +227,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 43
 - Cost: 0.3716 USD, estimated
+
+### 2026-12-06T22:39:20Z
+
+- Summary: Curation finished: wrote D-0040 (the Elixir client tests' 5 s `assert_receive` timeout, from S-0039 and I-0015); merged none, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0039
+- Items: D-0040
+- Seconds: 42
+- Cost: 0.4228 USD, estimated

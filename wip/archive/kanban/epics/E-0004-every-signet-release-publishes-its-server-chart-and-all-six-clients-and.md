@@ -3,10 +3,10 @@ id: E-0004
 type: epic
 nature: remediation
 title: Every signet release publishes its server, chart, and all six clients, and consumers can pin them
-status: review
+status: done
 owner: alex
 created: 2026-11-29T13:34:43Z
-updated: 2026-12-06T22:38:12Z
+updated: 2026-12-06T22:44:53Z
 transitions:
   - to: ready
     at: 2026-12-06T08:30:45Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T22:38:12Z
     by: agent-S-0023
+  - to: done
+    at: 2026-12-06T22:44:53Z
+    by: alex
 tags: []
 topics: [release]
 usage:
@@ -53,15 +56,15 @@ usage:
           cache_write: 796931
           cost: 6.8155
     - kind: orchestrator
-      seconds: 267
+      seconds: 273
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 195
-          output: 1517
-          cache_read: 5365262
-          cache_write: 1087891
-          cost: 4.4406
+          input: 198
+          output: 1536
+          cache_read: 5427286
+          cache_write: 1109990
+          cost: 4.4958
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2h
@@ -99,3 +102,4 @@ The epic is done when:
 - 2026-12-06T08:30:45Z: moved to ready: follows S-0028, which moved to ready
 - 2026-12-06T08:30:49Z: moved to in-progress: follows S-0028, which moved to in-progress
 - 2026-12-06T22:38:12Z: moved to review: follows S-0023, which moved to review
+- 2026-12-06T22:44:53Z: moved to done: follows S-0023, which moved to done

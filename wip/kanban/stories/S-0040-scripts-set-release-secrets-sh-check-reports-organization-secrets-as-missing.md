@@ -6,7 +6,7 @@ title: scripts/set-release-secrets.sh check reports organization secrets as miss
 status: backlog
 owner: alex
 created: 2026-12-06T21:16:16Z
-updated: 2026-12-06T22:38:34Z
+updated: 2026-12-06T22:40:01Z
 transitions: []
 tags: [release, scripts]
 topics: [release, ci]
@@ -38,15 +38,15 @@ usage:
           cache_write: 257559
           cost: 1.058
     - kind: orchestrator
-      seconds: 116
+      seconds: 173
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 40
-          output: 244
-          cache_read: 1614679
-          cache_write: 155498
-          cost: 1.2052
+          input: 64
+          output: 483
+          cache_read: 2270128
+          cache_write: 269029
+          cost: 1.7126
 draft: true
 cost_of_delay:
   inputs:
@@ -57,11 +57,11 @@ cost_of_delay:
   by: planner-S-0040
   at: 2026-12-06T21:39:23Z
 forecast:
-  duration: 20m
-  delivery: 2026-12-07T01:36:00Z
-  basis: "Its own forecast of 20m; 4th in the pull order with an in-progress limit of 4, behind S-0022, S-0024, S-0025, S-0038, S-0026, S-0034 and S-0030."
-  by: flai
-  at: 2026-12-06T22:38:34Z
+  duration: 25m
+  delivery: 2026-12-07T02:13:00Z
+  basis: "flai's median of 124 s per unit of size over 8 done remediation stories, times size 12 (3 criteria, 9 touches); delivery from its place in the pull order."
+  by: planner-S-0040
+  at: 2026-12-06T22:40:01Z
 ---
 # S-0040 scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets
 
@@ -69,13 +69,17 @@ forecast:
 
 This story remediates [I-0019](../../../design/issues/I-0019-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md), "scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets". The issue recommends no solution yet: propose one from its instances before building it.
 
+It also fixes the same script's `set` mode, which stores the one character `-` as each secret's value, as the operator agreed on TH-0046. Do not run `set` against a real repository until that fix lands.
+
 ## Acceptance criteria
 - [ ] The cause I-0019 describes no longer occurs, with a test that reproduces it where one fits
 - [ ] I-0019 is closed with `flai issue close I-0019 --reason` saying what fixed it
+- [ ] `scripts/set-release-secrets.sh set` stores each secret's value from its environment variable, not `-`, with a test that reproduces the fault
 
 ## Tasks
 - T-0142 Count organization secrets shared with the repository in set-release-secrets.sh check, with a test and the docs
 - T-0143 Confirm check against bytepunx/signet and close I-0019
+- T-0146 Make set-release-secrets.sh set store each secret's value, not a hyphen, with a test
 
 ## Notes
 
@@ -83,28 +87,32 @@ Cost of delay inputs set by flai from I-0019. time_lost_per_cycle 5m: 5m per occ
 
 ### Planning
 
-Proposed solution, from the instance of I-0019 and D-0037: `check` also reads `repos/<repo>/actions/organization-secrets`, and a name in that list or in the repository's own is present. A failed call is an error, never `missing`. On 2026-12-06 the repository listed no secrets of its own, and the organization shared every managed name but `NUGET_USER`. With the fix, `check` would then report only `NUGET_USER` as missing.
+Proposed solution for `check`, from the instance of I-0019 and D-0037: it also reads `repos/<repo>/actions/organization-secrets`, and a name in that list or in the repository's own is present. A failed call is an error, never `missing`. On 2026-12-06 the repository listed no secrets of its own, and the organization shared every managed name but `NUGET_USER`. With the fix, `check` would then report only `NUGET_USER` as missing.
 
-Out of scope, and proposed to the operator on the plan's thread: `set` passes `--body -` to `gh secret set`, which stores the one character `-` instead of the value.
+Solution for `set`, added on TH-0046: drop `--body -` from `gh secret set`. gh 2.86.0 reads standard input only when `--body` is not given.
+
+Tasks and layers: T-0142, then T-0146, then T-0143. T-0146 waits for the test file T-0142 writes, and both change the script. T-0143 runs the script both change.
 
 Touches, by where each came from:
 
 | Touch | From |
 |-------|------|
 | `scripts/set-release-secrets.sh` | design: I-0019 and D-0037 name it |
-| `scripts/test-set-release-secrets.sh` | layout: new test beside the script, for criterion 1 |
+| `scripts/test-set-release-secrets.sh` | layout: new test beside the script, for criteria 1 and 3 |
 | `scripts/test.sh` | layout: runs the script tests |
 | `scripts/README.md` | layout: lists every script |
 | `.github/workflows/system-flow-check.yml` | layout: runs the script test S-0028 added to CI |
 | `docs/operators/release.md` | design: D-0037 names it, and it tells the operator to run `check` |
-| `design/system/release.md` | co-change (3 of 8 commits) and design: it says the credentials are secrets of the repository |
+| `design/system/release.md` | co-change (3 of 8 commits at the first plan) and design: it says the credentials are secrets of the repository |
 | `design/issues/I-0019-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md` | layout: criterion 2 closes the issue |
 | `design/issues/summary.md` | layout: `flai issue close` rewrites it |
+
+The `set` fix adds no touch. The paths `flai touches suggest` listed on the second plan change with these files for other work, so none was added.
 
 No folder touch. No `after`: the story reads no other story's output.
 
 Figures:
 
-- Forecast duration 20m, adjusted from flai's 12m. S-0028 added a script test, wired it into `test.sh` and CI, and updated the same docs in 2093 s of agent time. This story has two tasks to its four.
-- Forecast delivery 2026-12-06T23:02:00Z: flai's 22:54 from the pull order, plus the 8m added to the duration. The story is a draft, so a late finalization moves it.
-- Cost of delay 12.50 USD a week, as `flai cod` gives it: 5m a week at 150 USD an hour. It stands.
+- Forecast duration 25m, as `flai forecast` gives it for three criteria and nine touches. It also fits S-0028, which added a script test, wired it into `test.sh` and CI, and updated the same docs in 2093 s of agent time, with four tasks to this story's three.
+- Forecast delivery is flai's, from the pull order. The story is a draft, so a late finalization moves it.
+- Cost of delay 12.50 USD a week, as `flai cod` gives it: 5m a week at 150 USD an hour. It stands. The `set` fault has no figure of the operator's, so none was added for it.

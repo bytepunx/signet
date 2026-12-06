@@ -3,11 +3,11 @@ id: S-0023
 type: story
 nature: remediation
 title: "The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out"
-status: review
+status: done
 parent: E-0004
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T22:38:12Z
+updated: 2026-12-06T22:44:53Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:19Z
@@ -18,6 +18,9 @@ transitions:
   - to: review
     at: 2026-12-06T22:38:12Z
     by: agent-S-0023
+  - to: done
+    at: 2026-12-06T22:44:53Z
+    by: alex
 tags: [ci]
 topics: [ci, buf]
 touches: [scripts/buf-generate.sh, scripts/test-buf-generate.sh, scripts/test.sh, scripts/README.md, docs/contributors/index.md, design/tech/buf.md, design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md, design/issues/I-0005-bsr-rate-limit-fails-stub-generation-in-the-whole-suite-test-tier-when-buf-token-is-not-set.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
@@ -54,15 +57,15 @@ usage:
           cache_write: 102064
           cost: 0.6445
     - kind: orchestrator
-      seconds: 37
+      seconds: 43
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 28
-          output: 198
-          cache_read: 673478
-          cache_write: 175061
-          cost: 0.5876
+          input: 31
+          output: 217
+          cache_read: 735502
+          cache_write: 197160
+          cost: 0.6428
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h15m

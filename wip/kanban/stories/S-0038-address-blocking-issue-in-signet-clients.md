@@ -6,7 +6,7 @@ title: Address blocking issue in signet clients
 status: in-progress
 owner: alex
 created: 2026-12-06T08:53:51Z
-updated: 2026-12-06T22:38:07Z
+updated: 2026-12-06T22:43:57Z
 transitions:
   - to: ready
     at: 2026-12-06T08:53:51Z
@@ -16,7 +16,7 @@ transitions:
     by: agent-S-0038
 tags: [client-rust]
 topics: [restart-lock]
-touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, design/issues/I-0023-the-rust-test-tier-can-test-another-worktree-s-build-because-every-worktree.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md]
+touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, design/issues/I-0023-the-rust-test-tier-can-test-another-worktree-s-build-because-every-worktree.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5

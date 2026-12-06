@@ -3,16 +3,37 @@ id: T-0126
 type: task
 nature: improvement
 title: Close I-0008 with the commit that fixed it
-status: backlog
+status: done
 parent: S-0024
 owner: alex
 created: 2026-12-06T08:31:08Z
-updated: 2026-12-06T08:31:08Z
-transitions: []
+updated: 2026-12-06T22:39:03Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:38:59Z
+    by: agent-S-0024
+  - to: in-progress
+    at: 2026-12-06T22:39:00Z
+    by: agent-S-0024
+  - to: done
+    at: 2026-12-06T22:39:03Z
+    by: agent-S-0024
 stream: S-0024
 tags: [flai, issue]
 touches: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md]
 after: [T-0124]
+usage:
+  source: log
+  seconds: 3
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 2
+      output: 2
+      cache_read: 112716
+      cache_write: 1080
+      cost: 0.0387
 ---
 # T-0126 Close I-0008 with the commit that fixed it
 
