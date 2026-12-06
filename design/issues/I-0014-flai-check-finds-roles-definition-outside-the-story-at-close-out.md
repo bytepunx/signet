@@ -2,11 +2,11 @@
 id: I-0014
 title: "flai check finds `roles.definition` outside the story at close-out"
 class: efficiency
-status: open
+status: closed
 count: 6
 first_reported: 2026-11-08T00:40:21Z
 last_reported: 2026-12-06T22:43:47Z
-updated: 2026-12-06T22:43:47Z
+updated: 2026-12-06T22:46:55Z
 ---
 
 # I-0014 flai check finds `roles.definition` outside the story at close-out
@@ -57,3 +57,4 @@ flai check found outside the story:
 `design/workflows/roles/orchestrator.md`: definition.tools lists mcp__flai__verify, which the role's rules refuse: verify is neither a read every agent has nor in tools or a permission's tools; remove it, or grant it
 
 ## Remediation
+Closed 2026-12-06T22:46:55Z: fixed by S-0025: verify is granted to the orchestrator role under orchestration.permissions.accept_reviews in design/workflows/roles/orchestrator.md (commit dff4ab7, "fix: [S-0025] grant verify to the orchestrator role under accept_reviews"). A flai template update may rewrite that file.
