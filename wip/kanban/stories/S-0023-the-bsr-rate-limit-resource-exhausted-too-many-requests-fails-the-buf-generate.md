@@ -3,15 +3,18 @@ id: S-0023
 type: story
 nature: remediation
 title: "The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out"
-status: ready
+status: in-progress
 parent: E-0004
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T21:44:49Z
+updated: 2026-12-06T22:14:37Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:19Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-06T22:14:37Z
+    by: agent-S-0023
 tags: [ci]
 topics: [ci, buf]
 touches: [scripts/buf-generate.sh, scripts/test-buf-generate.sh, scripts/test.sh, scripts/README.md, docs/contributors/index.md, design/tech/buf.md, design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md, design/issues/I-0005-bsr-rate-limit-fails-stub-generation-in-the-whole-suite-test-tier-when-buf-token-is-not-set.md, design/issues/summary.md]

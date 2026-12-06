@@ -6,7 +6,7 @@ title: A timing-dependent test in client-elixir lock_test.exs fails the close-ou
 status: in-progress
 owner: alex
 created: 2026-12-06T08:56:12Z
-updated: 2026-12-06T21:36:48Z
+updated: 2026-12-06T22:13:28Z
 transitions:
   - to: ready
     at: 2026-12-06T21:36:46Z
@@ -15,16 +15,27 @@ transitions:
     at: 2026-12-06T21:36:48Z
     by: agent
 tags: [client-elixir]
-touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md]
+touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, client-elixir/test/support/fake_restart_streams.ex]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2190
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-06
+      work: 20
+  models:
+    - model: claude-sonnet-5-5
+      input: 74
+      output: 278
+      cache_read: 3911057
+      cache_write: 187477
+      cost: 1.6147
   strategic:
     - kind: orchestrator
       seconds: 9
@@ -61,8 +72,8 @@ finalized:
 This story remediates [I-0015](../../../design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md), "A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0015 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0015 is closed with `flai issue close I-0015 --reason` saying what fixed it
+- [x] The cause I-0015 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0015 is closed with `flai issue close I-0015 --reason` saying what fixed it
 
 ## Tasks
 - T-0140 Raise ExUnit's receive timeout so the lock tests stop failing under a loaded host, with a stress run that reproduced it

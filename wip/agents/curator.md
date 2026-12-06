@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 5.9142
-accrued_seconds: 727
-tasks_completed: 24
-last_run: 2026-12-06T21:17:55Z
+accrued_cost: 6.2425
+accrued_seconds: 753
+tasks_completed: 25
+last_run: 2026-12-06T21:45:22Z
 ---
 
 # Curator activity
@@ -203,3 +203,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0006, D-0007, D-0008, D-0009, D-0010, D-0015, D-0016, D-0017, D-0018, D-0019, D-0020, D-0021, D-0022, D-0023, D-0024, D-0025, D-0026, D-0027, D-0028, D-0030, D-0032, D-0034, D-0035, D-0036, D-0037
 - Seconds: 95
 - Cost: 0.8196 USD, estimated
+
+### 2026-12-06T21:45:22Z
+
+- Summary: Found nothing to take in: wrote, merged, absorbed and compacted no entries (the release head check and its limit from S-0033 are already in `design/system/release.md`, and the `scripts/test.sh` overlap note is only progress); `flai digest compact` updated the citations on D-0036 and D-0037.
+- Trigger: accepted S-0033
+- Items: D-0036, D-0037
+- Seconds: 26
+- Cost: 0.3283 USD, estimated

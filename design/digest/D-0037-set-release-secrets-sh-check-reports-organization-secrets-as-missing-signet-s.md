@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0040]
 ---
 
 # D-0037 set-release-secrets.sh check reports organization secrets as missing: signet's release secrets are shared from the organization, so `missing` does not mean unset

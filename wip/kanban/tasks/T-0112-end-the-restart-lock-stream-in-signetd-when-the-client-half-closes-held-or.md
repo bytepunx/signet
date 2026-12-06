@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 1318
-      cache_read: 351748
-      cache_write: 15021
-      cost: 0.0927
+      input: 4
+      output: 624
+      cache_read: 354761
+      cache_write: 8263
+      cost: 0.0687
 ---
 # T-0112 End the restart-lock stream in signetd when the client half-closes, held or queued
 

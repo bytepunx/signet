@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 7
-      output: 1384
-      cache_read: 369248
-      cache_write: 15768
-      cost: 0.0973
+      input: 5
+      output: 655
+      cache_read: 372411
+      cache_write: 8674
+      cost: 0.0721
 ---
 # T-0117 Bound the Python client's lock release against a server that never ends the stream
 

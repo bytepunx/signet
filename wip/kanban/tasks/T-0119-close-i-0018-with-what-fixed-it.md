@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 13
-      output: 2834
-      cache_read: 756167
-      cache_write: 32291
-      cost: 0.1992
+      input: 9
+      output: 1341
+      cache_read: 762644
+      cache_write: 17763
+      cost: 0.1476
 ---
 # T-0119 Close I-0018 with what fixed it
 

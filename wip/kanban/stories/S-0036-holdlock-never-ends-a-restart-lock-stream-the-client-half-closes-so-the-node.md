@@ -35,19 +35,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2153
+  seconds: 3092
   priced_by: harness
   turns:
     - day: 2026-12-06
-      ceremony: 2
-      work: 78
+      ceremony: 3
+      work: 175
   models:
     - model: claude-sonnet-5-5
-      input: 252
-      output: 53650
-      cache_read: 14313211
-      cache_write: 611229
-      cost: 3.7713
+      input: 454
+      output: 65625
+      cache_read: 37326585
+      cache_write: 869362
+      cost: 7.2254
   strategic:
     - kind: planner
       seconds: 23

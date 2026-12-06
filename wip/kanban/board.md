@@ -7,7 +7,6 @@ wip_limits:
   in-progress: 4
   review: 3
 order:
-  - S-0023
   - S-0024
   - S-0025
   - S-0038

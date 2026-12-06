@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 9
-      output: 1924
-      cache_read: 513401
-      cache_write: 21924
-      cost: 0.1353
+      input: 6
+      output: 910
+      cache_read: 517798
+      cache_write: 12060
+      cost: 0.1002
 ---
 # T-0118 Bound the C# client's lock release against a server that never ends the stream
 

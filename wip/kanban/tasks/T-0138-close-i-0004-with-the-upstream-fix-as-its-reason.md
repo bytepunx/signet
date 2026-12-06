@@ -3,11 +3,11 @@ id: T-0138
 type: task
 nature: remediation
 title: Close I-0004 with the upstream fix as its reason
-status: in-progress
+status: done
 parent: S-0022
 owner: alex
 created: 2026-12-06T08:32:31Z
-updated: 2026-12-06T21:44:12Z
+updated: 2026-12-06T21:46:27Z
 transitions:
   - to: ready
     at: 2026-12-06T21:44:12Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-06T21:44:12Z
     by: agent-S-0022
+  - to: done
+    at: 2026-12-06T21:46:27Z
+    by: agent-S-0022
 stream: S-0022
 tags: []
 touches: [design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, design/issues/summary.md]
+usage:
+  source: log
+  seconds: 135
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 11
+      output: 3185
+      cache_read: 616736
+      cache_write: 18178
+      cost: 0.1663
 ---
 # T-0138 Close I-0004 with the upstream fix as its reason
 

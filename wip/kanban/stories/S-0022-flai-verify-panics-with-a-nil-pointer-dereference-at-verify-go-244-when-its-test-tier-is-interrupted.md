@@ -6,7 +6,7 @@ title: "flai verify panics with a nil pointer dereference at verify.go:244 when 
 status: in-progress
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-12-06T21:43:54Z
+updated: 2026-12-06T22:14:11Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:18Z
@@ -14,17 +14,33 @@ transitions:
   - to: in-progress
     at: 2026-12-06T21:43:54Z
     by: agent-S-0022
+blocked:
+  - from: 2026-12-06T22:14:11Z
+    reason: awaiting the operator on TH-0049
 tags: []
-touches: [design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, design/issues/summary.md]
+touches: [design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1022
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 1
+      test_runs: 2
+      hand_edits: 1
+      work: 34
+  models:
+    - model: claude-sonnet-5-5
+      input: 84
+      output: 24912
+      cache_read: 4823284
+      cache_write: 142166
+      cost: 1.3003
   strategic:
     - kind: planner
       seconds: 155
@@ -71,8 +87,8 @@ finalized:
 This story remediates [I-0004](../../../design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md), "flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0004 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
+- [x] The cause I-0004 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
 
 ## Tasks
 - T-0138 Close I-0004 with the upstream fix as its reason
@@ -95,3 +111,9 @@ No `after`: the story reads nothing from another signet story.
 Figures:
 - Forecast 10m, adjusted from flai's 2m, which leaves out the close-out cycle.
 - Cost of delay 12.50 USD a week, kept as flai computed it: 5m per 168h cycle at the project's 150 USD an hour. The operator's inputs are unchanged.
+
+### Delivery
+
+- The operator kept the story (TH-0040). Nothing in signet's code changed; the change closes I-0004.
+- Correction to Planning and to T-0138's Work: the first release with the fix is `flai/v1.115.2`, not `flai/v1.115.10`. I-0004's closing reason says 1.115.2.
+- Criterion 1 was verified on a scratch copy of system-flow: `TestVerifyInterruptedUnderRecordIssuesReportsTheStop` fails with the nil pointer dereference at 0ace978b6, before the fix, and passes at 11a663af0, the commit the host's flai 1.115.15 was built from.

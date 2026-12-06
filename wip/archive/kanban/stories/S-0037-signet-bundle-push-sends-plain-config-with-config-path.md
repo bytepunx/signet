@@ -3,10 +3,10 @@ id: S-0037
 type: story
 nature: feature
 title: signet bundle push sends plain config with --config-path
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-06T08:21:17Z
-updated: 2026-12-06T21:40:40Z
+updated: 2026-12-06T22:14:53Z
 transitions:
   - to: ready
     at: 2026-12-06T08:29:41Z
@@ -20,13 +20,19 @@ transitions:
   - to: in-progress
     at: 2026-12-06T08:58:01Z
     by: flai
+  - to: review
+    at: 2026-12-06T22:14:31Z
+    by: agent-S-0037
+  - to: done
+    at: 2026-12-06T22:14:53Z
+    by: alex
 blocked:
   - from: 2026-12-06T09:00:48Z
     until: 2026-12-06T21:18:07Z
     reason: awaiting the operator on TH-0041
 tags: [server]
 topics: [bundle, gitops, cli]
-touches: [server/cmd/signet/bundle_cmd.go, server/cmd/signet/bundle_cmd_test.go, server/internal/gitops/sync.go, server/internal/gitops/sync_test.go, server/internal/api/gitops.go, server/internal/api/gitops_test.go, server/docs/cli.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md]
+touches: [server/cmd/signet/bundle_cmd.go, server/cmd/signet/bundle_cmd_test.go, server/internal/gitops/sync.go, server/internal/gitops/sync_test.go, server/internal/api/gitops.go, server/internal/api/gitops_test.go, server/docs/cli.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/I-0021-the-kluster-deploy-grants-signet-admin-no-admin-permission-so-a-story-cannot.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -34,20 +40,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1661
+  seconds: 2865
   priced_by: harness
   turns:
     - day: 2026-12-06
       ceremony: 3
       test_runs: 1
-      work: 58
+      work: 176
   models:
     - model: claude-sonnet-5-5
-      input: 134
-      output: 21399
-      cache_read: 9341554
-      cache_write: 167544
-      cost: 1.8186
+      input: 376
+      output: 39287
+      cache_read: 35307686
+      cache_write: 422666
+      cost: 5.6151
   strategic:
     - kind: planner
       seconds: 104

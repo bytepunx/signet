@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 1356
-      cache_read: 361852
-      cache_write: 15452
-      cost: 0.0953
+      input: 4
+      output: 642
+      cache_read: 364951
+      cache_write: 8500
+      cost: 0.0706
 ---
 # T-0116 Bound the TypeScript client's lock release and cancel the call when a queued acquire is aborted
 

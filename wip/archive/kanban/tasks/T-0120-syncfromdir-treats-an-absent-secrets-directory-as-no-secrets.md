@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 7
-      output: 1113
-      cache_read: 486086
-      cache_write: 8718
-      cost: 0.0946
+      input: 5
+      output: 544
+      cache_read: 488953
+      cache_write: 5853
+      cost: 0.0778
 ---
 # T-0120 SyncFromDir treats an absent secrets directory as no secrets
 

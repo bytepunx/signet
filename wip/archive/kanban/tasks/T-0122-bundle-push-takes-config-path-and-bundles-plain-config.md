@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 9
-      output: 1452
-      cache_read: 633866
-      cache_write: 11369
-      cost: 0.1234
+      input: 7
+      output: 709
+      cache_read: 637604
+      cache_write: 7633
+      cost: 0.1014
 ---
 # T-0122 bundle push takes --config-path and bundles plain config
 

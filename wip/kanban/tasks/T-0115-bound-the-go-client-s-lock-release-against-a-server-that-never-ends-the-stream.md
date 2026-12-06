@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 1374
-      cache_read: 366574
-      cache_write: 15654
-      cost: 0.0966
+      input: 4
+      output: 650
+      cache_read: 369714
+      cache_write: 8611
+      cost: 0.0716
 ---
 # T-0115 Bound the Go client's lock release against a server that never ends the stream
 

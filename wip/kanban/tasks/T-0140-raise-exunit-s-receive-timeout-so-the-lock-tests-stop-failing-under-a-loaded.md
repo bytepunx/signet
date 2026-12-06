@@ -3,11 +3,11 @@ id: T-0140
 type: task
 nature: feature
 title: Raise ExUnit's receive timeout so the lock tests stop failing under a loaded host, with a stress run that reproduced it
-status: in-progress
+status: done
 parent: S-0039
 owner: alex
 created: 2026-12-06T21:36:42Z
-updated: 2026-12-06T21:38:03Z
+updated: 2026-12-06T22:08:59Z
 transitions:
   - to: ready
     at: 2026-12-06T21:36:47Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-06T21:38:03Z
     by: agent-S-0039
+  - to: done
+    at: 2026-12-06T22:08:59Z
+    by: agent-S-0039
 stream: S-0039
 tags: []
 touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, client-elixir/test/support/fake_restart_streams.ex]
+usage:
+  source: log
+  seconds: 1856
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 38
+      output: 129
+      cache_read: 2325621
+      cache_write: 54802
+      cost: 0.9378
 ---
 # T-0140 Raise ExUnit's receive timeout so the lock tests stop failing under a loaded host, with a stress run that reproduced it
 
