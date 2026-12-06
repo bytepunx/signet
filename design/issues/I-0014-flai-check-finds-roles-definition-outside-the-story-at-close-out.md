@@ -57,4 +57,4 @@ flai check found outside the story:
 `design/workflows/roles/orchestrator.md`: definition.tools lists mcp__flai__verify, which the role's rules refuse: verify is neither a read every agent has nor in tools or a permission's tools; remove it, or grant it
 
 ## Remediation
-Closed 2026-12-06T22:46:55Z: fixed by S-0025: verify is granted to the orchestrator role under orchestration.permissions.accept_reviews in design/workflows/roles/orchestrator.md (commit dff4ab7, "fix: [S-0025] grant verify to the orchestrator role under accept_reviews"). A flai template update may rewrite that file.
+Closed 2026-12-06T22:46:55Z: fixed by S-0025: verify is granted to the orchestrator role under orchestration.permissions.accept_reviews in design/workflows/roles/orchestrator.md (the commit "fix: [S-0025] grant verify to the orchestrator role under accept_reviews"). A flai template update may rewrite that file.
