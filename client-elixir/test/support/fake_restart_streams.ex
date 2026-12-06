@@ -10,8 +10,9 @@ defmodule Signet.FakeRestartStreams do
   The watch side is scripted one answer per `watch/2` call, `{:ok, enumerable}`
   or `{:error, reason}`; once the script is exhausted a stream that stays open
   and silent is returned, as a real one is between changes. The lock side
-  answers `open_lock/1` from the `:open_lock` script (`:open` or
-  `{:error, reason}`, `:open` once the script is exhausted) and, when open,
+  answers `open_lock/1` from the `:open_lock` script (`:open`,
+  `{:open_after, ms}` to open only after `ms` milliseconds, or
+  `{:error, reason}`; `:open` once the script is exhausted) and, when open,
   starts a `Signet.FakeRestartStreams.LockStream` the test feeds with `push/2`
   after the fact, so the reader blocks on it as it would on a live stream.
   """
@@ -63,14 +64,22 @@ defmodule Signet.FakeRestartStreams do
 
     case answer do
       :open ->
-        test = Agent.get(name(channel), & &1.test)
-        {:ok, stream} = LockStream.start_link(test)
-        send(test, {:lock_opened, channel, stream})
-        {:ok, stream}
+        open_stream(channel)
+
+      {:open_after, ms} ->
+        Process.sleep(ms)
+        open_stream(channel)
 
       {:error, _} = error ->
         error
     end
+  end
+
+  defp open_stream(channel) do
+    test = Agent.get(name(channel), & &1.test)
+    {:ok, stream} = LockStream.start_link(test)
+    send(test, {:lock_opened, channel, stream})
+    {:ok, stream}
   end
 
   @impl true

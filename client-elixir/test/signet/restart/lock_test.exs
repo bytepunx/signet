@@ -8,9 +8,11 @@ defmodule Signet.Restart.LockTest do
 
   # Starts an acquire in a task, so the test process stays free to drive the
   # fake stream, and returns the task and the fake stream it opened. The lock
-  # reports loss to the test process, not to the task.
+  # reports loss to the test process, not to the task. `:script` scripts the
+  # fake; every other option goes to `Lock.acquire/5`.
   defp acquire(ttl_ms, opts \\ []) do
-    channel = Fake.start([], self())
+    {script, opts} = Keyword.pop(opts, :script, [])
+    channel = Fake.start(script, self())
     owner = self()
     opts = [streams: Fake, owner: owner] ++ opts
     task = Task.async(fn -> Lock.acquire(channel, "ns", "svc", ttl_ms, opts) end)
@@ -26,7 +28,8 @@ defmodule Signet.Restart.LockTest do
     {lock, stream, expires}
   end
 
-  defp eventually(check, tries \\ 50) do
+  # Polls for up to 5 s, as long as assert_receive waits.
+  defp eventually(check, tries \\ 500) do
     cond do
       check.() -> true
       tries == 0 -> false
@@ -65,6 +68,13 @@ defmodule Signet.Restart.LockTest do
     refute Lock.released?(lock)
   end
 
+  # I-0015: a loaded host can take longer to open the stream than ExUnit's
+  # default 100 ms receive timeout.
+  test "acquires when the stream opens late" do
+    {lock, _stream, _expires} = acquired(4_000, script: [open_lock: [{:open_after, 300}]])
+    assert Lock.token(lock) == "tok-1"
+  end
+
   test "carries a sub-second ttl as one second on the wire" do
     {task, stream} = acquire(400)
     assert_receive {:lock_sent, ^stream, %AcquireRestartLockRequest{ttl_seconds: 1}}
@@ -94,8 +104,8 @@ defmodule Signet.Restart.LockTest do
 
   test "heartbeats at ttl/4 once acquired" do
     {_lock, stream, _expires} = acquired(400)
-    assert_receive {:lock_sent, ^stream, %AcquireRestartLockRequest{heartbeat: true}}, 500
-    assert_receive {:lock_sent, ^stream, %AcquireRestartLockRequest{heartbeat: true}}, 500
+    assert_receive {:lock_sent, ^stream, %AcquireRestartLockRequest{heartbeat: true}}
+    assert_receive {:lock_sent, ^stream, %AcquireRestartLockRequest{heartbeat: true}}
     assert [%{heartbeat: false} | heartbeats] = Fake.sent(stream)
     assert length(heartbeats) >= 2
     assert Enum.all?(heartbeats, & &1.heartbeat)
@@ -148,7 +158,7 @@ defmodule Signet.Restart.LockTest do
   test "reports loss once when a heartbeat cannot be sent" do
     {lock, stream, _expires} = acquired(400)
     LockStream.close(stream)
-    assert_receive {:lock_lost, ^lock, _reason}, 500
+    assert_receive {:lock_lost, ^lock, _reason}
     refute_receive {:lock_lost, _, _}, 300
   end
 

@@ -52,17 +52,19 @@ defmodule Signet.RestartTest do
   end
 
   test "wait_for_restart debounces changes that keep arriving" do
-    {channel, task, reader} = wait(300)
+    # The gaps together outlast the window, so a window that did not restart on
+    # each change would be caught; each gap leaves 500 ms for a loaded host.
+    {channel, task, reader} = wait(1_000)
     ref = Process.monitor(reader)
 
     feed(reader)
-    Process.sleep(150)
+    Process.sleep(500)
     feed(reader)
-    Process.sleep(150)
+    Process.sleep(500)
     feed(reader)
     refute_receive {:lock_opened, _, _}, 100
 
-    assert_receive {:lock_opened, ^channel, stream}, 500
+    assert_receive {:lock_opened, ^channel, stream}
     assert_receive {:DOWN, ^ref, :process, ^reader, :shutdown}
     Fake.push(stream, {:ok, Fake.acquired("tok", expires())})
     assert {:ok, _lock} = Task.await(task)
