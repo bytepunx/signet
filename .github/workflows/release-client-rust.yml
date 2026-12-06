@@ -67,9 +67,13 @@ jobs:
 
       - name: Test
         run: scripts/test-client-rust.sh
+        env:
+          BUF_TOKEN: ${{ secrets.BSR_AUTH_TOKEN }}
 
       - name: Generate stubs
         working-directory: client-rust
+        env:
+          BUF_TOKEN: ${{ secrets.BSR_AUTH_TOKEN }}
         run: buf generate
 
       - name: Publish to crates.io
