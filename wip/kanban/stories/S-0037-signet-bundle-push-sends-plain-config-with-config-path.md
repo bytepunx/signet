@@ -6,7 +6,7 @@ title: signet bundle push sends plain config with --config-path
 status: in-progress
 owner: alex
 created: 2026-12-06T08:21:17Z
-updated: 2026-12-06T21:18:26Z
+updated: 2026-12-06T21:40:40Z
 transitions:
   - to: ready
     at: 2026-12-06T08:29:41Z
@@ -26,7 +26,7 @@ blocked:
     reason: awaiting the operator on TH-0041
 tags: [server]
 topics: [bundle, gitops, cli]
-touches: [server/cmd/signet/bundle_cmd.go, server/cmd/signet/bundle_cmd_test.go, server/internal/gitops/sync.go, server/internal/gitops/sync_test.go, server/internal/api/gitops.go, server/internal/api/gitops_test.go, server/docs/cli.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md]
+touches: [server/cmd/signet/bundle_cmd.go, server/cmd/signet/bundle_cmd_test.go, server/internal/gitops/sync.go, server/internal/gitops/sync_test.go, server/internal/api/gitops.go, server/internal/api/gitops_test.go, server/docs/cli.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5

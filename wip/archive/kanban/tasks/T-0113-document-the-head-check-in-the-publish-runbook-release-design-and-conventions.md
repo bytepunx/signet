@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 8
-      output: 1203
-      cache_read: 438006
-      cache_write: 7974
-      cost: 0.0877
+      input: 6
+      output: 650
+      cache_read: 438611
+      cache_write: 7371
+      cost: 0.0799
 ---
 # T-0113 Document the head check in the publish runbook, release design, and conventions
 

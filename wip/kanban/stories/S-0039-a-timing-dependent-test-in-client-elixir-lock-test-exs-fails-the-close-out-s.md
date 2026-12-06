@@ -3,23 +3,56 @@ id: S-0039
 type: story
 nature: remediation
 title: A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-06T08:56:12Z
-updated: 2026-12-06T08:56:12Z
-transitions: []
-tags: []
+updated: 2026-12-06T21:36:48Z
+transitions:
+  - to: ready
+    at: 2026-12-06T21:36:46Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-06T21:36:48Z
+    by: agent
+tags: [client-elixir]
+touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
-draft: true
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 9
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 3
+          output: 29
+          cache_read: 55504
+          cache_write: 22543
+          cost: 0.0553
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 4m
     by: flai
     at: 2026-12-06T08:56:12Z
+  value: 10
+  by: alex
+  at: 2026-12-06T21:36:42Z
+forecast:
+  duration: 30m
+  delivery: 2026-12-06T23:00:00Z
+  basis: one test-config change and a stress reproduction, plus the close-out tier
+  by: alex
+  at: 2026-12-06T21:36:42Z
+finalized:
+  by: alex
+  at: 2026-12-06T21:36:46Z
 ---
 # S-0039 A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
 
@@ -32,6 +65,8 @@ This story remediates [I-0015](../../../design/issues/I-0015-a-timing-dependent-
 - [ ] I-0015 is closed with `flai issue close I-0015 --reason` saying what fixed it
 
 ## Tasks
+- T-0140 Raise ExUnit's receive timeout so the lock tests stop failing under a loaded host, with a stress run that reproduced it
+- T-0141 Close I-0015 with what fixed it
 
 ## Notes
 

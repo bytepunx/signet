@@ -3,11 +3,11 @@ id: S-0033
 type: story
 nature: remediation
 title: flai release --pending tagged server/v0.11.1 on a commit that is on no branch, so no release workflow ran
-status: in-progress
+status: done
 parent: E-0004
 owner: alex
 created: 2026-11-06T07:49:36Z
-updated: 2026-12-06T21:18:18Z
+updated: 2026-12-06T21:44:49Z
 transitions:
   - to: ready
     at: 2026-12-06T08:30:52Z
@@ -27,13 +27,19 @@ transitions:
   - to: in-progress
     at: 2026-12-06T09:01:27Z
     by: flai
+  - to: review
+    at: 2026-12-06T21:43:49Z
+    by: agent-S-0033
+  - to: done
+    at: 2026-12-06T21:44:49Z
+    by: alex
 blocked:
   - from: 2026-12-06T09:01:41Z
     until: 2026-12-06T21:18:07Z
     reason: awaiting the operator on TH-0042
 tags: []
 topics: [release, scripts]
-touches: [scripts/check-release-head.sh, scripts/test-check-release-head.sh, scripts/test.sh, scripts/fetch.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/conventions/git.md, design/workflows/formulas/publish.md, design/issues/I-0011-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md, design/issues/summary.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
+touches: [scripts/check-release-head.sh, scripts/test-check-release-head.sh, scripts/test.sh, scripts/fetch.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/conventions/git.md, design/workflows/formulas/publish.md, design/issues/I-0011-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md, design/issues/summary.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -41,18 +47,18 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1503
+  seconds: 1972
   priced_by: harness
   turns:
     - day: 2026-12-06
-      work: 64
+      work: 131
   models:
     - model: claude-sonnet-5-5
-      input: 142
-      output: 21697
-      cache_read: 7901846
-      cache_write: 143861
-      cost: 1.5829
+      input: 282
+      output: 30708
+      cache_read: 20722641
+      cache_write: 348235
+      cost: 3.7728
   strategic:
     - kind: planner
       seconds: 305

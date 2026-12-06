@@ -18,20 +18,20 @@ tags: []
 topics: [release]
 usage:
   source: sum
-  seconds: 5749
+  seconds: 6218
   priced_by: harness
   turns:
     - day: 2026-12-06
       ceremony: 7
       hand_edits: 1
-      work: 261
+      work: 328
   models:
     - model: claude-sonnet-5-5
-      input: 666
-      output: 109808
-      cache_read: 38766430
-      cache_write: 1172441
-      cost: 9.0239
+      input: 806
+      output: 118819
+      cache_read: 51587225
+      cache_write: 1376815
+      cost: 11.2138
   strategic:
     - kind: planner
       seconds: 425
@@ -50,15 +50,15 @@ usage:
           cache_write: 796931
           cost: 6.8155
     - kind: orchestrator
-      seconds: 205
+      seconds: 221
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 165
-          output: 1305
-          cache_read: 4365006
-          cache_write: 975561
-          cost: 3.6817
+          input: 169
+          output: 1348
+          cache_read: 4472185
+          cache_write: 985028
+          cost: 3.7645
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2h

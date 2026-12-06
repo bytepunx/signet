@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 17.8809
-accrued_seconds: 1670
-tasks_completed: 21
-last_run: 2026-12-06T18:48:34Z
+accrued_cost: 19.4677
+accrued_seconds: 1860
+tasks_completed: 23
+last_run: 2026-12-06T21:40:46Z
 ---
 
 # Planner activity
@@ -179,3 +179,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0023
 - Seconds: 41
 - Cost: 0.3646 USD, estimated
+
+### 2026-12-06T21:39:45Z
+
+- Summary: Planned S-0040 as new (no thread `asked` or earlier plan exists): created T-0142 then T-0143, revisited no tasks, wrote its touches, forecast (20m) and cost of delay (12.50 USD a week), and opened TH-0046 — **don't run `scripts/set-release-secrets.sh set`**, which stores `-` instead of each secret's value; I recommend adding that fix to S-0040.
+- Trigger: asked
+- Items: S-0040, T-0142, T-0143
+- Seconds: 129
+- Cost: 1.1426 USD, estimated
+
+### 2026-12-06T21:40:46Z
+
+- Summary: S-0030's forecast and planning note are written and the plan is in TH-0047, so I'm finishing the run with its summary.
+- Trigger: orchestrator
+- Items: S-0030
+- Seconds: 61
+- Cost: 0.4442 USD, estimated

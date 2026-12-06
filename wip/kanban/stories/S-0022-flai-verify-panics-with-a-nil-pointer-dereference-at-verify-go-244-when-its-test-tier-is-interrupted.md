@@ -3,14 +3,17 @@ id: S-0022
 type: story
 nature: remediation
 title: "flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted"
-status: ready
+status: in-progress
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-12-06T21:39:24Z
+updated: 2026-12-06T21:43:54Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:18Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-06T21:43:54Z
+    by: agent-S-0022
 tags: []
 touches: [design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, design/issues/summary.md]
 agent:
@@ -34,15 +37,15 @@ usage:
           cache_write: 20569
           cost: 0.1637
     - kind: orchestrator
-      seconds: 2
+      seconds: 18
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 2
-          output: 12
-          cache_read: 38566
-          cache_write: 8280
-          cost: 0.0315
+          input: 6
+          output: 55
+          cache_read: 145745
+          cache_write: 17748
+          cost: 0.1143
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

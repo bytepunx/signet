@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 12
-      output: 1866
-      cache_read: 679650
-      cache_write: 12374
-      cost: 0.1361
+      input: 9
+      output: 1009
+      cache_read: 680590
+      cache_write: 11437
+      cost: 0.1239
 ---
 # T-0110 Add scripts/check-release-head.sh with a test that reproduces I-0011
 

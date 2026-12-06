@@ -16,6 +16,37 @@ agent:
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 129
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 44
+          output: 194
+          cache_read: 1679229
+          cache_write: 118213
+          cost: 0.0846
+        - model: claude-sonnet-5-5
+          input: 60
+          output: 18151
+          cache_read: 2057443
+          cache_write: 257559
+          cost: 1.058
+    - kind: orchestrator
+      seconds: 44
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 14
+          output: 97
+          cache_read: 424239
+          cache_write: 61519
+          cost: 0.3362
 draft: true
 cost_of_delay:
   inputs:
