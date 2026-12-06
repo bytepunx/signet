@@ -131,6 +131,26 @@ git -C "${dir}" checkout -q -b feature
 case_check "many reasons, branch" "${dir}" 1 "feature"
 case_check "many reasons, workflow" "${dir}" 1 "release-proto.yml"
 
+# scripts/fetch.sh fetches, then runs the same check. It came from the template,
+# so these cases are what catch a flai upgrade that drops the call.
+dir="$(repo fetch-good)"
+run "${dir}" scripts/fetch.sh
+expect "fetch.sh on a good main: exit" "0" "${code}"
+
+dir="$(repo fetch-i0011)"
+git_quiet -C "${dir}" rm -q .github/workflows/release-server.yml
+git_quiet -C "${dir}" commit -q -m "chore: commit wip"
+run "${dir}" scripts/fetch.sh
+expect "fetch.sh on the I-0011 shape: exit" "1" "${code}"
+case "${out}" in
+  *release-server.yml*) echo "ok   fetch.sh on the I-0011 shape names release-server.yml" ;;
+  *)
+    echo "FAIL fetch.sh on the I-0011 shape does not name release-server.yml:" >&2
+    echo "${out}" >&2
+    failures=$((failures + 1))
+    ;;
+esac
+
 if [ "${failures}" -ne 0 ]; then
   echo "test-check-release-head: ${failures} failed" >&2
   exit 1
