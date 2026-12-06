@@ -18,6 +18,8 @@ jobs:
             !**/node_modules/**
             !**/testdata/**
             !bin/**
+      - name: Check workflow secrets
+        run: scripts/test-workflow-secrets.sh
       - name: Install flai
         run: |
           go install github.com/bytepunx/system-flow/flai@latest

@@ -21,6 +21,7 @@ Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI cal
 | `test-client-csharp.sh` | C# client stub generation and `dotnet test`, inside Docker |
 | `ensure-client-elixir-image.sh` | Builds the Elixir client's toolchain image only when it is missing or `client-elixir/Dockerfile` changed (the image label `signet.dockerfile-sha256` holds the hash); `SIGNET_REBUILD=1` forces a build |
 | `test-ensure-client-elixir-image.sh` | Tests the script above against a fake `docker`: the build is skipped when the label matches and runs otherwise |
+| `test-workflow-secrets.sh` | Fails when a workflow under `.github/workflows/` reads a secret that `set-release-secrets.sh` does not manage and that is not `GITHUB_TOKEN` (I-0006); proves it on a fixture that reads `secrets.BUF_TOKEN`; `test.sh` and the `check` job of `system-flow-check.yml` run it |
 | `test-client-elixir.sh` | Ensures the Elixir client's toolchain image, then runs stub generation, compile, and `mix test` inside Docker; any other `mix` or `buf` command can be passed as arguments |
 | `publish-client-elixir.sh` | Publishes `signet_client` to hex.pm from the Elixir toolchain image with the version of a `client-elixir/v*` tag (release workflow); `--dry-run` builds the package and publishes nothing |
 | `integration.sh` | Integration tests against real adapters (`make integration`); runs every component's integration script |
