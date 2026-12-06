@@ -6,7 +6,7 @@ title: "flai check finds `roles.definition` outside the story at close-out"
 status: ready
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T21:39:24Z
+updated: 2026-12-06T21:44:49Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:21Z
@@ -40,10 +40,10 @@ cost_of_delay:
   at: 2026-12-06T08:31:34Z
 forecast:
   duration: 20m
-  delivery: 2026-12-06T23:12:00Z
-  basis: "Its own forecast of 20m; 4th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0039, S-0022, S-0023 and S-0024."
+  delivery: 2026-12-06T23:17:00Z
+  basis: "Its own forecast of 20m; 3rd in the pull order with an in-progress limit of 4, behind S-0022, S-0036, S-0037, S-0039, S-0023 and S-0024."
   by: flai
-  at: 2026-12-06T21:39:24Z
+  at: 2026-12-06T21:44:49Z
 finalized:
   by: alex
   at: 2026-12-06T21:37:23Z

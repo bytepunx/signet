@@ -6,7 +6,7 @@ title: Address blocking issue in signet clients
 status: ready
 owner: alex
 created: 2026-12-06T08:53:51Z
-updated: 2026-12-06T21:41:44Z
+updated: 2026-12-06T21:44:49Z
 transitions:
   - to: ready
     at: 2026-12-06T08:53:51Z
@@ -36,10 +36,10 @@ usage:
           cost: 0.5796
 forecast:
   duration: 20m
-  delivery: 2026-12-06T22:29:00Z
-  basis: "Raised from flai's 5m (65 s per unit over 5 done remediation stories, size 4) for a test run before and after the fix and a Rust build in Docker with two feature sets; delivery is flai's 22:14 plus the 15m added."
-  by: planner-S-0038
-  at: 2026-12-06T21:41:44Z
+  delivery: 2026-12-07T02:03:00Z
+  basis: "Its own forecast of 20m; 4th in the pull order with an in-progress limit of 4, behind S-0022, S-0036, S-0037, S-0039, S-0023, S-0024 and S-0025."
+  by: flai
+  at: 2026-12-06T21:44:49Z
 ---
 # S-0038 Address blocking issue in signet clients
 

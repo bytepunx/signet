@@ -7,7 +7,7 @@ status: ready
 parent: E-0004
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T21:39:24Z
+updated: 2026-12-06T21:44:49Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:19Z
@@ -55,10 +55,10 @@ cost_of_delay:
   at: 2026-12-06T18:48:25Z
 forecast:
   duration: 2h
-  delivery: 2026-12-07T00:24:00Z
-  basis: "Its own forecast of 2h; 2nd in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0039 and S-0022."
+  delivery: 2026-12-07T21:04:00Z
+  basis: "Its own forecast of 2h; 1st in the pull order with an in-progress limit of 4, behind S-0022, S-0036, S-0037 and S-0039."
   by: flai
-  at: 2026-12-06T21:39:24Z
+  at: 2026-12-06T21:44:49Z
 finalized:
   by: alex
   at: 2026-12-06T21:37:23Z

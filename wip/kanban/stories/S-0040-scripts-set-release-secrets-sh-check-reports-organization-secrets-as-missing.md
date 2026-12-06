@@ -6,7 +6,7 @@ title: scripts/set-release-secrets.sh check reports organization secrets as miss
 status: backlog
 owner: alex
 created: 2026-12-06T21:16:16Z
-updated: 2026-12-06T21:39:24Z
+updated: 2026-12-06T21:44:49Z
 transitions: []
 tags: [release, scripts]
 topics: [release, ci]
@@ -58,10 +58,10 @@ cost_of_delay:
   at: 2026-12-06T21:39:23Z
 forecast:
   duration: 20m
-  delivery: 2026-12-06T23:07:00Z
-  basis: "Its own forecast of 20m; 9th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0039, S-0022, S-0023, S-0024, S-0025, S-0038, S-0026, S-0030 and S-0034."
+  delivery: 2026-12-07T02:25:00Z
+  basis: "Its own forecast of 20m; 8th in the pull order with an in-progress limit of 4, behind S-0022, S-0036, S-0037, S-0039, S-0023, S-0024, S-0025, S-0038, S-0026, S-0030 and S-0034."
   by: flai
-  at: 2026-12-06T21:39:24Z
+  at: 2026-12-06T21:44:49Z
 ---
 # S-0040 scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets
 
