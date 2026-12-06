@@ -6,7 +6,7 @@ title: "flai check finds `roles.baseline` outside the story at close-out"
 status: ready
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T22:14:53Z
+updated: 2026-12-06T22:20:31Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:20Z
@@ -50,10 +50,10 @@ cost_of_delay:
   at: 2026-12-06T21:37:22Z
 forecast:
   duration: 30m
-  delivery: 2026-12-07T00:18:00Z
-  basis: "Its own forecast of 30m; 1st in the pull order with an in-progress limit of 4, behind S-0022, S-0023, S-0036 and S-0039."
+  delivery: 2026-12-07T00:24:00Z
+  basis: "Its own forecast of 30m; 1st in the pull order with an in-progress limit of 4, behind S-0022, S-0023, S-0038 and S-0039."
   by: flai
-  at: 2026-12-06T22:14:53Z
+  at: 2026-12-06T22:20:31Z
 finalized:
   by: alex
   at: 2026-12-06T21:37:23Z
