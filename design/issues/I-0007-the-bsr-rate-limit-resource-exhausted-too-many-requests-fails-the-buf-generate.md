@@ -40,4 +40,4 @@ S-0035: the close-out stopped at the test tier. Five client components (client-g
 ## Remediation
 
 Story S-0023 remediates this issue, created from it at 2026-11-05T19:24:45Z.
-Closed 2026-12-06T22:26:10Z: S-0023: scripts/buf-generate.sh retries the BSR rate limit and serves an unchanged schema, template, and arguments from a cache the worktrees share, so a close-out reaches the BSR only after a schema or template change. The last failure says how to set BUF_TOKEN. The test is scripts/test-buf-generate.sh. Fix in commit 3a3296e. A cold cache still needs the BSR; the operator sets BUF_TOKEN for flai serve on the host (TH-0039).
+Closed 2026-12-06T22:26:10Z: S-0023: scripts/buf-generate.sh retries the BSR rate limit and serves an unchanged schema, template, and arguments from a cache the worktrees share, so a close-out reaches the BSR only after a schema or template change. The last failure says how to set BUF_TOKEN. The test is scripts/test-buf-generate.sh. Fix in the commit "fix: [S-0023] cache generated stubs and retry the BSR rate limit". A cold cache still needs the BSR; the operator sets BUF_TOKEN for flai serve on the host (TH-0039).

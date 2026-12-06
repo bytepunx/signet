@@ -24,4 +24,4 @@ S-0008 close-out: scripts/test-client-go.sh and five other components fail with 
 ## Remediation
 
 Story S-0027 remediates this issue, created from it at 2026-11-05T19:25:57Z.
-Closed 2026-12-06T22:26:10Z: S-0023, into which S-0027 was merged: the whole-suite test tier no longer calls the BSR for inputs it has generated before, with or without BUF_TOKEN, because scripts/buf-generate.sh caches its output for every worktree, and a rate-limited call is retried. The test is scripts/test-buf-generate.sh. Fix in commit 3a3296e.
+Closed 2026-12-06T22:26:10Z: S-0023, into which S-0027 was merged: the whole-suite test tier no longer calls the BSR for inputs it has generated before, with or without BUF_TOKEN, because scripts/buf-generate.sh caches its output for every worktree, and a rate-limited call is retried. The test is scripts/test-buf-generate.sh. Fix in the commit "fix: [S-0023] cache generated stubs and retry the BSR rate limit".
