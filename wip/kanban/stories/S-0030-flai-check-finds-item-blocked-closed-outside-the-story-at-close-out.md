@@ -3,25 +3,40 @@ id: S-0030
 type: story
 nature: improvement
 title: "flai check finds `item.blocked-closed` outside the story at close-out"
-status: ready
+status: review
 owner: alex
 created: 2026-11-05T22:45:47Z
-updated: 2026-12-06T23:19:48Z
+updated: 2026-12-06T23:20:37Z
 transitions:
   - to: ready
     at: 2026-12-06T23:06:31Z
     by: alex
+  - to: in-progress
+    at: 2026-12-06T23:19:53Z
+    by: agent-S-0030
+  - to: review
+    at: 2026-12-06T23:20:37Z
+    by: agent-S-0030
 tags: [remediation]
-touches: [design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 47
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      work: 13
+  models:
+    - model: claude-sonnet-5-5
+      input: 30
+      output: 6055
+      cache_read: 1190115
+      cache_write: 94278
+      cost: 0.5567
   strategic:
     - kind: planner
       seconds: 171
@@ -34,15 +49,15 @@ usage:
           cache_write: 184845
           cost: 1.2774
     - kind: orchestrator
-      seconds: 124
+      seconds: 137
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 66
-          output: 562
-          cache_read: 1834623
-          cache_write: 274502
-          cost: 1.4105
+          input: 74
+          output: 617
+          cache_read: 2008034
+          cache_write: 325234
+          cost: 1.5571
 cost_of_delay:
   value: 2.5
   by: alex
@@ -64,8 +79,8 @@ finalized:
 This story remediates [I-0010](../../../design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md), "flai check finds `item.blocked-closed` outside the story at close-out". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0010 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0010 is closed with `flai issue close I-0010 --reason` saying what fixed it
+- [x] The cause I-0010 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0010 is closed with `flai issue close I-0010 --reason` saying what fixed it
 
 ## Tasks
 - T-0139 Confirm I-0010's cause is gone and record the check in the story

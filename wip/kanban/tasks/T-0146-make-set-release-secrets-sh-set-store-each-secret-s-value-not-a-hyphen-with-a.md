@@ -3,16 +3,37 @@ id: T-0146
 type: task
 nature: remediation
 title: Make set-release-secrets.sh set store each secret's value, not a hyphen, with a test
-status: backlog
+status: done
 parent: S-0040
 owner: alex
 created: 2026-12-06T22:39:30Z
-updated: 2026-12-06T22:39:30Z
-transitions: []
+updated: 2026-12-06T23:22:31Z
+transitions:
+  - to: ready
+    at: 2026-12-06T23:21:23Z
+    by: agent-S-0040
+  - to: in-progress
+    at: 2026-12-06T23:21:23Z
+    by: agent-S-0040
+  - to: done
+    at: 2026-12-06T23:22:31Z
+    by: agent-S-0040
 stream: S-0040
 tags: [release, scripts]
 touches: [scripts/set-release-secrets.sh, scripts/test-set-release-secrets.sh, scripts/README.md]
 after: [T-0142]
+usage:
+  source: log
+  seconds: 68
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 18
+      output: 48
+      cache_read: 1145016
+      cache_write: 22305
+      cost: 0.3789
 ---
 # T-0146 Make set-release-secrets.sh set store each secret's value, not a hyphen, with a test
 

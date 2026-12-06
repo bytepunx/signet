@@ -1,0 +1,25 @@
+---
+id: D-0044
+title: A story with nothing to deploy tears its kluster namespace down once its deploy passed, because stories share two agent namespaces
+kind: decision
+sources: [S-0024, I-0027]
+topics: [kluster, testing, deployment]
+paths: [system-flow.yaml, docs/operators/kluster.md, scripts/kluster-deploy.sh]
+date: 2026-12-06
+status: active
+absorbed_by: ""
+asked_again: []
+cited: []
+---
+
+# D-0044 A story with nothing to deploy tears its kluster namespace down once its deploy passed, because stories share two agent namespaces
+
+S-0024 changed only markdown under `design/issues/`, yet deployed its head before review as its pack asked. Its namespace filled the second of the two `kluster.agent_namespaces` slots, and S-0038's deploy of a Rust client fix was refused for want of one.
+
+S-0024's agent tore its namespace down and did not redeploy at the final head:
+
+> Tore down namespace s-0024 after its deploy passed: it held one of the two agent namespaces, S-0038's deploy was refused for want of one, and a markdown-only change has nothing to check there. Recorded as I-0027; no redeploy at the final head.
+
+A story's agent asks for the teardown of its own namespace with `flai kluster teardown S-nnnn --job`. I-0027, still open when this was written, proposes asking for a deploy only when the branch changes something the deploy builds or its checks read.
+
+Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0027.

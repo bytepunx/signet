@@ -3,19 +3,35 @@ id: T-0139
 type: task
 nature: improvement
 title: Confirm I-0010's cause is gone and record the check in the story
-status: backlog
+status: done
 parent: S-0030
 owner: alex
 created: 2026-12-06T08:43:52Z
-updated: 2026-12-06T08:43:52Z
-transitions: []
+updated: 2026-12-06T23:20:27Z
+transitions:
+  - to: ready
+    at: 2026-12-06T23:20:16Z
+    by: agent-S-0030
+  - to: in-progress
+    at: 2026-12-06T23:20:16Z
+    by: agent-S-0030
+  - to: done
+    at: 2026-12-06T23:20:27Z
+    by: agent-S-0030
 stream: S-0030
 tags: [remediation]
-touches: [design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md]
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 11
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 2
+      output: 492
+      cache_read: 96754
+      cache_write: 7665
+      cost: 0.0453
   strategic:
     - kind: orchestrator
       seconds: 3

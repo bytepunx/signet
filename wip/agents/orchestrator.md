@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 30.9944
-accrued_seconds: 158985
-tasks_completed: 206
-last_run: 2026-12-06T23:09:27Z
+accrued_cost: 31.2056
+accrued_seconds: 159019
+tasks_completed: 208
+last_run: 2026-12-06T23:21:46Z
 ---
 
 # Orchestrator activity
@@ -1453,6 +1453,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 22
 - Cost: 0.0887 USD, estimated
+
+### 2026-12-06T23:21:25Z
+
+- Summary: Left S-0030 in review for the operator: accept_reviews is off in system-flow.yaml. Last flai verify passed at e79c35c07d4c, which is also main's head, so the branch changes nothing; no kluster deploy is recorded at it. Review is full (3 of 3).
+- Items: S-0030
+- Seconds: 13
+- Cost: 0.1466 USD, estimated
+
+### 2026-12-06T23:21:46Z
+
+- Summary: S-0030 stays in review for you to accept or send back. `accept_reviews` is off in `system-flow.yaml`, so I did not accept it.
+- Items: none
+- Seconds: 21
+- Cost: 0.0646 USD, estimated
 
 ## Refusals
 

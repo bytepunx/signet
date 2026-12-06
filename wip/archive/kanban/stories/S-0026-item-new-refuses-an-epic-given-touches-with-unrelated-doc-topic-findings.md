@@ -3,10 +3,10 @@ id: S-0026
 type: story
 nature: remediation
 title: item_new refuses an epic given touches with unrelated doc.topic findings
-status: review
+status: done
 owner: alex
 created: 2026-11-05T19:24:46Z
-updated: 2026-12-06T22:54:24Z
+updated: 2026-12-06T23:25:18Z
 transitions:
   - to: ready
     at: 2026-12-06T22:16:46Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T22:54:24Z
     by: agent-S-0026
+  - to: done
+    at: 2026-12-06T23:25:18Z
+    by: alex
 tags: [docs]
 touches: [design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/summary.md, design/issues/I-0026-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md]
 agent:

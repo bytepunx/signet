@@ -3,26 +3,42 @@ id: S-0040
 type: story
 nature: remediation
 title: scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-06T21:16:16Z
-updated: 2026-12-06T23:19:48Z
+updated: 2026-12-06T23:22:51Z
 transitions:
   - to: ready
     at: 2026-12-06T23:06:31Z
     by: alex
+  - to: in-progress
+    at: 2026-12-06T23:19:54Z
+    by: agent-S-0040
 tags: [release, scripts]
 topics: [release, ci]
-touches: [scripts/set-release-secrets.sh, scripts/test-set-release-secrets.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", docs/operators/release.md, design/system/release.md, design/issues/I-0019-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md, design/issues/summary.md]
+touches: [scripts/set-release-secrets.sh, scripts/test-set-release-secrets.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", docs/operators/release.md, design/system/release.md, design/issues/I-0019-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md, design/issues/summary.md, design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 177
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-06
+      ceremony: 1
+      hand_edits: 1
+      work: 17
+  models:
+    - model: claude-sonnet-5-5
+      input: 54
+      output: 227
+      cache_read: 2898254
+      cache_write: 157309
+      cost: 0.9918
   strategic:
     - kind: planner
       seconds: 129
@@ -77,9 +93,9 @@ This story remediates [I-0019](../../../design/issues/I-0019-scripts-set-release
 It also fixes the same script's `set` mode, which stores the one character `-` as each secret's value, as the operator agreed on TH-0046. Do not run `set` against a real repository until that fix lands.
 
 ## Acceptance criteria
-- [ ] The cause I-0019 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0019 is closed with `flai issue close I-0019 --reason` saying what fixed it
-- [ ] `scripts/set-release-secrets.sh set` stores each secret's value from its environment variable, not `-`, with a test that reproduces the fault
+- [x] The cause I-0019 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0019 is closed with `flai issue close I-0019 --reason` saying what fixed it
+- [x] `scripts/set-release-secrets.sh set` stores each secret's value from its environment variable, not `-`, with a test that reproduces the fault
 
 ## Tasks
 - T-0142 Count organization secrets shared with the repository in set-release-secrets.sh check, with a test and the docs
@@ -121,3 +137,10 @@ Figures:
 - Forecast duration 25m, as `flai forecast` gives it for three criteria and nine touches. It also fits S-0028, which added a script test, wired it into `test.sh` and CI, and updated the same docs in 2093 s of agent time, with four tasks to this story's three.
 - Forecast delivery is flai's, from the pull order. The story is a draft, so a late finalization moves it.
 - Cost of delay 12.50 USD a week, as `flai cod` gives it: 5m a week at 150 USD an hour. It stands. The `set` fault has no figure of the operator's, so none was added for it.
+
+### For the reviewer
+
+- `NUGET_USER` is in neither the repository's list nor the organization's, so `check` still reports it `missing` and exits 1. `release-client-csharp.yml` reads it. Setting it is the operator's.
+- `set` writes repository secrets, which override the organization secret of the same name. It was run only against a fake `gh`.
+- No kluster deploy was made. The branch changes only scripts, a workflow, and documents, so a deploy would check nothing here and would take one of the two agent namespaces (I-0027).
+- The `set-release-secrets.sh` row of `scripts/README.md` is left as it was, because it sits next to lines S-0034 changes. The test's row says what `check` counts.

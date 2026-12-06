@@ -3,15 +3,36 @@ id: T-0142
 type: task
 nature: remediation
 title: Count organization secrets shared with the repository in set-release-secrets.sh check, with a test and the docs
-status: backlog
+status: done
 parent: S-0040
 owner: alex
 created: 2026-12-06T21:38:54Z
-updated: 2026-12-06T22:39:35Z
-transitions: []
+updated: 2026-12-06T23:21:22Z
+transitions:
+  - to: ready
+    at: 2026-12-06T23:20:18Z
+    by: agent-S-0040
+  - to: in-progress
+    at: 2026-12-06T23:20:18Z
+    by: agent-S-0040
+  - to: done
+    at: 2026-12-06T23:21:22Z
+    by: agent-S-0040
 stream: S-0040
 tags: [release, scripts]
 touches: [scripts/set-release-secrets.sh, scripts/test-set-release-secrets.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", docs/operators/release.md, design/system/release.md]
+usage:
+  source: log
+  seconds: 64
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 12
+      output: 33
+      cache_read: 651296
+      cache_write: 21602
+      cost: 0.2184
 ---
 # T-0142 Count organization secrets shared with the repository in set-release-secrets.sh check, with a test and the docs
 
