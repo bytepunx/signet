@@ -48,7 +48,7 @@ git tag -a proto/v0.5.0 -m "notes for the release"
 git push origin proto/v0.5.0
 ```
 
-Both workflows authenticate to the BSR with the repository secret `BUF_TOKEN`.
+Both workflows authenticate to the BSR with the repository secret `BSR_AUTH_TOKEN`.
 
 ### Breaking changes
 

@@ -1,6 +1,6 @@
 ---
 title: Release and CI
-updated: 2026-10-27
+updated: 2026-12-06
 status: active
 topics: [all, release, ci, github]
 ---
@@ -69,6 +69,14 @@ case the publisher is registered against this repository and the workflow filena
 
 Every release workflow also creates the GitHub Release; the table names the credential
 only where it is not `GITHUB_TOKEN`.
+
+Every job that generates stubs from the remote plugins passes the secret `BSR_AUTH_TOKEN`
+as the environment variable `BUF_TOKEN`, which `scripts/buf-generate.sh` and `buf` read, so
+the calls are authenticated and not rate limited. Those jobs are in `ci.yml`, `release-server.yml`,
+`release-proto.yml`, `publish-proto-main.yml`, and the release workflows of `client-go`,
+`client-python`, `client-rust`, `client-csharp`, and `client-elixir`. Only the secret is named
+`BSR_AUTH_TOKEN`; `scripts/test-workflow-secrets.sh` fails when a workflow reads a secret that
+`scripts/set-release-secrets.sh` does not manage.
 
 ## Versions in packages
 

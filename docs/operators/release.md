@@ -1,6 +1,6 @@
 ---
 title: Publishing a release
-updated: 2026-10-28
+updated: 2026-12-06
 status: active
 topics: [all, release, ci, github]
 ---
@@ -79,7 +79,7 @@ and skips any that is empty. Values never go on the command line.
 
 | Done | Item | Created at | Scope | Names workflow |
 |------|------|------------|-------|----------------|
-| [ ] | Secret `BSR_AUTH_TOKEN` | buf.build, user settings, tokens | write on `bytepunx/signet-proto` | `release-proto.yml`, `publish-proto-main.yml`, `ci.yml` |
+| [ ] | Secret `BSR_AUTH_TOKEN` | buf.build, user settings, tokens | write on `bytepunx/signet-proto` | `release-proto.yml`, `publish-proto-main.yml`, `ci.yml`, `release-server.yml`, `release-client-go.yml`, `release-client-python.yml`, `release-client-rust.yml`, `release-client-csharp.yml`, `release-client-elixir.yml` |
 | [ ] | Secret `DOCKERHUB_USERNAME` | Docker Hub account name | none | `release-server.yml`, `publish-server-main.yml` |
 | [ ] | Secret `DOCKERHUB_TOKEN` | Docker Hub, account settings, security | write on `bytepunx/signet` | `release-server.yml`, `publish-server-main.yml` |
 | [ ] | Secret `CARGO_REGISTRY_TOKEN` | crates.io, account settings, API tokens | publish for `signet-client` | `release-client-rust.yml` |
