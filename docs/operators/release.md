@@ -17,10 +17,24 @@ Releases are cut by hand, over everything accepted since the last publish, never
 story. From a checkout of `main` with push rights:
 
 ```bash
-git fetch
+scripts/fetch.sh                   # fetch, then refuse a checkout that is not a release head
 flai release --pending --dry-run   # see which components bump, and why
 flai release --pending             # tag and push
 ```
+
+`scripts/fetch.sh` runs `git fetch --tags` and then `scripts/check-release-head.sh`, which
+exits non-zero, naming every reason, unless all of these hold:
+
+| Refusal | What to do |
+|---------|------------|
+| `HEAD` is detached, or the branch checked out is not `main` | Check out `main`, in the main checkout |
+| `origin/main` does not resolve, or `HEAD` does not contain it | Merge the remote's commits into `main` (never rebase accepted history), then run it again |
+| A component in `system-flow.yaml` has no `.github/workflows/release-<name>.yml` in `HEAD` | Do not tag. The checkout is not the line the workflows live on; find `main` and publish from it |
+
+Run no `flai release --pending` until it passes: a tag on a commit whose tree has no
+release workflow starts nothing (I-0011, `server/v0.11.1`). The check covers only the
+commands above. A bare `flai release --pending`, and the board's Publish action, run no
+such check.
 
 `flai release --pending` writes one annotated tag `<component>/vX.Y.Z` per component with
 accepted stories since its last tag and pushes them. Each tag starts the component's

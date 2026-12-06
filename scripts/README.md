@@ -7,7 +7,9 @@ Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI cal
 | `check.sh` | Runs `flai check --strict` on this repository |
 | `test.sh` | Behavior tests, fast, every iteration (`make test`); runs every component's test script, all of them even when one fails, and names the failed ones |
 | `close-out.sh` | Closes a story out before review: `flai verify`, the commit, and the sync check, stopping at the first step that fails; runs as a `flai serve` job |
-| `fetch.sh` | `git fetch --tags`, the first step of the publish formula |
+| `fetch.sh` | `git fetch --tags`, then `check-release-head.sh`: the first step of the publish formula |
+| `check-release-head.sh` | Refuses a checkout that is not a release head: not on `main`, not containing `origin/main`, or lacking a component's `release-<name>.yml` (I-0011); fetches nothing |
+| `test-check-release-head.sh` | Tests the check and `fetch.sh` against throwaway repositories with a bare origin, including the I-0011 shape; `test.sh` runs it |
 | `lint-md.sh` | Lints every markdown file with `.markdownlint.yaml` through `npx` |
 | `set-client-python-version.sh` | Writes a release version, from a `client-python/v*` tag or a bare version, into `client-python/pyproject.toml` |
 | `buf-generate.sh` | Runs `buf generate` for one component inside the pinned `bufbuild/buf` image; the test scripts of the generating components call it |

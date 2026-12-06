@@ -1,6 +1,6 @@
 ---
 title: Publish what is accepted and not yet released
-updated: 2026-11-02
+updated: 2026-12-06
 status: active
 name: publish
 description: "Publish what is accepted and not yet released, by the project's release policy."
@@ -34,3 +34,5 @@ The orchestrator starts this formula under its `publish` permission, when the re
 <!-- system-flow:end-of-baseline -->
 
 ## Project additions
+
+- Step 1 is `scripts/fetch.sh`, which also runs `scripts/check-release-head.sh`: it fails the step, naming each reason, when the checkout is not `main`, lacks a commit of `origin/main`, or has no `release-<name>.yml` for a component (I-0011). Block the task with its output and ask the operator on a thread.

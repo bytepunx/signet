@@ -32,7 +32,13 @@ flowchart LR
    status checks on `main`.
 2. **Acceptance.** The operator accepts a story; `flai archive` merges it and commits.
    Nothing is tagged or pushed at acceptance.
-3. **Publish.** The operator runs `git fetch` then `flai release --pending`. For each
+3. **Publish.** The operator runs `scripts/fetch.sh`, which fetches and then runs
+   `scripts/check-release-head.sh`, and then `flai release --pending`. The check refuses
+   unless the branch checked out is `main`, `HEAD` contains `origin/main`, and the tree of
+   `HEAD` holds every component's `release-<name>.yml`: a tag on a commit without the
+   workflow starts no release, as `server/v0.11.1` did (I-0011). A bare
+   `flai release --pending` and the board's Publish action run no such check; only flai
+   can enforce it for every way of publishing. For each
    component with accepted stories since its last tag, flai computes the bump from the
    natures of those stories (see `design/conventions/git.md`), writes an annotated tag
    `<component>/vX.Y.Z` whose annotation lists the items, and pushes the tags. A `research`
