@@ -799,13 +799,15 @@ Sync complete.
 
 ## `signet bundle push`
 
-Push a local git repository directly to signet as a SOPS secret bundle,
-without registering it or going through the webhook/reconciler path. Useful
-for local testing, CI validation, or one-off syncs where wiring up a
-repository registration isn't worth it.
+Push a local git repository directly to signet as a bundle of SOPS secrets,
+plain config, or both, without registering it or going through the
+webhook/reconciler path. Useful for local testing, CI validation, or one-off
+syncs where wiring up a repository registration isn't worth it, and for a
+project with no registered repository that needs its service config in a
+local signet.
 
 ```text
-Usage: signet bundle push [path] [--secrets-path <path>] [--token <token>]
+Usage: signet bundle push [path] [--secrets-path <path>] [--config-path <path>] [--token <token>]
 ```
 
 `path` defaults to the current directory. Flags:
@@ -813,19 +815,29 @@ Usage: signet bundle push [path] [--secrets-path <path>] [--token <token>]
 | Flag | Default | Description |
 |---|---|---|
 | `--secrets-path` | `secrets/` | Directory prefix within the repo that holds SOPS-encrypted secrets |
+| `--config-path` | empty (no config) | Directory prefix within the repo that holds plain config, as `<config-path>/<namespace>/<service>.yaml` |
+
+`--config-path` and `--secrets-path` must not overlap.
 
 ### What it does
 
 1. Opens `path` as a local git repository and resolves `HEAD` — the repo must
    have at least one commit.
 2. Walks the files tracked in the `HEAD` commit tree, selecting only `.yaml`
-   files under `--secrets-path`.
+   files under `--secrets-path` and, when `--config-path` is set, under
+   `--config-path`.
 3. Packages them into an in-memory `tar.gz` (only git-tracked file contents
-   are read; nothing on disk outside the repo is touched).
+   are read; nothing on disk outside the repo is touched). The push fails
+   only when neither path holds a `.yaml` file; a push with config and no
+   secrets succeeds, and so does one with secrets and no config.
 4. Streams the archive to signet's admin API over the same `SyncBundle` RPC
-   the webhook/reconciler path uses. Secrets are decrypted server-side with
-   signet's age key — only SOPS ciphertext ever leaves your machine.
-5. Prints the sync result.
+   the webhook/reconciler path uses, with `--config-path` in the header.
+   Secrets are decrypted server-side with signet's age key — only SOPS
+   ciphertext ever leaves your machine. A config-only push needs no age key.
+5. Prints the sync result, including how many configs were stored.
+
+Pushing the same commit again stores nothing new: an unchanged secret or
+config is not rewritten and adds no audit entry.
 
 **Example:**
 
@@ -837,11 +849,30 @@ signet bundle push ./infra-secrets \
 ```
 
 ```text
-Bundled 12 file(s) from HEAD a1b2c3d4e5f6
+Bundled 12 secret file(s) and 0 config file(s) from HEAD a1b2c3d4e5f6
 Sync complete (sha: a1b2c3d4e5f6)
   added:   12
   updated: 0
   deleted: 0
+  configs: 0
+```
+
+**Example, config alone:**
+
+```bash
+signet bundle push ./infra \
+  --config-path config/ \
+  --server localhost:8444 \
+  --token "$TOKEN"
+```
+
+```text
+Bundled 0 secret file(s) and 2 config file(s) from HEAD a1b2c3d4e5f6
+Sync complete (sha: a1b2c3d4e5f6)
+  added:   0
+  updated: 0
+  deleted: 0
+  configs: 2
 ```
 
 If sync errors occur for individual files (e.g. decryption failure for one
