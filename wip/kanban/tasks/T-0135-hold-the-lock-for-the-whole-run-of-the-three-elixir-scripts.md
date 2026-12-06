@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 144
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 22
-      output: 139
-      cache_read: 1249550
-      cache_write: 20923
-      cost: 0.4163
+      input: 20
+      output: 4784
+      cache_read: 1303361
+      cache_write: 24894
+      cost: 0.2707
 ---
 # T-0135 Hold the lock for the whole run of the three Elixir scripts
 

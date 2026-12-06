@@ -3,10 +3,10 @@ id: S-0022
 type: story
 nature: remediation
 title: "flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted"
-status: review
+status: in-progress
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-12-06T22:44:55Z
+updated: 2026-12-06T23:19:45Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:18Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T22:44:55Z
     by: agent-S-0022
+  - to: in-progress
+    at: 2026-12-06T23:19:45Z
+    by: flai
 blocked:
   - from: 2026-12-06T22:14:11Z
     until: 2026-12-06T22:38:37Z
@@ -123,3 +126,4 @@ Figures:
 - Criterion 1 was verified on a scratch copy of system-flow: `TestVerifyInterruptedUnderRecordIssuesReportsTheStop` fails with the nil pointer dereference at 0ace978b6, before the fix, and passes at 11a663af0, the commit the host's flai 1.115.15 was built from.
 - Not deployed to the cluster: the branch changes only files in `design/issues`, so a namespace could verify neither criterion.
 - The branch also records occurrences of I-0015 (closed by S-0039) and I-0014 hit while closing out.
+- 2026-12-06T23:19:45Z: moved to in-progress: rebase and resolve job S-0022-20261206T230447Z: story/S-0022's close-out after its clean rebase onto main stopped at test with 1 finding; its output is in /home/alex/git/bytepunx/signet/.flai-cache/verify/jobs/S-0022.log; its agent fixes it, closes out again, and moves it to review

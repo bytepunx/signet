@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 8.4460
-accrued_seconds: 1011
-tasks_completed: 30
-last_run: 2026-12-06T23:06:32Z
+accrued_cost: 8.8373
+accrued_seconds: 1058
+tasks_completed: 31
+last_run: 2026-12-06T23:15:14Z
 ---
 
 # Curator activity
@@ -251,3 +251,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0042
 - Seconds: 45
 - Cost: 0.4529 USD, estimated
+
+### 2026-12-06T23:15:14Z
+
+- Summary: Wrote D-0043 (the second `roles.definition` fix, from I-0014 and S-0025, which `flai digest harvest --since` omitted because I-0014 closed before that time) and pointed D-0025 to it; merged none, absorbed none, compacted none, and left out S-0025's two harvested notes on task order and delegation.
+- Trigger: accepted S-0025
+- Items: D-0025, D-0043
+- Seconds: 47
+- Cost: 0.3913 USD, estimated

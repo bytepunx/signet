@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 27
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 12
-      output: 26
-      cache_read: 587072
-      cache_write: 10716
-      cost: 0.1959
+      input: 10
+      output: 2251
+      cache_read: 613264
+      cache_write: 11713
+      cost: 0.1274
 ---
 # T-0137 Document the Elixir run lock in the scripts README and the Elixir tech file
 

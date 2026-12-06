@@ -3,10 +3,10 @@ id: S-0024
 type: story
 nature: improvement
 title: "flai check finds `roles.baseline` outside the story at close-out"
-status: review
+status: done
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T22:59:12Z
+updated: 2026-12-06T23:19:48Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:20Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T22:59:12Z
     by: agent-S-0024
+  - to: done
+    at: 2026-12-06T23:19:48Z
+    by: alex
 tags: [flai, issue]
 topics: [roles, planning]
 touches: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0027-a-story-with-nothing-to-deploy-takes-one-of-the-two-kluster-agent-namespaces-so.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]

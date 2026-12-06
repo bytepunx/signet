@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 156
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 16
-      output: 51
-      cache_read: 773643
-      cache_write: 21423
-      cost: 0.2605
+      input: 13
+      output: 2994
+      cache_read: 815650
+      cache_write: 15579
+      cost: 0.1694
 ---
 # T-0133 Add a per-worktree lock helper for the Elixir scripts, with a test that runs it concurrently
 
