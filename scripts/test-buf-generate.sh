@@ -216,6 +216,14 @@ other_inputs_are_never_cached() {
   expect_ok && expect_calls 2
 }
 
+outputs_outside_the_component_are_never_cached() {
+  sed -i.bak 's|out: gen|out: ../elsewhere|' "${repo}/comp/buf.gen.yaml"
+  rm "${repo}/comp/buf.gen.yaml.bak"
+  run "${gen}" comp
+  run "${gen}" comp
+  expect_ok && expect_calls 2
+}
+
 worktrees_share_the_cache() {
   run "${gen}" comp
   git -C "${repo}" worktree add -q "${repo}-worktree" 2>/dev/null
@@ -296,6 +304,7 @@ check "changed arguments: generates again" changed_arguments_generate
 check "changed --template file: generates again" changed_named_template_generates
 check "other arguments: never cached" other_arguments_are_never_cached
 check "other inputs than ../proto/proto: never cached" other_inputs_are_never_cached
+check "out: outside the component: never cached" outputs_outside_the_component_are_never_cached
 check "worktree: shares the cache" worktrees_share_the_cache
 check "failed generate: stores nothing" failed_generate_stores_nothing
 check "rate limit twice: retried until it generates" rate_limit_is_retried

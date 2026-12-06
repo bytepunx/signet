@@ -6,6 +6,11 @@ set -eu
 cd "$(dirname "$0")/.."
 
 failed=""
+echo "test.sh: buf-generate"
+if ! scripts/test-buf-generate.sh; then
+  echo "test.sh: buf-generate FAILED" >&2
+  failed="${failed} buf-generate"
+fi
 echo "test.sh: ensure-client-elixir-image"
 if ! scripts/test-ensure-client-elixir-image.sh; then
   echo "test.sh: ensure-client-elixir-image FAILED" >&2
