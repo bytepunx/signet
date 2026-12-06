@@ -6,7 +6,7 @@ title: A timing-dependent test in client-elixir lock_test.exs fails the close-ou
 status: in-progress
 owner: alex
 created: 2026-12-06T08:56:12Z
-updated: 2026-12-06T22:13:28Z
+updated: 2026-12-06T22:18:28Z
 transitions:
   - to: ready
     at: 2026-12-06T21:36:46Z
@@ -15,7 +15,7 @@ transitions:
     at: 2026-12-06T21:36:48Z
     by: agent
 tags: [client-elixir]
-touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, client-elixir/test/support/fake_restart_streams.ex]
+touches: [client-elixir/test/test_helper.exs, client-elixir/test/signet/restart/lock_test.exs, client-elixir/test/signet/restart_test.exs, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/summary.md, client-elixir/test/support/fake_restart_streams.ex, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5

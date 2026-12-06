@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 26.4466
-accrued_seconds: 158341
-tasks_completed: 171
-last_run: 2026-12-06T21:45:24Z
+accrued_cost: 27.7527
+accrued_seconds: 158540
+tasks_completed: 179
+last_run: 2026-12-06T22:18:07Z
 ---
 
 # Orchestrator activity
@@ -1208,6 +1208,62 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 23
 - Cost: 0.0479 USD, estimated
+
+### 2026-12-06T22:14:59Z
+
+- Summary: Left TH-0049 (S-0022) to the operator without replying: answer_threads is off, and the thread is a story agent's, not a planner's. It stays open and S-0022 stays blocked, holding one of the 4 in-progress slots.
+- Items: S-0022
+- Seconds: 18
+- Cost: 0.1168 USD, estimated
+
+### 2026-12-06T22:15:14Z
+
+- Summary: Left S-0037 (cost of delay value 150/week) in review for the operator: accept_reviews is off, so I neither verified the diff nor accepted. Its last flai verify passed at 978c72b6, the branch head the board shows.
+- Items: S-0037
+- Seconds: 15
+- Cost: 0.0000 USD
+
+### 2026-12-06T22:15:33Z
+
+- Summary: I changed no work item or thread: `answer_threads` and `accept_reviews` are both off in `system-flow.yaml`. Both reasons need you. I logged both decisions.
+- Items: none
+- Seconds: 19
+- Cost: 0.1082 USD, estimated
+
+### 2026-12-06T22:16:52Z
+
+- Summary: Answered TH-0046, citing no source
+- Items: S-0040
+- Seconds: 72
+- Cost: 0.8690 USD, estimated
+
+### 2026-12-06T22:17:12Z
+
+- Summary: Promoted S-0026 (fifo candidate rank 1) and S-0034 (rank 2) to ready, which had room at 2 of 5, then applied the fifo order: S-0024, S-0025, S-0026, S-0034.
+- Items: S-0026, S-0034
+- Seconds: 20
+- Cost: 0.1626 USD, estimated
+
+### 2026-12-06T22:17:29Z
+
+- Summary: TH-0046: the operator agreed to add the set-mode fix, but no planner is running and flai plan --candidates does not list S-0040, so I asked the operator to run flai plan S-0040 and left the thread open.
+- Items: S-0040
+- Seconds: 17
+- Cost: 0.0000 USD
+
+### 2026-12-06T22:17:45Z
+
+- Summary: No action on S-0036 (accept_reviews off), the release (publish off, not evaluated), or S-0038 (TH-0048 resolved, in progress); skipped replanning S-0030, listed only for a missing cost of delay that TH-0034 settled it does not need.
+- Items: S-0036, S-0038, S-0030
+- Seconds: 16
+- Cost: 0.0000 USD
+
+### 2026-12-06T22:18:07Z
+
+- Summary: All six reasons are handled and flai says to end, so this is my closing report.
+- Items: none
+- Seconds: 22
+- Cost: 0.0495 USD, estimated
 
 ## Refusals
 

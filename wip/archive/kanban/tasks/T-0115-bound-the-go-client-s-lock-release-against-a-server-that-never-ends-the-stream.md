@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 4
-      output: 650
-      cache_read: 369714
-      cache_write: 8611
-      cost: 0.0716
+      output: 494
+      cache_read: 371393
+      cache_write: 6182
+      cost: 0.0624
 ---
 # T-0115 Bound the Go client's lock release against a server that never ends the stream
 

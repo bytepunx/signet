@@ -9,7 +9,8 @@ wip_limits:
 order:
   - S-0024
   - S-0025
-  - S-0038
+  - S-0026
+  - S-0034
 ---
 
 # Board

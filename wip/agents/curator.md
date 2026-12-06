@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 6.2425
-accrued_seconds: 753
-tasks_completed: 25
-last_run: 2026-12-06T21:45:22Z
+accrued_cost: 6.7206
+accrued_seconds: 818
+tasks_completed: 26
+last_run: 2026-12-06T22:16:03Z
 ---
 
 # Curator activity
@@ -211,3 +211,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0036, D-0037
 - Seconds: 26
 - Cost: 0.3283 USD, estimated
+
+### 2026-12-06T22:16:03Z
+
+- Summary: Curation finished: wrote D-0038 (a config-only bundle push needs no age key) and D-0039 (a story's kluster namespace gives `signet-admin` no admin permission); merged none, absorbed none, compacted none (`flai digest compact` only updated the citers on one entry).
+- Trigger: accepted S-0037
+- Items: D-0036, D-0038, D-0039
+- Seconds: 65
+- Cost: 0.4781 USD, estimated

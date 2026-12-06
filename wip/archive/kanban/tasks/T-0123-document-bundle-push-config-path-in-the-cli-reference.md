@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 2
-      output: 171
-      cache_read: 153811
-      cache_write: 1841
-      cost: 0.0245
+      output: 162
+      cache_read: 153953
+      cache_write: 1699
+      cost: 0.0238
 ---
 # T-0123 Document bundle push --config-path in the CLI reference
 

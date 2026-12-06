@@ -3,11 +3,14 @@ id: S-0034
 type: story
 nature: improvement
 title: Concurrent flai test runs in one worktree corrupt client-elixir/deps, so later runs fail in mix compile
-status: backlog
+status: ready
 owner: alex
 created: 2026-11-06T08:37:57Z
-updated: 2026-12-06T22:14:53Z
-transitions: []
+updated: 2026-12-06T22:16:46Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:16:46Z
+    by: orchestrator
 tags: [client-elixir, scripts]
 touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, scripts/elixir-lock.sh, scripts/test-elixir-lock.sh, scripts/test.sh, scripts/README.md, design/tech/elixir.md]
 agent:
@@ -21,15 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 2
+      seconds: 12
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 2
-          output: 22
-          cache_read: 70271
-          cache_write: 18459
-          cost: 0.0595
+          input: 4
+          output: 36
+          cache_read: 189125
+          cache_write: 19742
+          cost: 0.1408
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m

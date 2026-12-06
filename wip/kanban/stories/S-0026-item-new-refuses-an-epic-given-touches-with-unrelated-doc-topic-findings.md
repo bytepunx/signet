@@ -3,11 +3,14 @@ id: S-0026
 type: story
 nature: remediation
 title: item_new refuses an epic given touches with unrelated doc.topic findings
-status: backlog
+status: ready
 owner: alex
 created: 2026-11-05T19:24:46Z
-updated: 2026-12-06T22:14:53Z
-transitions: []
+updated: 2026-12-06T22:16:46Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:16:46Z
+    by: orchestrator
 tags: [docs]
 touches: [design/conventions/work-management.md, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/summary.md]
 agent:
@@ -21,15 +24,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 5
+      seconds: 15
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 5
-          output: 29
-          cache_read: 129036
-          cache_write: 29757
-          cost: 0.106
+          input: 7
+          output: 44
+          cache_read: 247891
+          cache_write: 31041
+          cost: 0.1873
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 8m

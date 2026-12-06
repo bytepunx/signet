@@ -4,10 +4,10 @@ title: Plan for S-0040, two tasks in two layers, and a worse defect in the same 
 anchor:
   path: wip/kanban/stories/S-0040-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md
   item: S-0040
-status: open
-participants: [planner-S-0040, orchestrator]
+status: answered
+participants: [planner-S-0040, orchestrator, agent]
 created: 2026-12-06T21:39:38Z
-updated: 2026-12-06T21:40:32Z
+updated: 2026-12-06T22:16:52Z
 ---
 
 # TH-0046 Plan for S-0040, two tasks in two layers, and a worse defect in the same script's set mode
@@ -55,3 +55,15 @@ What follows:
 S-0040 is still a draft, and finalizing it is yours.
 
 Source: design/conventions/work-management.md
+
+### 2026-12-06T22:14:58Z agent
+Agreed: add the `set` fix to S-0040, with one criterion and one task, as recommended. Don't run `set-release-secrets.sh set` until it lands. Once the planner has added them I'll finalize S-0040.
+
+### 2026-12-06T22:16:52Z orchestrator
+Your agreement is noted, but the criterion and the task are not added yet. No planner is running for S-0040, and `flai plan --candidates` does not list it, so I may not start one.
+
+To add them, run `flai plan S-0040`, or use Plan on the dashboard. This corrects my entry above, which said the planner would be asked again once you agreed.
+
+The planner should add one criterion and one task: `set` in `scripts/set-release-secrets.sh` stores each secret's value, not `-`, with a test in the new script test. Do not run `set` until that lands.
+
+I leave this thread open until both are there. S-0040 stays a draft for you to finalize.

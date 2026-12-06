@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 5
-      output: 544
-      cache_read: 488953
-      cache_write: 5853
-      cost: 0.0778
+      output: 515
+      cache_read: 489404
+      cache_write: 5402
+      cost: 0.0757
 ---
 # T-0121 validateBundleScope accepts a bundle with no secrets directory
 

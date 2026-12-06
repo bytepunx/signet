@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0033, S-0036, S-0037, TH-0041, TH-0042, TH-0044, TH-0045]
+cited: [S-0033, TH-0041, TH-0042, TH-0044, TH-0045]
 ---
 
 # D-0036 flai serve could not deploy S-0028 into its kluster namespace: I have recreated the cluster, try again

@@ -3,12 +3,18 @@ id: T-0145
 type: task
 nature: research
 title: Confirm the other five clients send their first lock request without waiting on signetd
-status: backlog
+status: in-progress
 parent: S-0038
 owner: alex
 created: 2026-12-06T21:41:25Z
-updated: 2026-12-06T21:41:25Z
-transitions: []
+updated: 2026-12-06T22:15:31Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:15:31Z
+    by: agent-S-0038
+  - to: in-progress
+    at: 2026-12-06T22:15:31Z
+    by: agent-S-0038
 stream: S-0038
 tags: [restart-lock]
 ---

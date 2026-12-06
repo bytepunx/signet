@@ -3,15 +3,36 @@ id: T-0125
 type: task
 nature: remediation
 title: Write the test that reproduces the BSR rate limit failing scripts/buf-generate.sh
-status: backlog
+status: done
 parent: S-0023
 owner: alex
 created: 2026-12-06T08:31:08Z
-updated: 2026-12-06T08:31:08Z
-transitions: []
+updated: 2026-12-06T22:17:22Z
+transitions:
+  - to: ready
+    at: 2026-12-06T22:15:55Z
+    by: agent-S-0023
+  - to: in-progress
+    at: 2026-12-06T22:15:55Z
+    by: agent-S-0023
+  - to: done
+    at: 2026-12-06T22:17:22Z
+    by: agent-S-0023
 stream: S-0023
 tags: [ci]
 touches: [scripts/test-buf-generate.sh]
+usage:
+  source: log
+  seconds: 87
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 16
+      output: 119
+      cache_read: 857779
+      cache_write: 22074
+      cost: 0.3224
 ---
 # T-0125 Write the test that reproduces the BSR rate limit failing scripts/buf-generate.sh
 
@@ -37,3 +58,10 @@ This is the test that reproduces I-0007 and I-0005. It waits for no other task, 
 - Run against the committed `scripts/buf-generate.sh`, the cache, retry, and hint cases fail and the other-error case passes. Record that run in the task's Notes.
 
 ## Notes
+
+Run on 2026-12-06 against the committed `scripts/buf-generate.sh`: 14 cases fail and 7 pass, exit 1.
+
+- Failing: every cache case, the three retry and hint cases, and `BUF_GENERATE_NO_CACHE=1` stores nothing.
+- Passing: first run generates, other arguments and other inputs never cached, a failed generate stores nothing, another error is not retried, `BUF_GENERATE_NO_CACHE=1` always generates, and `BUF_TOKEN` is passed by name only.
+
+The test has cases beyond the list above, for the narrower cache rule in the narrative's Decisions.

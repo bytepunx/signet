@@ -24,9 +24,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 315
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-06
+      hand_edits: 2
+      work: 20
+  models:
+    - model: claude-sonnet-5-5
+      input: 64
+      output: 461
+      cache_read: 3652966
+      cache_write: 177138
+      cost: 1.4036
   strategic:
     - kind: planner
       seconds: 69

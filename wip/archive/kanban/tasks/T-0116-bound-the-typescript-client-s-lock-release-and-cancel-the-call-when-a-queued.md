@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 4
-      output: 642
-      cache_read: 364951
-      cache_write: 8500
-      cost: 0.0706
+      output: 488
+      cache_read: 366609
+      cache_write: 6102
+      cost: 0.0616
 ---
 # T-0116 Bound the TypeScript client's lock release and cancel the call when a queued acquire is aborted
 

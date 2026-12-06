@@ -3,11 +3,11 @@ id: S-0036
 type: story
 nature: remediation
 title: holdLock never ends a restart-lock stream the client half-closes, so the Node and Go clients' lock release never resolves
-status: in-progress
+status: done
 parent: E-0004
 owner: alex
 created: 2026-11-29T08:13:00Z
-updated: 2026-12-06T21:18:46Z
+updated: 2026-12-06T22:20:31Z
 transitions:
   - to: ready
     at: 2026-12-06T08:31:02Z
@@ -21,6 +21,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T09:08:15Z
     by: flai
+  - to: review
+    at: 2026-12-06T22:15:15Z
+    by: agent-S-0036
+  - to: done
+    at: 2026-12-06T22:20:31Z
+    by: alex
 blocked:
   - from: 2026-12-06T09:08:46Z
     until: 2026-12-06T21:18:07Z
@@ -35,19 +41,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 3092
+  seconds: 3731
   priced_by: harness
   turns:
     - day: 2026-12-06
-      ceremony: 3
-      work: 175
+      ceremony: 4
+      work: 233
   models:
     - model: claude-sonnet-5-5
-      input: 454
-      output: 65625
-      cache_read: 37326585
-      cache_write: 869362
-      cost: 7.2254
+      input: 576
+      output: 71757
+      cache_read: 53905424
+      cache_write: 897256
+      cost: 9.0564
   strategic:
     - kind: planner
       seconds: 23

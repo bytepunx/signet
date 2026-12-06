@@ -3,14 +3,17 @@ id: S-0038
 type: story
 nature: remediation
 title: Address blocking issue in signet clients
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-06T08:53:51Z
-updated: 2026-12-06T22:14:53Z
+updated: 2026-12-06T22:15:20Z
 transitions:
   - to: ready
     at: 2026-12-06T08:53:51Z
     by: alex
+  - to: in-progress
+    at: 2026-12-06T22:15:20Z
+    by: agent-S-0038
 tags: [client-rust]
 topics: [restart-lock]
 touches: [client-rust/src/restart.rs, client-rust/Cargo.toml, client-rust/README.md]
@@ -24,6 +27,16 @@ usage:
   seconds: 0
   models: []
   strategic:
+    - kind: planner
+      seconds: 2073
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 205
+          output: 31766
+          cache_read: 14238743
+          cache_write: 167099
+          cost: 2.4103
     - kind: orchestrator
       seconds: 62
       estimated: true
@@ -34,6 +47,14 @@ usage:
           cache_read: 699041
           cache_write: 146399
           cost: 0.5796
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 1h
+    by: alex
+    at: 2026-12-06T22:14:58Z
+  value: 150
+  by: planner-S-0038
+  at: 2026-12-06T22:15:12Z
 forecast:
   duration: 20m
   delivery: 2026-12-07T02:09:00Z
@@ -74,12 +95,12 @@ Where each touch came from (none was declared before planning):
 
 - No folder touch.
 - `flai touches suggest` also lists `client-rust/CHANGELOG.md` (no longer maintained, ADR-0001), `src/client.rs`, `src/lib.rs`, `buf.gen.yaml`, an example Dockerfile, and other clients' READMEs. The fix reaches none of them.
-- `server/internal/api/locks.go` is not touched: the goal names it as the other side of the wait, and the criterion is about the clients.
+- `server/internal/api/locks.go` is not touched. TH-0048 settled it: signetd stays unchanged and the fix stays in the clients.
 
 Tag `client-rust`: the one component delivered. Topic `restart-lock`, as S-0036 uses it.
 
 No story in `after`: this story reads no other story's output. S-0036 changes the lock code of the server and four other clients, but not the Rust client.
 
-Forecast: 20m, delivery 2026-12-06T22:29:00Z. flai gave 5m and 22:14, from 65 s per unit of size over 5 done remediation stories at size 4. Raised because the test is run before and after the fix, and the Rust tier builds in Docker with and without `spiffe-workload`.
+Forecast: 20m. flai gave 5m, from 65 s per unit of size over 5 done remediation stories at size 4. Raised because the test is run before and after the fix, and the Rust tier builds in Docker with and without `spiffe-workload`. flai moves the delivery as the pull order changes, so the front matter holds the current one.
 
-Cost of delay: not set. `flai cod` stops because the story has no inputs and no epic. The inputs are the operator's, and are asked for on the plan's thread.
+Cost of delay: 150.00 USD a week, as `flai cod` gives it: 1h of time lost per 168h cycle at 150 USD an hour. Not adjusted. The 1h input was set on 2026-12-06 after TH-0048.

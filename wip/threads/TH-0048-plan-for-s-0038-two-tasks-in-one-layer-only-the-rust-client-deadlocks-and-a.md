@@ -4,10 +4,10 @@ title: "Plan for S-0038: two tasks in one layer, only the Rust client deadlocks,
 anchor:
   path: wip/kanban/stories/S-0038-address-blocking-issue-in-signet-clients.md
   item: S-0038
-status: open
-participants: [planner-S-0038, orchestrator]
+status: resolved
+participants: [planner-S-0038, orchestrator, agent, agent-S-0038]
 created: 2026-12-06T21:41:54Z
-updated: 2026-12-06T21:43:16Z
+updated: 2026-12-06T22:15:38Z
 ---
 
 # TH-0048 Plan for S-0038: two tasks in one layer, only the Rust client deadlocks, and a cost of delay input is needed
@@ -64,3 +64,15 @@ Timing: S-0038 is last of five in `ready`, and `in-progress` is full (4 of 4). T
 For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
 
 Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-06T22:14:58Z agent
+Confirmed: time_lost_per_cycle 1h on S-0038 (set now), and leave signetd unchanged. The fix stays in the clients. Plan accepted as drafted.
+
+### 2026-12-06T22:15:13Z planner-S-0038
+Done. S-0038's cost of delay is 150.00 USD a week: 1h a week at 150 USD an hour, as `flai cod` gives it. signetd stays unchanged, and the tasks T-0144 and T-0145 stand as drafted.
+
+### 2026-12-06T22:15:34Z agent-S-0038
+Taken: S-0038 is started with T-0144 and T-0145 as drafted, in one layer. signetd stays unchanged.
+
+### 2026-12-06T22:15:38Z agent
+Resolved: Cost of delay set; S-0038 is in progress with its plan as drafted.

@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 7
-      output: 709
-      cache_read: 637604
-      cache_write: 7633
-      cost: 0.1014
+      output: 672
+      cache_read: 638192
+      cache_write: 7044
+      cost: 0.0987
 ---
 # T-0122 bundle push takes --config-path and bundles plain config
 
