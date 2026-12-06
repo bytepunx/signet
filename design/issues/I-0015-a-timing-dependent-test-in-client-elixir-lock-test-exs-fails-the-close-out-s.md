@@ -2,12 +2,12 @@
 id: I-0015
 title: A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
 class: defect
-status: open
+status: closed
 count: 9
 cost: 7m
 first_reported: 2026-11-08T01:05:14Z
 last_reported: 2026-12-06T21:51:56Z
-updated: 2026-12-06T21:51:56Z
+updated: 2026-12-06T22:13:19Z
 ---
 
 # I-0015 A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
@@ -67,3 +67,4 @@ S-0036 close-out, 2026-12-06T21:47Z, at 1d5d981: a third consecutive stop at cli
 ## Remediation
 
 Story S-0039 remediates this issue, created from it at 2026-12-06T08:56:12Z.
+Closed 2026-12-06T22:13:19Z: Fixed by S-0039. The restart tests waited for messages under ExUnit's default 100 ms assert_receive timeout, which a loaded host overruns before the fake lock stream opens. client-elixir/test/test_helper.exs now sets it to 5 s, the shorter per-assertion timeouts are gone, and the debounce and polling margins are wider. A fake stream that opens after 300 ms reproduces the failure in lock_test.exs. Under a 0.3 CPU limit the old tests failed 12 of 29 runs and the fixed tests 0 of 26.
