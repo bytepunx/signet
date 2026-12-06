@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0004
 owner: alex
 created: 2026-11-29T08:13:00Z
-updated: 2026-12-06T09:08:46Z
+updated: 2026-12-06T21:18:46Z
 transitions:
   - to: ready
     at: 2026-12-06T08:31:02Z
@@ -23,10 +23,11 @@ transitions:
     by: flai
 blocked:
   - from: 2026-12-06T09:08:46Z
+    until: 2026-12-06T21:18:07Z
     reason: awaiting the operator on TH-0044
 tags: [server]
 topics: [restart-lock]
-touches: [server/internal/api/locks.go, server/internal/api/locks_test.go, server/docs/restart-lock.md, client-go/restart.go, client-go/restart_test.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/fakes.py, client-python/tests/test_lock.py, client-python/tests/test_grpc_adapters.py, client-python/README.md, client-csharp/Lock.cs, client-csharp/SignetClient.Tests/Fakes/FakeLockStream.cs, client-csharp/SignetClient.Tests/LockTests.cs, client-csharp/README.md, design/issues/I-0018-holdlock-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md]
+touches: [server/internal/api/locks.go, server/internal/api/locks_test.go, server/docs/restart-lock.md, client-go/restart.go, client-go/restart_test.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/fakes.py, client-python/tests/test_lock.py, client-python/tests/test_grpc_adapters.py, client-python/README.md, client-csharp/Lock.cs, client-csharp/SignetClient.Tests/Fakes/FakeLockStream.cs, client-csharp/SignetClient.Tests/LockTests.cs, client-csharp/README.md, design/issues/I-0018-holdlock-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5

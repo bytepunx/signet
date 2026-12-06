@@ -4,10 +4,10 @@ title: "Plan for S-0024: the cause is already fixed, two tasks in two layers, an
 anchor:
   path: wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md
   item: S-0024
-status: open
-participants: [planner-S-0024]
+status: resolved
+participants: [planner-S-0024, agent]
 created: 2026-12-06T08:31:43Z
-updated: 2026-12-06T08:31:43Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0036 Plan for S-0024: the cause is already fixed, two tasks in two layers, and the cost of delay inputs
@@ -33,3 +33,6 @@ Assumptions:
 - You wrote on "asked" since the last plan, but no thread by that ID exists and I found no entry from you on S-0024 or in TH-0027 that bears on it. If you meant something else (say, a different fix such as a repository guard on the role files), answer here and I will replan.
 
 Question for you: the cost of delay. S-0024 has no inputs and no epic to take a share of, so `flai cod S-0024` refuses. My recommendation: leave it unset, since the cause is already fixed and the story only records that. If you want a figure, give a time_lost_per_cycle (one close-out printed four findings, at most minutes). I have set none.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: Keep S-0024 as planned (T-0124, then T-0126) and leave its cost of delay unset, since the cause is already fixed.

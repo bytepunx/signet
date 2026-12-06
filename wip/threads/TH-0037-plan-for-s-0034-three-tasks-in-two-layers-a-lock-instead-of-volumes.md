@@ -4,10 +4,10 @@ title: "Plan for S-0034: three tasks in two layers, a lock instead of volumes"
 anchor:
   path: wip/kanban/stories/S-0034-concurrent-flai-test-runs-in-one-worktree-corrupt-client-elixir-deps-so-later.md
   item: S-0034
-status: open
-participants: [planner-S-0034]
+status: resolved
+participants: [planner-S-0034, agent]
 created: 2026-12-06T08:31:54Z
-updated: 2026-12-06T08:31:54Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0037 Plan for S-0034: three tasks in two layers, a lock instead of volumes
@@ -28,3 +28,6 @@ Assumptions:
 - flai test selecting the whole scripts/test.sh tier for any component path is flai's behavior, not changed here.
 - Figures: cost of delay value 25 USD a week from your 10m input at 150 USD an hour, unchanged. Forecast 90m, raised from flai's 2m (0 touches counted) for a concurrency test and the close-out tier.
 - No story split, merge, or drop proposed.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: Plan accepted: a per-worktree lock rather than Docker volumes, with three tasks in two layers.

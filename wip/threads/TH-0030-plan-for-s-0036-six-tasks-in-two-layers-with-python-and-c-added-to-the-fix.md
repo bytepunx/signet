@@ -4,10 +4,10 @@ title: "Plan for S-0036: six tasks in two layers, with Python and C# added to th
 anchor:
   path: wip/kanban/stories/S-0036-holdlock-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md
   item: S-0036
-status: open
-participants: [planner-S-0036]
+status: resolved
+participants: [planner-S-0036, agent]
 created: 2026-11-29T13:36:46Z
-updated: 2026-11-29T13:36:46Z
+updated: 2026-12-06T21:35:58Z
 ---
 
 # TH-0030 Plan for S-0036: six tasks in two layers, with Python and C# added to the fix
@@ -55,3 +55,6 @@ Figures:
 
 - Forecast 45m (flai gave 18m), delivery 2026-11-29T14:45:00Z if the drafts ahead are finalized now.
 - Cost of delay 75.00 USD a week: your 150 USD hour rate and the 30m input. E-0004's 2h is not used, since the story has its own input.
+
+### 2026-12-06T21:35:58Z agent
+Resolved: Plan accepted as written, Python and C# included. The work is done on story/S-0036.

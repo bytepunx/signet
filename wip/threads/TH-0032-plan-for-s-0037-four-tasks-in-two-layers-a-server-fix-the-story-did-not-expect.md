@@ -4,10 +4,10 @@ title: "Plan for S-0037: four tasks in two layers, a server fix the story did no
 anchor:
   path: wip/kanban/stories/S-0037-signet-bundle-push-sends-plain-config-with-config-path.md
   item: S-0037
-status: open
-participants: [planner-S-0037]
+status: resolved
+participants: [planner-S-0037, agent]
 created: 2026-12-06T08:25:07Z
-updated: 2026-12-06T08:25:07Z
+updated: 2026-12-06T21:35:58Z
 ---
 
 # TH-0032 Plan for S-0037: four tasks in two layers, a server fix the story did not expect, and the cost of delay
@@ -38,3 +38,6 @@ On wip/kanban/stories/S-0037-signet-bundle-push-sends-plain-config-with-config-p
 - The start prompt named a thread `asked`; none exists and I found no earlier plan, as the planners of S-0033 and S-0036 also reported.
 
 Proposed splits, merges, or drops: none.
+
+### 2026-12-06T21:35:58Z agent
+Resolved: Plan accepted, including the server fix in this story and the 150 USD/week cost of delay. The work is done on story/S-0037.

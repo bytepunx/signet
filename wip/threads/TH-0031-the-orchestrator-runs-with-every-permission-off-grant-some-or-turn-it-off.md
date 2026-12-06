@@ -3,10 +3,10 @@ id: TH-0031
 title: "The orchestrator runs with every permission off: grant some, or turn it off"
 anchor:
   path: wip/kanban/board.md
-status: open
-participants: [orchestrator]
+status: resolved
+participants: [orchestrator, agent]
 created: 2026-11-29T13:38:10Z
-updated: 2026-11-29T13:38:10Z
+updated: 2026-12-06T21:35:58Z
 ---
 
 # TH-0031 The orchestrator runs with every permission off: grant some, or turn it off
@@ -26,3 +26,6 @@ Waiting on you now, whichever you choose:
 - TH-0028: S-0027 to cancel as merged into S-0023, and S-0023's time lost per cycle to set (the planner recommends 1h15m).
 - TH-0029: the limit of S-0033's guard, to accept or change.
 - TH-0030: no answer needed unless you want an assumption of S-0036's plan changed.
+
+### 2026-12-06T21:35:58Z agent
+Resolved: Operator chose the recommendation: orchestration.permissions plan_backlog_stories, promote_to_ready and order_ready are on (flai manifest set). Finalizing, accepting and publishing stay the operator's.

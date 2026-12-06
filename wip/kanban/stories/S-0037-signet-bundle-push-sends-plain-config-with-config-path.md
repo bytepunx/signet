@@ -6,7 +6,7 @@ title: signet bundle push sends plain config with --config-path
 status: in-progress
 owner: alex
 created: 2026-12-06T08:21:17Z
-updated: 2026-12-06T09:00:48Z
+updated: 2026-12-06T21:18:26Z
 transitions:
   - to: ready
     at: 2026-12-06T08:29:41Z
@@ -22,10 +22,11 @@ transitions:
     by: flai
 blocked:
   - from: 2026-12-06T09:00:48Z
+    until: 2026-12-06T21:18:07Z
     reason: awaiting the operator on TH-0041
 tags: [server]
 topics: [bundle, gitops, cli]
-touches: [server/cmd/signet/bundle_cmd.go, server/cmd/signet/bundle_cmd_test.go, server/internal/gitops/sync.go, server/internal/gitops/sync_test.go, server/internal/api/gitops.go, server/internal/api/gitops_test.go, server/docs/cli.md]
+touches: [server/cmd/signet/bundle_cmd.go, server/cmd/signet/bundle_cmd_test.go, server/internal/gitops/sync.go, server/internal/gitops/sync_test.go, server/internal/api/gitops.go, server/internal/api/gitops_test.go, server/docs/cli.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5

@@ -6,10 +6,10 @@ sources: [S-0035]
 topics: [kluster, docker, scripts, server]
 paths: [scripts/kluster-build.sh, system-flow.yaml]
 date: 2026-11-09
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "docs/operators/kluster.md#build"
 asked_again: []
-cited: []
+cited: [TH-0045]
 ---
 
 # D-0032 The kluster build script makes one image, `signetd`, not `components`: the chart runs only `signetd`

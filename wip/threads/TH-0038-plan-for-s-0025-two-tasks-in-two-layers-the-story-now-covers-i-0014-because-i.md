@@ -4,10 +4,10 @@ title: "Plan for S-0025: two tasks in two layers, the story now covers I-0014 be
 anchor:
   path: wip/kanban/stories/S-0025-flai-check-finds-roles-definition-outside-the-story-at-close-out.md
   item: S-0025
-status: open
-participants: [planner-S-0025]
+status: resolved
+participants: [planner-S-0025, agent]
 created: 2026-12-06T08:31:55Z
-updated: 2026-12-06T08:31:55Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0038 Plan for S-0025: two tasks in two layers, the story now covers I-0014 because I-0009 is closed
@@ -32,3 +32,6 @@ On wip/kanban/stories/S-0025-flai-check-finds-roles-definition-outside-the-story
 - No thread named `asked` exists: `asked` is a trigger in the orchestrator's role file, and I found no earlier plan of this story.
 
 Proposed splits, merges, or drops: none.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: Widened scope accepted (I-0014 in place of I-0009). Grant verify under accept_reviews, as T-0134 plans. The cost of delay stays at 150 USD/week.

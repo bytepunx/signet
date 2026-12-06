@@ -9,7 +9,7 @@ date: 2026-11-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0023, S-0028, TH-0028, TH-0030, TH-0039]
 ---
 
 # D-0024 S-0031: close-out's test tier fails on the BSR rate limit; how should it pass: I attempted to set the BSR_AUTH_TOKEN and BUF_TOKEN in the local environment

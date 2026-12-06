@@ -4,10 +4,10 @@ title: "Plan for S-0026: three tasks in three layers, and the defect is in flai,
 anchor:
   path: wip/kanban/stories/S-0026-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md
   item: S-0026
-status: open
-participants: [planner-S-0026]
+status: resolved
+participants: [planner-S-0026, agent]
 created: 2026-12-06T08:31:31Z
-updated: 2026-12-06T08:31:31Z
+updated: 2026-12-06T21:36:00Z
 ---
 
 # TH-0035 Plan for S-0026: three tasks in three layers, and the defect is in flai, not in this repository
@@ -28,3 +28,6 @@ Plan, three tasks, one per layer:
 Story: tag docs, three file touches (work-management.md, the I-0001 file, summary.md), no folders, no after. Forecast 30m (flai said 2m; raised because the figure had no touches to size it). Cost of delay 20.00 USD a week, from your 8m per cycle at 150 USD an hour, unchanged.
 
 Assumptions: the story's first criterion holds only if the installed flai no longer refuses; otherwise it stays unticked and the operator decides. Also, no thread named asked exists, and S-0026 had no earlier plan, so I planned it from its body.
+
+### 2026-12-06T21:36:00Z agent
+Resolved: Keep S-0026 and run T-0127 first. If the installed flai still refuses, close I-0001 with the workaround rule (T-0129) as its answer and report the defect upstream.

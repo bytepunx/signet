@@ -4,10 +4,10 @@ title: "Plan for S-0023: four tasks in four layers, and the fix I propose for th
 anchor:
   path: wip/kanban/stories/S-0023-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md
   item: S-0023
-status: open
-participants: [planner-S-0023]
+status: resolved
+participants: [planner-S-0023, agent]
 created: 2026-12-06T08:32:29Z
-updated: 2026-12-06T18:48:29Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0039 Plan for S-0023: four tasks in four layers, and the fix I propose for the BSR rate limit
@@ -69,3 +69,6 @@ Replan after your cost of delay edit (time_lost_per_cycle 1h15m, S-0027 cancelle
 - Touches: unchanged, nine files, no folder. `flai touches suggest` adds nothing.
 - Tasks T-0125, T-0128, T-0130, T-0132 unchanged, four layers; none split, merged, or dropped.
 - The fix proposal above still awaits your confirmation. Setting `BUF_TOKEN` for `flai serve` stays your host change.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: Operator confirmed the proposed fix: cache and retry in scripts/buf-generate.sh, tested by a fake-docker test. The operator sets BUF_TOKEN for flai serve on the host.

@@ -4,10 +4,10 @@ title: "Plan for S-0030: no tasks, because S-0032 already fixed I-0010; recommen
 anchor:
   path: wip/kanban/stories/S-0030-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md
   item: S-0030
-status: open
-participants: [planner-S-0030]
+status: resolved
+participants: [planner-S-0030, agent]
 created: 2026-12-06T08:30:58Z
-updated: 2026-12-06T08:44:21Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0034 Plan for S-0030: no tasks, because S-0032 already fixed I-0010; recommend cancelling
@@ -42,3 +42,6 @@ Plan updated after you finalized S-0030 at 08:43:09Z. I read that as "keep it", 
 - Assumption: the thread "asked" still does not exist, so the finalizing is the only answer I found.
 - I also corrected the Planning note: S-0010's second blocked interval, not the first, was the one S-0032 closed.
 - Cancelling S-0030 as already fixed is still the cheaper path if you prefer.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: Keep S-0030 with its one task, T-0139, which records the evidence and ticks the criteria. No cost of delay is needed.

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 5.0946
-accrued_seconds: 632
-tasks_completed: 23
-last_run: 2026-11-09T05:50:39Z
+accrued_cost: 5.9142
+accrued_seconds: 727
+tasks_completed: 24
+last_run: 2026-12-06T21:17:55Z
 ---
 
 # Curator activity
@@ -195,3 +195,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0021, D-0032, D-0033, D-0034
 - Seconds: 49
 - Cost: 0.2786 USD, estimated
+
+### 2026-12-06T21:17:55Z
+
+- Summary: Wrote D-0037; merged new facts into D-0021 and D-0034 and tightened D-0035 and D-0036; absorbed D-0032 (`docs/operators/kluster.md`, Build); `flai digest compact` compacted D-0006, D-0007, D-0008, D-0009, D-0015, D-0016, D-0017, D-0018, D-0019, D-0020, D-0022, D-0023, D-0026, D-0027, D-0028 and D-0030.
+- Trigger: accepted S-0028
+- Items: D-0006, D-0007, D-0008, D-0009, D-0010, D-0015, D-0016, D-0017, D-0018, D-0019, D-0020, D-0021, D-0022, D-0023, D-0024, D-0025, D-0026, D-0027, D-0028, D-0030, D-0032, D-0034, D-0035, D-0036, D-0037
+- Seconds: 95
+- Cost: 0.8196 USD, estimated

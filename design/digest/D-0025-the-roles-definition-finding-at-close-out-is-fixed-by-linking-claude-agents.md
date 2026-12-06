@@ -9,7 +9,7 @@ date: 2026-11-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0025]
 ---
 
 # D-0025 The `roles.definition` finding at close-out is fixed by linking `.claude/agents/{analyzer,curator,orchestrator,planner}.md` to the generated definitions in `.flai-cache`

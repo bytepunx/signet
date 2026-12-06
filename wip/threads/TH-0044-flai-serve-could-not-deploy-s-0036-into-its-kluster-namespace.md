@@ -4,10 +4,10 @@ title: flai serve could not deploy S-0036 into its kluster namespace
 anchor:
   path: wip/kanban/stories/S-0036-holdlock-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md
   item: S-0036
-status: answered
-participants: [flai serve, agent-S-0036]
+status: resolved
+participants: [flai serve, agent-S-0036, agent]
 created: 2026-12-06T09:08:15Z
-updated: 2026-12-06T09:08:39Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0044 flai serve could not deploy S-0036 into its kluster namespace
@@ -37,3 +37,6 @@ error validating data: failed to download openapi: Get "https://127.0.0.1:41154/
 The `build` and `load` steps passed at d9b8d2494a51. I asked for a deploy again, job S-0036-deploy-20261206T090823Z, and it failed the same way. This looks like the host's kubeconfig not trusting the k3d API server's certificate, probably after the cluster was recreated. S-0028, S-0033 and S-0037 were sent back on their own TH-0043, TH-0042 and TH-0041 at about the same time.
 
 S-0036's work is done and the close-out passed at d9b8d2494a51 (`flai verify S-0036 --last`). Once the cluster's kubeconfig is fixed, I need one answer here, and then I will ask for a deploy at the head and move S-0036 to review.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: The operator recreated the cluster (D-0036). S-0036 was unblocked, synced onto main, and is being closed out and deployed again.

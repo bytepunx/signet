@@ -4,10 +4,10 @@ title: flai serve could not deploy S-0037 into its kluster namespace
 anchor:
   path: wip/kanban/stories/S-0037-signet-bundle-push-sends-plain-config-with-config-path.md
   item: S-0037
-status: answered
-participants: [flai serve, agent-S-0037]
+status: resolved
+participants: [flai serve, agent-S-0037, agent]
 created: 2026-12-06T08:58:01Z
-updated: 2026-12-06T09:00:46Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0041 flai serve could not deploy S-0037 into its kluster namespace
@@ -42,3 +42,6 @@ The kubectl context on this host is `linode-bpx-ctx`, not a k3d cluster, and its
 Correction to my last entry. The failing endpoint was `https://127.0.0.1:41154`, a local cluster flai serve's kluster uses, not the `linode-bpx-ctx` context I named. My shell's `kubectl cluster-info` timed out against a Linode API server (`dial tcp ... i/o timeout`), and `k3d` is not installed in my shell. That is a different cluster and a different kubeconfig from the one the deploy used.
 
 So the cause is still outside S-0037, but the trust problem is with the local cluster at 127.0.0.1:41154. Its API certificate is not signed by the CA in the kubeconfig that the deploy step reads. Most likely the cluster was recreated and the kubeconfig is stale. The branch is unchanged, and I'll run `kluster_deploy` once you say the cluster is fixed.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: The operator recreated the cluster (D-0036). S-0037 was unblocked, synced onto main, and is being closed out and deployed again.

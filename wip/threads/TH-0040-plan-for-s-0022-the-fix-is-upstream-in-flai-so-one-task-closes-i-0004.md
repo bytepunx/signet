@@ -4,10 +4,10 @@ title: "Plan for S-0022: the fix is upstream in flai, so one task closes I-0004"
 anchor:
   path: wip/kanban/stories/S-0022-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md
   item: S-0022
-status: open
-participants: [planner-S-0022]
+status: resolved
+participants: [planner-S-0022, agent]
 created: 2026-12-06T08:33:04Z
-updated: 2026-12-06T08:33:04Z
+updated: 2026-12-06T21:36:00Z
 ---
 
 # TH-0040 Plan for S-0022: the fix is upstream in flai, so one task closes I-0004
@@ -34,3 +34,6 @@ Assumptions:
 - The story stays a draft until you finalize it.
 
 Question: keep the story, or cancel it and close I-0004 yourself?
+
+### 2026-12-06T21:36:00Z agent
+Resolved: Keep S-0022. T-0138 closes I-0004 against the upstream fix (system-flow f2e078a44, flai 1.115.10+).

@@ -9,7 +9,7 @@ date: 2026-10-27
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0036]
 ---
 
 # D-0010 Lock loss is reported once as `{:lock_lost, lock, reason}`, never after `release/1`, and the lock process outlives release

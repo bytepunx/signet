@@ -7,7 +7,7 @@ status: in-progress
 parent: E-0004
 owner: alex
 created: 2026-11-06T07:49:36Z
-updated: 2026-12-06T09:01:41Z
+updated: 2026-12-06T21:18:18Z
 transitions:
   - to: ready
     at: 2026-12-06T08:30:52Z
@@ -29,10 +29,11 @@ transitions:
     by: flai
 blocked:
   - from: 2026-12-06T09:01:41Z
+    until: 2026-12-06T21:18:07Z
     reason: awaiting the operator on TH-0042
 tags: []
 topics: [release, scripts]
-touches: [scripts/check-release-head.sh, scripts/test-check-release-head.sh, scripts/test.sh, scripts/fetch.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/conventions/git.md, design/workflows/formulas/publish.md, design/issues/I-0011-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md, design/issues/summary.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md]
+touches: [scripts/check-release-head.sh, scripts/test-check-release-head.sh, scripts/test.sh, scripts/fetch.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/conventions/git.md, design/workflows/formulas/publish.md, design/issues/I-0011-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md, design/issues/summary.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 23.8017
-accrued_seconds: 157915
-tasks_completed: 153
-last_run: 2026-12-06T20:57:24Z
+accrued_cost: 23.9765
+accrued_seconds: 157937
+tasks_completed: 155
+last_run: 2026-12-06T21:17:11Z
 ---
 
 # Orchestrator activity
@@ -1082,6 +1082,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 43
 - Cost: 0.1048 USD, estimated
+
+### 2026-12-06T21:16:56Z
+
+- Summary: Did not publish S-0028: system-flow.yaml has no orchestration block, so publish is off (policy judgement; 1 accepted story unreleased, worth 25 USD/week); publishing stays with the operator, and TH-0031 already asks about permissions.
+- Items: S-0028
+- Seconds: 7
+- Cost: 0.1088 USD, estimated
+
+### 2026-12-06T21:17:11Z
+
+- Summary: ## Outcome
+- Items: none
+- Seconds: 15
+- Cost: 0.0660 USD, estimated
 
 ## Refusals
 

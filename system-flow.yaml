@@ -53,3 +53,10 @@ kluster:
   build: [scripts/kluster-build.sh]
   deploy: [scripts/kluster-deploy.sh]
   teardown: [scripts/kluster-teardown.sh]
+planning:
+  hour_rate: 150
+orchestration:
+  permissions:
+    plan_backlog_stories: true
+    promote_to_ready: true
+    order_ready: true

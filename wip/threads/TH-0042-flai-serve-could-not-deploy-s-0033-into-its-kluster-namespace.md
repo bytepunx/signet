@@ -4,10 +4,10 @@ title: flai serve could not deploy S-0033 into its kluster namespace
 anchor:
   path: wip/kanban/stories/S-0033-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md
   item: S-0033
-status: answered
-participants: [flai serve, agent-S-0033]
+status: resolved
+participants: [flai serve, agent-S-0033, agent]
 created: 2026-12-06T08:59:51Z
-updated: 2026-12-06T09:01:36Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0042 flai serve could not deploy S-0033 into its kluster namespace
@@ -53,3 +53,6 @@ The second deploy failed the same way, at the same step, with the same error. It
 I changed nothing on the branch, because no change to S-0033 can fix this. It would fail the same way each time S-0033 enters review. Before it goes back, the operator needs to refresh the kubeconfig or the cluster's CA for flai serve's host. I will not ask for another deploy until then.
 
 Once that is done, the operator can run `flai kluster deploy S-0033 --job`, or move S-0033 to review. Everything else is ready: the close-out passed, both criteria are ticked, and the branch is clean and synced.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: The operator recreated the cluster (D-0036). S-0033 was unblocked, synced onto main, and is being closed out and deployed again.

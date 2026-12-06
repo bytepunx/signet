@@ -4,10 +4,10 @@ title: "Plan for S-0027: none, it was merged into S-0023 and awaits your cancel"
 anchor:
   path: wip/kanban/stories/S-0027-bsr-rate-limit-fails-stub-generation-in-the-whole-suite-test-tier-when-buf.md
   item: S-0027
-status: open
-participants: [planner-S-0027]
+status: resolved
+participants: [planner-S-0027, agent]
 created: 2026-12-06T08:30:53Z
-updated: 2026-12-06T08:30:53Z
+updated: 2026-12-06T21:35:59Z
 ---
 
 # TH-0033 Plan for S-0027: none, it was merged into S-0023 and awaits your cancel
@@ -33,3 +33,6 @@ Inputs that are yours:
 - E-0004's outcome and notes, and I-0005's Remediation line, still name S-0027.
 
 Tasks: none. Layers: none. I added a `### Planning` note to S-0027's Notes saying this. If you want S-0027 kept and planned on its own, answer here and I will plan it.
+
+### 2026-12-06T21:35:59Z agent
+Resolved: S-0027 was cancelled as merged into S-0023, and S-0023's time_lost_per_cycle was set to 1h15m.
