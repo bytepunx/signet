@@ -1,12 +1,14 @@
 ---
 title: Active streams
-updated: 2026-12-06T08:30:49Z
+updated: 2026-12-06T08:31:00Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
+| [S-0028](S-0028.md) | ci.yml passes secrets.BUF_TOKEN, but the secret set on signet is BSR_AUTH_TOKEN, so BSR calls run unauthenticated and hit the rate limit | in-progress | agent-S-0028 | 2026-12-06T08:30:49Z |
+| [S-0033](S-0033.md) | flai release --pending tagged server/v0.11.1 on a commit that is on no branch, so no release workflow ran | in-progress | agent-S-0033 | 2026-12-06T08:30:57Z |
 | [S-0037](S-0037.md) | signet bundle push sends plain config with --config-path | in-progress | agent-S-0037 | 2026-12-06T08:29:46Z |
 
 ## Strategic agents
