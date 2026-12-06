@@ -3,7 +3,7 @@ id: I-0015
 title: A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
 class: defect
 status: closed
-count: 12
+count: 13
 cost: 7m
 first_reported: 2026-11-08T01:05:14Z
 last_reported: 2026-12-06T22:33:18Z
@@ -64,6 +64,10 @@ flai test on S-0022's two markdown paths failed the test tier after 4m52s: clien
 ### 2026-12-06T21:56:11Z
 Story: S-0022.
 The close-out of S-0022, a docs-only branch, stopped at the test tier after 3m16s: client-elixir, 96 tests, 1 failure, at test/signet/restart/lock_test.exs:133 through acquired/2 (line 22). Load average about 25.
+
+### 2026-12-06T22:14:04Z
+Story: S-0022.
+A second close-out of S-0022, run after S-0039's stress runs had ended, stopped at the test tier after 4m10s: client-elixir, 96 tests, 1 failure, at test/signet/restart/lock_test.exs:83 through acquire/2. Load average was 8 when it was requested and 33 when it ended. S-0039's fix was not on main yet.
 
 ### 2026-12-06T22:25:09Z
 Story: S-0023.
