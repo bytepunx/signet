@@ -56,7 +56,8 @@ case "$mode" in
         echo "skipped  $name (\$$name is empty)"
         continue
       fi
-      printf '%s' "$value" | gh secret set "$name" --repo "$REPO" --body - >/dev/null
+      # gh reads standard input only without --body: "--body -" stores a hyphen.
+      printf '%s' "$value" | gh secret set "$name" --repo "$REPO" >/dev/null
       echo "set      $name"
     done
     ;;

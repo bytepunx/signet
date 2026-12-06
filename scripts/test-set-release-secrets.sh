@@ -8,6 +8,11 @@
 # from separate files, as GitHub keeps them. The managed names are read from the
 # SECRETS line of the script, never copied.
 #
+# set: --body - made gh store the one character "-" as each secret, not the value
+# piped to it. The fake takes the value as gh does: the --body argument when
+# given, else standard input. Every managed name is set or emptied here, so a
+# real value in the caller's environment is never read.
+#
 #   scripts/test-set-release-secrets.sh
 set -eu
 cd "$(dirname "$0")/.."
@@ -27,6 +32,31 @@ cat >"${work}/bin/gh" <<'FAKE'
 #!/usr/bin/env sh
 # Fake gh: repository secret names in $FAKE_DIR/repo, organization secret names
 # shared with the repository in $FAKE_DIR/org. A missing file fails that call.
+# secret set records its arguments in $FAKE_DIR/args and the value it would
+# store in $FAKE_DIR/stored/<name>.
+if [ "$1 ${2:-}" = "secret set" ]; then
+  printf '%s\n' "$*" >>"${FAKE_DIR}/args"
+  name="$3"
+  shift 3
+  body=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --repo) [ "$2" = example/repo ] || exit 64 ;;
+      --body) body="$2" ;;
+      *)
+        echo "fake gh: unexpected argument: $1" >&2
+        exit 64
+        ;;
+    esac
+    shift 2
+  done
+  if [ -n "${body}" ]; then
+    printf '%s' "${body}" >"${FAKE_DIR}/stored/${name}"
+  else
+    printf '%s' "$(cat)" >"${FAKE_DIR}/stored/${name}"
+  fi
+  exit 0
+fi
 case "$*" in
   "auth status") ;;
   "secret list --repo example/repo --json name --jq .[].name")
@@ -42,6 +72,12 @@ case "$*" in
 esac
 FAKE
 chmod +x "${work}/bin/gh"
+
+# set must never reach a real gh.
+if [ "$(PATH="${work}/bin:${PATH}" command -v gh)" != "${work}/bin/gh" ]; then
+  echo "FAIL: the fake gh is not the one on PATH; nothing was run" >&2
+  exit 1
+fi
 
 failures=0
 fail() {
@@ -121,7 +157,57 @@ expect_status 1
 expect_no_missing
 expect_line "error: 'gh secret list --repo example/repo' failed; nothing was checked"
 
+# run_set <empty name> — runs set against the fake with a distinct dummy value in
+# every managed variable but <empty name>, which is empty.
+run_set() {
+  rm -rf "${work}/stored" "${work}/args"
+  mkdir "${work}/stored"
+  : >"${work}/args"
+  status=0
+  (
+    for name in ${managed}; do
+      if [ "${name}" = "$1" ]; then
+        export "${name}="
+      else
+        export "${name}=dummy value of ${name}"
+      fi
+    done
+    PATH="${work}/bin:${PATH}" FAKE_DIR="${work}" SIGNET_REPO=example/repo \
+      "${script}" set
+  ) >"${work}/out" 2>&1 || status=$?
+}
+
+expect_stored() {
+  stored="$(cat "${work}/stored/$1" 2>/dev/null || true)"
+  [ "${stored}" = "dummy value of $1" ] || fail "expected $1 stored as its value, got: ${stored:-nothing}"
+}
+
+expect_no_value_shown() {
+  if grep -q 'dummy value' "${work}/out" "${work}/args"; then
+    fail "a value appears in the output or in gh's arguments"
+  fi
+}
+
+new_case "set stores each variable's value"
+run_set ""
+expect_status 0
+for name in ${managed}; do
+  expect_line "set      ${name}"
+  expect_stored "${name}"
+done
+expect_no_value_shown
+
+new_case "set skips an empty variable"
+run_set NUGET_USER
+expect_status 0
+expect_line "skipped  NUGET_USER (\$NUGET_USER is empty)"
+[ ! -e "${work}/stored/NUGET_USER" ] || fail "expected nothing stored for NUGET_USER"
+for name in ${managed}; do
+  [ "${name}" = NUGET_USER ] || expect_stored "${name}"
+done
+expect_no_value_shown
+
 if [ "${failures}" -ne 0 ]; then
   exit 1
 fi
-echo "test-set-release-secrets: check counts repository and organization secrets"
+echo "test-set-release-secrets: check counts repository and organization secrets; set stores each value"
