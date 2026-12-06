@@ -2,12 +2,12 @@
 id: I-0011
 title: flai release --pending tagged server/v0.11.1 on a commit that is on no branch, so no release workflow ran
 class: defect
-status: open
+status: closed
 count: 1
 cost: 1h
 first_reported: 2026-11-06T07:36:38Z
 last_reported: 2026-11-06T07:36:38Z
-updated: 2026-11-06T07:49:36Z
+updated: 2026-12-06T08:51:19Z
 ---
 
 # I-0011 flai release --pending tagged server/v0.11.1 on a commit that is on no branch, so no release workflow ran
@@ -24,3 +24,4 @@ S-0029: the operator's first publish pushed annotated tag server/v0.11.1 (dd8c98
 ## Remediation
 
 Story S-0033 remediates this issue, created from it at 2026-11-06T07:49:36Z.
+Closed 2026-12-06T08:51:19Z: Cause found: the publish ran at the head of a stale line of five commits that left main at 9b60c6c and is on no branch; its tree had no release-server.yml, so the server/v0.11.1 tag started no workflow. scripts/check-release-head.sh, run by scripts/fetch.sh (the publish formula's first step and the runbook's first command), now refuses unless main is checked out, contains origin/main, and holds every component's release workflow; scripts/test-check-release-head.sh reproduces the I-0011 shape and runs in test.sh. It does not cover a bare flai release --pending or the board's Publish action: only a check inside flai covers every way of publishing, and that is a request for bytepunx/system-flow. server/v0.11.1 stays on the remote.
