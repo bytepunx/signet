@@ -1,12 +1,13 @@
 ---
 title: Active streams
-updated: 2026-12-06T08:29:36Z
+updated: 2026-12-06T08:30:42Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
+| [S-0037](S-0037.md) | signet bundle push sends plain config with --config-path | in-progress | agent-S-0037 | 2026-12-06T08:29:46Z |
 
 ## Strategic agents
 
