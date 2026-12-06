@@ -6,20 +6,55 @@ title: "flai verify panics with a nil pointer dereference at verify.go:244 when 
 status: backlog
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-10-28T05:51:49Z
+updated: 2026-12-06T18:47:41Z
 transitions: []
 tags: []
+touches: [design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 155
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 17
+          output: 4072
+          cache_read: 406411
+          cache_write: 20569
+          cost: 0.1637
+    - kind: orchestrator
+      seconds: 2
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 2
+          output: 12
+          cache_read: 38566
+          cache_write: 8280
+          cost: 0.0315
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
     by: flai
     at: 2026-10-28T05:51:49Z
+  value: 12.5
+  by: planner-S-0022
+  at: 2026-12-06T08:32:57Z
+forecast:
+  duration: 10m
+  delivery: 2026-12-06T19:02:00Z
+  basis: "Its own forecast of 10m; 2nd in the pull order with an in-progress limit of 4, behind S-0028, S-0033, S-0036, S-0037 and S-0038."
+  by: flai
+  at: 2026-12-06T18:47:41Z
 ---
 # S-0022 flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted
 
@@ -32,7 +67,23 @@ This story remediates [I-0004](../../../design/issues/I-0004-flai-verify-panics-
 - [ ] I-0004 is closed with `flai issue close I-0004 --reason` saying what fixed it
 
 ## Tasks
+- T-0138 Close I-0004 with the upstream fix as its reason
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0004. time_lost_per_cycle 5m: 5m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-10-28T00:16:42Z, 0.2 days before this story; under one cycle counts as one).
+
+### Planning
+
+Finding: the code I-0004 names, `flai/cmd/verify.go`, is in the system-flow repository, not in signet, so nothing here can be changed to fix it. The fix is in system-flow already: commit f2e078a44 (S-0861, I-0430) keeps the run's error apart from `recordNotes`' error, so an interrupted run no longer reaches the stopped case with a nil error. The test is `TestVerifyInterruptedUnderRecordIssuesReportsTheStop` in `flai/cmd/verify_test.go`. It ships in the flai tags from `flai/v1.115.10`, and the host runs 1.115.15. The first criterion is therefore met upstream; I did not tick it, since I have not run that test here.
+
+Plan: one task, T-0138, closes I-0004 with that reason. Whether to drop the story instead is the operator's question on its plan thread.
+
+Touches:
+- Both are from the layout: `flai issue close` rewrites the issue file and regenerates `design/issues/summary.md`. No folder touch is kept.
+
+No `after`: the story reads nothing from another signet story.
+
+Figures:
+- Forecast 10m, adjusted from flai's 2m, which leaves out the close-out cycle.
+- Cost of delay 12.50 USD a week, kept as flai computed it: 5m per 168h cycle at the project's 150 USD an hour. The operator's inputs are unchanged.

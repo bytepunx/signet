@@ -6,15 +6,48 @@ title: "flai check finds `roles.baseline` outside the story at close-out"
 status: backlog
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-11-05T19:24:45Z
+updated: 2026-12-06T18:47:41Z
 transitions: []
-tags: []
+tags: [flai, issue]
+topics: [roles, planning]
+touches: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 11
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 15
+          output: 1892
+          cache_read: 518511
+          cache_write: 14300
+          cost: 0.2015
+    - kind: orchestrator
+      seconds: 3
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 4
+          output: 22
+          cache_read: 70273
+          cache_write: 18460
+          cost: 0.0595
 draft: true
+forecast:
+  duration: 30m
+  delivery: 2026-12-06T20:51:00Z
+  basis: "Its own forecast of 30m; 4th in the pull order with an in-progress limit of 4, behind S-0028, S-0033, S-0036, S-0037, S-0038, S-0022 and S-0023."
+  by: flai
+  at: 2026-12-06T18:47:41Z
 ---
 # S-0024 flai check finds `roles.baseline` outside the story at close-out
 
@@ -27,5 +60,27 @@ This story remediates [I-0008](../../../design/issues/I-0008-flai-check-finds-ro
 - [ ] I-0008 is closed with `flai issue close I-0008 --reason` saying what fixed it
 
 ## Tasks
+- T-0124 Confirm flai check reports no roles.baseline finding on the story branch
+- T-0126 Close I-0008 with the commit that fixed it
 
 ## Notes
+
+### Planning
+
+Finding: the cause is already gone, so the story is a verification and a closing, not a build. I-0008's three instances (S-0010, S-0009, S-0031; the last at 2026-11-06T07:23:54Z) all list the same four missing files, `design/workflows/roles/{analyzer,curator,orchestrator,planner}.md`. Commit 8e371d0 ("chore: update flai template to latest", 2026-11-06T07:31:17Z) added them, eight minutes after the last instance. On main today `flai check` prints no `roles.baseline` finding. Its one role finding is `roles.definition` on `orchestrator.md`, which is I-0014 and S-0025's.
+
+Proposed solution (the issue asks for one): no code change. Keeping the template's role files in the repository is what flai's own `roles.baseline` advises; a repository test of it would test flai, not this project. Criterion 1 is met by T-0124's evidence (the commit, `flai check` clean of the finding, and each open branch holding the files) instead of a test.
+
+Touches, each with its source:
+
+- `design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md`, `design/issues/summary.md`: layout, the files `flai issue close` rewrites (T-0126). The story declared no touches.
+- `wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md`: layout, where T-0124 writes its evidence. `flai touches suggest` ran no suggestion: the story declared no touches and no path was given.
+- No folder touch is kept. No design document is linked besides the issue.
+
+`after`: none. No story's output is read.
+
+Forecast: 30m, adjusted up from flai's 2m (median 32 s per size unit over 5 improvement stories, size 2, 0 touches). The median measures stories that change files; these tasks run git and flai commands across open branches and a close-out.
+
+Cost of delay: not set. The story has no inputs from the operator and no epic to take a share of; `flai cod S-0024` refuses. The question is on the plan's thread.
+
+Task order: T-0124 (layer 1), then T-0126 (layer 2, after T-0124, since the closing reason cites its evidence). T-0125 is not this story's.
