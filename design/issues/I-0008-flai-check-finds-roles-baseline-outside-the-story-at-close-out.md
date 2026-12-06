@@ -2,11 +2,11 @@
 id: I-0008
 title: "flai check finds `roles.baseline` outside the story at close-out"
 class: efficiency
-status: open
+status: closed
 count: 3
 first_reported: 2026-11-03T02:48:50Z
 last_reported: 2026-11-06T07:23:54Z
-updated: 2026-11-06T07:23:54Z
+updated: 2026-12-06T22:39:00Z
 ---
 
 # I-0008 flai check finds `roles.baseline` outside the story at close-out
@@ -43,3 +43,4 @@ flai check found outside the story:
 ## Remediation
 
 Story S-0024 remediates this issue, created from it at 2026-11-05T19:24:45Z.
+Closed 2026-12-06T22:39:00Z: The four built-in role files (analyzer, curator, orchestrator, planner) were missing from design/workflows/roles/. Commit 8e371d0 (chore: update flai template to latest) added them, and flai check no longer reports roles.baseline; removing them in a scratch copy brings the finding back (S-0024, T-0124).
