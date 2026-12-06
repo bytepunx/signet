@@ -11,6 +11,11 @@ if ! scripts/test-ensure-client-elixir-image.sh; then
   echo "test.sh: ensure-client-elixir-image FAILED" >&2
   failed="${failed} ensure-client-elixir-image"
 fi
+echo "test.sh: check-release-head"
+if ! scripts/test-check-release-head.sh; then
+  echo "test.sh: check-release-head FAILED" >&2
+  failed="${failed} check-release-head"
+fi
 for kluster_test in env build deploy teardown; do
   echo "test.sh: kluster-${kluster_test}"
   if ! "scripts/test-kluster-${kluster_test}.sh"; then
