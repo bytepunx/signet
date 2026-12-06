@@ -20,6 +20,8 @@ jobs:
             !bin/**
       - name: Check workflow secrets
         run: scripts/test-workflow-secrets.sh
+      - name: Test release secrets script
+        run: scripts/test-set-release-secrets.sh
       - name: Install flai
         run: |
           go install github.com/bytepunx/system-flow/flai@latest

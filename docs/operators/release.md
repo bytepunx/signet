@@ -64,9 +64,12 @@ to the BSR without a label.
 
 ## Credentials and trusted publishers
 
-Set these once in the `bytepunx/signet` repository. Secrets go under Settings, Secrets and
-variables, Actions. Trusted publishers are registered on the registry's side against the
-repository `bytepunx/signet`, the environment left empty, and the exact workflow filename.
+Set these once. A secret is either one of the `bytepunx/signet` repository or an
+organization secret of `bytepunx` shared with it; both are under Settings, Secrets and
+variables, Actions, of the repository or of the organization. A repository secret overrides
+the organization secret of the same name. Trusted publishers are registered on the
+registry's side against the repository `bytepunx/signet`, the environment left empty, and
+the exact workflow filename.
 
 | Registry | Mechanism | What to set up |
 |----------|-----------|----------------|
@@ -86,10 +89,13 @@ is registered again here. S-0008 drives this setup.
 ### Setup checklist
 
 Tick each item in S-0008's notes with the date when it is done. Check the secrets at any
-time with `scripts/set-release-secrets.sh check`; set them with
-`scripts/set-release-secrets.sh set`, which reads each value from the environment variable
-of the same name (for example `BSR_AUTH_TOKEN=... DOCKERHUB_TOKEN=... scripts/set-release-secrets.sh set`)
-and skips any that is empty. Values never go on the command line.
+time with `scripts/set-release-secrets.sh check`. It counts the repository's secrets and the
+organization's secrets shared with it, and marks the latter `(organization)`. It exits
+non-zero while a secret is in neither list, and when it cannot read one of the lists. Set
+repository secrets with `scripts/set-release-secrets.sh set`, which reads each value from
+the environment variable of the same name (for example
+`BSR_AUTH_TOKEN=... DOCKERHUB_TOKEN=... scripts/set-release-secrets.sh set`) and skips any
+that is empty. Values never go on the command line.
 
 | Done | Item | Created at | Scope | Names workflow |
 |------|------|------------|-------|----------------|

@@ -56,9 +56,11 @@ flowchart LR
 ## Components
 
 Tags carry the component's `name` from `system-flow.yaml`. The version is the tag with
-the `<component>/v` prefix removed. Credentials are GitHub Actions secrets of
-`bytepunx/signet`, or OIDC trusted publishing where the registry supports it, in which
-case the publisher is registered against this repository and the workflow filename below.
+the `<component>/v` prefix removed. Credentials are GitHub Actions secrets, or OIDC
+trusted publishing where the registry supports it, in which case the publisher is
+registered against this repository and the workflow filename below. A secret is one of
+`bytepunx/signet` or an organization secret shared with it, and
+`scripts/set-release-secrets.sh check` counts both.
 
 | Component | Workflow | Trigger | Artifacts | Registry | Credential |
 |-----------|----------|---------|-----------|----------|------------|

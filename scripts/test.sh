@@ -33,6 +33,11 @@ for kluster_test in env build deploy teardown; do
     failed="${failed} kluster-${kluster_test}"
   fi
 done
+echo "test.sh: set-release-secrets"
+if ! scripts/test-set-release-secrets.sh; then
+  echo "test.sh: set-release-secrets FAILED" >&2
+  failed="${failed} set-release-secrets"
+fi
 echo "test.sh: workflow-secrets"
 if ! scripts/test-workflow-secrets.sh; then
   echo "test.sh: workflow-secrets FAILED" >&2
