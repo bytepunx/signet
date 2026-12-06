@@ -3,35 +3,69 @@ id: S-0028
 type: story
 nature: remediation
 title: ci.yml passes secrets.BUF_TOKEN, but the secret set on signet is BSR_AUTH_TOKEN, so BSR calls run unauthenticated and hit the rate limit
-status: backlog
+status: done
 parent: E-0004
 owner: arobson
 created: 2026-11-05T20:45:12Z
-updated: 2026-12-06T08:30:42Z
-transitions: []
+updated: 2026-12-06T21:16:16Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:30:45Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-06T08:30:49Z
+    by: agent-S-0028
+  - to: review
+    at: 2026-12-06T09:00:54Z
+    by: agent-S-0028
+  - to: in-progress
+    at: 2026-12-06T09:01:15Z
+    by: flai
+  - to: review
+    at: 2026-12-06T19:19:20Z
+    by: agent-S-0028
+  - to: done
+    at: 2026-12-06T21:16:16Z
+    by: alex
+blocked:
+  - from: 2026-12-06T09:01:37Z
+    until: 2026-12-06T19:16:07Z
+    reason: awaiting the operator on TH-0043
 tags: []
 topics: [ci, release]
-touches: [scripts/test-workflow-secrets.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", ".github/workflows/release-client-rust.yml", proto/README.md, docs/operators/release.md, design/system/release.md, design/issues/I-0006-ci-yml-passes-secrets-buf-token-but-the-secret-set-on-signet-is-bsr-auth-token.md, design/issues/summary.md]
+touches: [scripts/test-workflow-secrets.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", ".github/workflows/release-client-rust.yml", proto/README.md, docs/operators/release.md, design/system/release.md, design/issues/I-0006-ci-yml-passes-secrets-buf-token-but-the-secret-set-on-signet-is-bsr-auth-token.md, design/issues/summary.md, design/issues/I-0019-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2093
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 5
+      hand_edits: 1
+      work: 119
+  models:
+    - model: claude-sonnet-5-5
+      input: 272
+      output: 34461
+      cache_read: 16551373
+      cache_write: 417351
+      cost: 3.6697
   strategic:
     - kind: orchestrator
-      seconds: 67
+      seconds: 96
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 37
-          output: 318
-          cache_read: 1045331
-          cache_write: 179892
-          cost: 0.878
+          input: 69
+          output: 529
+          cache_read: 1819108
+          cache_write: 402758
+          cost: 1.566
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -57,8 +91,8 @@ finalized:
 This story remediates [I-0006](../../../design/issues/I-0006-ci-yml-passes-secrets-buf-token-but-the-secret-set-on-signet-is-bsr-auth-token.md), "ci.yml passes secrets.BUF_TOKEN, but the secret set on signet is BSR_AUTH_TOKEN, so BSR calls run unauthenticated and hit the rate limit". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0006 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0006 is closed with `flai issue close I-0006 --reason` saying what fixed it
+- [x] The cause I-0006 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0006 is closed with `flai issue close I-0006 --reason` saying what fixed it
 
 ## Tasks
 - T-0106 Test that every secret a workflow reads is one set-release-secrets.sh manages
@@ -98,3 +132,4 @@ Forecast: 20m, delivery 2026-11-29T14:05:00Z. flai gave 10m from a 48 s per unit
 Cost of delay: 25 USD a week, as `flai cod` gives it, unadjusted: 10m of time lost per 168h cycle at 150 USD an hour (`planning.hour_rate`, set by the operator on TH-0028). The story has its own input, so E-0004's does not apply to it. The input rests on one occurrence from before `970e598`, so the loss left now is likely smaller; it is the operator's, and stands.
 
 After: none. S-0023 concerns the same rate limit in local runs, and this story reads nothing it writes.
+- 2026-12-06T09:01:15Z: moved to in-progress: flai serve's kluster deploy of S-0028 failed at the deploy step, at commit d5944686b5ae

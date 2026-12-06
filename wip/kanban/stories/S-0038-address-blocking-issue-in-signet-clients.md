@@ -3,17 +3,35 @@ id: S-0038
 type: story
 nature: remediation
 title: Address blocking issue in signet clients
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-06T08:53:51Z
 updated: 2026-12-06T08:53:51Z
-transitions: []
+transitions:
+  - to: ready
+    at: 2026-12-06T08:53:51Z
+    by: alex
 tags: []
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 9
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 10
+          output: 64
+          cache_read: 308207
+          cache_write: 65688
+          cost: 0.2561
 ---
 # S-0038 Address blocking issue in signet clients
 

@@ -3,24 +3,50 @@ id: S-0036
 type: story
 nature: remediation
 title: holdLock never ends a restart-lock stream the client half-closes, so the Node and Go clients' lock release never resolves
-status: backlog
+status: in-progress
 parent: E-0004
 owner: alex
 created: 2026-11-29T08:13:00Z
-updated: 2026-12-06T08:31:00Z
-transitions: []
+updated: 2026-12-06T09:08:46Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:31:02Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-06T08:31:18Z
+    by: agent-S-0036
+  - to: review
+    at: 2026-12-06T09:06:39Z
+    by: agent-S-0036
+  - to: in-progress
+    at: 2026-12-06T09:08:15Z
+    by: flai
+blocked:
+  - from: 2026-12-06T09:08:46Z
+    reason: awaiting the operator on TH-0044
 tags: [server]
 topics: [restart-lock]
-touches: [server/internal/api/locks.go, server/internal/api/locks_test.go, server/docs/restart-lock.md, client-go/restart.go, client-go/restart_test.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/fakes.py, client-python/tests/test_lock.py, client-python/tests/test_grpc_adapters.py, client-python/README.md, client-csharp/Lock.cs, client-csharp/SignetClient.Tests/Fakes/FakeLockStream.cs, client-csharp/SignetClient.Tests/LockTests.cs, client-csharp/README.md, design/issues/I-0018-holdlock-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md, design/issues/summary.md]
+touches: [server/internal/api/locks.go, server/internal/api/locks_test.go, server/docs/restart-lock.md, client-go/restart.go, client-go/restart_test.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/fakes.py, client-python/tests/test_lock.py, client-python/tests/test_grpc_adapters.py, client-python/README.md, client-csharp/Lock.cs, client-csharp/SignetClient.Tests/Fakes/FakeLockStream.cs, client-csharp/SignetClient.Tests/LockTests.cs, client-csharp/README.md, design/issues/I-0018-holdlock-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md, design/issues/summary.md, design/issues/I-0015-a-timing-dependent-test-in-client-elixir-lock-test-exs-fails-the-close-out-s.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2153
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 2
+      work: 78
+  models:
+    - model: claude-sonnet-5-5
+      input: 252
+      output: 53650
+      cache_read: 14313211
+      cache_write: 611229
+      cost: 3.7713
   strategic:
     - kind: planner
       seconds: 23
@@ -33,15 +59,15 @@ usage:
           cache_write: 41331
           cost: 0.3304
     - kind: orchestrator
-      seconds: 40
+      seconds: 55
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 20
-          output: 216
-          cache_read: 653496
-          cache_write: 97514
-          cost: 0.5184
+          input: 38
+          output: 322
+          cache_read: 1120053
+          cache_write: 198082
+          cost: 0.9055
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -67,8 +93,8 @@ finalized:
 This story remediates [I-0018](../../../design/issues/I-0018-holdlock-never-ends-a-restart-lock-stream-the-client-half-closes-so-the-node.md), "holdLock never ends a restart-lock stream the client half-closes, so the Node and Go clients' lock release never resolves". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0018 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0018 is closed with `flai issue close I-0018 --reason` saying what fixed it
+- [x] The cause I-0018 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0018 is closed with `flai issue close I-0018 --reason` saying what fixed it
 
 ## Tasks
 - T-0112 End the restart-lock stream in signetd when the client half-closes, held or queued
@@ -115,3 +141,4 @@ No story in `after`: this story reads no other story's output.
 Forecast: 45m, delivery 2026-11-29T14:45:00Z. flai gave 18m and 2026-11-29T14:05:00Z, from 48 s per unit of size over 4 done remediation stories. Raised because the work spans the server and four clients in four toolchains, each with a new test. The delivery is moved by about the same difference, and assumes the ten drafts ahead in the pull order are finalized and pulled at once.
 
 Cost of delay: 75.00 USD a week, as `flai cod` gives it: 30m of time lost per 168h cycle at 150 USD an hour (`planning.hour_rate`). Not adjusted. The story's own input is used, not E-0004's 2h.
+- 2026-12-06T09:08:15Z: moved to in-progress: flai serve's kluster deploy of S-0036 failed at the deploy step, at commit d9b8d2494a51

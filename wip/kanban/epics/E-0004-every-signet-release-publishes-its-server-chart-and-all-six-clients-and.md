@@ -3,13 +3,62 @@ id: E-0004
 type: epic
 nature: remediation
 title: Every signet release publishes its server, chart, and all six clients, and consumers can pin them
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-11-29T13:34:43Z
-updated: 2026-11-29T13:34:43Z
-transitions: []
+updated: 2026-12-06T08:30:49Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:30:45Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-06T08:30:49Z
+    by: agent-S-0028
 tags: []
 topics: [release]
+usage:
+  source: sum
+  seconds: 5749
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 7
+      hand_edits: 1
+      work: 261
+  models:
+    - model: claude-sonnet-5-5
+      input: 666
+      output: 109808
+      cache_read: 38766430
+      cache_write: 1172441
+      cost: 9.0239
+  strategic:
+    - kind: planner
+      seconds: 425
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 74
+          output: 11313
+          cache_read: 2257047
+          cache_write: 190539
+          cost: 0.0938
+        - model: claude-sonnet-5-5
+          input: 317
+          output: 61116
+          cache_read: 15717500
+          cache_write: 796931
+          cost: 6.8155
+    - kind: orchestrator
+      seconds: 198
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 159
+          output: 1253
+          cache_read: 4254267
+          cache_write: 931792
+          cost: 3.5729
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2h
@@ -32,6 +81,11 @@ The epic is done when:
 - The installation guide states which server, chart, and client versions work together, for a consumer such as authstar to pin.
 
 ## Stories
+- S-0023 The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out
+- S-0027 BSR rate limit fails stub generation in the whole-suite test tier when BUF_TOKEN is not set
+- S-0028 ci.yml passes secrets.BUF_TOKEN, but the secret set on signet is BSR_AUTH_TOKEN, so BSR calls run unauthenticated and hit the rate limit
+- S-0033 flai release --pending tagged server/v0.11.1 on a commit that is on no branch, so no release workflow ran
+- S-0036 holdLock never ends a restart-lock stream the client half-closes, so the Node and Go clients' lock release never resolves
 
 ## Notes
 
@@ -39,3 +93,5 @@ The epic is done when:
 - S-0023, S-0027, S-0028, S-0033, and S-0036 already exist as backlog drafts; the planner should take them into this epic rather than draft them again, and say whether S-0023 and S-0027 are one cause with S-0028.
 - Stale pins outside this repository, to name in the guide: `deploy` pins the signet chart at 0.10.4, kluster leaves it unpinned, xeno-emporia is on signet-client ^0.7.0.
 - The drafts about flai itself (S-0022, S-0024, S-0025, S-0026, S-0030, S-0034) are not part of this epic.
+- 2026-12-06T08:30:45Z: moved to ready: follows S-0028, which moved to ready
+- 2026-12-06T08:30:49Z: moved to in-progress: follows S-0028, which moved to in-progress

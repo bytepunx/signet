@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 8.4662
-accrued_seconds: 858
-tasks_completed: 9
-last_run: 2026-11-08T00:09:45Z
+accrued_cost: 17.8809
+accrued_seconds: 1670
+tasks_completed: 21
+last_run: 2026-12-06T18:48:34Z
 ---
 
 # Planner activity
@@ -83,3 +83,99 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0035, T-0100, T-0101, T-0102, T-0103, T-0104, T-0105
 - Seconds: 371
 - Cost: 1.0609 USD, estimated
+
+### 2026-11-29T13:36:27Z
+
+- Summary: Planned S-0033: created T-0110, T-0111, T-0113 and T-0114 (revisited none), set touches, topics, a 20m forecast and a 150 USD/week cost of delay, and opened TH-0029, where you need to decide whether it's acceptable that a bare `flai release --pending` stays unguarded (also: the start prompt's "asked" thread doesn't exist).
+- Trigger: asked
+- Items: S-0033, T-0110, T-0111, T-0113, T-0114
+- Seconds: 305
+- Cost: 5.0956 USD, estimated
+
+### 2026-11-29T13:36:50Z
+
+- Summary: S-0036: created T-0112, T-0115, T-0116, T-0117, T-0118 and T-0119 (no existing tasks to revisit), set its touches, tag `server`, topic, 45m forecast and 75.00 USD/week cost of delay, and opened TH-0030 (includes Python and C# beyond I-0018's Node and Go; no thread "asked" or earlier plan exists).
+- Trigger: asked
+- Items: S-0036, T-0112, T-0115, T-0116, T-0117, T-0118, T-0119
+- Seconds: 23
+- Cost: 0.3304 USD, estimated
+
+### 2026-12-06T08:25:11Z
+
+- Summary: Planned S-0037: created T-0120, T-0121, T-0122 (layer 1) and T-0123 (after T-0122), revisited no existing tasks, and opened TH-0032. I did not run `flai check --strict` clean beyond a grep for S-0037 and T-012x, which showed nothing.
+- Trigger: asked
+- Items: S-0037, T-0120, T-0121, T-0122, T-0123
+- Seconds: 104
+- Cost: 0.6185 USD, estimated
+
+### 2026-12-06T08:30:55Z
+
+- Summary: I did not plan S-0027 (no tasks, touches, forecast or cost of delay), because TH-0028 shows the operator merged it into S-0023. I added a `### Planning` note to its Notes and opened TH-0033 asking the operator to run `flai move S-0027 cancelled --reason "merged into S-0023"`. I created and revisited no tasks.
+- Trigger: asked
+- Items: S-0027
+- Seconds: 28
+- Cost: 0.8388 USD, estimated
+
+### 2026-12-06T08:31:01Z
+
+- Summary: I planned no tasks for S-0030 and recommend cancelling it, because S-0032 already fixed I-0010. I opened TH-0034 on S-0030 with that recommendation, and I wrote no touches, forecast or cost of delay. I added a `### Planning` section to the story's Notes saying so.
+- Trigger: asked
+- Items: S-0030
+- Seconds: 6
+- Cost: 0.1444 USD, estimated
+
+### 2026-12-06T08:31:35Z
+
+- Summary: I planned S-0026 and created T-0127, T-0129 and T-0131 in three layers, but `flai check --strict` did not run on the result. I opened TH-0035 on S-0026 and revisited no existing tasks. No thread named `asked` exists and S-0026 had no earlier plan, so I planned from the story's body.
+- Trigger: asked
+- Items: S-0026, T-0127, T-0129, T-0131
+- Seconds: 34
+- Cost: 0.7467 USD, estimated
+
+### 2026-12-06T08:31:46Z
+
+- Summary: I planned S-0024 and left its cost of delay unset: it needs the operator's inputs, so I asked on TH-0036.
+- Trigger: asked
+- Items: S-0024, T-0124, T-0126
+- Seconds: 11
+- Cost: 0.2015 USD, estimated
+
+### 2026-12-06T08:32:06Z
+
+- Summary: I planned S-0025 and created T-0134 and T-0136, in two layers: T-0134 first, T-0136 after it. I revisited no tasks, since the story had none.
+- Trigger: asked
+- Items: S-0025, T-0134, T-0136
+- Seconds: 20
+- Cost: 0.3131 USD, estimated
+
+### 2026-12-06T08:32:34Z
+
+- Summary: Planned S-0023 with four new tasks, T-0125, T-0128, T-0130 and T-0132, in four sequential layers. No tasks were revisited, and `flai check --strict` shows no findings on S-0023 or its tasks. One attempt, T-0124, was refused for a missing Notes section, so T-0125 replaced it.
+- Trigger: asked
+- Items: S-0023, T-0125, T-0128, T-0130, T-0132
+- Seconds: 28
+- Cost: 0.2799 USD, estimated
+
+### 2026-12-06T08:35:09Z
+
+- Summary: That notification is the earlier background search finishing. It needs nothing from me, and I'm not treating it as an answer on TH-0040.
+- Trigger: asked
+- Items: S-0022
+- Seconds: 155
+- Cost: 0.1637 USD, estimated
+
+### 2026-12-06T08:44:23Z
+
+- Summary: I planned S-0030 again: I created T-0139 (confirm I-0010's cause is gone and record the check), and I wrote the story's touches, forecast and Planning note. I wrote no cost of delay, because the operator's inputs are missing. I revisited no other tasks. Both criteria already hold, since S-0032 closed I-0010's cause, so the story could be cancelled instead. I updated thread TH-0034 with the plan.
+- Trigger: asked
+- Items: S-0030, T-0139
+- Seconds: 57
+- Cost: 0.3175 USD, estimated
+
+### 2026-12-06T18:48:34Z
+
+- Summary: I've updated the S-0023 plan for the operator's cost of delay edit. Next I'm ending the run. The check is clean for S-0023 and its tasks.
+- Trigger: edited cost_of_delay by alex
+- Items: S-0023
+- Seconds: 41
+- Cost: 0.3646 USD, estimated

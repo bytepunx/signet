@@ -3,24 +3,55 @@ id: S-0033
 type: story
 nature: remediation
 title: flai release --pending tagged server/v0.11.1 on a commit that is on no branch, so no release workflow ran
-status: backlog
+status: in-progress
 parent: E-0004
 owner: alex
 created: 2026-11-06T07:49:36Z
-updated: 2026-12-06T08:30:49Z
-transitions: []
+updated: 2026-12-06T09:01:41Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:30:52Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-06T08:30:57Z
+    by: agent-S-0033
+  - to: review
+    at: 2026-12-06T08:55:17Z
+    by: agent-S-0033
+  - to: in-progress
+    at: 2026-12-06T08:59:51Z
+    by: flai
+  - to: review
+    at: 2026-12-06T09:00:14Z
+    by: agent-S-0033
+  - to: in-progress
+    at: 2026-12-06T09:01:27Z
+    by: flai
+blocked:
+  - from: 2026-12-06T09:01:41Z
+    reason: awaiting the operator on TH-0042
 tags: []
 topics: [release, scripts]
-touches: [scripts/check-release-head.sh, scripts/test-check-release-head.sh, scripts/test.sh, scripts/fetch.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/conventions/git.md, design/workflows/formulas/publish.md, design/issues/I-0011-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md, design/issues/summary.md]
+touches: [scripts/check-release-head.sh, scripts/test-check-release-head.sh, scripts/test.sh, scripts/fetch.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/conventions/git.md, design/workflows/formulas/publish.md, design/issues/I-0011-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md, design/issues/summary.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1503
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      work: 64
+  models:
+    - model: claude-sonnet-5-5
+      input: 142
+      output: 21697
+      cache_read: 7901846
+      cache_write: 143861
+      cost: 1.5829
   strategic:
     - kind: planner
       seconds: 305
@@ -39,15 +70,15 @@ usage:
           cache_write: 475991
           cost: 5.0018
     - kind: orchestrator
-      seconds: 18
+      seconds: 42
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 12
-          output: 139
-          cache_read: 370472
-          cache_write: 60809
-          cost: 0.3013
+          input: 36
+          output: 296
+          cache_read: 963173
+          cache_write: 217688
+          cost: 0.811
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h
@@ -73,8 +104,8 @@ finalized:
 This story remediates [I-0011](../../../design/issues/I-0011-flai-release-pending-tagged-server-v0-11-1-on-a-commit-that-is-on-no-branch-so.md), "flai release --pending tagged server/v0.11.1 on a commit that is on no branch, so no release workflow ran". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0011 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0011 is closed with `flai issue close I-0011 --reason` saying what fixed it
+- [x] The cause I-0011 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0011 is closed with `flai issue close I-0011 --reason` saying what fixed it
 
 ## Tasks
 - T-0110 Add scripts/check-release-head.sh with a test that reproduces I-0011
@@ -128,3 +159,5 @@ No story is in `after`: this one reads no other story's output. S-0028 also chan
 
 - Forecast 20m, delivery 2026-11-29T14:05:00Z. flai gave 11m from a median over small stories. Raised for four tasks and a close-out that runs the whole of `scripts/test.sh`. The delivery assumes the draft is finalized now.
 - Cost of delay 150 USD a week, as `flai cod` gives it: 1h lost per 168h cycle at `planning.hour_rate` 150. Not adjusted. The story's own inputs are used, not E-0004's 2h.
+- 2026-12-06T08:59:51Z: moved to in-progress: flai serve's kluster deploy of S-0033 failed at the deploy step, at commit 5d2bef5cfe44
+- 2026-12-06T09:01:27Z: moved to in-progress: flai serve's kluster deploy of S-0033 failed at the deploy step, at commit 4111c132032e

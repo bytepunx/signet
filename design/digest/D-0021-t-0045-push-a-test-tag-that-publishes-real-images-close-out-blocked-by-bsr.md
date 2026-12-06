@@ -9,7 +9,7 @@ date: 2026-10-29
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [TH-0025]
 ---
 
 # D-0021 T-0045: push a test tag that publishes real images? Close-out blocked by BSR limit: Docker is already logged into in this local environment and shouldn't need separate variables

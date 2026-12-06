@@ -3,11 +3,26 @@ id: S-0037
 type: story
 nature: feature
 title: signet bundle push sends plain config with --config-path
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-06T08:21:17Z
-updated: 2026-12-06T08:29:36Z
-transitions: []
+updated: 2026-12-06T09:00:48Z
+transitions:
+  - to: ready
+    at: 2026-12-06T08:29:41Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-06T08:29:46Z
+    by: agent-S-0037
+  - to: review
+    at: 2026-12-06T08:54:39Z
+    by: agent-S-0037
+  - to: in-progress
+    at: 2026-12-06T08:58:01Z
+    by: flai
+blocked:
+  - from: 2026-12-06T09:00:48Z
+    reason: awaiting the operator on TH-0041
 tags: [server]
 topics: [bundle, gitops, cli]
 touches: [server/cmd/signet/bundle_cmd.go, server/cmd/signet/bundle_cmd_test.go, server/internal/gitops/sync.go, server/internal/gitops/sync_test.go, server/internal/api/gitops.go, server/internal/api/gitops_test.go, server/docs/cli.md]
@@ -17,9 +32,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1661
+  priced_by: harness
+  turns:
+    - day: 2026-12-06
+      ceremony: 3
+      test_runs: 1
+      work: 58
+  models:
+    - model: claude-sonnet-5-5
+      input: 134
+      output: 21399
+      cache_read: 9341554
+      cache_write: 167544
+      cost: 1.8186
   strategic:
     - kind: planner
       seconds: 104
@@ -32,15 +59,15 @@ usage:
           cache_write: 86880
           cost: 0.6185
     - kind: orchestrator
-      seconds: 11
+      seconds: 24
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 16
-          output: 86
-          cache_read: 361645
-          cache_write: 78590
-          cost: 0.2938
+          input: 30
+          output: 188
+          cache_read: 686109
+          cache_write: 172074
+          cost: 0.577
 cost_of_delay:
   value: 150
   by: planner-S-0037
@@ -63,11 +90,11 @@ finalized:
 
 ## Acceptance criteria
 
-- [ ] `signet bundle push` takes `--config-path` (default empty, meaning no config). When it is set, the tarball includes the `.yaml` files under that path in the HEAD commit, and `SyncBundleHeader.config_path` is set to it.
-- [ ] The server's existing SyncBundle handling (`server/internal/api/gitops.go`, `GetConfigPath`) stores that config, and a second push of the same commit stores nothing new.
-- [ ] A push with `--config-path` and no secrets under `--secrets-path` succeeds, rather than failing with "no .yaml files found".
-- [ ] A test covers a bundle holding both config and secrets, and one holding config alone.
-- [ ] The CLI docs and `bundle push --help` describe the flag.
+- [x] `signet bundle push` takes `--config-path` (default empty, meaning no config). When it is set, the tarball includes the `.yaml` files under that path in the HEAD commit, and `SyncBundleHeader.config_path` is set to it.
+- [x] The server's existing SyncBundle handling (`server/internal/api/gitops.go`, `GetConfigPath`) stores that config, and a second push of the same commit stores nothing new.
+- [x] A push with `--config-path` and no secrets under `--secrets-path` succeeds, rather than failing with "no .yaml files found".
+- [x] A test covers a bundle holding both config and secrets, and one holding config alone.
+- [x] The CLI docs and `bundle push --help` describe the flag.
 
 ## Tasks
 
@@ -109,3 +136,4 @@ Figures:
 - Forecast 45m, delivery 2026-12-06T09:15:00Z. `flai forecast` gave 4m, from 29 s per unit of size on a size of 7; this story is four tasks with a server fix and new tests, so I raised it.
 - Cost of delay 150 USD a week. The operator gave no inputs; I set the value from `planning.hour_rate` 150 for the hour of broadkeep work this story holds up. The operator may change it.
 - No `after` on another story: this story reads nothing another story writes.
+- 2026-12-06T08:58:01Z: moved to in-progress: flai serve's kluster deploy of S-0037 failed at the deploy step, at commit 89f887e7d4b5

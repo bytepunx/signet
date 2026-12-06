@@ -7,7 +7,7 @@ status: backlog
 parent: E-0004
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T18:47:41Z
+updated: 2026-12-06T18:48:25Z
 transitions: []
 tags: [ci]
 topics: [ci, buf]
@@ -23,40 +23,40 @@ usage:
   models: []
   strategic:
     - kind: planner
-      seconds: 28
+      seconds: 69
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 20
-          output: 7731
-          cache_read: 614237
-          cache_write: 35286
-          cost: 0.2799
+          input: 32
+          output: 14851
+          cache_read: 876935
+          cache_write: 102064
+          cost: 0.6445
     - kind: orchestrator
-      seconds: 10
+      seconds: 21
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 8
-          output: 67
-          cache_read: 188349
-          cache_write: 35411
-          cost: 0.1575
+          input: 24
+          output: 155
+          cache_read: 566299
+          cache_write: 165594
+          cost: 0.5048
 draft: true
 cost_of_delay:
   inputs:
-    time_lost_per_cycle: 50m
-    by: flai
-    at: 2026-11-05T19:24:45Z
-  value: 125
+    time_lost_per_cycle: 1h15m
+    by: alex
+    at: 2026-12-06T18:47:48Z
+  value: 187.5
   by: planner-S-0023
-  at: 2026-12-06T08:32:16Z
+  at: 2026-12-06T18:48:25Z
 forecast:
   duration: 2h
   delivery: 2026-12-06T21:30:00Z
-  basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 4, behind S-0028, S-0033, S-0036, S-0037, S-0038 and S-0022."
-  by: flai
-  at: 2026-12-06T18:47:41Z
+  basis: "My estimate of 2h: nine touches in four tasks, one script and its fake-docker test; flai's 10m is the median of four done remediation stories per unit of size and is too low. Delivery is flai's, 3rd in the pull order with an in-progress limit of 4."
+  by: planner-S-0023
+  at: 2026-12-06T18:48:25Z
 ---
 # S-0023 The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out
 
@@ -81,7 +81,7 @@ Cost of delay inputs set by flai from I-0007. time_lost_per_cycle 50m: 25m per o
 
 ### Planning
 
-planner-S-0028 merged S-0027 into this story on 2026-11-29, as the operator asked on TH-0028: its issue, I-0005, its goal, and its two criteria are now here. S-0027 carried a time_lost_per_cycle input of 25m, from I-0005. It is not added to this story's 50m, because the inputs are the operator's.
+planner-S-0028 merged S-0027 into this story on 2026-11-29, as the operator asked on TH-0028: its issue, I-0005, its goal, and its two criteria are now here. S-0027 carried a time_lost_per_cycle input of 25m, from I-0005. On 2026-12-06 the operator set this story's `time_lost_per_cycle` to 1h15m, the sum of the two, and cancelled S-0027.
 
 Cause, from the issues' instances. Every plugin in the `buf.gen.yaml` of the server and of five clients is a `remote:` plugin, which runs on the BSR. The schema is a local directory, so the BSR is needed only for the plugins. With no `BUF_TOKEN`, every call is anonymous and rate limited per source. A close-out runs the whole suite, and a change to any script or workflow selects every component, so one close-out makes at least six generate calls, and the limit is hit on retries too (I-0007's second instance: four close-outs in 30 minutes all failed). Setting `BUF_TOKEN` in the environment of flai serve cleared it once (D-0024, S-0031), but it was unset again by S-0035 (I-0007's fifth instance), and that environment is the operator's host, not this repository.
 
@@ -101,10 +101,12 @@ Touches, and where each came from:
 - `docs/contributors/index.md`, `design/tech/buf.md`: design. They describe regenerating stubs and what buf is used for.
 - `design/issues/I-0007-...md`, `design/issues/I-0005-...md`, `design/issues/summary.md`: declared by the criteria, which close both issues.
 - No folder touch is kept: every path is a file a task names.
+- Rerun on 2026-12-06: `flai touches suggest` returns the declared nine files and nothing new; the touches stand.
 
 `after`: none. S-0028 and S-0037 change some of the same files (`scripts/test.sh`, `scripts/README.md`); the trial merge judges that, and this story reads nothing they write.
 
-Figures:
+Figures, revised 2026-12-06 after the operator's edit of the cost of delay input:
 
-- Forecast 2h, delivery 2026-12-06T11:00:00Z. flai gave 3m, the median of four done remediation stories with no touches; with nine touches and four tasks it is too low. S-0020 changed every `buf.gen.yaml` and was forecast at 3h; this changes one script and its test.
-- Cost of delay value 125 USD a week, as `flai cod` computed it: 50m of time lost per 168h cycle at 150 USD an hour. I left it as computed. The operator may raise the input to 1h15m, as planner-S-0028 recommended on TH-0028; the value then follows.
+- Cost of delay value 187.50 USD a week, as `flai cod` computes it from the operator's input: 1h15m of time lost per 168h cycle at 150 USD an hour, 1.00 cycle a week. It was 125 with the 50m input. I left the computed value.
+- Forecast 2h, delivery 2026-12-06T21:30:00Z. flai's own run now gives 10m (median of four done remediation stories per unit of size, size 12), which is too low for a new script, its fake-docker test, three documents, and two issue closures; S-0020 changed every `buf.gen.yaml` and was forecast at 3h, and this changes one script and its test. The earlier delivery of 11:00 had passed, so I took flai's delivery of 21:30, which follows the pull order (3rd, in-progress limit 4).
+- Tasks are unchanged: T-0125, then T-0128, then T-0130, then T-0132, four layers. None is split, merged, or dropped.
