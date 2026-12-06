@@ -6,7 +6,7 @@ title: "flai verify panics with a nil pointer dereference at verify.go:244 when 
 status: backlog
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-12-06T18:47:41Z
+updated: 2026-12-06T21:16:16Z
 transitions: []
 tags: []
 touches: [design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, design/issues/summary.md]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-06T08:32:57Z
 forecast:
   duration: 10m
-  delivery: 2026-12-06T19:02:00Z
-  basis: "Its own forecast of 10m; 2nd in the pull order with an in-progress limit of 4, behind S-0028, S-0033, S-0036, S-0037 and S-0038."
+  delivery: 2026-12-06T21:30:00Z
+  basis: "Its own forecast of 10m; 2nd in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037 and S-0038."
   by: flai
-  at: 2026-12-06T18:47:41Z
+  at: 2026-12-06T21:16:16Z
 ---
 # S-0022 flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted
 

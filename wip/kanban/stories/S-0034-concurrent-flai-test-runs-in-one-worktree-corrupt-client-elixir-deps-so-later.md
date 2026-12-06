@@ -6,7 +6,7 @@ title: Concurrent flai test runs in one worktree corrupt client-elixir/deps, so 
 status: backlog
 owner: alex
 created: 2026-11-06T08:37:57Z
-updated: 2026-12-06T18:47:41Z
+updated: 2026-12-06T21:16:16Z
 transitions: []
 tags: [client-elixir, scripts]
 touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, scripts/elixir-lock.sh, scripts/test-elixir-lock.sh, scripts/test.sh, scripts/README.md, design/tech/elixir.md]
@@ -41,10 +41,10 @@ cost_of_delay:
   at: 2026-12-06T08:31:29Z
 forecast:
   duration: 90m
-  delivery: 2026-12-07T01:26:00Z
-  basis: "Its own forecast of 1h30m; 8th in the pull order with an in-progress limit of 4, behind S-0028, S-0033, S-0036, S-0037, S-0038, S-0022, S-0023, S-0024, S-0025, S-0026 and S-0030."
+  delivery: 2026-12-07T03:55:00Z
+  basis: "Its own forecast of 1h30m; 8th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038, S-0022, S-0023, S-0024, S-0025, S-0026 and S-0030."
   by: flai
-  at: 2026-12-06T18:47:41Z
+  at: 2026-12-06T21:16:16Z
 ---
 # S-0034 Concurrent flai test runs in one worktree corrupt client-elixir/deps, so later runs fail in mix compile
 

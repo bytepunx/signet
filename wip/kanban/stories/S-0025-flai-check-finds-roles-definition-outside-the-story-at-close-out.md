@@ -6,7 +6,7 @@ title: "flai check finds `roles.definition` outside the story at close-out"
 status: backlog
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T18:47:41Z
+updated: 2026-12-06T21:16:16Z
 transitions: []
 tags: [flai, roles]
 topics: [roles, orchestration]
@@ -38,10 +38,10 @@ cost_of_delay:
   at: 2026-12-06T08:31:34Z
 forecast:
   duration: 20m
-  delivery: 2026-12-06T20:11:00Z
-  basis: "Its own forecast of 20m; 5th in the pull order with an in-progress limit of 4, behind S-0028, S-0033, S-0036, S-0037, S-0038, S-0022, S-0023 and S-0024."
+  delivery: 2026-12-06T22:41:00Z
+  basis: "Its own forecast of 20m; 5th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038, S-0022, S-0023 and S-0024."
   by: flai
-  at: 2026-12-06T18:47:41Z
+  at: 2026-12-06T21:16:16Z
 ---
 # S-0025 flai check finds `roles.definition` outside the story at close-out
 

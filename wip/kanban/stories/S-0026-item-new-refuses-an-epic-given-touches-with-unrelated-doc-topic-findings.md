@@ -6,7 +6,7 @@ title: item_new refuses an epic given touches with unrelated doc.topic findings
 status: backlog
 owner: alex
 created: 2026-11-05T19:24:46Z
-updated: 2026-12-06T18:47:41Z
+updated: 2026-12-06T21:16:16Z
 transitions: []
 tags: [docs]
 touches: [design/conventions/work-management.md, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/summary.md]
@@ -41,10 +41,10 @@ cost_of_delay:
   at: 2026-12-06T08:31:08Z
 forecast:
   duration: 30m
-  delivery: 2026-12-06T19:39:00Z
-  basis: "Its own forecast of 30m; 6th in the pull order with an in-progress limit of 4, behind S-0028, S-0033, S-0036, S-0037, S-0038, S-0022, S-0023, S-0024 and S-0025."
+  delivery: 2026-12-06T22:08:00Z
+  basis: "Its own forecast of 30m; 6th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038, S-0022, S-0023, S-0024 and S-0025."
   by: flai
-  at: 2026-12-06T18:47:41Z
+  at: 2026-12-06T21:16:16Z
 ---
 # S-0026 item_new refuses an epic given touches with unrelated doc.topic findings
 

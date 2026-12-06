@@ -7,7 +7,7 @@ status: backlog
 parent: E-0004
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T18:48:25Z
+updated: 2026-12-06T21:16:16Z
 transitions: []
 tags: [ci]
 topics: [ci, buf]
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-12-06T18:48:25Z
 forecast:
   duration: 2h
-  delivery: 2026-12-06T21:30:00Z
-  basis: "My estimate of 2h: nine touches in four tasks, one script and its fake-docker test; flai's 10m is the median of four done remediation stories per unit of size and is too low. Delivery is flai's, 3rd in the pull order with an in-progress limit of 4."
-  by: planner-S-0023
-  at: 2026-12-06T18:48:25Z
+  delivery: 2026-12-07T00:01:00Z
+  basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038 and S-0022."
+  by: flai
+  at: 2026-12-06T21:16:16Z
 ---
 # S-0023 The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out
 
