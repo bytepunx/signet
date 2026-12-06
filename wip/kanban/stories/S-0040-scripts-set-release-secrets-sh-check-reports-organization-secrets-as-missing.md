@@ -6,7 +6,7 @@ title: scripts/set-release-secrets.sh check reports organization secrets as miss
 status: ready
 owner: alex
 created: 2026-12-06T21:16:16Z
-updated: 2026-12-06T23:06:31Z
+updated: 2026-12-06T23:14:23Z
 transitions:
   - to: ready
     at: 2026-12-06T23:06:31Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-06T21:39:23Z
 forecast:
   duration: 25m
-  delivery: 2026-12-06T23:40:00Z
-  basis: "Its own forecast of 25m; 2nd in the pull order with an in-progress limit of 4, behind S-0034 and S-0030."
+  delivery: 2026-12-06T23:49:00Z
+  basis: "Its own forecast of 25m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
   by: flai
-  at: 2026-12-06T23:05:42Z
+  at: 2026-12-06T23:14:23Z
 finalized:
   by: alex
   at: 2026-12-06T23:06:30Z

@@ -6,7 +6,7 @@ title: "flai check finds `item.blocked-closed` outside the story at close-out"
 status: ready
 owner: alex
 created: 2026-11-05T22:45:47Z
-updated: 2026-12-06T23:06:31Z
+updated: 2026-12-06T23:14:23Z
 transitions:
   - to: ready
     at: 2026-12-06T23:06:31Z
@@ -49,10 +49,10 @@ cost_of_delay:
   at: 2026-12-06T23:06:31Z
 forecast:
   duration: 10m
-  delivery: 2026-12-06T23:47:00Z
-  basis: "Its own forecast of 10m; 1st in the pull order with an in-progress limit of 4, behind S-0034."
+  delivery: 2026-12-06T23:45:00Z
+  basis: "Its own forecast of 10m; 2nd in the pull order with an in-progress limit of 4, behind S-0040."
   by: flai
-  at: 2026-12-06T23:05:42Z
+  at: 2026-12-06T23:14:23Z
 finalized:
   by: alex
   at: 2026-12-06T08:43:09Z
