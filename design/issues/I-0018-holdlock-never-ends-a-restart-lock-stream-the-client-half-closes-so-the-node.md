@@ -2,12 +2,12 @@
 id: I-0018
 title: holdLock never ends a restart-lock stream the client half-closes, so the Node and Go clients' lock release never resolves
 class: defect
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-29T08:12:47Z
 last_reported: 2026-11-29T08:12:47Z
-updated: 2026-11-29T08:13:00Z
+updated: 2026-12-06T08:59:06Z
 ---
 
 # I-0018 holdLock never ends a restart-lock stream the client half-closes, so the Node and Go clients' lock release never resolves
@@ -39,3 +39,4 @@ One recorded occurrence in the authstar project, 30m, which was the cause behind
 ## Remediation
 
 Story S-0036 remediates this issue, created from it at 2026-11-29T08:13:00Z.
+Closed 2026-12-06T08:59:06Z: Fixed by S-0036. signetd's AcquireRestartLock now ends the handler when the client half-closes, both while the lock is held (the lock is released and the stream ends) and while queued (the waiter leaves the queue and is never granted the lock). The Go, TypeScript, Python, and C# clients wait a 1s grace after the half-close and then cancel the call, so release returns against an older signetd too; the TypeScript client also cancels the call when a queued acquire is aborted. Each change has a test that reproduces the hang.
