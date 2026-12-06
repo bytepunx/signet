@@ -6,7 +6,7 @@ title: Concurrent flai test runs in one worktree corrupt client-elixir/deps, so 
 status: ready
 owner: alex
 created: 2026-11-06T08:37:57Z
-updated: 2026-12-06T22:38:34Z
+updated: 2026-12-06T22:44:54Z
 transitions:
   - to: ready
     at: 2026-12-06T22:16:46Z
@@ -43,10 +43,10 @@ cost_of_delay:
   at: 2026-12-06T08:31:29Z
 forecast:
   duration: 90m
-  delivery: 2026-12-07T04:47:00Z
+  delivery: 2026-12-07T04:53:00Z
   basis: "Its own forecast of 1h30m; 2nd in the pull order with an in-progress limit of 4, behind S-0022, S-0024, S-0025, S-0038 and S-0026."
   by: flai
-  at: 2026-12-06T22:38:34Z
+  at: 2026-12-06T22:44:54Z
 finalized:
   by: alex
   at: 2026-12-06T21:37:24Z
