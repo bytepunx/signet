@@ -3,12 +3,15 @@ id: S-0023
 type: story
 nature: remediation
 title: "The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out"
-status: backlog
+status: ready
 parent: E-0004
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T21:16:16Z
-transitions: []
+updated: 2026-12-06T21:39:24Z
+transitions:
+  - to: ready
+    at: 2026-12-06T21:39:19Z
+    by: orchestrator
 tags: [ci]
 topics: [ci, buf]
 touches: [scripts/buf-generate.sh, scripts/test-buf-generate.sh, scripts/test.sh, scripts/README.md, docs/contributors/index.md, design/tech/buf.md, design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md, design/issues/I-0005-bsr-rate-limit-fails-stub-generation-in-the-whole-suite-test-tier-when-buf-token-is-not-set.md, design/issues/summary.md]
@@ -42,7 +45,6 @@ usage:
           cache_read: 566299
           cache_write: 165594
           cost: 0.5048
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h15m
@@ -53,10 +55,13 @@ cost_of_delay:
   at: 2026-12-06T18:48:25Z
 forecast:
   duration: 2h
-  delivery: 2026-12-07T00:01:00Z
-  basis: "Its own forecast of 2h; 3rd in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038 and S-0022."
+  delivery: 2026-12-07T00:24:00Z
+  basis: "Its own forecast of 2h; 2nd in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0039 and S-0022."
   by: flai
-  at: 2026-12-06T21:16:16Z
+  at: 2026-12-06T21:39:24Z
+finalized:
+  by: alex
+  at: 2026-12-06T21:37:23Z
 ---
 # S-0023 The BSR rate limit (resource_exhausted: too many requests) fails the buf generate in the client test tiers during the close-out
 

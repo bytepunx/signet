@@ -6,7 +6,7 @@ title: "flai check finds `item.blocked-closed` outside the story at close-out"
 status: backlog
 owner: alex
 created: 2026-11-05T22:45:47Z
-updated: 2026-12-06T21:16:16Z
+updated: 2026-12-06T21:39:24Z
 transitions: []
 tags: [remediation]
 touches: [design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md]
@@ -42,10 +42,10 @@ usage:
           cost: 0.4258
 forecast:
   duration: 30m
-  delivery: 2026-12-06T23:41:00Z
-  basis: "Its own forecast of 30m; 7th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038, S-0022, S-0023, S-0024, S-0025 and S-0026."
+  delivery: 2026-12-07T00:13:00Z
+  basis: "Its own forecast of 30m; 7th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0039, S-0022, S-0023, S-0024, S-0025, S-0038 and S-0026."
   by: flai
-  at: 2026-12-06T21:16:16Z
+  at: 2026-12-06T21:39:24Z
 finalized:
   by: alex
   at: 2026-12-06T08:43:09Z

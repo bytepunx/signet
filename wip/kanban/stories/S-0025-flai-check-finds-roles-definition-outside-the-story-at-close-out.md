@@ -3,11 +3,14 @@ id: S-0025
 type: story
 nature: improvement
 title: "flai check finds `roles.definition` outside the story at close-out"
-status: backlog
+status: ready
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T21:16:16Z
-transitions: []
+updated: 2026-12-06T21:39:24Z
+transitions:
+  - to: ready
+    at: 2026-12-06T21:39:21Z
+    by: orchestrator
 tags: [flai, roles]
 topics: [roles, orchestration]
 touches: [design/workflows/roles/orchestrator.md, design/issues/I-0014-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
@@ -31,17 +34,19 @@ usage:
           cache_read: 70273
           cache_write: 18459
           cost: 0.0595
-draft: true
 cost_of_delay:
   value: 150
   by: planner-S-0025
   at: 2026-12-06T08:31:34Z
 forecast:
   duration: 20m
-  delivery: 2026-12-06T22:41:00Z
-  basis: "Its own forecast of 20m; 5th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038, S-0022, S-0023 and S-0024."
+  delivery: 2026-12-06T23:12:00Z
+  basis: "Its own forecast of 20m; 4th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0039, S-0022, S-0023 and S-0024."
   by: flai
-  at: 2026-12-06T21:16:16Z
+  at: 2026-12-06T21:39:24Z
+finalized:
+  by: alex
+  at: 2026-12-06T21:37:23Z
 ---
 # S-0025 flai check finds `roles.definition` outside the story at close-out
 

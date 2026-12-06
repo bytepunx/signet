@@ -3,11 +3,14 @@ id: S-0024
 type: story
 nature: improvement
 title: "flai check finds `roles.baseline` outside the story at close-out"
-status: backlog
+status: ready
 owner: alex
 created: 2026-11-05T19:24:45Z
-updated: 2026-12-06T21:16:16Z
-transitions: []
+updated: 2026-12-06T21:39:24Z
+transitions:
+  - to: ready
+    at: 2026-12-06T21:39:20Z
+    by: orchestrator
 tags: [flai, issue]
 topics: [roles, planning]
 touches: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/summary.md, wip/kanban/stories/S-0024-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md]
@@ -41,13 +44,19 @@ usage:
           cache_read: 70273
           cache_write: 18460
           cost: 0.0595
-draft: true
+cost_of_delay:
+  value: 2.5
+  by: alex
+  at: 2026-12-06T21:37:22Z
 forecast:
   duration: 30m
-  delivery: 2026-12-06T23:19:00Z
-  basis: "Its own forecast of 30m; 4th in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0038, S-0022 and S-0023."
+  delivery: 2026-12-06T23:43:00Z
+  basis: "Its own forecast of 30m; 3rd in the pull order with an in-progress limit of 4, behind S-0033, S-0036, S-0037, S-0039, S-0022 and S-0023."
   by: flai
-  at: 2026-12-06T21:16:16Z
+  at: 2026-12-06T21:39:24Z
+finalized:
+  by: alex
+  at: 2026-12-06T21:37:23Z
 ---
 # S-0024 flai check finds `roles.baseline` outside the story at close-out
 
