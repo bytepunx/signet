@@ -1,6 +1,6 @@
 ---
 title: Orchestrator
-updated: 2026-11-02
+updated: 2026-12-06
 status: active
 name: orchestrator
 role: orchestrate
@@ -69,7 +69,7 @@ permissions:
     tools: [{call: thread_reply, when: answer-threads}]
     commands: [{call: flai thread reply, when: answer-threads}]
   - setting: orchestration.permissions.accept_reviews
-    tools: [queue_add]
+    tools: [queue_add, verify]
     commands:
       - {call: flai accept, when: accept-as-self}
       - {call: flai move, when: accept-as-self}
