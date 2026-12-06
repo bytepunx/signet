@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-06T23:29:54Z
+updated: 2026-12-06T23:30:29Z
 ---
 
 # Active streams
@@ -8,7 +8,6 @@ updated: 2026-12-06T23:29:54Z
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
 | [S-0022](S-0022.md) | flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted | in-progress | agent-S-0022 | 2026-12-06T22:45:08Z |
-| [S-0030](S-0030.md) | flai check finds `item.blocked-closed` outside the story at close-out | review | agent-S-0030 | 2026-12-06T23:20:37Z |
 | [S-0040](S-0040.md) | scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets | in-progress | agent-S-0040 | 2026-12-06T23:23:03Z |
 
 ## Strategic agents

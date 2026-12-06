@@ -3,10 +3,10 @@ id: S-0030
 type: story
 nature: improvement
 title: "flai check finds `item.blocked-closed` outside the story at close-out"
-status: review
+status: done
 owner: alex
 created: 2026-11-05T22:45:47Z
-updated: 2026-12-06T23:20:37Z
+updated: 2026-12-06T23:30:29Z
 transitions:
   - to: ready
     at: 2026-12-06T23:06:31Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-06T23:20:37Z
     by: agent-S-0030
+  - to: done
+    at: 2026-12-06T23:30:29Z
+    by: alex
 tags: [remediation]
 agent:
   harness: claude-code
