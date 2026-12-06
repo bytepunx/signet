@@ -203,4 +203,44 @@ public class LockTests
         var completed = await Task.WhenAny(@lock.Lost, Task.Delay(TimeSpan.FromMilliseconds(200)));
         Assert.NotSame(@lock.Lost, completed); // Lost never fired for a clean, intentional release
     }
+
+    [Fact]
+    public async Task ReleaseAsync_ReturnsAfterGrace_WhenServerNeverEndsTheStream()
+    {
+        var stream = new FakeLockStream { EndsOnCloseSend = false };
+        stream.PushResponse(Acquired("tok-1", DateTimeOffset.UtcNow.AddSeconds(30)));
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var @lock = await Lock.AcquireAsync(stream, "ns", "svc", 4, cts.Token);
+        @lock.ReleaseGrace = TimeSpan.FromMilliseconds(100);
+
+        var release = @lock.ReleaseAsync();
+        var completed = await Task.WhenAny(release, Task.Delay(TimeSpan.FromSeconds(5)));
+        Assert.Same(release, completed); // would hang forever without the grace + cancel
+        await release; // must not throw
+
+        Assert.True(stream.Canceled);
+
+        // The cancellation is an artefact of release, not a lost lock.
+        var lostOrDelay = await Task.WhenAny(@lock.Lost, Task.Delay(TimeSpan.FromMilliseconds(200)));
+        Assert.NotSame(@lock.Lost, lostOrDelay);
+    }
+
+    [Fact]
+    public async Task ReleaseAsync_ReturnsPromptlyWithoutCancel_WhenServerEndsTheStream()
+    {
+        var stream = new FakeLockStream(); // ends the response stream on half-close
+        stream.PushResponse(Acquired("tok-1", DateTimeOffset.UtcNow.AddSeconds(30)));
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var @lock = await Lock.AcquireAsync(stream, "ns", "svc", 4, cts.Token);
+        @lock.ReleaseGrace = TimeSpan.FromSeconds(30); // a wait on the grace would blow the bound below
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        await @lock.ReleaseAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        sw.Stop();
+
+        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(5), $"release took {sw.Elapsed}");
+        Assert.False(stream.Canceled);
+    }
 }

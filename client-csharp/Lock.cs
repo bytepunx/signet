@@ -19,6 +19,12 @@ internal interface ILockStream
     Task<Signet.V1.AcquireRestartLockResponse> ReceiveAsync(CancellationToken cancellationToken = default);
 
     Task CloseSendAsync();
+
+    /// <summary>
+    /// Abandons the call: any pending <see cref="ReceiveAsync"/> faults promptly. Used by
+    /// <see cref="Lock.ReleaseAsync"/> when the server does not end the stream after a half-close.
+    /// </summary>
+    void Cancel();
 }
 
 /// <summary>Adapts the generated gRPC duplex stream to <see cref="ILockStream"/>.</summary>
@@ -46,6 +52,9 @@ internal sealed class GrpcLockStream : ILockStream
     }
 
     public async Task CloseSendAsync() => await _call.RequestStream.CompleteAsync().ConfigureAwait(false);
+
+    // Disposing an in-flight gRPC call cancels it; the pending MoveNext then throws.
+    public void Cancel() => _call.Dispose();
 }
 
 /// <summary>
@@ -61,6 +70,15 @@ public sealed class Lock : IAsyncDisposable
     private string _token = string.Empty;
     private DateTimeOffset _expiresAt;
     private bool _released;
+
+    /// <summary>
+    /// How long <see cref="ReleaseAsync"/> waits, after half-closing the stream, for the server to
+    /// end it before cancelling the call. Older signetd never ends the stream on a half-close, so
+    /// without this bound release would wait forever. Internal so tests can shorten it.
+    /// </summary>
+    internal static readonly TimeSpan DefaultReleaseGrace = TimeSpan.FromSeconds(1);
+
+    internal TimeSpan ReleaseGrace { get; set; } = DefaultReleaseGrace;
 
     private readonly TaskCompletionSource<Exception> _lostTcs =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -269,7 +287,9 @@ public sealed class Lock : IAsyncDisposable
 
     /// <summary>
     /// Closes the lock stream, releasing the lock for the next waiting replica. Idempotent —
-    /// safe to call more than once; subsequent calls are a no-op.
+    /// safe to call more than once; subsequent calls are a no-op. After half-closing the stream it
+    /// waits a short grace for the server to end it, then cancels the call, so it returns even
+    /// against a server that never ends the stream; that cancellation is not surfaced to the caller.
     /// </summary>
     public async Task ReleaseAsync()
     {
@@ -304,6 +324,15 @@ public sealed class Lock : IAsyncDisposable
         {
             try
             {
+                var finished = await Task.WhenAny(_recvTask, Task.Delay(ReleaseGrace)).ConfigureAwait(false);
+                if (finished != _recvTask)
+                {
+                    // The server did not end the stream after the half-close (older signetd).
+                    // Cancel the call so the recv loop unwinds; _released is set, so the
+                    // resulting stream error is not reported via Lost.
+                    _stream.Cancel();
+                }
+
                 await _recvTask.ConfigureAwait(false);
             }
             catch

@@ -159,6 +159,11 @@ Environment.Exit(0);         // Kubernetes restarts the pod; the new process fet
 replica may now restart concurrently." It deliberately never completes for a clean, intentional
 release, so `await Task.WhenAny(lock.Lost, ...)` is a reliable way to distinguish the two.
 
+`ReleaseAsync` half-closes the stream and waits up to one second for the server to end it, then
+cancels the call, so it returns even against an older signetd that never ends the stream on a
+half-close. Against a current signetd the stream ends inside that second and nothing is cancelled.
+The cancellation is not surfaced to the caller and does not complete `Lock.Lost`.
+
 Heartbeats are sent at `ttl / 4` — not `ttl / 2`. That interval matters: signet's restart-lock
 protocol (see
 [`docs/restart-lock.md`](https://github.com/bytepunx/signet/blob/main/docs/restart-lock.md))

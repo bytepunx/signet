@@ -16,6 +16,14 @@ internal sealed class FakeLockStream : ILockStream
     private bool _closed;
     private Exception? _failNextSend;
 
+    /// <summary>
+    /// When false, <see cref="CloseSendAsync"/> does not end the response stream, mimicking an
+    /// older signetd that ignores a client half-close; only <see cref="Cancel"/> ends it.
+    /// </summary>
+    internal bool EndsOnCloseSend { get; init; } = true;
+
+    internal bool Canceled { get; private set; }
+
     internal FakeLockStream(int capacity = 16)
     {
         _responses = Channel.CreateBounded<(Signet.V1.AcquireRestartLockResponse?, Exception?)>(capacity);
@@ -88,8 +96,22 @@ internal sealed class FakeLockStream : ILockStream
             _closed = true;
         }
 
-        _responses.Writer.TryComplete();
+        if (EndsOnCloseSend)
+        {
+            _responses.Writer.TryComplete();
+        }
+
         return Task.CompletedTask;
+    }
+
+    public void Cancel()
+    {
+        lock (_gate)
+        {
+            Canceled = true;
+        }
+
+        _responses.Writer.TryComplete(new OperationCanceledException("call canceled"));
     }
 
     internal int SentCount
