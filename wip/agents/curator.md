@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 10.7437
-accrued_seconds: 1294
-tasks_completed: 35
-last_run: 2026-12-06T23:32:10Z
+accrued_cost: 11.2959
+accrued_seconds: 1365
+tasks_completed: 36
+last_run: 2026-12-06T23:40:34Z
 ---
 
 # Curator activity
@@ -291,3 +291,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 38
 - Cost: 0.3923 USD, estimated
+
+### 2026-12-06T23:40:34Z
+
+- Summary: Curated S-0040: wrote D-0049 (`gh secret set --body -` stores a hyphen), merged S-0040 into D-0044 and D-0047, absorbed D-0037 into `design/system/release.md` § Components, and `flai digest compact` compacted none.
+- Trigger: accepted S-0040
+- Items: D-0037, D-0044, D-0047, D-0049
+- Seconds: 71
+- Cost: 0.5522 USD, estimated

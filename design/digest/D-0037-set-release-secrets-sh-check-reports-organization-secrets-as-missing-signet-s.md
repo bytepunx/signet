@@ -6,8 +6,8 @@ sources: [S-0028, I-0019]
 topics: [release, ci, github, scripts]
 paths: [scripts/set-release-secrets.sh, docs/operators/release.md]
 date: 2026-12-06
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/system/release.md#components"
 asked_again: []
 cited: [S-0040]
 ---

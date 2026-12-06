@@ -3,10 +3,10 @@ id: S-0022
 type: story
 nature: remediation
 title: "flai verify panics with a nil pointer dereference at verify.go:244 when its test tier is interrupted"
-status: in-progress
+status: done
 owner: alex
 created: 2026-10-28T05:51:49Z
-updated: 2026-12-06T23:19:45Z
+updated: 2026-12-06T23:46:17Z
 transitions:
   - to: ready
     at: 2026-12-06T21:39:18Z
@@ -20,6 +20,12 @@ transitions:
   - to: in-progress
     at: 2026-12-06T23:19:45Z
     by: flai
+  - to: review
+    at: 2026-12-06T23:46:16Z
+    by: alex
+  - to: done
+    at: 2026-12-06T23:46:17Z
+    by: alex
 blocked:
   - from: 2026-12-06T22:14:11Z
     until: 2026-12-06T22:38:37Z
