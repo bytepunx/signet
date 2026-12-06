@@ -3,11 +3,14 @@ id: S-0040
 type: story
 nature: remediation
 title: scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-06T21:16:16Z
-updated: 2026-12-06T23:05:42Z
-transitions: []
+updated: 2026-12-06T23:06:31Z
+transitions:
+  - to: ready
+    at: 2026-12-06T23:06:31Z
+    by: alex
 tags: [release, scripts]
 topics: [release, ci]
 touches: [scripts/set-release-secrets.sh, scripts/test-set-release-secrets.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", docs/operators/release.md, design/system/release.md, design/issues/I-0019-scripts-set-release-secrets-sh-check-reports-organization-secrets-as-missing.md, design/issues/summary.md]
@@ -47,7 +50,6 @@ usage:
           cache_read: 2270128
           cache_write: 269029
           cost: 1.7126
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -62,6 +64,9 @@ forecast:
   basis: "Its own forecast of 25m; 2nd in the pull order with an in-progress limit of 4, behind S-0034 and S-0030."
   by: flai
   at: 2026-12-06T23:05:42Z
+finalized:
+  by: alex
+  at: 2026-12-06T23:06:30Z
 ---
 # S-0040 scripts/set-release-secrets.sh check reports organization secrets as missing, because it lists only the repository's own secrets
 

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 30.5228
-accrued_seconds: 158907
-tasks_completed: 202
-last_run: 2026-12-06T23:00:12Z
+accrued_cost: 30.9944
+accrued_seconds: 158985
+tasks_completed: 206
+last_run: 2026-12-06T23:09:27Z
 ---
 
 # Orchestrator activity
@@ -1425,6 +1425,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 13
 - Cost: 0.0643 USD, estimated
+
+### 2026-12-06T23:06:25Z
+
+- Summary: Did not publish after S-0038 was accepted: orchestration.permissions.publish is off (not set in system-flow.yaml); policy judgement, 5 accepted stories unreleased (S-0028, S-0036, S-0037, S-0038, S-0039), worth 410 USD/week; publishing is the operator's.
+- Items: S-0038
+- Seconds: 9
+- Cost: 0.0958 USD, estimated
+
+### 2026-12-06T23:06:59Z
+
+- Summary: **I did not publish.** The `publish` permission is not set in `system-flow.yaml`, so it is off and releasing is yours.
+- Items: none
+- Seconds: 34
+- Cost: 0.0916 USD, estimated
+
+### 2026-12-06T23:09:05Z
+
+- Summary: Left S-0034 (value 25/week, forecast 90m) in review for the operator: orchestration.permissions.accept_reviews is off, so no verify, accept, or thread; its close-out job S-0034-20261206T230820Z was still running at head fd8690e, and review is over its limit (5 of 3), which holds the ready stories S-0040 and S-0030.
+- Items: S-0034
+- Seconds: 13
+- Cost: 0.1955 USD, estimated
+
+### 2026-12-06T23:09:27Z
+
+- Summary: ## S-0034 is still in review, waiting for you
+- Items: none
+- Seconds: 22
+- Cost: 0.0887 USD, estimated
 
 ## Refusals
 

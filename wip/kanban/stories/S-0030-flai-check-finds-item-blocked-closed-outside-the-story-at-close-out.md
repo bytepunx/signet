@@ -3,11 +3,14 @@ id: S-0030
 type: story
 nature: improvement
 title: "flai check finds `item.blocked-closed` outside the story at close-out"
-status: backlog
+status: ready
 owner: alex
 created: 2026-11-05T22:45:47Z
-updated: 2026-12-06T23:05:42Z
-transitions: []
+updated: 2026-12-06T23:06:31Z
+transitions:
+  - to: ready
+    at: 2026-12-06T23:06:31Z
+    by: alex
 tags: [remediation]
 touches: [design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md]
 agent:
@@ -40,6 +43,10 @@ usage:
           cache_read: 1834623
           cache_write: 274502
           cost: 1.4105
+cost_of_delay:
+  value: 2.5
+  by: alex
+  at: 2026-12-06T23:06:31Z
 forecast:
   duration: 10m
   delivery: 2026-12-06T23:47:00Z

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 7.9931
-accrued_seconds: 966
-tasks_completed: 29
-last_run: 2026-12-06T22:46:01Z
+accrued_cost: 8.4460
+accrued_seconds: 1011
+tasks_completed: 30
+last_run: 2026-12-06T23:06:32Z
 ---
 
 # Curator activity
@@ -243,3 +243,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0024, D-0031, D-0041
 - Seconds: 63
 - Cost: 0.4781 USD, estimated
+
+### 2026-12-06T23:06:32Z
+
+- Summary: Wrote D-0042 (signetd sends nothing before the first lock request and stays unchanged, so clients must not wait on it; from TH-0048, S-0038 and I-0024); merged none, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0038
+- Items: D-0042
+- Seconds: 45
+- Cost: 0.4529 USD, estimated
