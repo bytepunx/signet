@@ -2,12 +2,12 @@
 id: I-0030
 title: AcquireRestartLock returns nil instead of context.Canceled for a cancelled queued waiter, because its eofCh case races ctx.Done
 class: defect
-status: open
+status: closed
 count: 1
 cost: 15m
 first_reported: 2026-12-06T23:46:27Z
 last_reported: 2026-12-06T23:46:27Z
-updated: 2026-12-06T23:46:28Z
+updated: 2026-12-06T23:56:44Z
 ---
 
 # I-0030 AcquireRestartLock returns nil instead of context.Canceled for a cancelled queued waiter, because its eofCh case races ctx.Done
@@ -23,3 +23,4 @@ S-0022 close-out (job S-0022-20261206T230447Z), 2026-12-06: the server tier fail
 ## Remediation
 
 Story S-0041 remediates this issue, created from it at 2026-12-06T23:46:28Z.
+Closed 2026-12-06T23:56:44Z: Fixed by S-0041: AcquireRestartLock's four eofCh paths return the stream context's error, nil after a half-close and context.Canceled after a cancel, so it no longer matters which case select picks. TestAcquireRestartLock_CancelSeenWithFailedRecvReturnsCanceled forces both ready and fails without the fix.
