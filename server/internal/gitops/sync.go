@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -280,17 +281,29 @@ func (s *Syncer) FullSync(ctx context.Context, repo *store.Repository, actor str
 // from the webhook's explicit deleted-files list (SyncFromPush, a direct git
 // provenance signal) or from the DeleteSecret admin RPC.
 //
+// A secretsPath that does not exist under dir is no secrets: the result is
+// empty and no age key is needed.
+//
 // This is the core of both FullSync (which clones first) and SyncBundle
 // (which extracts a tar archive first). actor attributes every write in the
 // audit log — see FullSync's doc comment.
 func (s *Syncer) SyncFromDir(ctx context.Context, dir, secretsPath, headSHA, repoID, actor string) (*SyncResult, error) {
+	result := &SyncResult{SHA: headSHA}
+	secretsDir := filepath.Join(dir, filepath.FromSlash(secretsPath))
+
+	// A directory the bundle does not hold means no secrets, not a failure: a
+	// config-only bundle has none, and with nothing to decrypt it must not
+	// need an age key either.
+	if _, err := os.Stat(secretsDir); errors.Is(err, fs.ErrNotExist) {
+		return result, nil
+	} else if err != nil {
+		return nil, fmt.Errorf("stat secrets dir: %w", err)
+	}
+
 	identities, err := s.loadIdentities(ctx)
 	if err != nil {
 		return nil, err
 	}
-
-	result := &SyncResult{SHA: headSHA}
-	secretsDir := filepath.Join(dir, filepath.FromSlash(secretsPath))
 
 	err = filepath.WalkDir(secretsDir, func(path string, d os.DirEntry, walkErr error) error {
 		if walkErr != nil || d.IsDir() || !strings.HasSuffix(path, ".yaml") {

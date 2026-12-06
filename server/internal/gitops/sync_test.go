@@ -76,15 +76,55 @@ func TestSyncFromDir_NoSOPSKeys(t *testing.T) {
 	assert.Contains(t, err.Error(), "no age keys")
 }
 
-// TestSyncFromDir_MissingSecretsDir verifies that SyncFromDir returns an error
-// when the configured secrets directory does not exist within the extracted bundle.
+// TestSyncFromDir_MissingSecretsDir verifies that a bundle with no secrets
+// directory is no secrets, not a failure: the result is empty, carries the
+// head SHA, and no age key is needed (a config-only push to an instance that
+// has none must work).
 func TestSyncFromDir_MissingSecretsDir(t *testing.T) {
 	dir := t.TempDir()
 	// secrets/ subdirectory intentionally absent
 
 	syncer := NewSyncer(&mockStore{keys: nil}, &mockKeys{}, nil, nil, "")
-	_, err := syncer.SyncFromDir(context.Background(), dir, "secrets/", "", "", "test-actor")
-	require.Error(t, err, "should fail when secrets dir is absent")
+	result, err := syncer.SyncFromDir(context.Background(), dir, "secrets/", "abc123", "", "test-actor")
+	require.NoError(t, err)
+	assert.Equal(t, "abc123", result.SHA)
+	assert.Zero(t, result.Added)
+	assert.Zero(t, result.Updated)
+	assert.Zero(t, result.Deleted)
+	assert.Empty(t, result.Failed)
+}
+
+// TestSyncFromDir_ConfigOnlyBundleIsIdempotent is the server half of a
+// config-only `signet bundle push --config-path`: the secrets directory is
+// absent, the config is stored, and a second sync of the same content stores
+// nothing new — same config version, no further audit entry.
+func TestSyncFromDir_ConfigOnlyBundleIsIdempotent(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(dir, "config", "authstar"), 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "config", "authstar", "portcullis.yaml"),
+		[]byte("tenants: []\n"), 0o600))
+
+	st := &statefulKEKStore{}
+	fa := &fakeAuditRecorder{}
+	syncer := NewSyncer(st, &mockKeys{}, nil, fa, "")
+	ctx := context.Background()
+
+	sync := func() {
+		t.Helper()
+		_, err := syncer.SyncFromDir(ctx, dir, "secrets/", "sha1", "", "actor")
+		require.NoError(t, err)
+		_, _, _, err = syncer.SyncConfigFromDir(ctx, dir, "config/", "", "actor", false)
+		require.NoError(t, err)
+	}
+
+	sync()
+	require.Len(t, fa.all(), 1)
+	assert.Equal(t, "put_config", fa.all()[0].Action)
+	assert.Equal(t, 1, st.configVersion[configKey("authstar", "portcullis")])
+
+	sync()
+	assert.Len(t, fa.all(), 1, "a second sync of the same config must record nothing new")
+	assert.Equal(t, 1, st.configVersion[configKey("authstar", "portcullis")], "a second sync of the same config must not bump the version")
 }
 
 // TestSyncFromDir_HeadSHAPassedThrough verifies that the headSHA parameter
