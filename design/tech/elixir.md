@@ -1,6 +1,6 @@
 ---
 title: Elixir and Erlang/OTP
-updated: 2026-10-27
+updated: 2026-12-06
 status: active
 topics: [client-elixir, elixir]
 ---
@@ -25,6 +25,26 @@ which is why the Python client's workload path does not work.
 
 OTP 28 is the current major; nothing older is needed, and the toolchain is only ever run
 inside the pinned image, never on a host, so there is no compatibility range to keep.
+
+## Building and testing
+
+The scripts under `scripts/` run the toolchain image, and `deps/`, `_build/`, and
+`lib/gen/` live on the host, gitignored. `scripts/elixir-lock.sh` lets one Elixir script
+run at a time in a worktree, so concurrent `flai test` runs cannot corrupt those folders
+(I-0012). The lock is `.flai-cache/locks/client-elixir` under the worktree's root. A
+second run waits for it, up to `SIGNET_ELIXIR_LOCK_TIMEOUT` seconds (default 3600).
+
+A run that is killed leaves nothing to unlock: the next run sees that its process is gone
+and takes the lock over. A `SIGKILL` can still leave its container running and `deps/`
+half fetched. Wait for that container or stop it
+(`docker ps --filter ancestor=signet-client-elixir:toolchain` lists it, with those of
+other worktrees). If a later run still fails to compile, remove `deps/` and `_build/`.
+The container writes them as root, so remove them from a container, at the repository
+root:
+
+```sh
+docker run --rm -v "$(pwd)/client-elixir:/app" -w /app signet-client-elixir:toolchain rm -rf deps _build
+```
 
 ## Alternatives considered
 
