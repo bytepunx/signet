@@ -2,12 +2,12 @@
 id: I-0012
 title: Concurrent flai test runs in one worktree corrupt client-elixir/deps, so later runs fail in mix compile
 class: efficiency
-status: open
+status: closed
 count: 2
 cost: 13m
 first_reported: 2026-11-06T08:34:44Z
 last_reported: 2026-11-08T00:35:20Z
-updated: 2026-11-08T00:35:20Z
+updated: 2026-12-06T22:59:00Z
 ---
 
 # I-0012 Concurrent flai test runs in one worktree corrupt client-elixir/deps, so later runs fail in mix compile
@@ -28,3 +28,4 @@ S-0035, 2026-11-08: three task sub-agents (T-0101, T-0102, T-0103) ran flai test
 ## Remediation
 
 Story S-0034 remediates this issue, created from it at 2026-11-06T08:37:57Z.
+Closed 2026-12-06T22:59:00Z: S-0034: scripts/elixir-lock.sh serializes the three Elixir scripts per worktree, so concurrent flai test runs wait for each other instead of racing on client-elixir/deps, _build, and lib/gen. scripts/test-elixir-lock.sh reproduces the overlap and fails without the lock; two real test-client-elixir.sh runs started together both passed, one after the other.
