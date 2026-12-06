@@ -57,6 +57,10 @@ Occurred again.
 Story: S-0037.
 S-0037 close-out, third run, 2026-12-06T21:48Z at 76eaed2: stopped again at the test tier on one failing test in client-elixir/test/signet/restart/lock_test.exs (acquire/2, lines 17 and 83; 96 tests, 1 failure), while S-0039's CPU-load runs were on the host.
 
+### 2026-12-06T21:52:10Z
+Story: S-0022.
+flai test on S-0022's two markdown paths failed the test tier after 4m52s: client-elixir, 96 tests, 2 failures, one at test/signet/restart_test.exs:76, not lock_test.exs. S-0022 changes no client code. scripts/test-client-elixir.sh run alone right after passed, 96 tests, 0 failures, with the host's load average between 23 and 32. The second failing test's name was cut from the findings.
+
 ### 2026-12-06T22:25:09Z
 Story: S-0023.
 S-0023: flai test on the scripts T-0128 changed ran scripts/test.sh, and client-elixir failed with 96 tests, 1 failure, at test/signet/restart/lock_test.exs:83, before S-0039's fix was on main. Every other component passed.
