@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"io"
 	"sync"
 	"testing"
@@ -127,6 +128,33 @@ func (f *fakeLockStream) sendInit(ns, svc string, ttlSecs int32) {
 
 func (f *fakeLockStream) sendHeartbeat(ttlSecs int32) {
 	f.recvCh <- &signetv1.AcquireRestartLockRequest{Heartbeat: true, TtlSeconds: ttlSecs}
+}
+
+// cancelOnSendStream cancels the stream while the handler is inside the Send of
+// one message type, and holds that Send until Recv has failed, so that ctx.Done
+// and the handler's end-of-receive channel are both ready at its next select.
+type cancelOnSendStream struct {
+	*fakeLockStream
+	on         signetv1.AcquireRestartLockResponse_MessageType
+	cancel     context.CancelFunc
+	recvFailed chan struct{}
+}
+
+func (s *cancelOnSendStream) Recv() (*signetv1.AcquireRestartLockRequest, error) {
+	req, err := s.fakeLockStream.Recv()
+	if err != nil {
+		close(s.recvFailed)
+	}
+	return req, err
+}
+
+func (s *cancelOnSendStream) Send(r *signetv1.AcquireRestartLockResponse) error {
+	if r.MessageType == s.on {
+		s.cancel()
+		<-s.recvFailed
+		time.Sleep(time.Millisecond) // let the drain goroutine act on the failure
+	}
+	return s.fakeLockStream.Send(r)
 }
 
 // --- helpers ---
@@ -551,5 +579,43 @@ func TestAcquireRestartLock_HalfCloseWhileQueuedLeavesQueue(t *testing.T) {
 	case msg := <-wStream.sendCh:
 		t.Errorf("departed waiter received %v after half-close", msg.MessageType)
 	default:
+	}
+}
+
+// With ctx.Done and the failed Recv both ready, select picks either at random,
+// so each case repeats until a wrong choice cannot go unseen (I-0030).
+func TestAcquireRestartLock_CancelSeenWithFailedRecvReturnsCanceled(t *testing.T) {
+	cases := []struct {
+		name   string
+		queued bool
+		on     signetv1.AcquireRestartLockResponse_MessageType
+	}{
+		{"queued waiter", true, signetv1.AcquireRestartLockResponse_MESSAGE_TYPE_QUEUE_POSITION},
+		{"holder", false, signetv1.AcquireRestartLockResponse_MESSAGE_TYPE_ACQUIRED},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv, ls, _ := newLockServer()
+			if tc.queued {
+				if _, err := ls.TryAcquireLock(context.Background(), "ns", "svc", "other", time.Time{}); err != nil {
+					t.Fatalf("seed holder: %v", err)
+				}
+			}
+			for i := range 50 {
+				ctx, cancel := context.WithCancel(spiffeCtx("spiffe://x/y"))
+				stream := &cancelOnSendStream{
+					fakeLockStream: newFakeLockStream(ctx),
+					on:             tc.on,
+					cancel:         cancel,
+					recvFailed:     make(chan struct{}),
+				}
+				stream.sendInit("ns", "svc", 30)
+				err := srv.AcquireRestartLock(stream)
+				cancel()
+				if !errors.Is(err, context.Canceled) {
+					t.Fatalf("run %d: want context.Canceled, got %v", i, err)
+				}
+			}
+		})
 	}
 }

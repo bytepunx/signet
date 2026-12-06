@@ -67,6 +67,9 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 	// When Recv fails (io.EOF on a client half-close, or an error once the
 	// stream is cancelled) it closes eofCh, which ends the handler: the client
 	// can send no more heartbeats, so it has released the lock or left the queue.
+	// On a cancel eofCh and ctx.Done are ready together and select picks either,
+	// so every eofCh path returns ctx.Err(): nil after a half-close, the
+	// cancellation otherwise.
 	hbCh := make(chan heartbeatMsg, 8)
 	eofCh := make(chan struct{})
 	go func() {
@@ -86,9 +89,9 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 	}()
 
 	// --- 4. Attempt immediate acquisition ---
-	// A client that half-closed straight after its request wants nothing.
+	// A client that closed straight after its request wants nothing.
 	if closed(eofCh) {
-		return nil
+		return ctx.Err()
 	}
 	token, err := newLockToken()
 	if err != nil {
@@ -140,8 +143,8 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 			return ctx.Err()
 
 		case <-eofCh:
-			// Client half-closed while queued; the deferred Dequeue removes it.
-			return nil
+			// Client closed while queued; the deferred Dequeue removes it.
+			return ctx.Err()
 
 		case newPos := <-waiter.posUpdates:
 			if err := stream.Send(&signetv1.AcquireRestartLockResponse{
@@ -153,7 +156,7 @@ func (s *SecretsServer) AcquireRestartLock(stream grpc.BidiStreamingServer[signe
 
 		case <-waiter.notify:
 			if closed(eofCh) {
-				return nil
+				return ctx.Err()
 			}
 			expiresAt, acquired, err = s.lockMgr.TryAcquire(ctx, ns, svc, token, ttl)
 			if err != nil {
@@ -208,8 +211,8 @@ func (s *SecretsServer) holdLock(
 			return ctx.Err()
 
 		case <-eofCh:
-			// Client half-closed: release the lock (deferred) and end the stream.
-			return nil
+			// Client closed: release the lock (deferred) and end the stream.
+			return ctx.Err()
 
 		case hb := <-hbCh:
 			extendBy := originalTTL
