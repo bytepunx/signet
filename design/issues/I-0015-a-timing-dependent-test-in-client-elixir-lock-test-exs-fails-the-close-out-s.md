@@ -3,11 +3,11 @@ id: I-0015
 title: A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
 class: defect
 status: open
-count: 5
+count: 6
 cost: 7m
 first_reported: 2026-11-08T01:05:14Z
-last_reported: 2026-12-06T21:48:27Z
-updated: 2026-12-06T21:48:27Z
+last_reported: 2026-12-06T21:51:56Z
+updated: 2026-12-06T21:51:56Z
 ---
 
 # I-0015 A timing-dependent test in client-elixir lock_test.exs fails the close-out's test tier
@@ -36,6 +36,10 @@ S-0037 close-out, 2026-12-06T21:36Z at 6e4f443: stopped at the test tier on one 
 ### 2026-12-06T21:48:27Z
 Story: S-0037.
 S-0037 close-out, second run, 2026-12-06T21:44Z at 307dc3f: stopped again at the test tier on one failing test in client-elixir/test/signet/restart/lock_test.exs (acquired/2, lines 22 and 142; 96 tests, 1 failure), with other stories' agents running on the host.
+
+### 2026-12-06T21:51:56Z
+Story: S-0037.
+S-0037 close-out, third run, 2026-12-06T21:48Z at 76eaed2: stopped again at the test tier on one failing test in client-elixir/test/signet/restart/lock_test.exs (acquire/2, lines 17 and 83; 96 tests, 1 failure), while S-0039's CPU-load runs were on the host.
 
 ## Remediation
 
