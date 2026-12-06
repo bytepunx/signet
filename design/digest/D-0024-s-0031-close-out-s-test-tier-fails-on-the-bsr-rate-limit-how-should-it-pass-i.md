@@ -6,8 +6,8 @@ sources: [TH-0021, TH-0025, TH-0039, S-0023, I-0007]
 topics: [ci, release, github, client-csharp, buf, testing]
 paths: [scripts/test-client-csharp.sh, design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md, design/issues/summary.md, design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/issues/I-0009-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md, scripts/buf-generate.sh, docs/contributors/index.md]
 date: 2026-11-06
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "docs/contributors/index.md#stub-generation-and-the-buf-schema-registry"
 asked_again: []
 cited: [S-0023, S-0028, TH-0028, TH-0030, TH-0039]
 ---

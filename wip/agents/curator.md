@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 9.3674
-accrued_seconds: 1123
-tasks_completed: 32
-last_run: 2026-12-06T23:20:57Z
+accrued_cost: 9.8483
+accrued_seconds: 1179
+tasks_completed: 33
+last_run: 2026-12-06T23:26:19Z
 ---
 
 # Curator activity
@@ -267,3 +267,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0034, D-0044, D-0045
 - Seconds: 65
 - Cost: 0.5301 USD, estimated
+
+### 2026-12-06T23:26:19Z
+
+- Summary: Curated the digest: wrote no new entries, merged S-0026 and I-0001 into D-0045, absorbed D-0024 and D-0031 into `docs/contributors/index.md` § Stub generation and the Buf Schema Registry, and `flai digest compact` compacted none.
+- Trigger: accepted S-0026
+- Items: D-0024, D-0031, D-0045
+- Seconds: 56
+- Cost: 0.4809 USD, estimated

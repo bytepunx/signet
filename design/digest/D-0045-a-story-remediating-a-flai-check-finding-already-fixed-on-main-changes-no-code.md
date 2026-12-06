@@ -2,9 +2,9 @@
 id: D-0045
 title: "A story remediating a `flai check` finding already fixed on main changes no code and adds no repository test: it reproduces the finding once in a scratch copy and closes the issue"
 kind: decision
-sources: [S-0024, I-0008]
+sources: [S-0024, I-0008, S-0026, I-0001]
 topics: [ci, testing, roles]
-paths: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/workflows/roles]
+paths: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/workflows/roles, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md]
 date: 2026-12-06
 status: active
 absorbed_by: ""
@@ -20,4 +20,10 @@ S-0024 remediated I-0008, `roles.baseline` found outside the story at close-out.
 
 Removing the role files in a scratch copy brought the finding back. The agent closed I-0008 naming 8e371d0, and the operator accepted the story.
 
-Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008.
+S-0026 did the same for a defect in the flai binary itself (I-0001, `item_new` refusing an epic), which a later flai release had fixed:
+
+> Criterion 1 ticked with no test: the defect was in flai, and no test tier in this repository covers flai.
+
+It reproduced the calls in a scratch clone, not on the real board, so no throwaway epic reached the board others watch. To show the reproduction still failed on the old release, it installed that release into the worktree's git-ignored `bin/S-0026/` with `flai self-upgrade --dir`, and left the installed flai alone. It closed I-0001, and the operator accepted the story.
+
+Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008; S-0026 narrative, Decisions (`wip/archive/agents/S-0026.md`); I-0001.

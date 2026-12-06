@@ -6,8 +6,8 @@ sources: [TH-0025]
 topics: [release, ci, github, testing, all]
 paths: [system-flow.yaml, scripts/kluster-env.sh, scripts/kluster-build.sh, scripts/kluster-deploy.sh, scripts/kluster-teardown.sh, scripts/test-kluster-env.sh, scripts/test-kluster-build.sh, scripts/test-kluster-deploy.sh, scripts/test-kluster-teardown.sh, scripts/test.sh, scripts/README.md, docs/operators/kluster.md, docs/operators/index.md, design/issues/I-0012-concurrent-flai-test-runs-in-one-worktree-corrupt-client-elixir-deps-so-later.md, design/issues/summary.md, design/issues/I-0007-the-bsr-rate-limit-resource-exhausted-too-many-requests-fails-the-buf-generate.md]
 date: 2026-11-08
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "docs/contributors/index.md#stub-generation-and-the-buf-schema-registry"
 asked_again: []
 cited: []
 ---
