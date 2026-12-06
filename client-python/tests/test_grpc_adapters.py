@@ -26,6 +26,7 @@ import pytest
 
 from signet.v1 import secrets_pb2 as pb
 from signet_client.errors import SignetError
+from signet_client import restart
 from signet_client.restart import (
     _GrpcLockStream,
     _GrpcWatchStream,
@@ -41,8 +42,10 @@ class _FakeGrpcBidiCall:
     thread and records what it read.
     """
 
-    def __init__(self, request_iterator) -> None:
+    def __init__(self, request_iterator, ends_on_half_close: bool = True) -> None:
         self.sent = []
+        self.cancelled = False
+        self._ends_on_half_close = ends_on_half_close
         self._responses: "queue.Queue[object]" = queue.Queue()
         self._sentinel = object()
         self._reader_thread = threading.Thread(
@@ -58,7 +61,13 @@ class _FakeGrpcBidiCall:
         # called), it ends its own response stream too (restart-lock.md:
         # "close stream -> lock released, next waiter notified"). Without
         # this, recv() would block forever and Lock.release() (which waits
-        # for the recv loop to observe the close) would hang.
+        # for the recv loop to observe the close) would hang. An older signetd
+        # never does (ends_on_half_close=False); only cancel() ends it then.
+        if self._ends_on_half_close:
+            self.close_responses()
+
+    def cancel(self) -> None:
+        self.cancelled = True
         self.close_responses()
 
     def push_response(self, resp) -> None:
@@ -78,13 +87,14 @@ class _FakeGrpcBidiCall:
 
 
 class _FakeSecretsStub:
-    def __init__(self) -> None:
+    def __init__(self, ends_on_half_close: bool = True) -> None:
+        self._ends_on_half_close = ends_on_half_close
         self.lock_calls = []
         self.watch_requests = []
         self._watch_calls: "queue.Queue[_FakeWatchCall]" = queue.Queue()
 
     def AcquireRestartLock(self, request_iterator):
-        call = _FakeGrpcBidiCall(request_iterator)
+        call = _FakeGrpcBidiCall(request_iterator, self._ends_on_half_close)
         self.lock_calls.append(call)
         return call
 
@@ -179,6 +189,42 @@ def test_grpc_lock_stream_recv_raises_clear_error_on_server_close():
 
     with pytest.raises(SignetError, match="closed by server"):
         stream.recv()
+
+
+def test_grpc_lock_stream_cancel_delegates_to_call():
+    stub = _FakeSecretsStub(ends_on_half_close=False)
+    stream = _GrpcLockStream(stub)
+    stream.send(pb.AcquireRestartLockRequest(namespace="ns", service="svc", ttl_seconds=1))
+    stream.cancel()
+
+    assert stub.lock_calls[0].cancelled
+
+
+def test_acquire_lock_release_returns_against_server_that_never_ends_stream(monkeypatch):
+    monkeypatch.setattr(restart, "_RELEASE_GRACE_SECONDS", 0.1)
+    stub = _FakeSecretsStub(ends_on_half_close=False)
+    result: dict = {}
+    t = threading.Thread(
+        target=lambda: result.update(lock=acquire_lock(stub, "ns", "svc", 4)), daemon=True
+    )
+    t.start()
+    assert _wait_until(lambda: len(stub.lock_calls) == 1)
+    call = stub.lock_calls[0]
+    call.push_response(
+        pb.AcquireRestartLockResponse(
+            message_type=pb.AcquireRestartLockResponse.MESSAGE_TYPE_ACQUIRED, token="tok"
+        )
+    )
+    t.join(timeout=2)
+    lock = result["lock"]
+
+    releaser = threading.Thread(target=lock.release, daemon=True)
+    releaser.start()
+    releaser.join(timeout=3)
+    assert not releaser.is_alive(), "release() hung against a server that never ends the stream"
+    assert call.cancelled
+    assert not lock.lost_event.is_set()
+    assert not lock._recv_thread.is_alive()
 
 
 # --- _GrpcWatchStream ---

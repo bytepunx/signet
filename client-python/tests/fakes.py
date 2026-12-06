@@ -18,9 +18,14 @@ class FakeLockStream:
     via push_response/push_error; Send() records every request sent, for
     assertions; CloseSend() ends the response queue (further Recv() calls
     see "stream closed").
+
+    ``ends_on_close_send=False`` models an older signetd that never ends the
+    response stream on a client half-close: recv() then blocks until cancel().
     """
 
-    def __init__(self) -> None:
+    def __init__(self, ends_on_close_send: bool = True) -> None:
+        self._ends_on_close_send = ends_on_close_send
+        self.cancelled = False
         self._responses: "queue.Queue[tuple]" = queue.Queue()
         self._closed_sentinel = object()
         self._lock = threading.Lock()
@@ -53,6 +58,15 @@ class FakeLockStream:
             if self._closed:
                 return
             self._closed = True
+        if self._ends_on_close_send:
+            self._responses.put(self._closed_sentinel)
+
+    def cancel(self) -> None:
+        """Ends the call and unblocks a pending recv(), like a gRPC call's
+        cancel().
+        """
+        with self._lock:
+            self.cancelled = True
         self._responses.put(self._closed_sentinel)
 
     def sent_count(self) -> int:

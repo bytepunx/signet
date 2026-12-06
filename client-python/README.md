@@ -204,6 +204,10 @@ unexpectedly (stream error, or the server closing the stream) before you call
 `release()` — `Lock.lost_error` then holds the triggering exception. Treat this as
 "another replica may now restart concurrently."
 
+`release()` half-closes the lock stream and waits up to 1s for the server to end it, then
+cancels the call, so it returns even against an older signetd that never ends the stream
+on a half-close. The cancel is not reported as a lost lock.
+
 Heartbeats are sent automatically at **`ttl_seconds / 4`** — signet's documented
 convention ("4 consecutive missed heartbeats exhaust the TTL"; see
 [signet's restart-lock docs](https://github.com/bytepunx/signet/blob/main/docs/restart-lock.md)).
@@ -245,6 +249,9 @@ suite. Coverage includes:
   `Lock.lost_error`, distinguishable from an intentional `release()`.
 - `release()` is idempotent; the recv/heartbeat threads actually terminate afterwards
   (checked directly, not just inferred).
+- `release()` returns against a stream the server never ends (the call is cancelled after
+  the grace, `lost_event` stays unset), and returns promptly without cancelling when the
+  stream ends.
 - `watch_bundle` coalesces rapid successive changes into one pending signal.
 - `watch_bundle` reconnects with backoff after a stream error and eventually delivers a
   change; backoff is verified to actually elapse between retries.

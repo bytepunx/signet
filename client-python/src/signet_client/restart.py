@@ -40,6 +40,13 @@ __all__ = [
 _WATCH_BACKOFF_MIN = 1.0
 _WATCH_BACKOFF_MAX = 30.0
 
+# How long release() waits, after half-closing the request stream, for the
+# server to end the response stream before it cancels the call. A current
+# signetd ends the stream on the half-close, so the wait ends inside this grace
+# and nothing is cancelled; older signetd never ends it, and the cancel is what
+# lets release() return. Read at release time, so tests can shorten it.
+_RELEASE_GRACE_SECONDS = 1.0
+
 
 # --- Narrow protocols the state machines depend on, so tests can substitute
 # hand-written fakes instead of a real gRPC stream. Mirrors go/restart.go's
@@ -52,6 +59,10 @@ class LockStream(Protocol):
     def recv(self) -> pb.AcquireRestartLockResponse: ...
 
     def close_send(self) -> None: ...
+
+    # Optional: ``cancel()`` ends the call and unblocks a pending ``recv()``.
+    # ``Lock.release()`` uses it, when present, if the server does not end the
+    # stream after the half-close.
 
 
 class WatchStream(Protocol):
@@ -107,6 +118,11 @@ class Lock:
     def release(self) -> None:
         """Closes the lock stream, releasing the lock for the next waiting
         replica. Safe to call more than once; idempotent.
+
+        Half-closes the request stream and waits up to a short grace (1s) for
+        the server to end the response stream; if it does not (older signetd
+        never does), cancels the call so this returns regardless. The cancel
+        is not reported as a lost lock.
         """
         with self._mu:
             if self._released:
@@ -117,7 +133,22 @@ class Lock:
         try:
             self._stream.close_send()
         finally:
-            self._recv_done.wait()
+            self._await_stream_end()
+
+    def _await_stream_end(self) -> None:
+        if self._recv_done.wait(_RELEASE_GRACE_SECONDS):
+            return
+        # The server did not end the stream after the half-close. Cancel the
+        # call to unblock the receive thread; a stream without cancel() is
+        # left to its daemon thread rather than waited on forever.
+        cancel = getattr(self._stream, "cancel", None)
+        if cancel is None:
+            return
+        try:
+            cancel()
+        except Exception:
+            return
+        self._recv_done.wait(_RELEASE_GRACE_SECONDS)
 
     def _report_lost(self, err: BaseException) -> None:
         with self._mu:
@@ -318,6 +349,9 @@ class _GrpcLockStream:
 
     def close_send(self) -> None:
         self._send_queue.put(self._CLOSE)
+
+    def cancel(self) -> None:
+        self._call.cancel()
 
 
 # =====================================================================

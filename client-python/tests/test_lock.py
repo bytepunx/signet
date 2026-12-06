@@ -8,11 +8,13 @@ connection or signet instance.
 from __future__ import annotations
 
 import datetime
+import threading
 import time
 
 import pytest
 
 from signet_client.errors import LockLostError, SignetError
+from signet_client import restart
 from signet_client.restart import Lock, _acquire_lock_on_stream, acquire_lock
 
 from .fakes import FakeLockStream, acquired_resp, queue_position_resp, ttl_extended_resp
@@ -192,3 +194,63 @@ def test_lock_context_manager_releases():
 
     # released implicitly by __exit__; second explicit release is still a no-op
     lock.release()
+
+
+def _release_in_thread(lock: Lock, timeout: float) -> float:
+    """Runs lock.release() on a thread; returns how long it took, or fails if
+    it has not returned within ``timeout`` (a hang).
+    """
+    t = threading.Thread(target=lock.release, daemon=True)
+    start = time.monotonic()
+    t.start()
+    t.join(timeout=timeout)
+    assert not t.is_alive(), f"release() did not return within {timeout}s"
+    return time.monotonic() - start
+
+
+def test_lock_release_returns_against_stream_that_never_ends(monkeypatch):
+    """An older signetd never ends the response stream on a half-close;
+    release() must cancel the call after the grace instead of waiting forever.
+    """
+    monkeypatch.setattr(restart, "_RELEASE_GRACE_SECONDS", 0.1)
+    stream = FakeLockStream(ends_on_close_send=False)
+    stream.push_response(acquired_resp("tok-1", _utcnow_plus(30)))
+
+    lock = _acquire_lock_on_stream(stream, "ns", "svc", 4)
+    elapsed = _release_in_thread(lock, timeout=3)
+
+    assert elapsed >= 0.1, "release() must wait out the grace before cancelling"
+    assert stream.cancelled
+    assert not lock.lost_event.wait(timeout=0.2), "cancel after release reported as lost"
+    assert lock.lost_error is None
+    lock._recv_thread.join(timeout=2)
+    assert not lock._recv_thread.is_alive()
+
+
+def test_lock_release_returns_promptly_and_does_not_cancel_when_stream_ends(monkeypatch):
+    monkeypatch.setattr(restart, "_RELEASE_GRACE_SECONDS", 5.0)
+    stream = FakeLockStream()
+    stream.push_response(acquired_resp("tok-1", _utcnow_plus(30)))
+
+    lock = _acquire_lock_on_stream(stream, "ns", "svc", 4)
+    elapsed = _release_in_thread(lock, timeout=3)
+
+    assert elapsed < 2.0, f"release() took {elapsed}s though the stream ended"
+    assert not stream.cancelled
+
+
+def test_lock_release_tolerates_stream_without_cancel(monkeypatch):
+    monkeypatch.setattr(restart, "_RELEASE_GRACE_SECONDS", 0.1)
+
+    class _NoCancelStream:
+        def send(self, request):
+            pass
+
+        def recv(self):
+            threading.Event().wait()  # never returns
+
+        def close_send(self):
+            pass
+
+    lock = Lock(_NoCancelStream())
+    lock.release()  # must return rather than raise or hang
