@@ -7,6 +7,8 @@
 # (buf.gen.yaml reads ../proto/proto):
 # generates the stubs, fetches dependencies, compiles with warnings as errors,
 # and runs mix test. deps/, _build/, and lib/gen/ stay on the host, gitignored.
+# The containers run as the caller, so those folders are the caller's
+# (scripts/elixir-container.sh, I-0017).
 #
 # One run holds scripts/elixir-lock.sh to its end, so a second Elixir script
 # run in this worktree waits for the first (I-0012).
@@ -19,15 +21,11 @@ cd "$(dirname "$0")/.."
 . scripts/elixir-lock.sh
 elixir_lock_acquire
 
-image="signet-client-elixir:toolchain"
-scripts/ensure-client-elixir-image.sh
+. scripts/elixir-container.sh
+elixir_container_prepare
 
 run() {
-  docker run --rm \
-    -v "$(pwd):/repo" \
-    -w /repo/client-elixir \
-    -e MIX_ENV="${MIX_ENV:-test}" \
-    "${image}" "$@"
+  elixir_docker_run -e MIX_ENV="${MIX_ENV:-test}" "${elixir_image}" "$@"
 }
 
 echo "test-client-elixir.sh: generating stubs"

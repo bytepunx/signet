@@ -14,7 +14,8 @@
 #
 # The repository root is mounted at /repo and client-elixir/ is the working
 # directory, as in test-client-elixir.sh: buf.gen.yaml reads ../proto/proto
-# (I-0028).
+# (I-0028). The containers run as the caller (scripts/elixir-container.sh,
+# I-0017).
 #
 # One run holds scripts/elixir-lock.sh to its end, so a second Elixir script
 # run in this worktree waits for the first (I-0012).
@@ -45,18 +46,16 @@ fi
 . scripts/elixir-lock.sh
 elixir_lock_acquire
 
-image="signet-client-elixir:toolchain"
-scripts/ensure-client-elixir-image.sh
+. scripts/elixir-container.sh
+elixir_container_prepare
 
 run() {
-  docker run --rm \
-    -v "$(pwd):/repo" \
-    -w /repo/client-elixir \
+  elixir_docker_run \
     -e MIX_ENV=dev \
     -e SIGNET_CLIENT_VERSION="${version}" \
     -e BUF_TOKEN \
     -e HEX_API_KEY \
-    "${image}" "$@"
+    "${elixir_image}" "$@"
 }
 
 echo "publish-client-elixir.sh: generating stubs"
