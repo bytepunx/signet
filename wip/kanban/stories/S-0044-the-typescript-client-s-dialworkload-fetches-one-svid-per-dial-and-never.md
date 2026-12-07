@@ -3,10 +3,10 @@ id: S-0044
 type: story
 nature: improvement
 title: The TypeScript client's dialWorkload fetches one SVID per dial and never rotates it, so a long-lived channel fails with bad certificate once the SVID expires
-status: review
+status: in-progress
 owner: alex
 created: 2026-12-07T04:40:12Z
-updated: 2026-12-07T19:38:10Z
+updated: 2026-12-07T20:00:04Z
 transitions:
   - to: ready
     at: 2026-12-07T19:13:01Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-07T19:38:10Z
     by: agent-S-0044
+  - to: in-progress
+    at: 2026-12-07T19:56:56Z
+    by: alex
 tags: [client-typescript]
 touches: [client-typescript/README.md, client-typescript/src/workload.ts, client-typescript/src/workload.test.ts, client-typescript/src/index.ts, client-typescript/src/x509source.ts, client-typescript/src/x509source.test.ts, client-typescript/src/fake-workload-api.ts, client-typescript/src/rotation.test.ts, client-typescript/package.json, client-typescript/package-lock.json, client-typescript/examples/gitops-workload/main.ts, design/tech/grpc-typescript.md, design/tech/README.md, design/adrs/0002-the-typescript-client-follows-the-spiffe-workload-api-stream-over-node-http2-so.md, design/adrs/README.md, client-typescript/src/identity-retry.ts, client-typescript/src/pem.ts, client-typescript/src/workload-api.ts, design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md, design/issues/summary.md, design/issues/I-0035-the-typescript-client-s-npm-package-ships-its-compiled-tests-and-test-fixtures.md]
 after: [S-0042]
@@ -27,19 +30,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1510
+  seconds: 2656
   priced_by: harness
   turns:
     - day: 2026-12-07
       hand_edits: 1
-      work: 43
+      work: 51
   models:
     - model: claude-sonnet-5-5
-      input: 188
-      output: 132750
-      cache_read: 15475211
-      cache_write: 398496
-      cost: 4.223
+      input: 220
+      output: 210996
+      cache_read: 20027139
+      cache_write: 518962
+      cost: 5.8326
   strategic:
     - kind: planner
       seconds: 362
@@ -58,15 +61,15 @@ usage:
           cache_write: 178858
           cost: 3.9483
     - kind: orchestrator
-      seconds: 60
+      seconds: 74
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 28
-          output: 204
-          cache_read: 732994
-          cache_write: 139521
-          cost: 0.5691
+          input: 38
+          output: 289
+          cache_read: 963078
+          cache_write: 179225
+          cost: 0.7443
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -89,7 +92,7 @@ forecast:
 `@bytepunx/signet-client` (TypeScript) 0.9.0's `dialWorkload` and `dialWorkloadGitOps` fetch one X.509 SVID per dial and hold it as static PEM, with no background rotation. A channel kept open past the SVID's expiry then fails with "bad certificate". In authstar this broke keep's and tower's signet write clients (authstar I-0077, S-0091), and each service's bundle-read channel is exposed in the same way (authstar S-0099). Both work around it by dialing again per call. Make the TypeScript client rotate the SVID it presents, as the Rust crate's `X509Source` does, so a long-lived channel keeps working across SVID rotation.
 
 ## Acceptance criteria
-- [x] A channel from `dialWorkload` or `dialWorkloadGitOps` keeps working after the SVID it was dialed with expires, with a test that reproduces the expiry
+- [ ] A channel from `dialWorkload` or `dialWorkloadGitOps` keeps working after the SVID it was dialed with expires, with a test that reproduces the expiry
 - [ ] The TypeScript client's README says how SVID rotation works, and a client-typescript release carries the change
 
 ## Tasks
@@ -97,6 +100,8 @@ forecast:
 - T-0166 Add an X.509 source that follows the Workload API stream and feeds grpc-js a rotating certificate provider
 - T-0167 Dial workload channels with the rotating source, and test that they outlive the SVID they were dialed with
 - T-0168 Document how SVID rotation works in the TypeScript client, and record the grpc-js API it rests on
+- T-0173 Move each workload connection to every new SVID, and carry no call on an expired one
+- T-0174 Document that connections rotate and nothing uses an expired SVID
 
 ## Notes
 
@@ -136,3 +141,4 @@ Checked against a real SPIRE 1.12.4 agent in disposable containers, on top of th
 Not deployed to the story's kluster namespace: the deploy installs the server chart, and this story changes only the TypeScript client.
 
 For callers: `workloadChannelCredentials` still takes one SVID and never rotates it. A long-lived client of its own uses `rotatingWorkloadChannelCredentials`.
+- 2026-12-07T19:56:56Z: moved to in-progress: The typescript client needs to be updated to implement SVID rotation rather than relying on expired SVIDs to continue working. We should also not support expired SVIDs as this is an attack vector rather than a "feature"

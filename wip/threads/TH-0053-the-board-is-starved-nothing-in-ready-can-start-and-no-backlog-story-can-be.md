@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-07T00:02:32Z
-updated: 2026-12-07T19:13:07Z
+updated: 2026-12-07T19:57:11Z
 ---
 
 # TH-0053 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -73,3 +73,10 @@ This host has no reminder channel, so without one nothing reminds you of this th
 Each backlog story, in the pull order, and the decision it waits on:
 
 - S-0045 The system-flow check fails on every push to main on markdown lint in two issue files, so its later steps never run: a draft; finalize it.
+
+### 2026-12-07T19:57:11Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 2 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+The backlog holds no story that is not in ready: write or plan one to start work again.

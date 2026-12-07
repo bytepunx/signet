@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 32
-      output: 22729
-      cache_read: 2649620
-      cache_write: 68229
-      cost: 0.723
+      input: 29
+      output: 27553
+      cache_read: 2615254
+      cache_write: 67769
+      cost: 0.7617
 ---
 # T-0167 Dial workload channels with the rotating source, and test that they outlive the SVID they were dialed with
 

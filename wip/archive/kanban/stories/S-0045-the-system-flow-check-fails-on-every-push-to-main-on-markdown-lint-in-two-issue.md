@@ -3,23 +3,46 @@ id: S-0045
 type: story
 nature: remediation
 title: The system-flow check fails on every push to main on markdown lint in two issue files, so its later steps never run
-status: backlog
+status: done
 owner: alex
 created: 2026-12-07T19:12:21Z
-updated: 2026-12-07T19:44:22Z
-transitions: []
+updated: 2026-12-07T20:18:40Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:57:06Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-07T19:57:11Z
+    by: agent-S-0045
+  - to: review
+    at: 2026-12-07T20:18:29Z
+    by: agent-S-0045
+  - to: done
+    at: 2026-12-07T20:18:40Z
+    by: alex
 tags: [ci, scripts, docs]
 topics: [ci, testing]
-touches: [design/issues/I-0012-concurrent-flai-test-runs-in-one-worktree-corrupt-client-elixir-deps-so-later.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/I-0033-the-system-flow-check-fails-on-every-push-to-main-on-markdown-lint-in-two-issue.md, design/issues/summary.md, scripts/lint-md.sh, scripts/test-lint-md.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", design/tech/markdownlint.md, design/tech/README.md, docs/contributors/index.md]
+touches: [design/issues/I-0012-concurrent-flai-test-runs-in-one-worktree-corrupt-client-elixir-deps-so-later.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/I-0033-the-system-flow-check-fails-on-every-push-to-main-on-markdown-lint-in-two-issue.md, design/issues/summary.md, scripts/lint-md.sh, scripts/test-lint-md.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", design/tech/markdownlint.md, design/tech/README.md, docs/contributors/index.md, design/issues/I-0036-flai-writes-unlinted-text-into-design-issues-so-a-note-with-a-bare-url-fails.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1011
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      test_runs: 7
+      work: 23
+  models:
+    - model: claude-sonnet-5-5
+      input: 108
+      output: 34829
+      cache_read: 5764942
+      cache_write: 183736
+      cost: 1.596
   strategic:
     - kind: orchestrator
       seconds: 115
@@ -56,8 +79,8 @@ finalized:
 This story remediates [I-0033](../../../design/issues/I-0033-the-system-flow-check-fails-on-every-push-to-main-on-markdown-lint-in-two-issue.md), "The system-flow check fails on every push to main on markdown lint in two issue files, so its later steps never run". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0033 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0033 is closed with `flai issue close I-0033 --reason` saying what fixed it
+- [x] The cause I-0033 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0033 is closed with `flai issue close I-0033 --reason` saying what fixed it
 
 ## Tasks
 - T-0169 Clear the two markdown lint findings in I-0012 and I-0020

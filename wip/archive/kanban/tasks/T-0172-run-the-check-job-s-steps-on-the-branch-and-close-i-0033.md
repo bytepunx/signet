@@ -3,16 +3,37 @@ id: T-0172
 type: task
 nature: remediation
 title: Run the check job's steps on the branch and close I-0033
-status: backlog
+status: done
 parent: S-0045
 owner: alex
 created: 2026-12-07T19:15:36Z
-updated: 2026-12-07T19:15:36Z
-transitions: []
+updated: 2026-12-07T20:02:20Z
+transitions:
+  - to: ready
+    at: 2026-12-07T20:01:29Z
+    by: agent-S-0045
+  - to: in-progress
+    at: 2026-12-07T20:01:29Z
+    by: agent-S-0045
+  - to: done
+    at: 2026-12-07T20:02:20Z
+    by: agent-S-0045
 stream: S-0045
 tags: [ci]
 touches: [design/issues/I-0033-the-system-flow-check-fails-on-every-push-to-main-on-markdown-lint-in-two-issue.md, design/issues/summary.md]
 after: [T-0171]
+usage:
+  source: log
+  seconds: 51
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 14
+      output: 4635
+      cache_read: 767261
+      cache_write: 24454
+      cost: 0.2124
 ---
 # T-0172 Run the check job's steps on the branch and close I-0033
 

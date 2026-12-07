@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 54
-      output: 38059
-      cache_read: 4436676
-      cache_write: 114247
-      cost: 1.2107
+      input: 48
+      output: 46136
+      cache_read: 4379132
+      cache_write: 113476
+      cost: 1.2754
 ---
 # T-0166 Add an X.509 source that follows the Workload API stream and feeds grpc-js a rotating certificate provider
 

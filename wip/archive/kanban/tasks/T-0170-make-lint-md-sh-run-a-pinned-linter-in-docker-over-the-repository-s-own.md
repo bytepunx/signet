@@ -3,15 +3,36 @@ id: T-0170
 type: task
 nature: remediation
 title: Make lint-md.sh run a pinned linter in Docker over the repository's own markdown, with a test that reproduces I-0033's findings
-status: backlog
+status: done
 parent: S-0045
 owner: alex
 created: 2026-12-07T19:15:23Z
-updated: 2026-12-07T19:15:23Z
-transitions: []
+updated: 2026-12-07T20:00:08Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:58:25Z
+    by: agent-S-0045
+  - to: in-progress
+    at: 2026-12-07T19:58:25Z
+    by: agent-S-0045
+  - to: done
+    at: 2026-12-07T20:00:08Z
+    by: agent-S-0045
 stream: S-0045
 tags: [scripts, ci]
 touches: [scripts/lint-md.sh, scripts/test-lint-md.sh, design/tech/markdownlint.md, design/tech/README.md]
+usage:
+  source: log
+  seconds: 103
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 20
+      output: 6516
+      cache_read: 1078503
+      cache_write: 34373
+      cost: 0.2986
 ---
 # T-0170 Make lint-md.sh run a pinned linter in Docker over the repository's own markdown, with a test that reproduces I-0033's findings
 

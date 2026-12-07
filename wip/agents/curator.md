@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 12.8944
-accrued_seconds: 1543
-tasks_completed: 39
-last_run: 2026-12-07T19:13:39Z
+accrued_cost: 13.2942
+accrued_seconds: 1593
+tasks_completed: 40
+last_run: 2026-12-07T19:45:16Z
 ---
 
 # Curator activity
@@ -323,3 +323,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0047, D-0052, D-0053, D-0054
 - Seconds: 73
 - Cost: 0.6931 USD, estimated
+
+### 2026-12-07T19:45:16Z
+
+- Summary: Wrote D-0055 (a Docker script runs as the caller or writes outside the checkout, I-0017/S-0043), merged S-0043 into D-0046 and D-0047, absorbed none, compacted none (`flai digest compact` recorded citers on one entry).
+- Trigger: accepted S-0043
+- Items: D-0046, D-0047, D-0055
+- Seconds: 50
+- Cost: 0.3998 USD, estimated

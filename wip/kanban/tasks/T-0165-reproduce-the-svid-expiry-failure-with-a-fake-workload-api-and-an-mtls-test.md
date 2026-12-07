@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 24
-      output: 16765
-      cache_read: 1954389
-      cache_write: 50327
-      cost: 0.5333
+      input: 21
+      output: 20323
+      cache_read: 1929040
+      cache_write: 49987
+      cost: 0.5618
 ---
 # T-0165 Reproduce the SVID expiry failure with a fake Workload API and an mTLS test server
 
