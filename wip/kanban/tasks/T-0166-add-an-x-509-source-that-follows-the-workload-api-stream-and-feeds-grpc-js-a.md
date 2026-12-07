@@ -3,15 +3,36 @@ id: T-0166
 type: task
 nature: improvement
 title: Add an X.509 source that follows the Workload API stream and feeds grpc-js a rotating certificate provider
-status: backlog
+status: done
 parent: S-0044
 owner: alex
 created: 2026-12-07T04:44:06Z
-updated: 2026-12-07T04:44:06Z
-transitions: []
+updated: 2026-12-07T19:24:15Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:17:00Z
+    by: agent-S-0044
+  - to: in-progress
+    at: 2026-12-07T19:17:00Z
+    by: agent-S-0044
+  - to: done
+    at: 2026-12-07T19:24:15Z
+    by: agent-S-0044
 stream: S-0044
 tags: [client-typescript]
 touches: [client-typescript/src/x509source.ts, client-typescript/src/x509source.test.ts, client-typescript/package.json, client-typescript/package-lock.json]
+usage:
+  source: log
+  seconds: 435
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 54
+      output: 38059
+      cache_read: 4436676
+      cache_write: 114247
+      cost: 1.2107
 ---
 # T-0166 Add an X.509 source that follows the Workload API stream and feeds grpc-js a rotating certificate provider
 

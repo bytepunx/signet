@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 36.8126
-accrued_seconds: 159718
-tasks_completed: 257
-last_run: 2026-12-07T19:10:25Z
+accrued_cost: 38.9505
+accrued_seconds: 159961
+tasks_completed: 274
+last_run: 2026-12-07T19:39:06Z
 ---
 
 # Orchestrator activity
@@ -1810,6 +1810,125 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 12
 - Cost: 0.0946 USD, estimated
+
+### 2026-12-07T19:13:12Z
+
+- Summary: Did not publish: orchestration.permissions.publish is off, so S-0042 (accepted, unreleased, 150 USD/week; policy judgement, 1 story pending) waits for the operator to publish it
+- Items: S-0042
+- Seconds: 18
+- Cost: 0.1372 USD, estimated
+
+### 2026-12-07T19:13:27Z
+
+- Summary: **I did not publish S-0042, because `orchestration.permissions.publish` is off.** `signet-client` with the `acquire_lock` fix is still waiting for a release, and the story says authstar's S-0083 is blocked on it. S-0042 is the only accepted, unreleased story (150 USD/week, release policy `judgement`).
+- Items: none
+- Seconds: 15
+- Cost: 0.0537 USD, estimated
+
+### 2026-12-07T19:13:53Z
+
+- Summary: TH-0053 (board starved): no reply and no move. It is flai serve's notice and answer_threads is off; flai promote --candidates lists none; S-0045 is an incomplete draft (no touches, forecast, or value) whose planner is already running, and finalize_drafts is off.
+- Items: S-0045
+- Seconds: 11
+- Cost: 0.1742 USD, estimated
+
+### 2026-12-07T19:14:08Z
+
+- Summary: **I moved nothing for TH-0053: no story can be promoted right now.** The only backlog story, S-0045, is a draft with no touches, forecast or cost of delay value. Its planner was already running when I checked.
+- Items: none
+- Seconds: 15
+- Cost: 0.0728 USD, estimated
+
+### 2026-12-07T19:15:47Z
+
+- Summary: Left S-0045 as a draft: finalize_drafts is off, so finalizing is the operator's; flai promote --drafts lacks forecast duration, forecast delivery, and cost of delay value (policy fifo), and its planner is still running (since 2026-12-07T19:12:56Z).
+- Items: S-0045
+- Seconds: 10
+- Cost: 0.1391 USD, estimated
+
+### 2026-12-07T19:15:57Z
+
+- Summary: S-0045 stays a draft because `finalize_drafts` is off; I logged that, and flai says my reasons are done, so I'm ending now. Its planner has since added a forecast and notes. Finalizing it is yours (TH-0053 already asks).
+- Items: none
+- Seconds: 10
+- Cost: 0.0864 USD, estimated
+
+### 2026-12-07T19:16:55Z
+
+- Summary: Answered TH-0059, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0045
+- Seconds: 35
+- Cost: 0.2576 USD, estimated
+
+### 2026-12-07T19:17:09Z
+
+- Summary: S-0045: approved the planner's plan (T-0169 to T-0172, forecast 21m), set its first cost of delay input time_lost_per_cycle 20m as recommended, and resolved TH-0059; left it a draft because finalize_drafts is off (flai promote --drafts: lacks a cost of delay value); asked the operator on TH-0060 about I-0003, I-0013, I-0016 having no story.
+- Items: S-0045
+- Seconds: 14
+- Cost: 0.0569 USD, estimated
+
+### 2026-12-07T19:17:28Z
+
+- Summary: Answered TH-0059, citing no source
+- Items: S-0045
+- Seconds: 19
+- Cost: 0.3097 USD, estimated
+
+### 2026-12-07T19:17:42Z
+
+- Summary: S-0045: had the planner record the cost of delay value it had only computed (50 USD a week) and resolved TH-0059; flai promote --drafts now lists the draft complete, left for the operator to finalize because finalize_drafts is off.
+- Items: S-0045
+- Seconds: 14
+- Cost: 0.1345 USD, estimated
+
+### 2026-12-07T19:17:54Z
+
+- Summary: ## S-0045 is planned and waits for you to finalize it
+- Items: none
+- Seconds: 12
+- Cost: 0.0825 USD, estimated
+
+### 2026-12-07T19:18:17Z
+
+- Summary: No change to S-0045: TH-0059 is already resolved and its plan (T-0169 to T-0172, forecast 21m, value 50 USD a week) approved; the draft is complete but finalize_drafts is off, so finalizing is the operator's (already asked on TH-0053); promote_candidates lists none and ready is empty, so nothing to promote or order.
+- Items: S-0045
+- Seconds: 12
+- Cost: 0.1523 USD, estimated
+
+### 2026-12-07T19:18:28Z
+
+- Summary: **S-0045 is ready for you to finalize, and I changed nothing in this run.** `finalize_drafts` is off.
+- Items: none
+- Seconds: 11
+- Cost: 0.0620 USD, estimated
+
+### 2026-12-07T19:30:16Z
+
+- Summary: Left S-0043 in review for the operator to accept: orchestration.permissions.accept_reviews is off; both criteria are ticked and the last flai verify passed at the branch head 16b2e905; diff not reviewed by me.
+- Items: S-0043
+- Seconds: 15
+- Cost: 0.1456 USD, estimated
+
+### 2026-12-07T19:30:25Z
+
+- Summary: **S-0043 is in review and waits for you to accept it.** I did not accept it, because `orchestration.permissions.accept_reviews` is off.
+- Items: none
+- Seconds: 9
+- Cost: 0.0650 USD, estimated
+
+### 2026-12-07T19:38:55Z
+
+- Summary: Left S-0044 in review for the operator: accept_reviews is off. Verify passed at the branch head 41e1ef913a42; criterion 2 is unticked and TH-0058 is open with a recommendation to drop its release clause (value 75 USD/week).
+- Items: S-0044
+- Seconds: 12
+- Cost: 0.1459 USD, estimated
+
+### 2026-12-07T19:39:06Z
+
+- Summary: **S-0044 stays in review for you to accept.** `accept_reviews` is off in `system-flow.yaml`, so I did not review the diff against the criteria or accept it. I logged that decision.
+- Items: none
+- Seconds: 11
+- Cost: 0.0625 USD, estimated
 
 ## Refusals
 

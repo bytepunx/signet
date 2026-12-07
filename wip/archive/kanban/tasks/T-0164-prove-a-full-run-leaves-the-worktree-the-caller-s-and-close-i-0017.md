@@ -3,16 +3,37 @@ id: T-0164
 type: task
 nature: remediation
 title: Prove a full run leaves the worktree the caller's, and close I-0017
-status: backlog
+status: done
 parent: S-0043
 owner: alex
 created: 2026-12-07T02:11:42Z
-updated: 2026-12-07T02:11:42Z
-transitions: []
+updated: 2026-12-07T19:23:02Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:18:23Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-12-07T19:18:23Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-12-07T19:23:02Z
+    by: agent-S-0043
 stream: S-0043
 tags: [scripts, docker]
 touches: [design/issues/I-0017-test-scripts-that-run-docker-leave-root-owned-files-in-the-story-worktree-so.md, design/issues/summary.md]
 after: [T-0163]
+usage:
+  source: log
+  seconds: 279
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 22
+      output: 7544
+      cache_read: 1421338
+      cache_write: 41074
+      cost: 0.3683
 ---
 # T-0164 Prove a full run leaves the worktree the caller's, and close I-0017
 

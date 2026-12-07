@@ -3,16 +3,37 @@ id: T-0167
 type: task
 nature: improvement
 title: Dial workload channels with the rotating source, and test that they outlive the SVID they were dialed with
-status: backlog
+status: done
 parent: S-0044
 owner: alex
 created: 2026-12-07T04:44:11Z
-updated: 2026-12-07T04:44:44Z
-transitions: []
+updated: 2026-12-07T19:28:42Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:24:25Z
+    by: agent-S-0044
+  - to: in-progress
+    at: 2026-12-07T19:24:25Z
+    by: agent-S-0044
+  - to: done
+    at: 2026-12-07T19:28:42Z
+    by: agent-S-0044
 stream: S-0044
 tags: [client-typescript]
-touches: [client-typescript/src/workload.ts, client-typescript/src/workload.test.ts, client-typescript/src/index.ts, client-typescript/src/rotation.test.ts]
+touches: [client-typescript/src/workload.ts, client-typescript/src/workload.test.ts, client-typescript/src/index.ts, client-typescript/src/rotation.test.ts, client-typescript/src/fake-workload-api.ts, client-typescript/src/identity-retry.ts, client-typescript/src/pem.ts, client-typescript/src/workload-api.ts, client-typescript/src/x509source.test.ts, client-typescript/src/x509source.ts]
 after: [T-0165, T-0166]
+usage:
+  source: log
+  seconds: 257
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 32
+      output: 22729
+      cache_read: 2649620
+      cache_write: 68229
+      cost: 0.723
 ---
 # T-0167 Dial workload channels with the rotating source, and test that they outlive the SVID they were dialed with
 

@@ -3,15 +3,36 @@ id: T-0165
 type: task
 nature: improvement
 title: Reproduce the SVID expiry failure with a fake Workload API and an mTLS test server
-status: backlog
+status: done
 parent: S-0044
 owner: alex
 created: 2026-12-07T04:44:02Z
-updated: 2026-12-07T04:44:02Z
-transitions: []
+updated: 2026-12-07T19:16:58Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:13:37Z
+    by: agent-S-0044
+  - to: in-progress
+    at: 2026-12-07T19:13:37Z
+    by: agent-S-0044
+  - to: done
+    at: 2026-12-07T19:16:58Z
+    by: agent-S-0044
 stream: S-0044
 tags: [client-typescript]
 touches: [client-typescript/src/fake-workload-api.ts, client-typescript/src/rotation.test.ts]
+usage:
+  source: log
+  seconds: 201
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 24
+      output: 16765
+      cache_read: 1954389
+      cache_write: 50327
+      cost: 0.5333
 ---
 # T-0165 Reproduce the SVID expiry failure with a fake Workload API and an mTLS test server
 

@@ -3,15 +3,36 @@ id: T-0162
 type: task
 nature: remediation
 title: Keep the server test's build output out of the checkout, with a fake-docker test of it
-status: backlog
+status: done
 parent: S-0043
 owner: alex
 created: 2026-12-07T02:11:34Z
-updated: 2026-12-07T02:11:34Z
-transitions: []
+updated: 2026-12-07T19:17:33Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:12:51Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-12-07T19:12:51Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-12-07T19:17:33Z
+    by: agent-S-0043
 stream: S-0043
 tags: [scripts, docker]
 touches: [scripts/test-server.sh, scripts/test-server-mounts.sh]
+usage:
+  source: log
+  seconds: 282
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 13
+      output: 4340
+      cache_read: 817634
+      cache_write: 23628
+      cost: 0.2119
 ---
 # T-0162 Keep the server test's build output out of the checkout, with a fake-docker test of it
 

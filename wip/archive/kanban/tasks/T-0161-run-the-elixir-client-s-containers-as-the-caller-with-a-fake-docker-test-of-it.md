@@ -3,15 +3,36 @@ id: T-0161
 type: task
 nature: remediation
 title: Run the Elixir client's containers as the caller, with a fake-docker test of it
-status: backlog
+status: done
 parent: S-0043
 owner: alex
 created: 2026-12-07T02:11:31Z
-updated: 2026-12-07T02:11:31Z
-transitions: []
+updated: 2026-12-07T19:17:33Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:12:51Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-12-07T19:12:51Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-12-07T19:17:33Z
+    by: agent-S-0043
 stream: S-0043
 tags: [scripts, docker]
 touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, scripts/elixir-container.sh, scripts/test-client-elixir-mounts.sh]
+usage:
+  source: log
+  seconds: 282
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 15
+      output: 5338
+      cache_read: 1005690
+      cache_write: 29063
+      cost: 0.2606
 ---
 # T-0161 Run the Elixir client's containers as the caller, with a fake-docker test of it
 

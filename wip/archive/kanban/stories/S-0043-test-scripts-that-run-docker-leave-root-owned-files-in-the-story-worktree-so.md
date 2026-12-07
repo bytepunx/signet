@@ -3,13 +3,22 @@ id: S-0043
 type: story
 nature: remediation
 title: Test scripts that run Docker leave root-owned files in the story worktree, so flai accept fails at git worktree remove with Permission denied
-status: ready
+status: done
 owner: alex
 created: 2026-12-07T01:57:47Z
-updated: 2026-12-07T19:12:21Z
+updated: 2026-12-07T19:44:22Z
 transitions:
   - to: ready
     at: 2026-12-07T04:40:09Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-07T19:12:27Z
+    by: agent-S-0043
+  - to: review
+    at: 2026-12-07T19:29:27Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-12-07T19:44:22Z
     by: alex
 tags: []
 touches: [scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, scripts/elixir-container.sh, scripts/test-client-elixir-mounts.sh, scripts/test-server.sh, scripts/test-server-mounts.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", ".github/workflows/ci.yml", design/tech/elixir.md, design/issues/I-0017-test-scripts-that-run-docker-leave-root-owned-files-in-the-story-worktree-so.md, design/issues/summary.md]
@@ -20,9 +29,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1024
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      test_runs: 1
+      work: 31
+  models:
+    - model: claude-sonnet-5-5
+      input: 124
+      output: 42789
+      cache_read: 8062116
+      cache_write: 232982
+      cost: 2.0893
   strategic:
     - kind: planner
       seconds: 273
@@ -41,15 +61,15 @@ usage:
           cache_write: 108366
           cost: 1.6689
     - kind: orchestrator
-      seconds: 63
+      seconds: 78
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 41
-          output: 291
-          cache_read: 1021845
-          cache_write: 161756
-          cost: 0.7761
+          input: 49
+          output: 369
+          cache_read: 1197130
+          cache_write: 211850
+          cost: 0.9217
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 20m
@@ -75,8 +95,8 @@ finalized:
 This story remediates [I-0017](../../../design/issues/I-0017-test-scripts-that-run-docker-leave-root-owned-files-in-the-story-worktree-so.md), "Test scripts that run Docker leave root-owned files in the story worktree, so flai accept fails at git worktree remove with Permission denied". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0017 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0017 is closed with `flai issue close I-0017 --reason` saying what fixed it
+- [x] The cause I-0017 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0017 is closed with `flai issue close I-0017 --reason` saying what fixed it
 
 ## Tasks
 - T-0161 Run the Elixir client's containers as the caller, with a fake-docker test of it

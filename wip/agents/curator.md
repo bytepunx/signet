@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 12.2013
-accrued_seconds: 1470
-tasks_completed: 38
-last_run: 2026-12-07T00:05:45Z
+accrued_cost: 12.8944
+accrued_seconds: 1543
+tasks_completed: 39
+last_run: 2026-12-07T19:13:39Z
 ---
 
 # Curator activity
@@ -315,3 +315,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0050, D-0051
 - Seconds: 52
 - Cost: 0.4452 USD, estimated
+
+### 2026-12-07T19:13:39Z
+
+- Summary: Wrote D-0053 (a criterion cannot need a publish) and D-0054 (a release fix only in `.github/` or `scripts/` tags nothing), merged S-0042 into D-0047 and D-0052, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0042
+- Items: D-0047, D-0052, D-0053, D-0054
+- Seconds: 73
+- Cost: 0.6931 USD, estimated

@@ -3,16 +3,37 @@ id: T-0163
 type: task
 nature: remediation
 title: Wire the ownership tests into test.sh and CI, and correct the docs that say the containers write as root
-status: backlog
+status: done
 parent: S-0043
 owner: alex
 created: 2026-12-07T02:11:38Z
-updated: 2026-12-07T02:11:38Z
-transitions: []
+updated: 2026-12-07T19:18:23Z
+transitions:
+  - to: ready
+    at: 2026-12-07T19:17:41Z
+    by: agent-S-0043
+  - to: in-progress
+    at: 2026-12-07T19:17:41Z
+    by: agent-S-0043
+  - to: done
+    at: 2026-12-07T19:18:23Z
+    by: agent-S-0043
 stream: S-0043
 tags: [scripts, docker]
 touches: [scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", ".github/workflows/ci.yml", design/tech/elixir.md]
 after: [T-0161, T-0162]
+usage:
+  source: log
+  seconds: 42
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 13
+      output: 4549
+      cache_read: 857119
+      cache_write: 24769
+      cost: 0.2221
 ---
 # T-0163 Wire the ownership tests into test.sh and CI, and correct the docs that say the containers write as root
 
