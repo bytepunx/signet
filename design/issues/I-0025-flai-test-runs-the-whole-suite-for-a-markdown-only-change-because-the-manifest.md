@@ -2,12 +2,12 @@
 id: I-0025
 title: flai test runs the whole suite for a markdown-only change, because the manifest declares no tests
 class: efficiency
-status: open
+status: closed
 count: 3
 cost: 3m
 first_reported: 2026-12-06T22:46:49Z
 last_reported: 2026-12-07T19:33:35Z
-updated: 2026-12-07T21:27:23Z
+updated: 2026-12-07T21:54:26Z
 ---
 
 # I-0025 flai test runs the whole suite for a markdown-only change, because the manifest declares no tests
@@ -32,3 +32,4 @@ A TypeScript-only story: flai test would have run every component's tests, so ea
 ## Remediation
 
 Story S-0048 remediates this issue, created from it at 2026-12-07T21:27:23Z.
+Closed 2026-12-07T21:54:26Z: `system-flow.yaml` now declares a test tier per script, selected by the paths that script reads, so a change to one markdown file outside the components runs the `markdown` tier alone. `scripts/test-tiers.sh` holds the selection and fails when a script of `scripts/test.sh` or a component has no tier. S-0048.
