@@ -7,7 +7,7 @@ count: 3
 cost: 3m
 first_reported: 2026-12-06T22:46:49Z
 last_reported: 2026-12-07T19:33:35Z
-updated: 2026-12-07T19:33:35Z
+updated: 2026-12-07T21:27:23Z
 ---
 
 # I-0025 flai test runs the whole suite for a markdown-only change, because the manifest declares no tests
@@ -30,3 +30,5 @@ Story: S-0044.
 A TypeScript-only story: flai test would have run every component's tests, so each task ran scripts/test-client-typescript.sh directly instead.
 
 ## Remediation
+
+Story S-0048 remediates this issue, created from it at 2026-12-07T21:27:23Z.
