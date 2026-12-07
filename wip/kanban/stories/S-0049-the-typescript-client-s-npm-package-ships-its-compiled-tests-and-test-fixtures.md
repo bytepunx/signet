@@ -6,7 +6,7 @@ title: The TypeScript client's npm package ships its compiled tests and test fix
 status: backlog
 owner: alex
 created: 2026-12-07T21:27:23Z
-updated: 2026-12-07T21:27:23Z
+updated: 2026-12-07T21:27:59Z
 transitions: []
 tags: []
 agent:
@@ -14,7 +14,9 @@ agent:
   model: claude-sonnet-5-5
   config:
     effort: high
-draft: true
+finalized:
+  by: alex
+  at: 2026-12-07T21:27:59Z
 ---
 # S-0049 The TypeScript client's npm package ships its compiled tests and test fixtures, because package.json publishes all of dist
 

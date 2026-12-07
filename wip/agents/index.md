@@ -1,12 +1,13 @@
 ---
 title: Active streams
-updated: 2026-12-07T21:27:36Z
+updated: 2026-12-07T21:27:59Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
+| [S-0047](S-0047.md) | npm serves a TypeScript client with SVID rotation, since every release after 0.9.0 failed at the upload | in-progress | agent-S-0047 | 2026-12-07T21:27:42Z |
 
 ## Strategic agents
 
