@@ -2,11 +2,11 @@
 id: I-0036
 title: flai writes unlinted text into design/issues, so a note with a bare URL fails the markdown lint later
 class: defect
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-07T20:02:04Z
 last_reported: 2026-12-07T20:02:04Z
-updated: 2026-12-07T20:18:41Z
+updated: 2026-12-07T23:12:13Z
 ---
 
 # I-0036 flai writes unlinted text into design/issues, so a note with a bare URL fails the markdown lint later
@@ -23,3 +23,4 @@ Reproduced in a scratch clone: `flai issue new` with a bare URL in `--note` wrot
 ## Remediation
 
 Story S-0046 remediates this issue, created from it at 2026-12-07T20:18:41Z.
+Closed 2026-12-07T23:12:13Z: Fixed by S-0046: `scripts/lint-md.sh` leaves out the files flai writes in `design/issues`, `I-*.md` and `summary.md`, so the text of an issue cannot fail the markdown lint. `scripts/test-lint-md.sh` reproduces the cause with MD034 and MD037. flai still writes those files unlinted: changing that is work in the system-flow repository, which S-0046 does not make.
