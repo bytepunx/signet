@@ -3,23 +3,46 @@ id: S-0048
 type: story
 nature: improvement
 title: flai test runs the whole suite for a markdown-only change, because the manifest declares no tests
-status: backlog
+status: done
 owner: alex
 created: 2026-12-07T21:27:23Z
-updated: 2026-12-07T21:38:56Z
-transitions: []
+updated: 2026-12-07T22:05:26Z
+transitions:
+  - to: ready
+    at: 2026-12-07T21:38:59Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-07T21:39:07Z
+    by: agent-S-0048
+  - to: review
+    at: 2026-12-07T21:55:02Z
+    by: agent-S-0048
+  - to: done
+    at: 2026-12-07T22:05:26Z
+    by: alex
 tags: [ci, scripts, docs]
 topics: [testing, scripts, ci]
-touches: [system-flow.yaml, scripts/test-tiers.sh, scripts/test.sh, ".github/workflows/system-flow-check.yml", scripts/README.md, docs/contributors/index.md, design/tech/markdownlint.md, design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md, design/issues/summary.md]
+touches: [system-flow.yaml, scripts/test-tiers.sh, scripts/test.sh, ".github/workflows/system-flow-check.yml", scripts/README.md, docs/contributors/index.md, design/tech/markdownlint.md, design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md, design/issues/summary.md, design/system/release.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 960
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      test_runs: 2
+      work: 37
+  models:
+    - model: claude-sonnet-5-5
+      input: 134
+      output: 48355
+      cache_read: 8838427
+      cache_write: 285387
+      cost: 2.3174
   strategic:
     - kind: planner
       seconds: 80
@@ -32,15 +55,15 @@ usage:
           cache_write: 96280
           cost: 1.7264
     - kind: orchestrator
-      seconds: 44
+      seconds: 56
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 20
-          output: 210
-          cache_read: 616629
-          cache_write: 85926
-          cost: 0.4502
+          input: 26
+          output: 263
+          cache_read: 727596
+          cache_write: 137736
+          cost: 0.5543
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 9m
@@ -66,8 +89,8 @@ finalized:
 This story remediates [I-0025](../../../design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md), "flai test runs the whole suite for a markdown-only change, because the manifest declares no tests". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0025 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0025 is closed with `flai issue close I-0025 --reason` saying what fixed it
+- [x] The cause I-0025 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0025 is closed with `flai issue close I-0025 --reason` saying what fixed it
 
 ## Tasks
 - T-0182 The manifest declares a test tier per script, selected by the paths that script reads

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 42.5453
-accrued_seconds: 160426
-tasks_completed: 304
-last_run: 2026-12-07T21:25:13Z
+accrued_cost: 44.9560
+accrued_seconds: 160744
+tasks_completed: 325
+last_run: 2026-12-07T21:56:01Z
 ---
 
 # Orchestrator activity
@@ -2139,6 +2139,153 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 11
 - Cost: 0.0589 USD, estimated
+
+### 2026-12-07T21:28:17Z
+
+- Summary: Release S-0044 (1 story, 75 USD/week, policy judgement): not published, publish is off. Draft S-0046: left as is, finalize_drafts is off and its solution awaits the operator on TH-0062. Planner request for S-0049 refused: "a planner runs for it now (pid 3444961, started 2026-12-07T21:28:02Z)"; not retried.
+- Items: S-0044, S-0046, S-0049
+- Seconds: 21
+- Cost: 0.2335 USD, estimated
+
+### 2026-12-07T21:28:33Z
+
+- Summary: Nothing was published or finalized: both `publish` and `finalize_drafts` are off.
+- Items: none
+- Seconds: 16
+- Cost: 0.0842 USD, estimated
+
+### 2026-12-07T21:29:14Z
+
+- Summary: Left TH-0065 (S-0047) to the operator with no reply: answer_threads is off, the opener is a story's agent and not a planner, and publish is off; it needs the npm trusted publisher checked and a publish (S-0044 unpublished).
+- Items: S-0047
+- Seconds: 8
+- Cost: 0.0954 USD, estimated
+
+### 2026-12-07T21:29:24Z
+
+- Summary: ## TH-0065 is waiting for you
+- Items: none
+- Seconds: 10
+- Cost: 0.0526 USD, estimated
+
+### 2026-12-07T21:30:15Z
+
+- Summary: Answered TH-0066, citing no source
+- Items: S-0049
+- Seconds: 14
+- Cost: 0.1418 USD, estimated
+
+### 2026-12-07T21:30:27Z
+
+- Summary: TH-0066: approved the plan of S-0049 (T-0180 then T-0181, forecast 20m), set its first cost of delay input time_lost_per_cycle 5m as the planner recommended (12.50 USD a week by the planner's figure; value not yet written), and resolved the thread.
+- Items: S-0049
+- Seconds: 12
+- Cost: 0.1357 USD, estimated
+
+### 2026-12-07T21:30:44Z
+
+- Summary: Promoted S-0049 to ready, candidate rank 1 by fifo (created 2026-12-07T21:27:23Z; value 12.50 USD a week, forecast 20m), and applied the fifo order to ready.
+- Items: S-0049
+- Seconds: 17
+- Cost: 0.1439 USD, estimated
+
+### 2026-12-07T21:31:04Z
+
+- Summary: TH-0066 is settled and S-0049 is already in progress with `agent-S-0049`.
+- Items: none
+- Seconds: 20
+- Cost: 0.0631 USD, estimated
+
+### 2026-12-07T21:31:25Z
+
+- Summary: Resolved TH-0066 again after the planner's closing note reopened it: S-0049's value is 12.50 USD a week, and S-0049 is in progress with T-0180, so its plan needs nothing more.
+- Items: S-0049
+- Seconds: 15
+- Cost: 0.2005 USD, estimated
+
+### 2026-12-07T21:31:38Z
+
+- Summary: Left draft S-0048 as it is: finalize_drafts is off and its planner is still running, with no forecast or value yet; flai plan --candidates lists nothing to plan and promote --candidates lists no candidate.
+- Items: S-0048
+- Seconds: 13
+- Cost: 0.0000 USD
+
+### 2026-12-07T21:31:54Z
+
+- Summary: All three reasons are handled and logged, and this run is ending.
+- Items: none
+- Seconds: 16
+- Cost: 0.1048 USD, estimated
+
+### 2026-12-07T21:32:42Z
+
+- Summary: Answered TH-0067, citing no source
+- Items: S-0048
+- Seconds: 25
+- Cost: 0.2682 USD, estimated
+
+### 2026-12-07T21:32:54Z
+
+- Summary: Approved and resolved the plan of S-0048 on TH-0067 (T-0182 to T-0185, forecast 30m, value 22.50 USD/week); S-0048 stays a draft for the operator to finalize, since finalize_drafts is off; flai plan --candidates listed nothing and flai promote --candidates none, so nothing was planned, promoted, or ordered
+- Items: S-0048
+- Seconds: 12
+- Cost: 0.1133 USD, estimated
+
+### 2026-12-07T21:33:07Z
+
+- Summary: I approved the plan for S-0048 and resolved TH-0067. S-0048 is still a draft, so it can't move to ready until you finalize it.
+- Items: none
+- Seconds: 13
+- Cost: 0.0877 USD, estimated
+
+### 2026-12-07T21:38:06Z
+
+- Summary: TH-0053: took no action on the starved board. flai plan --candidates lists nothing and promote_candidates (fifo) has 0 candidates, since S-0046 and S-0048 are drafts and finalize_drafts is off; no reply on TH-0053 (flai serve's notice, answer_threads off). Operator's next steps: decide TH-0062 and finalize S-0046, finalize S-0048, and answer TH-0065 for the blocked S-0047.
+- Items: S-0046, S-0048
+- Seconds: 15
+- Cost: 0.1373 USD, estimated
+
+### 2026-12-07T21:38:19Z
+
+- Summary: The board stays starved until you act. I could do nothing within my permissions: there is nothing to plan or promote, and the ready column is empty, so there is nothing to order. I did not reply on TH-0053, because it is `flai serve`'s notice and `answer_threads` is off.
+- Items: none
+- Seconds: 13
+- Cost: 0.0555 USD, estimated
+
+### 2026-12-07T21:53:26Z
+
+- Summary: TH-0053: nothing moved; flai promote --candidates (fifo) lists none, flai plan --candidates has nothing, ready is empty; S-0046 (25 USD/week) is a draft awaiting the operator on TH-0062 and finalize_drafts is off.
+- Items: S-0046
+- Seconds: 15
+- Cost: 0.2020 USD, estimated
+
+### 2026-12-07T21:53:46Z
+
+- Summary: S-0049 (12.50 USD/week) left in review for the operator: accept_reviews is off; its last verify passed at d952f421, the head the merge queue lists.
+- Items: S-0049
+- Seconds: 20
+- Cost: 0.0000 USD
+
+### 2026-12-07T21:54:05Z
+
+- Summary: Nothing on the board moved: both reasons wait on you.
+- Items: none
+- Seconds: 19
+- Cost: 0.1052 USD, estimated
+
+### 2026-12-07T21:55:49Z
+
+- Summary: Left S-0048 in review for the operator to accept: accept_reviews is off. Its last verify passed at the branch head 41c1d17; the diff was not checked against the criteria. Value 22.5 USD a week, forecast 30m.
+- Items: S-0048
+- Seconds: 12
+- Cost: 0.1041 USD, estimated
+
+### 2026-12-07T21:56:01Z
+
+- Summary: S-0048 stays in review for you to accept, because `accept_reviews` is off in `system-flow.yaml`. I logged that and changed nothing else.
+- Items: none
+- Seconds: 12
+- Cost: 0.0819 USD, estimated
 
 ## Refusals
 

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 13.6408
-accrued_seconds: 1635
-tasks_completed: 41
-last_run: 2026-12-07T20:19:26Z
+accrued_cost: 14.3559
+accrued_seconds: 1725
+tasks_completed: 42
+last_run: 2026-12-07T21:28:57Z
 ---
 
 # Curator activity
@@ -339,3 +339,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0056
 - Seconds: 42
 - Cost: 0.3466 USD, estimated
+
+### 2026-12-07T21:28:57Z
+
+- Summary: Wrote D-0059 (alex's ruling against expired SVIDs); merged S-0044's publish-criterion answers (D-0057, D-0058) into D-0053 and recorded TH-0063 as asked again; absorbed none and compacted none; `design/tech/markdownlint.md` does not yet list `.cache` among the folders the lint skips.
+- Trigger: accepted S-0044
+- Items: D-0045, D-0053, D-0057, D-0058, D-0059
+- Seconds: 90
+- Cost: 0.7151 USD, estimated

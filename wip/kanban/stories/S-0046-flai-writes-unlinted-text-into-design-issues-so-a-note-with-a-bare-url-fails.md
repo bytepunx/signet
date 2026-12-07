@@ -6,7 +6,7 @@ title: flai writes unlinted text into design/issues, so a note with a bare URL f
 status: backlog
 owner: alex
 created: 2026-12-07T20:18:41Z
-updated: 2026-12-07T21:27:23Z
+updated: 2026-12-07T21:27:34Z
 transitions: []
 tags: [ci, scripts, docs]
 topics: [ci, testing]
@@ -22,15 +22,15 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 94
+      seconds: 124
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 45
-          output: 387
-          cache_read: 1143079
-          cache_write: 217205
-          cost: 0.8816
+          input: 63
+          output: 529
+          cache_read: 1591795
+          cache_write: 312503
+          cost: 1.2301
 draft: true
 cost_of_delay:
   inputs:
@@ -79,8 +79,8 @@ Touches:
 
 No folder touch and no declared touch. `flai touches suggest` had no declared touch to start from. Given the four script and document paths, it listed mostly template-wide commits, none taken but `scripts/README.md`.
 
-No `after`: S-0045, whose lint this changes, is done and on main. S-0044 added T-0177 after this plan was written. It leaves `.cache` out of the same lint and touches both scripts. This story reads nothing from it, so a trial merge judges the overlap. Whichever lands second keeps both exclusions.
+No `after`: S-0045, whose lint this changes, is done and on main. S-0044 has since been accepted, and its T-0177 added `.cache` to what both scripts leave out. Keep that exclusion. `design/tech/markdownlint.md` does not name it yet, so T-0175 adds it while it edits that list.
 
-Forecast: 15m, not flai's 33m. flai sizes by seven touches, but two are the issue's bookkeeping and the change is a few lines. S-0045 took 17m over four tasks. Delivery stays at flai's 2026-12-07T21:00:00Z, which leaves time to finalize the draft.
+Forecast: 15m, not flai's 33m. flai sizes by seven touches, but two are the issue's bookkeeping and the change is a few lines. S-0045 took 17m over four tasks. flai has since moved the delivery to 2026-12-07T21:46:00Z, keeping the 15m.
 
 Cost of delay: 25 USD a week, `flai cod`'s figure, unadjusted. It is 10m of time lost a week at 150 USD an hour. The orchestrator set that input on TH-0062.

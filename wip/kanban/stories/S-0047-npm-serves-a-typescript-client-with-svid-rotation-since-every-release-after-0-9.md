@@ -3,14 +3,23 @@ id: S-0047
 type: story
 nature: remediation
 title: npm serves a TypeScript client with SVID rotation, since every release after 0.9.0 failed at the upload
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-07T21:21:23Z
-updated: 2026-12-07T21:27:36Z
-transitions: []
+updated: 2026-12-07T21:28:45Z
+transitions:
+  - to: ready
+    at: 2026-12-07T21:27:37Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-07T21:27:42Z
+    by: agent-S-0047
+blocked:
+  - from: 2026-12-07T21:28:45Z
+    reason: awaiting the operator on TH-0065
 tags: [client-typescript]
 topics: [release]
-touches: [design/issues/I-0039-client-typescript-releases-fail-with-e404-at-npm-publish-so-npm-still-serves-0.md, design/issues/summary.md, docs/operators/release.md]
+touches: [design/issues/I-0039-client-typescript-releases-fail-with-e404-at-npm-publish-so-npm-still-serves-0.md, design/issues/summary.md, docs/operators/release.md, design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md]
 after: [S-0044]
 agent:
   harness: claude-code
@@ -18,9 +27,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 63
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      work: 10
+  models:
+    - model: claude-sonnet-5-5
+      input: 24
+      output: 7871
+      cache_read: 913458
+      cache_write: 104793
+      cost: 0.5893
   strategic:
     - kind: planner
       seconds: 124
@@ -33,15 +52,15 @@ usage:
           cache_write: 108819
           cost: 1.2588
     - kind: orchestrator
-      seconds: 67
+      seconds: 75
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 40
-          output: 329
-          cache_read: 1199204
-          cache_write: 166732
-          cost: 0.8856
+          input: 46
+          output: 382
+          cache_read: 1311558
+          cache_write: 202322
+          cost: 0.981
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
