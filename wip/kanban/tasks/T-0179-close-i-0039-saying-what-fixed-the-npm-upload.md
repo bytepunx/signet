@@ -3,16 +3,36 @@ id: T-0179
 type: task
 nature: remediation
 title: Close I-0039 saying what fixed the npm upload
-status: backlog
+status: done
 parent: S-0047
 owner: alex
 created: 2026-12-07T21:23:08Z
-updated: 2026-12-07T21:23:08Z
-transitions: []
+updated: 2026-12-07T22:51:51Z
+transitions:
+  - to: ready
+    at: 2026-12-07T22:51:49Z
+    by: agent-S-0047
+  - to: in-progress
+    at: 2026-12-07T22:51:49Z
+    by: agent-S-0047
+  - to: done
+    at: 2026-12-07T22:51:51Z
+    by: agent-S-0047
 stream: S-0047
 tags: [client-typescript, docs]
-touches: [design/issues/I-0039-client-typescript-releases-fail-with-e404-at-npm-publish-so-npm-still-serves-0.md, design/issues/summary.md, docs/operators/release.md]
-after: [T-0178]
+touches: [design/issues/I-0039-client-typescript-releases-fail-with-e404-at-npm-publish-so-npm-still-serves-0.md, design/issues/summary.md]
+usage:
+  source: log
+  seconds: 2
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 1
+      output: 453
+      cache_read: 61930
+      cache_write: 7214
+      cost: 0.0396
 ---
 # T-0179 Close I-0039 saying what fixed the npm upload
 

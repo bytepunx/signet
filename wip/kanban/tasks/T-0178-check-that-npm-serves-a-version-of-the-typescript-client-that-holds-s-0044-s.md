@@ -19,16 +19,16 @@ stream: S-0047
 tags: [client-typescript]
 usage:
   source: log
-  seconds: 30
+  seconds: 96
   estimated: true
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 11
-      output: 3589
-      cache_read: 416500
-      cache_write: 47781
-      cost: 0.2687
+      input: 32
+      output: 10500
+      cache_read: 1436060
+      cache_write: 167286
+      cost: 0.9178
 ---
 # T-0178 Check that npm serves a version of the TypeScript client that holds S-0044's change
 

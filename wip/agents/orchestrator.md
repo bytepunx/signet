@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 45.1027
-accrued_seconds: 160759
-tasks_completed: 326
-last_run: 2026-12-07T22:06:31Z
+accrued_cost: 45.4862
+accrued_seconds: 160823
+tasks_completed: 331
+last_run: 2026-12-07T22:53:02Z
 ---
 
 # Orchestrator activity
@@ -2293,6 +2293,41 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0046
 - Seconds: 15
 - Cost: 0.1467 USD, estimated
+
+### 2026-12-07T22:06:44Z
+
+- Summary: S-0046 stays a draft. flai lists it as complete (value 25 USD a week, forecast 15m), but `finalize_drafts` is off. The planner's new notes don't change the plan. There was nothing to plan or promote, and the ready column is empty. I logged this and changed no work items or threads.
+- Items: none
+- Seconds: 13
+- Cost: 0.0601 USD, estimated
+
+### 2026-12-07T22:07:30Z
+
+- Summary: Did not publish after S-0049's acceptance: orchestration.permissions.publish is off; policy judgement, 2 accepted stories unreleased (S-0044 75, S-0049 12.5), 87.5 USD/week; TH-0065 already asks the operator to publish
+- Items: S-0044, S-0049
+- Seconds: 11
+- Cost: 0.0925 USD, estimated
+
+### 2026-12-07T22:07:46Z
+
+- Summary: I published nothing, because `orchestration.permissions.publish` is off in `system-flow.yaml`. I logged that decision.
+- Items: none
+- Seconds: 16
+- Cost: 0.0516 USD, estimated
+
+### 2026-12-07T22:52:48Z
+
+- Summary: TH-0065: no reply and no publish, because answer_threads and publish are both off in system-flow.yaml. S-0047 stays blocked until the operator publishes S-0044 and S-0049 (flai lists both as unpublished) and replies on the thread.
+- Items: S-0047
+- Seconds: 10
+- Cost: 0.0960 USD, estimated
+
+### 2026-12-07T22:53:02Z
+
+- Summary: I took no action on TH-0065 beyond logging it, because `answer_threads` and `publish` are both off in `system-flow.yaml`. S-0047 stays blocked until you act.
+- Items: none
+- Seconds: 14
+- Cost: 0.0833 USD, estimated
 
 ## Refusals
 
