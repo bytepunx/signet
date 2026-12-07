@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 11.7561
-accrued_seconds: 1418
-tasks_completed: 37
-last_run: 2026-12-06T23:47:14Z
+accrued_cost: 12.2013
+accrued_seconds: 1470
+tasks_completed: 38
+last_run: 2026-12-07T00:05:45Z
 ---
 
 # Curator activity
@@ -307,3 +307,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0044, D-0045
 - Seconds: 53
 - Cost: 0.4602 USD, estimated
+
+### 2026-12-07T00:05:45Z
+
+- Summary: Wrote D-0050 (a restart-lock path that ends on a failed `Recv` returns the stream's context error) and D-0051 (working around `flai issue close` missing an uncommitted issue); merged none, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0041
+- Items: D-0050, D-0051
+- Seconds: 52
+- Cost: 0.4452 USD, estimated

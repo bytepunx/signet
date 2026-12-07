@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-07T00:02:32Z
-updated: 2026-12-07T00:02:32Z
+updated: 2026-12-07T04:55:45Z
 ---
 
 # TH-0053 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -21,3 +21,46 @@ No story in ready can start, no backlog story can be promoted, and 3 in-progress
 This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
 
 The backlog holds no story that is not in ready: write or plan one to start work again.
+
+### 2026-12-07T01:35:33Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 4 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0042 Client releases from the S-0041 acceptance failed to publish: rust, csharp, elixir, python, and typescript reached no registry, so signet-client 0.7.1's acquire_lock fix is not on crates.io: no forecast duration; no cost of delay value.
+
+### 2026-12-07T01:50:59Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 3 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+The backlog holds no story that is not in ready: write or plan one to start work again.
+
+### 2026-12-07T02:06:57Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 4 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0043 Test scripts that run Docker leave root-owned files in the story worktree, so flai accept fails at git worktree remove with Permission denied: a draft; finalize it.
+
+### 2026-12-07T04:40:08Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 4 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0043 Test scripts that run Docker leave root-owned files in the story worktree, so flai accept fails at git worktree remove with Permission denied: held by `after`; the root of its chain is S-0042 Client releases from the S-0041 acceptance failed to publish: rust, csharp, elixir, python, and typescript reached no registry, so signet-client 0.7.1's acquire_lock fix is not on crates.io (review).
+
+### 2026-12-07T04:55:45Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 4 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0044 The TypeScript client's dialWorkload fetches one SVID per dial and never rotates it, so a long-lived channel fails with bad certificate once the SVID expires: held by `after`; the root of its chain is S-0042 Client releases from the S-0041 acceptance failed to publish: rust, csharp, elixir, python, and typescript reached no registry, so signet-client 0.7.1's acquire_lock fix is not on crates.io (review).

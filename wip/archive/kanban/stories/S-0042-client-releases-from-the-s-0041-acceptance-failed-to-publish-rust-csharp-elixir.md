@@ -3,10 +3,10 @@ id: S-0042
 type: story
 nature: remediation
 title: "Client releases from the S-0041 acceptance failed to publish: rust, csharp, elixir, python, and typescript reached no registry, so signet-client 0.7.1's acquire_lock fix is not on crates.io"
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T01:35:33Z
-updated: 2026-12-07T04:41:44Z
+updated: 2026-12-07T19:12:21Z
 transitions:
   - to: ready
     at: 2026-12-07T01:35:36Z
@@ -20,9 +20,19 @@ transitions:
   - to: in-progress
     at: 2026-12-07T04:41:10Z
     by: alex
+  - to: review
+    at: 2026-12-07T04:47:09Z
+    by: agent-S-0042
+  - to: done
+    at: 2026-12-07T19:12:21Z
+    by: alex
+blocked:
+  - from: 2026-12-07T04:47:11Z
+    until: 2026-12-07T04:47:15Z
+    reason: awaiting the operator on TH-0054
 tags: [client-rust]
 topics: [release, ci]
-touches: [scripts/test-client-rust.sh, scripts/test-client-rust-mounts.sh, client-rust/README.md, scripts/publish-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/test-client-elixir-mounts.sh, client-elixir/README.md, client-elixir/mix.exs, client-python/pyproject.toml, scripts/test-client-python.sh, scripts/check-client-python-dist.sh, ".github/workflows/release-client-python.yml", ".github/workflows/release-client-typescript.yml", ".github/workflows/release-client-csharp.yml", scripts/test-release-workflows.sh, client-typescript/package.json, client-typescript/README.md, client-csharp/README.md, scripts/test.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/issues/summary.md, design/issues/I-0028-integration-client-elixir-sh-and-publish-client-elixir-sh-fail-at-stub.md, client-elixir/test/package_version_test.exs, design/issues/I-0032-every-client-release-but-go-failed-to-publish-because-no-check-ran-a-client-s.md, design/issues/I-0033-the-system-flow-check-fails-on-every-push-to-main-on-markdown-lint-in-two-issue.md, ".github/workflows/ci.yml", ".github/workflows/system-flow-check.yml", design/tech/README.md, design/tech/npm.md, design/issues/I-0017-test-scripts-that-run-docker-leave-root-owned-files-in-the-story-worktree-so.md]
+touches: [scripts/test-client-rust.sh, scripts/test-client-rust-mounts.sh, client-rust/README.md, scripts/publish-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/test-client-elixir-mounts.sh, client-elixir/README.md, client-elixir/mix.exs, client-python/pyproject.toml, scripts/test-client-python.sh, scripts/check-client-python-dist.sh, ".github/workflows/release-client-python.yml", ".github/workflows/release-client-typescript.yml", ".github/workflows/release-client-csharp.yml", scripts/test-release-workflows.sh, client-typescript/package.json, client-typescript/README.md, client-csharp/README.md, scripts/test.sh, scripts/README.md, docs/operators/release.md, design/system/release.md, design/issues/summary.md, design/issues/I-0028-integration-client-elixir-sh-and-publish-client-elixir-sh-fail-at-stub.md, client-elixir/test/package_version_test.exs, design/issues/I-0032-every-client-release-but-go-failed-to-publish-because-no-check-ran-a-client-s.md, design/issues/I-0033-the-system-flow-check-fails-on-every-push-to-main-on-markdown-lint-in-two-issue.md, ".github/workflows/ci.yml", ".github/workflows/system-flow-check.yml", design/tech/README.md, design/tech/npm.md, design/issues/I-0017-test-scripts-that-run-docker-leave-root-owned-files-in-the-story-worktree-so.md, design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -30,32 +40,50 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1567
+  seconds: 1957
   priced_by: harness
   turns:
     - day: 2026-12-07
       ceremony: 1
       test_runs: 3
-      hand_edits: 1
-      work: 48
+      hand_edits: 3
+      work: 78
   models:
     - model: claude-sonnet-5-5
-      input: 186
-      output: 92579
-      cache_read: 17050094
-      cache_write: 352710
-      cost: 3.9239
+      input: 254
+      output: 108945
+      cache_read: 27190121
+      cache_write: 688749
+      cost: 6.4459
   strategic:
-    - kind: orchestrator
-      seconds: 115
+    - kind: planner
+      seconds: 51738
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 45
-          output: 413
-          cache_read: 996168
-          cache_write: 262546
-          cost: 0.8294
+          input: 142
+          output: 18424
+          cache_read: 13426404
+          cache_write: 83383
+          cost: 1.8607
+    - kind: orchestrator
+      seconds: 193
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 91
+          output: 702
+          cache_read: 2042079
+          cache_write: 539117
+          cost: 1.6946
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 1h
+    by: alex
+    at: 2026-12-07T19:08:08Z
+  value: 150
+  by: planner-S-0042
+  at: 2026-12-07T19:08:28Z
 forecast:
   duration: 48m
   delivery: 2026-12-07T02:40:00Z
@@ -118,20 +146,20 @@ Left out: `scripts/set-release-secrets.sh`, which no task changes, and the Rust 
 
 Forecast: 48m and 02:40Z stand as `flai forecast` gave them with these touches. The 6m it gave with no touches was too low for five separate failures.
 
-Cost of delay: no value yet. The story has no inputs and no epic, and TH-0055 asks the operator for them.
+Cost of delay: 150 USD a week stands as `flai cod` gave it, from the operator's input of 1h of time lost per cycle at 150 USD an hour.
 
 Tasks: T-0149 to T-0155 were the planner's, written while the story agent wrote T-0156 to T-0160. They duplicated those, and the story agent cancelled them (TH-0055).
 
 ### For the reviewer
 
-Criteria 1 and 2 are unticked: nothing can be published before this story is accepted and published. The causes are recorded in I-0032 and the repository's fixes are in, but no workflow has published yet.
+alex struck the two criteria that needed a publish (2026-12-07, I-0034). The causes are recorded in I-0032 and the repository's fixes are in, but no workflow has published yet. No story tracks the publish now.
 
-Before publishing (TH-0054):
+Registry settings (TH-0054):
 
-- Set `NUGET_USER`. It is in neither the repository's nor the organization's secrets.
-- Confirm the trusted publishers on PyPI, npm, and nuget.org. They cannot be seen from here.
+- `NUGET_USER` is set, as a repository secret of `bytepunx/signet` (2026-12-07T04:46:49Z). `scripts/set-release-secrets.sh check` reports every secret present. Its value cannot be read, so only a publish shows that it names the policy's account.
+- The trusted publishers on PyPI, npm, and nuget.org are not confirmed. They cannot be seen from here.
 
-Then accept and publish. `flai release S-0042 --dry-run` on the branch plans rust 0.7.2, csharp 0.7.2, elixir 0.2.2, python 0.6.2, and typescript 0.10.2. The tagged 0.7.1, 0.7.1, 0.2.1, 0.6.1, and 0.10.1 stay unpublished, because a re-run uses the tagged commit's files. C# 0.7.1 is the exception: it failed only on the secret, so re-running run 47720030605 after setting it would publish it.
+Then accept and publish. `flai release S-0042 --dry-run` on the branch plans rust 0.7.2, csharp 0.7.2, elixir 0.2.2, python 0.6.2, and typescript 0.10.2. The tagged 0.7.1, 0.7.1, 0.2.1, 0.6.1, and 0.10.1 stay unpublished, because a re-run uses the tagged commit's files. C# 0.7.1 is the exception: it failed only on the secret, so re-running run 47720030605, now that it is set, would publish it.
 
 Checked here without publishing:
 
@@ -143,5 +171,5 @@ Checked here without publishing:
 | typescript | Build, test, and `npm publish --dry-run` on Node 22 with npm 11.21.3 |
 | csharp | `dotnet pack` holds the generated types; the missing-secret step run both ways |
 
-No kluster deploy was made. The branch changes no server code, so a deploy would check nothing and would take an agent namespace (I-0027).
+The agent asked for no kluster deploy: the branch changes no server code. flai serve deployed `6aabfdb` at the first review, and it passed.
 - 2026-12-07T04:41:10Z: moved to in-progress: criteria
