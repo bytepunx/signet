@@ -179,18 +179,21 @@ and `isNoIdentityIssuedErr` in `src/identity-retry.ts`.
 
 #### SVID rotation
 
-SPIRE replaces a workload's SVID before it expires. `dialWorkload` and `dialWorkloadGitOps`
-follow those replacements until you call `close()`.
+SPIRE replaces a workload's SVID before it expires. A dialed client follows those
+replacements until you call `close()`. It never uses a certificate that has expired.
 
 - The client holds the Workload API's `FetchX509SVID` stream open and keeps the latest
   certificate, key, and trust bundle.
-- A new SVID takes effect at the next TLS handshake. An open connection keeps the certificate
-  it was made with.
-- If the stream ends or fails, the last good SVID and bundle stay in use. The client reopens
-  the stream after 1s, 2s, 4s, then every 8s. If the SVID expires before the Workload API
-  returns, new handshakes are refused until it does.
+- Each new SVID gets its own connection. New calls use it at once. The connection before it
+  closes when its calls end.
+- A connection ends when the client's SVID or the server's certificate expires, whichever
+  comes first. The client counts a certificate as expired one second early.
+- With no unexpired SVID, every call fails with `UNAVAILABLE` and nothing connects.
+- An SVID that arrives already expired is refused.
+- If the stream ends or fails, the last good SVID stays in use until it expires, never after.
+  The client reopens the stream after 1s, 2s, 4s, then every 8s.
 - An update that cannot be used, such as one with no SVID or a key that does not match, is
-  discarded. The last good one stays.
+  discarded. The last good one stays until it expires.
 - `close()` closes the channel and ends the stream. Calling it twice is safe.
 - Once the first SVID has arrived, neither the stream nor its retries keep the process alive.
   A script that never calls `close()` still exits.
@@ -205,29 +208,42 @@ const { client, close } = await dialWorkload({
 });
 ```
 
+These rules are the client's own. signet's server does not close a connection when the
+client certificate on it expires.
+
+##### Calls and streams that outlive a certificate
+
+A call or stream stays on the connection it started on. Whatever is still running when that
+connection's certificate expires fails with `UNAVAILABLE`. SPIRE replaces an SVID about
+halfway through its life, so a stream opened just before a rotation has about half the SVID's
+lifetime left.
+
+- `watchBundle` opens a new stream by itself, after its backoff. A change made in that gap is
+  not signalled.
+- A restart lock is lost: `lock.lost` resolves.
+- A stream you open yourself ends with an error. Open it again.
+
 `workloadSocket` defaults to the `SPIFFE_ENDPOINT_SOCKET` environment variable. It takes
 `unix:///path`, `tcp://host:port`, `dns:host:port`, or `host:port`.
 
-For a grpc-js client you build yourself, `rotatingWorkloadChannelCredentials` resolves to
-`WorkloadCredentials`: the `credentials`, and a `close()` that stops following the Workload
-API. Call it when you are done with the client.
+`dialWorkloadClient` connects any other generated grpc-js client the same way:
 
 ```ts
-import { rotatingWorkloadChannelCredentials, GitOpsServiceClient } from "@bytepunx/signet-client";
+import { adminv1, dialWorkloadClient } from "@bytepunx/signet-client";
 
-const address = "signet.internal:8443";
-const workload = await rotatingWorkloadChannelCredentials({ address, trustDomain: "example.org" });
-const gitops = new GitOpsServiceClient(address, workload.credentials);
-// ... use gitops for as long as you like ...
-gitops.close();
-workload.close();
+const { client, close } = await dialWorkloadClient(adminv1.GitOpsServiceClient, {
+  address: "signet.internal:8443",
+  trustDomain: "example.org",
+});
 ```
 
-`workloadChannelCredentials` takes one SVID and never rotates it, so a handshake after that
-SVID expires is refused. Use it only for work shorter than the SVID's life.
+`channelOptions` apply to every connection. A `channelOverride` or `channelFactoryOverride`
+in them is ignored, since the client's channel is what rotates.
 
-Rotation needs `@grpc/grpc-js` 1.14.3 or later, which this package depends on. It rests on
-grpc-js's [experimental certificate provider API](../design/tech/grpc-typescript.md).
+`workloadChannelCredentials` and `credentialsFromSVID`, in 0.9.0, are removed. Credentials
+bound to your own channel cannot close a connection when its certificate expires. Use
+`dialWorkloadClient` in place of both
+([ADR-0003](../design/adrs/0003-a-dialed-typescript-workload-client-holds-one-connection-per-svid-and-carries.md)).
 
 #### GitOpsService over the same workload identity (`dialWorkloadGitOps`)
 
@@ -267,21 +283,24 @@ for the Workload API messages and certificate parsing, and writes the rest itsel
 - **The Workload API stream** (`src/workload-api.ts`): read over `node:http2`, so that holding
   it open does not keep the process alive
   ([ADR-0002](../design/adrs/0002-the-typescript-client-follows-the-spiffe-workload-api-stream-over-node-http2-so.md)).
-- **Rotation** (`src/x509source.ts`): follows the stream and hands each SVID to grpc-js.
+- **Rotation** (`src/x509source.ts`, `src/rotating-channel.ts`): follows the stream, keeps one
+  grpc-js connection per SVID, and ends each when a certificate on it expires
+  ([ADR-0003](../design/adrs/0003-a-dialed-typescript-workload-client-holds-one-connection-per-svid-and-carries.md)).
 - **Trust-domain authorization** (`authorizeTrustDomainMember` in `src/workload.ts`): rejects
   a server whose `URI:spiffe://...` subject alternative name is missing or in another trust
   domain, the same policy as `tlsconfig.AuthorizeMemberOf`.
 
 This code is far younger than `go-spiffe`. Audit it before depending on it in production. On
-2026-12-07 it was checked against a SPIRE 1.12.4 agent: a dialed channel presented a new SVID
-after the first expired, including across an agent restart. If that is not enough, two
-alternatives:
+2026-12-07 the stream reader was checked against a SPIRE 1.12.4 agent, including across an
+agent restart. Expiry and the rotating channel are tested against a fake Workload API only. If
+that is not enough, two alternatives:
 
 1. Terminate mTLS somewhere better-tested (an Envoy/SPIRE sidecar, for example) and have this
    client talk to that over already-established mTLS or plaintext-over-a-trusted-network.
 2. Build your own `ChannelCredentials` however you trust (any Node TLS/SPIFFE tooling you've
    already vetted) and construct the client directly with the exported `secretsClient(address,
-   credentials)` — `dialWorkload` is a convenience, not a requirement.
+   credentials)` — `dialWorkload` is a convenience, not a requirement. Rotation and expiry are
+   then yours to handle.
 
 ### Coordinated restarts (no process host, no environment injection)
 
@@ -413,20 +432,18 @@ sockets, TLS handshakes on localhost, and the fake Workload API and certificate 
   `workloadDialMaxAttempts` (5) with the full 1s/2s/4s/8s schedule, and passing an unrelated
   error straight through unretried — all via a fake `sleep` injected in place of the default
   `setTimeout`-based one, so the full-schedule case runs in under a millisecond instead of
-  ~15s; and, for the GitOps-over-workload-mTLS credential exposure, `workloadChannelCredentials`
-  wrapping a synchronous Workload API connection failure with a clear, prefixed error (no
-  socket or SPIRE instance needed), plus a real (if minimal) self-signed certificate generated
-  via `@peculiar/x509` proving `credentialsFromSVID`'s output — exactly what
-  `workloadChannelCredentials` resolves to — constructs `GitOpsServiceClient`,
-  `AdminServiceClient`, and `SecretsServiceClient` without connecting.
-- **`src/rotation.test.ts`** — credentials holding one SVID are refused at the first handshake
-  after it expires; channels from `dialWorkload` and `dialWorkloadGitOps` keep working past
-  that point; a channel keeps working, and reports why, while the Workload API is down;
-  `close()`, a failed dial, and `workloadChannelCredentials` leave no stream open; a process
-  that never closes still exits.
-- **`src/x509source.test.ts`** — rotation reaching listeners, unusable updates, reconnect
-  backoff, and `close()`, against an in-memory Workload API; then the `node:http2` stream
-  reader against real sockets.
+  ~15s; and `dialWorkload` wrapping a Workload API connection failure with a clear, prefixed
+  error.
+- **`src/rotation.test.ts`** — against real handshakes: static credentials from one SVID are
+  refused after it expires; channels from `dialWorkload` and `dialWorkloadGitOps` move to each
+  new SVID and keep working; calls in flight survive a rotation and are cut off before the old
+  certificate expires; with no new SVID nothing is sent or connected; an expired SVID is never
+  presented; the server certificate's expiry renews the connection; a channel keeps working,
+  and reports why, while the Workload API is down; `close()` and a failed dial leave no stream
+  open; a process that never closes still exits.
+- **`src/x509source.test.ts`** — rotation reaching listeners, unusable and expired updates, an
+  expired SVID being withheld, reconnect backoff, and `close()`, against an in-memory Workload
+  API; then the `node:http2` stream reader against real sockets.
 - **`src/jsonpatch.test.ts`** and **`src/sopsEncrypt.test.ts`** — the JSON Patch builders and
   `encryptForSecret`. The cases that need the `sops` binary are skipped without it.
 

@@ -1,9 +1,9 @@
 // Command gitops-workload demonstrates calling GitOpsService over a
 // workload's own SPIFFE mTLS identity instead of an admin bearer token.
 //
-// dialWorkloadGitOps authenticates GitOpsServiceClient with the same rotating
-// workload credentials dialWorkload gives SecretsServiceClient
-// (rotatingWorkloadChannelCredentials), until close(). This is
+// dialWorkloadGitOps authenticates GitOpsServiceClient with this workload's
+// SVID, as dialWorkload does SecretsServiceClient: it moves to each new SVID
+// until close(), and never uses an expired one. Workload identity is
 // the self-service path signet's server already supports for SyncBundle,
 // PatchServiceConfig, and GetSOPSPublicKey (bytepunx/signet#23, #38, #78):
 // a workload can push its own bundle, patch its own config, or fetch
@@ -57,8 +57,8 @@ async function main(): Promise<void> {
   });
 
   try {
-    // GitOpsServiceClient bound to workload-mTLS credentials — no separate
-    // dial mode or admin token is needed.
+    // GitOpsServiceClient over workload mTLS — no separate dial mode or admin
+    // token is needed.
     const resp = await new Promise<adminv1.GetSOPSPublicKeyResponse>((resolve, reject) =>
       client.getSopsPublicKey({}, (err, r) => (err ? reject(err) : resolve(r))),
     );

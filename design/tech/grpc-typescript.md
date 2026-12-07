@@ -18,23 +18,26 @@ topics: [client-typescript, grpc]
 `@grpc/grpc-js` is the maintained pure-JavaScript gRPC implementation for Node, and the one
 `ts-proto` generates stubs for.
 
-The floor is 1.14.3 because `spiffe` requires it. Below that, npm installs two copies, and
-credentials made by one are refused by the other.
+The floor is 1.14.3 for two reasons:
 
-## Experimental certificate provider API
+- `spiffe` requires it, so npm installs a single copy.
+- The rotating channel implements grpc-js's channel interface, and is tested on this range.
 
-SVID rotation uses `experimental.CertificateProvider` and
-`experimental.createCertificateProviderChannelCredentials`. `X509Source`
-(`client-typescript/src/x509source.ts`) is the provider.
+## Rotation and expiry
 
-- Each new TLS handshake takes the provider's latest certificate, key, and trust bundle.
-- An open connection keeps the certificate it was made with.
-- grpc-js removes its listeners when it drops a subchannel and adds them again later, so a
-  listener added late must get the current values at once.
-- `checkServerIdentity` is passed through.
+`client-typescript/src/rotating-channel.ts` implements `ChannelInterface` and is passed to
+each client as `channelOverride`. It holds one grpc-js `Channel` per SVID
+([ADR-0003](../adrs/0003-a-dialed-typescript-workload-client-holds-one-connection-per-svid-and-carries.md)).
 
-grpc-js marks the API experimental, so a minor release may change it.
-`client-typescript/src/rotation.test.ts` rotates against real handshakes and would fail then.
+- Each `Channel` sets `grpc.use_local_subchannel_pool`, or grpc-js would reuse the connection
+  of an earlier SVID.
+- `checkServerIdentity` runs at each handshake. It refuses an expired server certificate and
+  records when it expires.
+- At expiry, calls are cancelled with `cancelWithStatus` and the `Channel` is closed.
+- grpc-js reports no status to a call cancelled before it starts. The rotating channel does.
+
+`client-typescript/src/rotation.test.ts` uses real handshakes, so a change in this behaviour
+would fail it.
 
 The Workload API stream itself is not read with grpc-js
 ([ADR-0002](../adrs/0002-the-typescript-client-follows-the-spiffe-workload-api-stream-over-node-http2-so.md)).
@@ -42,5 +45,5 @@ The Workload API stream itself is not read with grpc-js
 ## Alternatives considered
 
 - `grpc` (the native binding): deprecated.
-- Rebuild the channel with new static credentials on each rotation: every caller holds the
-  client object, so it cannot be swapped under them.
+- grpc-js's experimental certificate provider: it changes what the next handshake presents,
+  but cannot close a connection whose certificate has expired.
