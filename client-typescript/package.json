@@ -1,7 +1,7 @@
 {
   "name": "@bytepunx/signet-client",
   "version": "0.9.0",
-  "description": "TypeScript/Node client for signet, generated from bytepunx/signet-proto",
+  "description": "TypeScript/Node client for signet, generated from the proto/ module of bytepunx/signet",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

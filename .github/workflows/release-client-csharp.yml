@@ -28,6 +28,17 @@ jobs:
       contents: write   # create the GitHub release
       id-token: write   # NuGet trusted publishing (OIDC)
     steps:
+      # Stop before the tests, not after them: NuGet/login's own message for a
+      # missing user ("Input required and not supplied: user") names no secret.
+      - name: Check NUGET_USER is set
+        env:
+          NUGET_USER: ${{ secrets.NUGET_USER }}
+        run: |
+          if [ -z "${NUGET_USER}" ]; then
+            echo "::error::The secret NUGET_USER is not set. Set it on bytepunx/signet, or share an organization secret with it, to the nuget.org account that holds the trusted publishing policy, then re-run this job. See docs/operators/release.md."
+            exit 1
+          fi
+
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0   # full history for the notes

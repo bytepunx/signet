@@ -6,6 +6,9 @@ name: Release client-typescript
 # GitHub Release named by the tag, with the tag annotation as its notes. A
 # pre-release tag (client-typescript/vX.Y.Z-suffix) publishes under the
 # `next` dist-tag and makes a pre-release.
+#
+# Requires, on npmjs.com, a trusted publisher for repository bytepunx/signet and
+# workflow file release-client-typescript.yml.
 
 on:
   push:
@@ -54,6 +57,11 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
           cache-dependency-path: client-typescript/package-lock.json
+
+      # Trusted publishing needs npm 11.5.1 or later. Node 22 ships npm 10, which
+      # publishes without the OIDC token and gets E404 from the registry.
+      - name: Install an npm that does trusted publishing
+        run: npm install --global npm@11.21.3
 
       - name: Set version from the tag
         run: npm version "${{ steps.v.outputs.version }}" --no-git-tag-version

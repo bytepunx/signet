@@ -21,9 +21,10 @@ pre-release). The workflow tests, runs `dotnet pack -p:Version=X.Y.Z` with the v
 tag (the project file holds none), pushes the package, and creates the GitHub Release.
 
 Publishing uses NuGet [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
-(OIDC — no long-lived API key stored in this repo): the trusted publisher on nuget.org is
-registered for repository `bytepunx/signet` and workflow `release-client-csharp.yml`, and the
-`NUGET_USER` secret names the nuget.org account.
+(OIDC — no long-lived API key stored in this repo). nuget.org must have a trusted publishing
+policy for repository `bytepunx/signet` and workflow `release-client-csharp.yml`, and the
+`NUGET_USER` secret must name the nuget.org account. Without the secret the workflow stops
+before the tests.
 
 ## Regenerating stubs
 

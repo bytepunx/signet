@@ -22,6 +22,10 @@ pre-release, published under the `next` dist-tag). The workflow sets the package
 the tag, builds, tests, publishes, and creates the GitHub Release with the tag annotation as
 its notes.
 
+Publishing uses npm trusted publishing (OIDC, no stored token). npmjs.com must name repository
+`bytepunx/signet` and workflow `release-client-typescript.yml` as the package's trusted
+publisher. It needs npm 11.5.1 or later, so the workflow installs a pinned npm.
+
 ## Regenerating stubs
 
 ```text
