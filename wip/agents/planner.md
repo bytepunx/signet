@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 31.4296
-accrued_seconds: 56700
-tasks_completed: 30
-last_run: 2026-12-07T19:17:33Z
+accrued_cost: 32.6884
+accrued_seconds: 56824
+tasks_completed: 31
+last_run: 2026-12-07T21:24:14Z
 ---
 
 # Planner activity
@@ -251,3 +251,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0045, T-0169, T-0170, T-0171, T-0172
 - Seconds: 274
 - Cost: 1.1691 USD, estimated
+
+### 2026-12-07T21:24:14Z
+
+- Summary: Planning is finished: the cost of delay (75 USD a week) is written, TH-0064 records it, and `flai check --strict` reports nothing on the new items.
+- Trigger: orchestrator
+- Items: S-0047, T-0178, T-0179
+- Seconds: 124
+- Cost: 1.2588 USD, estimated

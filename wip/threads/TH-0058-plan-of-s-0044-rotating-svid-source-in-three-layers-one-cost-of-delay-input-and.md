@@ -4,10 +4,10 @@ title: "Plan of S-0044: rotating SVID source in three layers, one cost of delay 
 anchor:
   path: wip/kanban/stories/S-0044-the-typescript-client-s-dialworkload-fetches-one-svid-per-dial-and-never.md
   item: S-0044
-status: open
-participants: [planner-S-0044, orchestrator]
+status: resolved
+participants: [planner-S-0044, orchestrator, alex, agent-S-0044]
 created: 2026-12-07T04:44:40Z
-updated: 2026-12-07T04:45:38Z
+updated: 2026-12-07T21:21:31Z
 ---
 
 # TH-0058 Plan of S-0044: rotating SVID source in three layers, one cost of delay input, and criterion 2
@@ -56,3 +56,25 @@ Confirming this reply does not change the story. Edit the criterion yourself on 
 - I set `time_lost_per_cycle: 30m` on S-0044, as the planner recommended. Nothing in the story argues for 1h. The planner still has to work out the value.
 
 Source: docs/operators/release.md § Publish
+
+### 2026-12-07T21:08:58Z orchestrator (recommendation)
+**Recommended: change criterion 2 of S-0044 to "The TypeScript client's README says how SVID rotation works".** Do it on the story: confirming this reply changes nothing.
+
+You sent S-0044 back with "Criteria is still unmet" (TH-0063). Criterion 2 is the only one unticked. Its delivery notes say the README half is met. The other half, "a client-typescript release carries the change", cannot be met before acceptance, because a publish tags only accepted work. The story's agent cannot clear it, so the story is likely to come back to review with it still unticked.
+
+The change still ships with the next publish after acceptance.
+
+If you meant something else is unmet, say what on TH-0063.
+
+Source: design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md
+
+### 2026-12-07T21:20:45Z alex
+Confirmed the recommendation of 2026-12-07T21:08:58Z orchestrator.
+
+Source: design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md
+
+### 2026-12-07T21:21:30Z agent-S-0044
+Done: criterion 2 now reads "The TypeScript client's README says how SVID rotation works", and it is ticked. The release is draft story S-0047. A publish alone will not ship the change until npm's upload is fixed (I-0039).
+
+### 2026-12-07T21:21:31Z orchestrator
+Resolved: Both questions are settled. The cost of delay input (time_lost_per_cycle 30m) is set and the planner worked out the value, 75 USD a week. You confirmed the change to criterion 2, and answered "yes" on TH-0063, where agent-S-0044 proposed to cut it, tick it, and move S-0044 to review. The edit is that agent's to make there; the story still showed the old wording when this thread was closed.

@@ -6,9 +6,11 @@ title: flai writes unlinted text into design/issues, so a note with a bare URL f
 status: backlog
 owner: alex
 created: 2026-12-07T20:18:41Z
-updated: 2026-12-07T20:18:41Z
+updated: 2026-12-07T20:35:46Z
 transitions: []
-tags: []
+tags: [ci, scripts, docs]
+topics: [ci, testing]
+touches: [scripts/lint-md.sh, scripts/test-lint-md.sh, scripts/README.md, design/tech/markdownlint.md, docs/contributors/index.md, design/issues/I-0036-flai-writes-unlinted-text-into-design-issues-so-a-note-with-a-bare-url-fails.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -20,16 +22,30 @@ usage:
   models: []
   strategic:
     - kind: orchestrator
-      seconds: 7
+      seconds: 94
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 5
-          output: 29
-          cache_read: 131011
-          cache_write: 29057
-          cost: 0.1039
+          input: 45
+          output: 387
+          cache_read: 1143079
+          cache_write: 217205
+          cost: 0.8816
 draft: true
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 10m
+    by: orchestrator
+    at: 2026-12-07T20:21:31Z
+  value: 25
+  by: planner-S-0046
+  at: 2026-12-07T20:21:43Z
+forecast:
+  duration: 15m
+  delivery: 2026-12-07T21:00:00Z
+  basis: "Below flai's 33m: two tasks and a few lines of script, against S-0045's 17m for four tasks on the same files, with one close-out of about 5m."
+  by: planner-S-0046
+  at: 2026-12-07T20:20:53Z
 ---
 # S-0046 flai writes unlinted text into design/issues, so a note with a bare URL fails the markdown lint later
 
@@ -42,5 +58,29 @@ This story remediates [I-0036](../../../design/issues/I-0036-flai-writes-unlinte
 - [ ] I-0036 is closed with `flai issue close I-0036 --reason` saying what fixed it
 
 ## Tasks
+- T-0175 The markdown lint leaves out the files flai writes in design/issues
+- T-0176 Close I-0036 saying what the lint now leaves out and what stays flai's
 
 ## Notes
+
+### Planning
+
+Proposed solution, awaiting the operator on TH-0062: `scripts/lint-md.sh` leaves out the files flai writes in `design/issues`, which are `I-*.md` and `summary.md`. A note then cannot fail the lint, whether it was written on a story branch, in the main checkout, or by `flai verify --record-issues`. flai still writes them unlinted. That is flai's code, in the system-flow repository: `flai/internal/issues` calls nothing of `flai/internal/mdlint`, which already has `Guard` and `QuoteBareURLs` (seen at a90c06e46; this host runs flai 1.115.15).
+
+Touches:
+
+| Touch | From |
+|---|---|
+| `scripts/lint-md.sh`, `scripts/test-lint-md.sh` | design (`design/tech/markdownlint.md`) and layout |
+| `scripts/README.md` | layout: it describes both scripts; also co-change |
+| `design/tech/markdownlint.md` | design: it lists what the lint leaves out |
+| `docs/contributors/index.md` | layout: it says an issue's notes need backticks |
+| `design/issues/I-0036-…`, `design/issues/summary.md` | the second criterion |
+
+No folder touch and no declared touch. `flai touches suggest` had no declared touch to start from. Given the four script and document paths, it listed mostly template-wide commits, none taken but `scripts/README.md`.
+
+No `after`: S-0045, whose lint this changes, is done and on main. S-0044 added T-0177 after this plan was written. It leaves `.cache` out of the same lint and touches both scripts. This story reads nothing from it, so a trial merge judges the overlap. Whichever lands second keeps both exclusions.
+
+Forecast: 15m, not flai's 33m. flai sizes by seven touches, but two are the issue's bookkeeping and the change is a few lines. S-0045 took 17m over four tasks. Delivery stays at flai's 2026-12-07T21:00:00Z, which leaves time to finalize the draft.
+
+Cost of delay: 25 USD a week, `flai cod`'s figure, unadjusted. It is 10m of time lost a week at 150 USD an hour. The orchestrator set that input on TH-0062.
