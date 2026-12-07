@@ -7,7 +7,7 @@ count: 1
 cost: 15m
 first_reported: 2026-11-09T04:49:37Z
 last_reported: 2026-11-09T04:49:37Z
-updated: 2026-11-09T04:49:37Z
+updated: 2026-12-07T23:52:33Z
 ---
 
 # I-0016 flai kluster deploy reads the kluster: block from main, so the story that first writes deploy cannot be deployed before it merges
@@ -27,3 +27,5 @@ Every project's first kluster deploy story hits this once; a redeploy after a bl
 - time_lost_per_cycle: 15m
 
 ## Remediation
+
+Story S-0052 remediates this issue, created from it at 2026-12-07T23:52:33Z.
