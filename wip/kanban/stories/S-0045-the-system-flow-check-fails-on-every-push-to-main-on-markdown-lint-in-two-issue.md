@@ -6,7 +6,7 @@ title: The system-flow check fails on every push to main on markdown lint in two
 status: backlog
 owner: alex
 created: 2026-12-07T19:12:21Z
-updated: 2026-12-07T19:44:15Z
+updated: 2026-12-07T19:44:22Z
 transitions: []
 tags: [ci, scripts, docs]
 topics: [ci, testing]
@@ -41,10 +41,10 @@ cost_of_delay:
   at: 2026-12-07T19:17:30Z
 forecast:
   duration: 21m
-  delivery: 2026-12-07T21:50:00Z
-  basis: "flai forecast: 89 s per unit of size over 8 done remediation stories on claude-sonnet-5-5, size 14 (2 criteria, 12 touches); behind S-0043 and S-0044."
-  by: planner-S-0045
-  at: 2026-12-07T19:15:45Z
+  delivery: 2026-12-07T20:24:00Z
+  basis: "Its own forecast of 21m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
+  by: flai
+  at: 2026-12-07T19:44:22Z
 finalized:
   by: alex
   at: 2026-12-07T19:44:15Z
