@@ -6,7 +6,7 @@ title: Test scripts that run Docker leave root-owned files in the story worktree
 status: ready
 owner: alex
 created: 2026-12-07T01:57:47Z
-updated: 2026-12-07T04:40:09Z
+updated: 2026-12-07T19:12:21Z
 transitions:
   - to: ready
     at: 2026-12-07T04:40:09Z
@@ -60,10 +60,10 @@ cost_of_delay:
   at: 2026-12-07T02:11:17Z
 forecast:
   duration: 35m
-  delivery: 2026-12-07T02:57:00Z
-  basis: "flai forecast gave 28m from 7 done remediation stories, plus 7m for the real Docker runs of the full suite and Hex under a non-root user; delivery assumes S-0042 is accepted and this story finalized and pulled at once."
-  by: planner-S-0043
-  at: 2026-12-07T02:11:58Z
+  delivery: 2026-12-07T23:30:00Z
+  basis: "Its own forecast of 35m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
+  by: flai
+  at: 2026-12-07T19:12:21Z
 finalized:
   by: alex
   at: 2026-12-07T04:40:08Z

@@ -6,7 +6,7 @@ title: The TypeScript client's dialWorkload fetches one SVID per dial and never 
 status: backlog
 owner: alex
 created: 2026-12-07T04:40:12Z
-updated: 2026-12-07T04:46:18Z
+updated: 2026-12-07T19:12:21Z
 transitions: []
 tags: [client-typescript]
 touches: [client-typescript/README.md, client-typescript/src/workload.ts, client-typescript/src/workload.test.ts, client-typescript/src/index.ts, client-typescript/src/x509source.ts, client-typescript/src/x509source.test.ts, client-typescript/src/fake-workload-api.ts, client-typescript/src/rotation.test.ts, client-typescript/package.json, client-typescript/package-lock.json, client-typescript/examples/gitops-workload/main.ts, design/tech/grpc-typescript.md, design/tech/README.md]
@@ -57,10 +57,10 @@ cost_of_delay:
   at: 2026-12-07T04:46:18Z
 forecast:
   duration: 40m
-  delivery: 2026-12-07T06:45:00Z
-  basis: "flai forecast gave 13m from size 15; raised to 40m for new TLS test fixtures, a new rotating source, and four tasks in three layers. Delivery assumes S-0042 is accepted soon after 04:45Z."
-  by: planner-S-0044
-  at: 2026-12-07T04:44:34Z
+  delivery: 2026-12-07T21:09:00Z
+  basis: "Its own forecast of 40m; 2nd in the pull order with an in-progress limit of 4, behind S-0043."
+  by: flai
+  at: 2026-12-07T19:12:21Z
 ---
 # S-0044 The TypeScript client's dialWorkload fetches one SVID per dial and never rotates it, so a long-lived channel fails with bad certificate once the SVID expires
 
