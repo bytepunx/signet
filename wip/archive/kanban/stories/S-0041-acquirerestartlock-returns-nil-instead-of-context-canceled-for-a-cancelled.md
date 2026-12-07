@@ -3,10 +3,10 @@ id: S-0041
 type: story
 nature: remediation
 title: AcquireRestartLock returns nil instead of context.Canceled for a cancelled queued waiter, because its eofCh case races ctx.Done
-status: review
+status: done
 owner: alex
 created: 2026-12-06T23:46:28Z
-updated: 2026-12-07T00:04:23Z
+updated: 2026-12-07T00:04:48Z
 transitions:
   - to: ready
     at: 2026-12-06T23:46:35Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-07T00:04:23Z
     by: agent-S-0041
+  - to: done
+    at: 2026-12-07T00:04:48Z
+    by: alex
 tags: [server]
 touches: [server/internal/api/locks.go, server/internal/api/locks_test.go, design/issues/I-0030-acquirerestartlock-returns-nil-instead-of-context-canceled-for-a-cancelled.md, design/issues/summary.md, design/issues/I-0031-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout-so.md]
 agent:

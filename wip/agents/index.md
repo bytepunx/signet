@@ -1,13 +1,12 @@
 ---
 title: Active streams
-updated: 2026-12-07T00:04:23Z
+updated: 2026-12-07T00:04:48Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0041](S-0041.md) | AcquireRestartLock returns nil instead of context.Canceled for a cancelled queued waiter, because its eofCh case races ctx.Done | review | agent-S-0041 | 2026-12-07T00:04:21Z |
 
 ## Strategic agents
 
