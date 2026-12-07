@@ -2,8 +2,15 @@ defmodule SignetClient.MixProject do
   use Mix.Project
 
   # The release workflow sets SIGNET_CLIENT_VERSION from the client-elixir/vX.Y.Z tag;
-  # no commit bumps the version.
-  @version System.get_env("SIGNET_CLIENT_VERSION", "0.0.0-dev")
+  # no commit bumps the version. A project that fetched the package has no such
+  # variable, so the version comes from the hex_metadata.config Hex writes beside
+  # this file: without it Mix rejects the dependency as 0.0.0-dev.
+  @hex_metadata Path.join(__DIR__, "hex_metadata.config")
+  @published (case :file.consult(@hex_metadata) do
+                {:ok, terms} -> Map.new(terms)["version"]
+                {:error, _} -> nil
+              end)
+  @version System.get_env("SIGNET_CLIENT_VERSION", @published || "0.0.0-dev")
   @source_url "https://github.com/bytepunx/signet"
 
   def project do

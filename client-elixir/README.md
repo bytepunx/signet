@@ -46,7 +46,9 @@ as `client-elixir/v0.2.0-rc.1`, is marked a pre-release.
 publish script sets from the tag, and defaults to `0.0.0-dev`; no commit bumps it. The
 workflow needs the `HEX_API_KEY` secret. To see what would be published, run
 `scripts/publish-client-elixir.sh --dry-run client-elixir/v0.1.0`, which builds the package
-and publishes nothing. A Hex release cannot be deleted after an hour, so check before tagging.
+and its docs and publishes nothing. In a project that depends on the package, `mix.exs`
+reads the version from the `hex_metadata.config` Hex writes beside it. A Hex release cannot
+be deleted after an hour, so check before tagging.
 
 ## Regenerating stubs
 

@@ -8,8 +8,13 @@
 #
 # The tag may be client-elixir/vX.Y.Z, vX.Y.Z, or X.Y.Z. Publishing needs
 # HEX_API_KEY in the environment; BUF_TOKEN is passed through when set. The
-# dry run needs neither: it generates the stubs, fetches dependencies, and
-# runs mix hex.build, which prints the package's version and files.
+# dry run needs neither: it generates the stubs, fetches dependencies, runs
+# mix hex.build, which prints the package's version and files, and mix docs,
+# since publishing builds and sends the docs too. It leaves no tarball behind.
+#
+# The repository root is mounted at /repo and client-elixir/ is the working
+# directory, as in test-client-elixir.sh: buf.gen.yaml reads ../proto/proto
+# (I-0028).
 #
 # One run holds scripts/elixir-lock.sh to its end, so a second Elixir script
 # run in this worktree waits for the first (I-0012).
@@ -45,7 +50,8 @@ scripts/ensure-client-elixir-image.sh
 
 run() {
   docker run --rm \
-    -v "$(pwd)/client-elixir:/app" \
+    -v "$(pwd):/repo" \
+    -w /repo/client-elixir \
     -e MIX_ENV=dev \
     -e SIGNET_CLIENT_VERSION="${version}" \
     -e BUF_TOKEN \
@@ -61,7 +67,9 @@ run mix deps.get
 
 if [ "${dry_run}" -eq 1 ]; then
   echo "publish-client-elixir.sh: dry run, building signet_client ${version}"
-  run mix hex.build
+  # The tarball goes where the container's removal takes it, not into the tree.
+  run mix hex.build --output /tmp/signet_client.tar
+  run mix docs
 else
   echo "publish-client-elixir.sh: publishing signet_client ${version}"
   run mix hex.publish --yes
