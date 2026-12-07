@@ -10,7 +10,7 @@
 # HEX_API_KEY in the environment; BUF_TOKEN is passed through when set. The
 # dry run needs neither: it generates the stubs, fetches dependencies, runs
 # mix hex.build, which prints the package's version and files, and mix docs,
-# since publishing builds and sends the docs too. It leaves no tarball behind.
+# since publishing builds and sends the docs too. It leaves neither behind.
 #
 # The repository root is mounted at /repo and client-elixir/ is the working
 # directory, as in test-client-elixir.sh: buf.gen.yaml reads ../proto/proto
@@ -67,9 +67,10 @@ run mix deps.get
 
 if [ "${dry_run}" -eq 1 ]; then
   echo "publish-client-elixir.sh: dry run, building signet_client ${version}"
-  # The tarball goes where the container's removal takes it, not into the tree.
+  # The tarball and the docs go where the container's removal takes them, not
+  # into the tree.
   run mix hex.build --output /tmp/signet_client.tar
-  run mix docs
+  run mix docs --output /tmp/doc
 else
   echo "publish-client-elixir.sh: publishing signet_client ${version}"
   run mix hex.publish --yes
