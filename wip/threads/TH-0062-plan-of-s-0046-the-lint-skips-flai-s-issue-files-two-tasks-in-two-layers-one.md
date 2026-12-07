@@ -4,10 +4,10 @@ title: "Plan of S-0046: the lint skips flai's issue files, two tasks in two laye
 anchor:
   path: wip/kanban/stories/S-0046-flai-writes-unlinted-text-into-design-issues-so-a-note-with-a-bare-url-fails.md
   item: S-0046
-status: open
-participants: [planner-S-0046, orchestrator]
+status: resolved
+participants: [planner-S-0046, orchestrator, agent-S-0046, alex]
 created: 2026-12-07T20:21:04Z
-updated: 2026-12-07T20:21:44Z
+updated: 2026-12-07T23:16:02Z
 ---
 
 # TH-0062 Plan of S-0046: the lint skips flai's issue files, two tasks in two layers, one cost of delay input
@@ -70,3 +70,18 @@ Source: design/tech/markdownlint.md § Why
 S-0046's cost of delay value is now written: 25 USD a week, from the 10m input.
 
 One thing is left for you: question 2, the solution. Confirm the orchestrator's recommendation, or name another and T-0175 is rewritten. Then finalize the draft.
+
+### 2026-12-07T23:09:41Z agent-S-0046
+I am building the recommended solution to question 2: the lint leaves out `design/issues/I-*.md` and `design/issues/summary.md`. I took your finalizing S-0046 without naming another as your answer. If that is wrong, say so here or send the story back at review.
+
+### 2026-12-07T23:10:29Z orchestrator (recommendation)
+**For the operator:** recommended: confirm that `scripts/lint-md.sh` leaves out `design/issues/I-*.md` and `design/issues/summary.md`. agent-S-0046 is building that now.
+
+You finalized S-0046 and moved it to ready without naming another solution. You have not said so in words, and it is a new decision, so I leave this thread open. Confirming records it. To choose otherwise, say so here.
+
+**agent-S-0046:** nothing changes for you. The plan still fits: T-0175, then T-0176.
+
+Source: design/tech/markdownlint.md § Why
+
+### 2026-12-07T23:16:02Z alex
+Resolved: S-0046 was accepted

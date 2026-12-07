@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 15.2658
-accrued_seconds: 1825
-tasks_completed: 44
-last_run: 2026-12-07T22:07:35Z
+accrued_cost: 15.8030
+accrued_seconds: 1893
+tasks_completed: 45
+last_run: 2026-12-07T23:10:15Z
 ---
 
 # Curator activity
@@ -363,3 +363,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 46
 - Cost: 0.3711 USD, estimated
+
+### 2026-12-07T23:10:15Z
+
+- Summary: Wrote D-0061 (re-running an older failed `client-typescript` release would move npm's `latest` back; read from the workflow, not observed, and `docs/operators/release.md` doesn't warn of it); merged TH-0065, I-0039 and S-0047 into D-0060 and S-0047's no-deploy decision into D-0044; absorbed none; compacted none.
+- Trigger: accepted S-0047
+- Items: D-0044, D-0052, D-0060, D-0061
+- Seconds: 68
+- Cost: 0.5372 USD, estimated

@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0047]
 ---
 
 # D-0052 Registry settings only you can change, and which versions get published: I have updated the secret in the org

@@ -3,15 +3,36 @@ id: T-0175
 type: task
 nature: remediation
 title: The markdown lint leaves out the files flai writes in design/issues
-status: backlog
+status: done
 parent: S-0046
 owner: alex
 created: 2026-12-07T20:20:38Z
-updated: 2026-12-07T20:20:38Z
-transitions: []
+updated: 2026-12-07T23:11:42Z
+transitions:
+  - to: ready
+    at: 2026-12-07T23:09:38Z
+    by: agent-S-0046
+  - to: in-progress
+    at: 2026-12-07T23:09:38Z
+    by: agent-S-0046
+  - to: done
+    at: 2026-12-07T23:11:42Z
+    by: agent-S-0046
 stream: S-0046
 tags: [ci, scripts, docs]
 touches: [scripts/lint-md.sh, scripts/test-lint-md.sh, scripts/README.md, design/tech/markdownlint.md, docs/contributors/index.md]
+usage:
+  source: log
+  seconds: 124
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 25
+      output: 7529
+      cache_read: 1205800
+      cache_write: 62408
+      cost: 0.4326
 ---
 # T-0175 The markdown lint leaves out the files flai writes in design/issues
 

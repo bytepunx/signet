@@ -3,11 +3,23 @@ id: S-0046
 type: story
 nature: remediation
 title: flai writes unlinted text into design/issues, so a note with a bare URL fails the markdown lint later
-status: backlog
+status: done
 owner: alex
 created: 2026-12-07T20:18:41Z
-updated: 2026-12-07T23:09:14Z
-transitions: []
+updated: 2026-12-07T23:16:02Z
+transitions:
+  - to: ready
+    at: 2026-12-07T23:09:15Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-07T23:09:20Z
+    by: agent-S-0046
+  - to: review
+    at: 2026-12-07T23:12:50Z
+    by: agent-S-0046
+  - to: done
+    at: 2026-12-07T23:16:02Z
+    by: alex
 tags: [ci, scripts, docs]
 topics: [ci, testing]
 touches: [scripts/lint-md.sh, scripts/test-lint-md.sh, scripts/README.md, design/tech/markdownlint.md, docs/contributors/index.md, design/issues/I-0036-flai-writes-unlinted-text-into-design-issues-so-a-note-with-a-bare-url-fails.md, design/issues/summary.md]
@@ -17,9 +29,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 215
+  priced_by: harness
+  turns:
+    - day: 2026-12-07
+      ceremony: 1
+      test_runs: 3
+      work: 17
+  models:
+    - model: claude-sonnet-5-5
+      input: 64
+      output: 19257
+      cache_read: 3084032
+      cache_write: 159618
+      cost: 1.1064
   strategic:
     - kind: planner
       seconds: 5541
@@ -32,15 +56,15 @@ usage:
           cache_write: 97257
           cost: 2.767
     - kind: orchestrator
-      seconds: 155
+      seconds: 203
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 81
-          output: 659
-          cache_read: 2024476
-          cache_write: 411598
-          cost: 1.5726
+          input: 103
+          output: 820
+          cache_read: 2579247
+          cache_write: 512882
+          cost: 1.9961
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -66,8 +90,8 @@ finalized:
 This story remediates [I-0036](../../../design/issues/I-0036-flai-writes-unlinted-text-into-design-issues-so-a-note-with-a-bare-url-fails.md), "flai writes unlinted text into design/issues, so a note with a bare URL fails the markdown lint later". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0036 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0036 is closed with `flai issue close I-0036 --reason` saying what fixed it
+- [x] The cause I-0036 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0036 is closed with `flai issue close I-0036 --reason` saying what fixed it
 
 ## Tasks
 - T-0175 The markdown lint leaves out the files flai writes in design/issues

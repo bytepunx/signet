@@ -3,16 +3,31 @@ id: T-0176
 type: task
 nature: remediation
 title: Close I-0036 saying what the lint now leaves out and what stays flai's
-status: backlog
+status: done
 parent: S-0046
 owner: alex
 created: 2026-12-07T20:20:41Z
-updated: 2026-12-07T20:20:41Z
-transitions: []
+updated: 2026-12-07T23:12:13Z
+transitions:
+  - to: ready
+    at: 2026-12-07T23:12:10Z
+    by: agent-S-0046
+  - to: in-progress
+    at: 2026-12-07T23:12:10Z
+    by: agent-S-0046
+  - to: done
+    at: 2026-12-07T23:12:13Z
+    by: agent-S-0046
 stream: S-0046
 tags: [docs]
 touches: [design/issues/I-0036-flai-writes-unlinted-text-into-design-issues-so-a-note-with-a-bare-url-fails.md, design/issues/summary.md]
 after: [T-0175]
+usage:
+  source: log
+  seconds: 3
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0176 Close I-0036 saying what the lint now leaves out and what stays flai's
 
