@@ -291,9 +291,10 @@ for the Workload API messages and certificate parsing, and writes the rest itsel
   domain, the same policy as `tlsconfig.AuthorizeMemberOf`.
 
 This code is far younger than `go-spiffe`. Audit it before depending on it in production. On
-2026-12-07 the stream reader was checked against a SPIRE 1.12.4 agent, including across an
-agent restart. Expiry and the rotating channel are tested against a fake Workload API only. If
-that is not enough, two alternatives:
+2026-12-07 a dialed client was checked against a SPIRE 1.12.4 agent and a stand-in for
+signet: it moved to new SVIDs with no failed call, cut a held call before its SVID expired,
+connected nothing while the agent was down past the expiry, and recovered when it returned.
+If that is not enough, two alternatives:
 
 1. Terminate mTLS somewhere better-tested (an Envoy/SPIRE sidecar, for example) and have this
    client talk to that over already-established mTLS or plaintext-over-a-trusted-network.
