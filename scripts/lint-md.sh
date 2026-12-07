@@ -11,4 +11,4 @@ cd "$(dirname "$0")/.."
 command -v docker >/dev/null 2>&1 || { echo "lint-md: docker not found; install Docker" >&2; exit 1; }
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/workdir:ro" davidanson/markdownlint-cli2:v0.24.2 \
   "**/*.md" "!**/node_modules/**" "!**/testdata/**" "!bin/**" \
-  "!client-elixir/deps/**" "!client-elixir/_build/**" "!.flai-cache/**"
+  "!client-elixir/deps/**" "!client-elixir/_build/**" "!.flai-cache/**" "!.cache/**"

@@ -57,7 +57,7 @@ finds MD037 'Both runs mount deps and _build. One fetch raced, and deps and _bui
 finds MD034 'It could not download the document from https://127.0.0.1:41154 here.'
 
 for dir in client-elixir/deps/grpc client-elixir/_build/test .flai-cache/worktrees/S-0000 \
-  node_modules/pkg client-typescript/node_modules/pkg server/testdata bin/S-0000; do
+  node_modules/pkg client-typescript/node_modules/pkg server/testdata bin/S-0000 .cache/dotnet/pkg; do
   mkdir -p "${work}/${dir}"
   printf '# Excluded\n\nSee https://example.com now.\n' >"${work}/${dir}/bad.md"
 done
