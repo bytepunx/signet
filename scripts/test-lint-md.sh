@@ -3,8 +3,9 @@
 # .markdownlint.yaml lint a scratch tree. It must fail on the two findings of
 # I-0033, an unquoted _build beside another underscore (MD037) and a bare URL
 # (MD034), pass on a clean file, and lint nothing under a folder it excludes, so
-# a checkout with client-elixir/deps lints the same files as one without.
-# Needs Docker.
+# a checkout with client-elixir/deps lints the same files as one without. The
+# same two lines must pass in the files flai writes in design/issues, which flai
+# does not lint (I-0036). Needs Docker.
 #
 #   scripts/test-lint-md.sh
 set -eu
@@ -38,23 +39,31 @@ clean_passes() {
 }
 
 # finds <rule> <line> — a nested file holding <line> fails the run with <rule>.
+# The file is the index of design/issues, which people write and the lint keeps.
 finds() {
   mkdir -p "${work}/design/issues"
-  printf '# Instance\n\n%s\n' "$2" >"${work}/design/issues/bad.md"
+  printf '# Instance\n\n%s\n' "$2" >"${work}/design/issues/README.md"
   if lint; then
     fail "$1: expected a failure"
-  elif ! grep -q "design/issues/bad.md:3.*$1" "${work}/out"; then
+  elif ! grep -q "design/issues/README.md:3.*$1" "${work}/out"; then
     fail "$1: failed without naming the finding"
   fi
-  rm "${work}/design/issues/bad.md"
+  rm "${work}/design/issues/README.md"
 }
 
 # shellcheck disable=SC2016 # the backticks are markdown code spans, not a command
 printf '# Clean\n\nA run keeps `deps` and `_build` apart.\n' >"${work}/clean.md"
 clean_passes "a clean file"
 
-finds MD037 'Both runs mount deps and _build. One fetch raced, and deps and _build broke.'
-finds MD034 'It could not download the document from https://127.0.0.1:41154 here.'
+underscores='Both runs mount deps and _build. One fetch raced, and deps and _build broke.'
+bare_url='It could not download the document from https://127.0.0.1:41154 here.'
+finds MD037 "${underscores}"
+finds MD034 "${bare_url}"
+
+for file in I-0001-a-note-flai-wrote.md summary.md; do
+  printf '# Instance\n\n%s\n\n%s\n' "${underscores}" "${bare_url}" >"${work}/design/issues/${file}"
+done
+clean_passes "the two findings in the files flai writes in design/issues"
 
 for dir in client-elixir/deps/grpc client-elixir/_build/test .flai-cache/worktrees/S-0000 \
   node_modules/pkg client-typescript/node_modules/pkg server/testdata bin/S-0000 .cache/dotnet/pkg; do
@@ -66,4 +75,4 @@ clean_passes "bad files under the excluded folders"
 if [ "${failures}" -ne 0 ]; then
   exit 1
 fi
-echo "test-lint-md: MD037 and MD034 fail, a clean file passes, excluded folders are not linted"
+echo "test-lint-md: MD037 and MD034 fail, a clean file passes, flai's issue files and excluded folders are not linted"
