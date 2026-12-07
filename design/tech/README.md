@@ -17,3 +17,4 @@ One file per technology: version, where used, why chosen, what was considered.
 | age on OTP crypto | age format v1, no package | `client-elixir/` | [age-elixir.md](age-elixir.md) |
 | npm (publisher) | 11.21.3 | `release-client-typescript.yml` | [npm.md](npm.md) |
 | sops (test binary) | 3.13.3 | `client-elixir/` toolchain image | [sops.md](sops.md) |
+| markdownlint-cli2 | 0.24.2 | `scripts/lint-md.sh` | [markdownlint.md](markdownlint.md) |
