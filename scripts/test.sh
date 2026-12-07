@@ -1,9 +1,12 @@
 #!/usr/bin/env sh
-# Behavior tests: fast, no external dependencies beyond Docker. Run on every iteration.
+# Behavior tests: the whole suite, as `make test` runs it. Needs Docker, and flai
+# on PATH for test-tiers.sh; no other external dependencies. flai test runs only
+# the tiers a change selects, as system-flow.yaml's `tests` declare them, so a
+# script added here needs a tier there too.
 # One line per component; each script exits non-zero on failure. Every component
 # runs even when an earlier one fails, so one run shows every failure.
-# The markdown lint runs here too, first, so a finding stops a story's close-out
-# rather than the check on main (I-0033).
+# The markdown lint runs here too, first. A story's close-out lints through the
+# `markdown` tier, so a finding stops it rather than the check on main (I-0033).
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -17,6 +20,11 @@ echo "test.sh: lint-md"
 if ! scripts/lint-md.sh; then
   echo "test.sh: lint-md FAILED" >&2
   failed="${failed} lint-md"
+fi
+echo "test.sh: tiers"
+if ! scripts/test-tiers.sh; then
+  echo "test.sh: tiers FAILED" >&2
+  failed="${failed} tiers"
 fi
 echo "test.sh: buf-generate"
 if ! scripts/test-buf-generate.sh; then

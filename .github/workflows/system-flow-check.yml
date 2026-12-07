@@ -35,6 +35,9 @@ jobs:
         run: |
           go install github.com/bytepunx/system-flow/flai@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Test which tiers a change selects
+        if: ${{ !cancelled() }}
+        run: scripts/test-tiers.sh
       - name: Check standard conformance
         if: ${{ !cancelled() }}
         run: flai check --strict
