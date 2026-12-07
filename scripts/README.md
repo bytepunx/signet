@@ -2,16 +2,19 @@
 
 Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI calls the same ones. Each script is safe to run from any directory, prints what it does, and exits non-zero on failure.
 
+Each test script also has a tier of its own in `system-flow.yaml`, so `flai test` and a story's close-out run it when the paths it reads change. See [Which tests a change runs](../docs/contributors/index.md#which-tests-a-change-runs).
+
 | Script | Does |
 |--------|------|
 | `check.sh` | Runs `flai check --strict` on this repository |
-| `test.sh` | Behavior tests, fast, every iteration (`make test`); lints the markdown first, then runs every component's test script, all of them even when one fails, and names the failed ones |
+| `test.sh` | The whole behavior suite (`make test`); needs `flai` on `PATH`; lints the markdown first, then runs the script tests and every component's test script, all of them even when one fails, and names the failed ones |
+| `test-tiers.sh` | Tests which tiers of `system-flow.yaml`'s `tests` a changed path selects, with the real `flai test` in a scratch repository (I-0025); fails when a script `test.sh` runs, or a component, has no tier; needs `flai`; `test.sh` and the `check` job run it |
 | `close-out.sh` | Closes a story out before review: `flai verify`, the commit, and the sync check, stopping at the first step that fails; runs as a `flai serve` job |
 | `fetch.sh` | `git fetch --tags`, then `check-release-head.sh`: the first step of the publish formula |
 | `check-release-head.sh` | Refuses a checkout that is not a release head: not on `main`, not containing `origin/main`, or lacking a component's `release-<name>.yml` (I-0011); fetches nothing |
 | `test-check-release-head.sh` | Tests the check and `fetch.sh` against throwaway repositories with a bare origin, including the I-0011 shape; `test.sh` runs it |
 | `test-set-release-secrets.sh` | Tests `set-release-secrets.sh` against a fake `gh`, offline. `check` counts organization secrets shared with the repository as present (I-0019), reports a name in neither list `missing`, and errors on a list it cannot read; `set` stores each variable's value, skips an empty one, and shows no value; `test.sh` and the `check` job of `system-flow-check.yml` run it |
-| `lint-md.sh` | Lints the repository's markdown with `.markdownlint.yaml`, using the pinned [`markdownlint-cli2` image](../design/tech/markdownlint.md) with the checkout mounted read-only; leaves out the ignored folders that hold markdown (`make lint-md`); `test.sh` and the `check` job run it |
+| `lint-md.sh` | Lints the repository's markdown with `.markdownlint.yaml`, using the pinned [`markdownlint-cli2` image](../design/tech/markdownlint.md) with the checkout mounted read-only; leaves out the ignored folders that hold markdown (`make lint-md`); `test.sh`, the `check` job, and the `markdown` tier run it |
 | `test-lint-md.sh` | Tests the script above with the real image over a scratch tree: the two findings of I-0033 (MD037, MD034) fail, a clean file passes, and the excluded folders are not linted; `test.sh` and the `check` job run it |
 | `set-client-python-version.sh` | Writes a release version, from a `client-python/v*` tag or a bare version, into `client-python/pyproject.toml` |
 | `buf-generate.sh` | Runs `buf generate` for one component inside the pinned `bufbuild/buf` image, serves unchanged inputs from a cache the worktrees share, and retries the BSR rate limit; the test scripts of the generating components call it. The cache and the variables `BUF_TOKEN`, `BUF_GENERATE_NO_CACHE`, `BUF_GENERATE_ATTEMPTS`, and `BUF_GENERATE_RETRY_WAIT` are in the [contributors guide](../docs/contributors/index.md#stub-generation-and-the-buf-schema-registry) |

@@ -10,7 +10,7 @@ topics: [ci, testing]
 | | |
 |---|---|
 | Version | 0.24.2 (markdownlint 0.42.2), as the `davidanson/markdownlint-cli2` image in `scripts/lint-md.sh` |
-| Used in | `scripts/lint-md.sh`, over the repository's markdown with `.markdownlint.yaml`: `make lint-md`, `scripts/test.sh`, and the `check` job of `system-flow-check.yml`. The last two also run `scripts/test-lint-md.sh` |
+| Used in | `scripts/lint-md.sh`, over the repository's markdown with `.markdownlint.yaml`: `make lint-md`, `scripts/test.sh`, the `check` job of `system-flow-check.yml`, and the `markdown` tier of `system-flow.yaml`, which `flai test` and a story's close-out run when a markdown file, `.markdownlint.yaml`, or the script changes. `scripts/test.sh` and the `check` job also run `scripts/test-lint-md.sh` |
 
 ## Why
 

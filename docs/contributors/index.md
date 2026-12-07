@@ -6,9 +6,9 @@ status: active
 
 # signet for contributors
 
-signet is one mono-repo of eight components. Each is a folder with its own build, and each has a `make` target that runs its tests the same way CI does. Docker, plus network access to the Buf Schema Registry and the package registries, are the only prerequisites; every test script runs its toolchain in a container.
+signet is one mono-repo of eight components. Each is a folder with its own build, and each has a `make` target that runs its tests the same way CI does. Docker, plus network access to the Buf Schema Registry and the package registries, are the only prerequisites of a component's tests; each runs its toolchain in a container.
 
-Run `make test` for every component, or `make test-<component>` for one. [`scripts/README.md`](../../scripts/README.md) lists every script.
+Run `make test` for every component, or `make test-<component>` for one. `make test` also needs `flai` on `PATH`: install it with `go install github.com/bytepunx/system-flow/flai@latest`, as CI does. [`scripts/README.md`](../../scripts/README.md) lists every script.
 
 ## Components
 
@@ -22,6 +22,20 @@ Run `make test` for every component, or `make test-<component>` for one. [`scrip
 | `client-rust/` | Rust client | `make test-client-rust`: stub generation, `cargo test` | [README](../../client-rust/README.md) |
 | `client-csharp/` | C# client | `make test-client-csharp`: stub generation, `dotnet test` | [README](../../client-csharp/README.md) |
 | `client-elixir/` | Elixir client | `make test-client-elixir`: builds the toolchain image once, then stub generation, compile, `mix test` | [README](../../client-elixir/README.md) |
+
+## Which tests a change runs
+
+`flai test` and a story's close-out run only the tiers that the changed paths select. The tiers are the `tests` list in `system-flow.yaml`: the markdown lint, one for each test script, and one for each component. `make test` still runs the whole suite.
+
+```bash
+flai test                          # what this checkout changed against main
+flai test client-typescript/src    # the tiers these paths select
+flai test --all                    # every tier
+```
+
+- A lone argument that names a tier runs that tier alone. `flai test proto` does not run the server or the clients, though a changed file under `proto/proto/` does.
+- A change that no tier selects runs no test, such as to `Makefile` or `kluster.yaml` alone.
+- A new test script or component needs a tier. A component's tier takes the component's name. Add it with `flai manifest set tests=<JSON>`, which replaces the whole list. `scripts/test-tiers.sh` fails when a script that `test.sh` runs, or a component, has no tier.
 
 ## Schema changes
 
@@ -66,4 +80,4 @@ From `server/`, `make install-hooks` points git at `server/githooks`. Its pre-co
 
 The design is in [`design/system/`](../../design/system/overview.md). Work items, the board, and agent narratives are under `wip/`; `make check` validates the whole repository and `make lint-md` lints the markdown.
 
-`make test` lints the markdown too, so a finding stops a story's close-out before it reaches `main`. The `system-flow check` workflow runs the same `scripts/lint-md.sh`, on a [pinned linter](../../design/tech/markdownlint.md) in Docker. Put paths, URLs, and names with underscores in backticks, including in the notes of an issue.
+A story whose branch changes markdown runs the `markdown` tier at its close-out, so a finding stops it before it reaches `main`. `make test` lints the markdown too. The `system-flow check` workflow runs the same `scripts/lint-md.sh`, on a [pinned linter](../../design/tech/markdownlint.md) in Docker. Put paths, URLs, and names with underscores in backticks, including in the notes of an issue.

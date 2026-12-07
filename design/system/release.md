@@ -54,6 +54,15 @@ flowchart LR
    folder: the server's `main` image and the proto module's BSR push, which keeps external
    consumers current between releases.
 
+### Tests before review
+
+`flai test` and a story's close-out run the tiers of `system-flow.yaml`'s `tests` that the
+changed paths select: the markdown lint, one tier per test script, and one per component,
+each selected by the paths its script reads. A change that no tier selects runs no test.
+`make test` runs the whole suite. `scripts/test-tiers.sh` holds the selection, and fails
+when a script of `test.sh` or a component has no tier. It runs in `make test` and in the
+system-flow check.
+
 ## Components
 
 Tags carry the component's `name` from `system-flow.yaml`. The version is the tag with
