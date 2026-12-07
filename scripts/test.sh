@@ -21,7 +21,7 @@ if ! scripts/test-elixir-lock.sh; then
   echo "test.sh: elixir-lock FAILED" >&2
   failed="${failed} elixir-lock"
 fi
-for release_test in client-rust-mounts client-elixir-mounts release-workflows; do
+for release_test in server-mounts client-rust-mounts client-elixir-mounts release-workflows; do
   echo "test.sh: ${release_test}"
   if ! "scripts/test-${release_test}.sh"; then
     echo "test.sh: ${release_test} FAILED" >&2

@@ -74,6 +74,7 @@ jobs:
               - "client-elixir/**"
               - "scripts/test-client-elixir.sh"
               - "scripts/elixir-lock.sh"
+              - "scripts/elixir-container.sh"
               - ".github/workflows/ci.yml"
 
   server:

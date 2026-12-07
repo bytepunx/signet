@@ -24,6 +24,7 @@ jobs:
         run: scripts/test-set-release-secrets.sh
       - name: Test what the release workflows run
         run: |
+          scripts/test-server-mounts.sh
           scripts/test-client-rust-mounts.sh
           scripts/test-client-elixir-mounts.sh
           scripts/test-release-workflows.sh

@@ -1,6 +1,6 @@
 ---
 title: Elixir and Erlang/OTP
-updated: 2026-12-06
+updated: 2026-12-07
 status: active
 topics: [client-elixir, elixir]
 ---
@@ -34,16 +34,22 @@ run at a time in a worktree, so concurrent `flai test` runs cannot corrupt those
 (I-0012). The lock is `.flai-cache/locks/client-elixir` under the worktree's root. A
 second run waits for it, up to `SIGNET_ELIXIR_LOCK_TIMEOUT` seconds (default 3600).
 
+The containers run as the caller (`scripts/elixir-container.sh`), so those folders are
+the caller's and a worktree holding them can be removed (I-0017). `HOME` and `HEX_HOME`
+point into the container's `/tmp`. Folders that earlier runs left owned by root are given
+back automatically: when another user owns files in them, the next run first hands them
+to the caller from one container run as root. Rootless or user-namespace-remapped Docker
+is not handled.
+
 A run that is killed leaves nothing to unlock: the next run sees that its process is gone
 and takes the lock over. A `SIGKILL` can still leave its container running and `deps/`
 half fetched. Wait for that container or stop it
 (`docker ps --filter ancestor=signet-client-elixir:toolchain` lists it, with those of
-other worktrees). If a later run still fails to compile, remove `deps/` and `_build/`.
-The container writes them as root, so remove them from a container, at the repository
-root:
+other worktrees). If a later run still fails to compile, remove `deps/` and `_build/`, at
+the repository root:
 
 ```sh
-docker run --rm -v "$(pwd)/client-elixir:/app" -w /app signet-client-elixir:toolchain rm -rf deps _build
+rm -rf client-elixir/deps client-elixir/_build
 ```
 
 ## Alternatives considered
