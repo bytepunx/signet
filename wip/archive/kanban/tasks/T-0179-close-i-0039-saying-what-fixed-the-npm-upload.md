@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 1
-      output: 453
-      cache_read: 61930
-      cache_write: 7214
-      cost: 0.0396
+      output: 333
+      cache_read: 64978
+      cache_write: 4166
+      cost: 0.0265
 ---
 # T-0179 Close I-0039 saying what fixed the npm upload
 

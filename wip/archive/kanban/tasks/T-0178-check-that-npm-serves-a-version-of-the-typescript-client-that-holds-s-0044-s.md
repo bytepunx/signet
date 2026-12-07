@@ -3,11 +3,11 @@ id: T-0178
 type: task
 nature: remediation
 title: Check that npm serves a version of the TypeScript client that holds S-0044's change
-status: in-progress
+status: done
 parent: S-0047
 owner: alex
 created: 2026-12-07T21:23:03Z
-updated: 2026-12-07T21:28:14Z
+updated: 2026-12-07T23:03:58Z
 transitions:
   - to: ready
     at: 2026-12-07T21:28:14Z
@@ -15,20 +15,23 @@ transitions:
   - to: in-progress
     at: 2026-12-07T21:28:14Z
     by: agent-S-0047
+  - to: done
+    at: 2026-12-07T23:03:58Z
+    by: agent-S-0047
 stream: S-0047
 tags: [client-typescript]
 usage:
   source: log
-  seconds: 96
+  seconds: 187
   estimated: true
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 32
-      output: 10500
-      cache_read: 1436060
-      cache_write: 167286
-      cost: 0.9178
+      input: 42
+      output: 12013
+      cache_read: 2345767
+      cache_write: 150390
+      cost: 0.9563
 ---
 # T-0178 Check that npm serves a version of the TypeScript client that holds S-0044's change
 

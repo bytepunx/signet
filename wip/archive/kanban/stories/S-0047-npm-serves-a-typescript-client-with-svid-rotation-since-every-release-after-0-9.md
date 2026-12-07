@@ -3,10 +3,10 @@ id: S-0047
 type: story
 nature: remediation
 title: npm serves a TypeScript client with SVID rotation, since every release after 0.9.0 failed at the upload
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T21:21:23Z
-updated: 2026-12-07T22:52:12Z
+updated: 2026-12-07T23:09:04Z
 transitions:
   - to: ready
     at: 2026-12-07T21:27:37Z
@@ -14,11 +14,18 @@ transitions:
   - to: in-progress
     at: 2026-12-07T21:27:42Z
     by: agent-S-0047
+  - to: review
+    at: 2026-12-07T23:04:19Z
+    by: agent-S-0047
+  - to: done
+    at: 2026-12-07T23:09:04Z
+    by: alex
 blocked:
   - from: 2026-12-07T21:28:45Z
     until: 2026-12-07T22:51:02Z
     reason: awaiting the operator on TH-0065
   - from: 2026-12-07T22:52:12Z
+    until: 2026-12-07T23:02:25Z
     reason: awaiting the operator on TH-0065
 tags: [client-typescript]
 topics: [release]
@@ -31,18 +38,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 129
+  seconds: 244
   priced_by: harness
   turns:
     - day: 2026-12-07
-      work: 18
+      hand_edits: 1
+      work: 29
   models:
     - model: claude-sonnet-5-5
-      input: 44
-      output: 14581
-      cache_read: 1994163
-      cache_write: 232299
-      cost: 1.2745
+      input: 72
+      output: 20490
+      cache_read: 4001152
+      cache_write: 256518
+      cost: 1.6312
   strategic:
     - kind: planner
       seconds: 124
@@ -55,15 +63,15 @@ usage:
           cache_write: 108819
           cost: 1.2588
     - kind: orchestrator
-      seconds: 85
+      seconds: 106
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 52
-          output: 441
-          cache_read: 1399358
-          cache_write: 263685
-          cost: 1.077
+          input: 66
+          output: 575
+          cache_read: 1702960
+          cache_write: 338558
+          cost: 1.3216
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -90,7 +98,7 @@ Get S-0044's SVID rotation to users of `@bytepunx/signet-client`. npm still serv
 
 ## Acceptance criteria
 
-- [ ] npm serves a version of `@bytepunx/signet-client` that holds S-0044's change
+- [x] npm serves a version of `@bytepunx/signet-client` that holds S-0044's change
 - [x] I-0039 is closed, saying what fixed the upload
 
 ## Tasks
@@ -106,6 +114,22 @@ Make this story ready only once the operator has published after accepting S-004
 Before that publish, the operator registers the trusted publisher on npmjs.com for `@bytepunx/signet-client`: repository `bytepunx/signet`, workflow `release-client-typescript.yml`, no environment. Re-running run 47910130060 then shows whether the setup works, by publishing 0.10.2. The missing publisher is the likely cause, not a confirmed one.
 
 Agreed with the operator on TH-0063.
+
+### Delivery
+
+Checked 2026-12-07, after the publish reported on TH-0065:
+
+| What | Value |
+|------|-------|
+| Version npm serves as `latest` | 0.10.3 |
+| Tag | `client-typescript/v0.10.3`, which holds S-0044's commits |
+| Release run | 47939190458, success on its first attempt |
+| In the package | `dist/x509source.js` and `dist/rotating-channel.js`, and a README section on SVID rotation. 0.10.2 has neither file |
+| Download | its SHA-512 matches the registry's `dist.integrity` |
+
+The download answered `E404` for some minutes after the run ended, while the version list already named 0.10.3. It was served at 23:03 UTC.
+
+No `kluster` deploy: the branch changes only files under `design/issues/`, which the deploy does not build.
 
 ### Planning
 
