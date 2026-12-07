@@ -2,11 +2,11 @@
 id: I-0032
 title: Every client release but Go failed to publish, because no check ran a client's publish path before its tag
 class: defect
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-07T01:48:29Z
 last_reported: 2026-12-07T01:48:29Z
-updated: 2026-12-07T01:48:29Z
+updated: 2026-12-07T01:48:37Z
 ---
 
 # I-0032 Every client release but Go failed to publish, because no check ran a client's publish path before its tag
@@ -29,3 +29,4 @@ The release push of 2026-12-07T00:05Z failed for five clients, as the push of 20
 The release runbook also said to fix `main` and re-run the failed run, which uses the tagged commit's files and so never gets the fix.
 
 ## Remediation
+Closed 2026-12-07T01:48:37Z: S-0042 fixed what the repository can fix. Rust: the test script builds into a volume outside the mounted folder. Python: pyproject.toml names the stubs as build artifacts, and check-client-python-dist.sh replaces the broken grep. Elixir: the publish script mounts the repository, and mix.exs reads a fetched package version from hex_metadata.config. TypeScript: the workflow installs npm 11.21.3. C#: the workflow names the missing NUGET_USER at its first step; setting it, and confirming the trusted publishers, are the operator on TH-0054. The test scripts now exercise each packaging path before a tag, and the runbook says a re-run never picks up a fix. No publish has been run since: the next release is the proof.
