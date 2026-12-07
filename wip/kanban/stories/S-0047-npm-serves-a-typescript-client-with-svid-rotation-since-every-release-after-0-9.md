@@ -6,7 +6,7 @@ title: npm serves a TypeScript client with SVID rotation, since every release af
 status: backlog
 owner: alex
 created: 2026-12-07T21:21:23Z
-updated: 2026-12-07T21:24:09Z
+updated: 2026-12-07T21:27:23Z
 transitions: []
 tags: [client-typescript]
 topics: [release]
@@ -53,10 +53,10 @@ cost_of_delay:
   at: 2026-12-07T21:24:09Z
 forecast:
   duration: 10m
-  delivery: 2026-12-07T22:16:00Z
-  basis: "flai's figure: 114 s per unit of size over 3 small remediation stories, times 5. The delivery holds only if the operator accepts S-0044, publishes, and readies this story in time."
-  by: planner-S-0047
-  at: 2026-12-07T21:23:20Z
+  delivery: 2026-12-07T22:20:00Z
+  basis: "Its own forecast of 10m; 2nd in the pull order with an in-progress limit of 4, behind S-0046."
+  by: flai
+  at: 2026-12-07T21:27:23Z
 ---
 # S-0047 npm serves a TypeScript client with SVID rotation, since every release after 0.9.0 failed at the upload
 

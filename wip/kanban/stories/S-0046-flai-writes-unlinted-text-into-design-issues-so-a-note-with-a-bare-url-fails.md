@@ -6,7 +6,7 @@ title: flai writes unlinted text into design/issues, so a note with a bare URL f
 status: backlog
 owner: alex
 created: 2026-12-07T20:18:41Z
-updated: 2026-12-07T20:35:46Z
+updated: 2026-12-07T21:27:23Z
 transitions: []
 tags: [ci, scripts, docs]
 topics: [ci, testing]
@@ -42,10 +42,10 @@ cost_of_delay:
   at: 2026-12-07T20:21:43Z
 forecast:
   duration: 15m
-  delivery: 2026-12-07T21:00:00Z
-  basis: "Below flai's 33m: two tasks and a few lines of script, against S-0045's 17m for four tasks on the same files, with one close-out of about 5m."
-  by: planner-S-0046
-  at: 2026-12-07T20:20:53Z
+  delivery: 2026-12-07T21:46:00Z
+  basis: "Its own forecast of 15m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
+  by: flai
+  at: 2026-12-07T21:27:23Z
 ---
 # S-0046 flai writes unlinted text into design/issues, so a note with a bare URL fails the markdown lint later
 
