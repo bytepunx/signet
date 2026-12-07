@@ -60,3 +60,104 @@ orchestration:
     plan_backlog_stories: true
     promote_to_ready: true
     order_ready: true
+tests:
+  - name: markdown
+    command: [scripts/lint-md.sh]
+    paths: ["**/*.md", ".markdownlint.yaml", scripts/lint-md.sh]
+    format: plain
+  - name: workflow-secrets
+    command: [scripts/test-workflow-secrets.sh]
+    paths: [scripts/test-workflow-secrets.sh, scripts/set-release-secrets.sh, ".github/workflows/*"]
+    format: plain
+  - name: set-release-secrets
+    command: [scripts/test-set-release-secrets.sh]
+    paths: [scripts/test-set-release-secrets.sh, scripts/set-release-secrets.sh]
+    format: plain
+  - name: release-workflows
+    command: [scripts/test-release-workflows.sh]
+    paths: [scripts/test-release-workflows.sh, ".github/workflows/release-client-typescript.yml", ".github/workflows/release-client-csharp.yml"]
+    format: plain
+  - name: tiers
+    command: [scripts/test-tiers.sh]
+    paths: [scripts/test-tiers.sh, scripts/test.sh, system-flow.yaml]
+    format: plain
+  - name: kluster-env
+    command: [scripts/test-kluster-env.sh]
+    paths: [scripts/test-kluster-env.sh, scripts/kluster-env.sh]
+    format: plain
+  - name: kluster-build
+    command: [scripts/test-kluster-build.sh]
+    paths: [scripts/test-kluster-build.sh, scripts/kluster-build.sh, scripts/kluster-env.sh]
+    format: plain
+  - name: kluster-teardown
+    command: [scripts/test-kluster-teardown.sh]
+    paths: [scripts/test-kluster-teardown.sh, scripts/kluster-teardown.sh, scripts/kluster-env.sh]
+    format: plain
+  - name: check-release-head
+    command: [scripts/test-check-release-head.sh]
+    paths: [scripts/test-check-release-head.sh, scripts/check-release-head.sh, scripts/fetch.sh]
+    format: plain
+  - name: server-mounts
+    command: [scripts/test-server-mounts.sh]
+    paths: [scripts/test-server-mounts.sh, scripts/test-server.sh, server/Makefile]
+    format: plain
+  - name: client-rust-mounts
+    command: [scripts/test-client-rust-mounts.sh]
+    paths: [scripts/test-client-rust-mounts.sh, scripts/test-client-rust.sh]
+    format: plain
+  - name: client-elixir-mounts
+    command: [scripts/test-client-elixir-mounts.sh]
+    paths: [scripts/test-client-elixir-mounts.sh, scripts/test-client-elixir.sh, scripts/integration-client-elixir.sh, scripts/publish-client-elixir.sh, scripts/elixir-container.sh, scripts/elixir-lock.sh, scripts/ensure-client-elixir-image.sh, client-elixir/Dockerfile, client-elixir/buf.gen.yaml, "proto/proto/**"]
+    format: plain
+  - name: ensure-client-elixir-image
+    command: [scripts/test-ensure-client-elixir-image.sh]
+    paths: [scripts/test-ensure-client-elixir-image.sh, scripts/ensure-client-elixir-image.sh, client-elixir/Dockerfile]
+    format: plain
+  - name: buf-generate
+    command: [scripts/test-buf-generate.sh]
+    paths: [scripts/test-buf-generate.sh, scripts/buf-generate.sh]
+    format: plain
+  - name: kluster-deploy
+    command: [scripts/test-kluster-deploy.sh]
+    paths: [scripts/test-kluster-deploy.sh, scripts/kluster-deploy.sh, scripts/kluster-env.sh, "server/deploy/helm/signet/**"]
+    format: plain
+  - name: test-lint-md
+    command: [scripts/test-lint-md.sh]
+    paths: [scripts/test-lint-md.sh, scripts/lint-md.sh, ".markdownlint.yaml"]
+    format: plain
+  - name: proto
+    command: [scripts/test-proto.sh]
+    paths: [scripts/test-proto.sh, "proto/**"]
+    format: plain
+  - name: client-go
+    command: [scripts/test-client-go.sh]
+    paths: [scripts/test-client-go.sh, "client-go/**", scripts/buf-generate.sh, "proto/proto/**", "proto/buf.*"]
+    format: plain
+  - name: elixir-lock
+    command: [scripts/test-elixir-lock.sh]
+    paths: [scripts/test-elixir-lock.sh, scripts/elixir-lock.sh]
+    format: plain
+  - name: client-rust
+    command: [scripts/test-client-rust.sh]
+    paths: [scripts/test-client-rust.sh, "client-rust/**", scripts/buf-generate.sh, "proto/proto/**", "proto/buf.*"]
+    format: plain
+  - name: client-csharp
+    command: [scripts/test-client-csharp.sh]
+    paths: [scripts/test-client-csharp.sh, "client-csharp/**", scripts/buf-generate.sh, "proto/proto/**", "proto/buf.*"]
+    format: plain
+  - name: client-typescript
+    command: [scripts/test-client-typescript.sh]
+    paths: [scripts/test-client-typescript.sh, "client-typescript/**", scripts/buf-generate.sh, "proto/proto/**", "proto/buf.*"]
+    format: plain
+  - name: server
+    command: [scripts/test-server.sh]
+    paths: [scripts/test-server.sh, "server/**", scripts/buf-generate.sh, scripts/check-server-chart.sh, "proto/proto/**", "proto/buf.*"]
+    format: plain
+  - name: client-python
+    command: [scripts/test-client-python.sh]
+    paths: [scripts/test-client-python.sh, "client-python/**", scripts/buf-generate.sh, scripts/check-client-python-dist.sh, "proto/proto/**", "proto/buf.*"]
+    format: plain
+  - name: client-elixir
+    command: [scripts/test-client-elixir.sh]
+    paths: [scripts/test-client-elixir.sh, "client-elixir/**", scripts/elixir-lock.sh, scripts/elixir-container.sh, scripts/ensure-client-elixir-image.sh, "proto/proto/**", "proto/buf.*"]
+    format: plain
