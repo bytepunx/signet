@@ -1,7 +1,7 @@
 // Test fixtures for the SPIFFE workload path: a CA that issues short-lived
-// SVIDs, a SPIFFE Workload API served on a real Unix socket (so tests read it
-// with the real `spiffe` client), and an mTLS signet stand-in that requires a
-// client certificate and can drop its connections to force a new handshake.
+// SVIDs, a SPIFFE Workload API served on a real Unix socket by grpc-js with
+// `spiffe`'s message types, and an mTLS signet stand-in that requires a client
+// certificate and can drop its connections to force a new handshake.
 // Imported by tests only.
 import { mkdtemp, rm } from "node:fs/promises";
 import { constants } from "node:crypto";
@@ -25,7 +25,7 @@ import * as x509 from "@peculiar/x509";
 import { type X509SVID, X509SVIDRequest, X509SVIDResponse } from "spiffe";
 import { GitOpsServiceService, type GitOpsServiceClient, type GetSOPSPublicKeyResponse } from "./gen/admin/v1/admin.js";
 import { SecretsServiceService, type SecretsServiceClient, type GetSecretResponse } from "./gen/signet/v1/secrets.js";
-import { derToPem } from "./workload.js";
+import { derToPem } from "./pem.js";
 
 const webcrypto = new Crypto();
 x509.cryptoProvider.set(webcrypto);
@@ -201,7 +201,7 @@ export interface Handshake {
 }
 
 export interface MtlsServer {
-  /** "127.0.0.1:port". */
+  /** "localhost:port"; a host name, since TLS SNI may not be an IP address. */
   readonly address: string;
   readonly handshakes: readonly Handshake[];
   /** Destroys every live connection, so that a client must handshake again. */
@@ -253,13 +253,13 @@ export async function startMtlsServer(ca: TestCA, identity: X509SVID): Promise<M
       injector.injectConnection(socket);
     },
   );
-  await new Promise<void>((resolve) => tlsServer.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => tlsServer.listen(0, "localhost", resolve));
 
   const dropConnections = () => {
     for (const socket of sockets) socket.destroy();
   };
   return {
-    address: `127.0.0.1:${(tlsServer.address() as AddressInfo).port}`,
+    address: `localhost:${(tlsServer.address() as AddressInfo).port}`,
     handshakes,
     dropConnections,
     stop: () => {

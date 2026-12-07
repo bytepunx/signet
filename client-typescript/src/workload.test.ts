@@ -117,14 +117,10 @@ test("derToPem wraps base64 with the given PEM label and 64-column lines", () =>
 // (bytepunx/signet-clients gitops-workload-mtls-examples, bytepunx/signet#23,
 // #38, #78)
 //
-// dialWorkload used to build its ChannelCredentials internally and never
-// hand them back, so a caller who wanted a GitOpsServiceClient/
-// AdminServiceClient authenticated the same way had no way to get there
-// short of duplicating the whole SVID-fetch-with-retry + credential-build
-// dance themselves. workloadChannelCredentials is that step, exported
-// standalone; dialWorkload now calls it internally (proving existing
-// callers see no behavior change), and dialWorkloadGitOps mirrors
-// dialWorkload's own ergonomics for GitOpsServiceClient specifically.
+// workloadChannelCredentials hands a caller this workload's mTLS credentials to
+// bind to any grpc-js client, e.g. GitOpsServiceClient or AdminServiceClient;
+// dialWorkload and dialWorkloadGitOps use the rotating form of them, covered in
+// rotation.test.ts.
 // ---------------------------------------------------------------------------
 
 // @peculiar/x509 needs a WebCrypto implementation registered before use.
@@ -189,9 +185,9 @@ test("workloadChannelCredentials wraps a workload API connection failure with a 
   const originalSocketEnv = process.env.SPIFFE_ENDPOINT_SOCKET;
   delete process.env.SPIFFE_ENDPOINT_SOCKET;
   try {
-    // No workloadSocket option and no SPIFFE_ENDPOINT_SOCKET env var: `spiffe`'s
-    // createClient throws synchronously before any socket is touched, letting
-    // this assert on workloadChannelCredentials's own error-wrapping without
+    // No workloadSocket option and no SPIFFE_ENDPOINT_SOCKET env var:
+    // workloadApiStream throws before any socket is touched, letting this
+    // assert on workloadChannelCredentials's own error-wrapping without
     // opening a connection or needing a real (or fake) Workload API.
     await assert.rejects(
       workloadChannelCredentials({ address: "localhost:8443", trustDomain: "example.org" }),
@@ -328,12 +324,11 @@ test("retryUntilIdentityIssued does not retry an unrelated error", async () => {
 // process's own test runner doesn't recreate (the test harness itself keeps
 // the loop alive). So this exercises the real mechanism -- a referenced
 // timer held across an await backed by an unref'd one, mirroring what
-// `spiffe`'s transport actually does and what dialWorkload now guards
+// the Workload API reader does and what X509Source.open guards
 // against -- in a real, separately-spawned child process, and asserts on
-// that child's actual exit behavior. This can't invoke dialWorkload itself
-// without a real SPIRE workload socket; it proves the keep-alive pattern
-// dialWorkload now wraps its fetch in, isolated from the SPIFFE/gRPC
-// plumbing around it.
+// that child's actual exit behavior. It proves the keep-alive pattern
+// X509Source.open wraps its first fetch in, isolated from the plumbing around
+// it; x509source.test.ts runs open itself in a child process.
 // ---------------------------------------------------------------------------
 
 const UNREFFED_WAIT_SCRIPT = `

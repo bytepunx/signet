@@ -21,6 +21,7 @@ export {
   dialWorkload,
   dialWorkloadGitOps,
   workloadChannelCredentials,
+  rotatingWorkloadChannelCredentials,
   authorizeTrustDomainMember,
   credentialsFromSVID,
   derToPem,
@@ -31,6 +32,7 @@ export {
   type CheckServerIdentityCallback,
   type DialWorkloadOptions,
   type WorkloadConnection,
+  type WorkloadCredentials,
   type WorkloadGitOpsConnection,
 } from "./workload.js";
 

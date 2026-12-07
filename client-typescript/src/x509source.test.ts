@@ -11,14 +11,10 @@ import { promisify } from "node:util";
 import { X509SVIDResponse } from "spiffe";
 import { AsyncMailbox } from "./async-mailbox.js";
 import { startFakeWorkloadAPI, TestCA, type TestSVID, until } from "./fake-workload-api.js";
-import { isNoIdentityIssuedErr } from "./workload.js";
-import {
-  svidToPem,
-  workloadApiStream,
-  X509Source,
-  type X509SVIDStream,
-  type X509SVIDUpdate,
-} from "./x509source.js";
+import { isNoIdentityIssuedErr } from "./identity-retry.js";
+import { svidToPem } from "./pem.js";
+import { workloadApiStream, type X509SVIDStream, type X509SVIDUpdate } from "./workload-api.js";
+import { X509Source } from "./x509source.js";
 
 const spiffeId = "spiffe://example.org/ns/default/sa/app";
 
@@ -340,16 +336,18 @@ test("a process waits for the first SVID, then can exit with the source still op
     setTimeout(() => stream.write(grpcFrame(updateOf(first))), 200);
   });
   const script = `
-    const { X509Source, workloadApiStream } = await import(process.argv[1]);
+    const { X509Source } = await import(process.argv[1]);
+    const { workloadApiStream } = await import(process.argv[3]);
     await X509Source.open(workloadApiStream(process.argv[2]));
     console.log("opened");
   `;
   const module = new URL("./x509source.js", import.meta.url).href;
+  const reader = new URL("./workload-api.js", import.meta.url).href;
 
   // Rejects if the child is still running at the timeout, or exits non-zero.
   const { stdout } = await promisify(execFile)(
     process.execPath,
-    ["--input-type=module", "-e", script, module, socket],
+    ["--input-type=module", "-e", script, module, socket, reader],
     { timeout: 10_000 },
   );
 
