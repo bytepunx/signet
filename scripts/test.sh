@@ -2,10 +2,22 @@
 # Behavior tests: fast, no external dependencies beyond Docker. Run on every iteration.
 # One line per component; each script exits non-zero on failure. Every component
 # runs even when an earlier one fails, so one run shows every failure.
+# The markdown lint runs here too, first, so a finding stops a story's close-out
+# rather than the check on main (I-0033).
 set -eu
 cd "$(dirname "$0")/.."
 
 failed=""
+echo "test.sh: test-lint-md"
+if ! scripts/test-lint-md.sh; then
+  echo "test.sh: test-lint-md FAILED" >&2
+  failed="${failed} test-lint-md"
+fi
+echo "test.sh: lint-md"
+if ! scripts/lint-md.sh; then
+  echo "test.sh: lint-md FAILED" >&2
+  failed="${failed} lint-md"
+fi
 echo "test.sh: buf-generate"
 if ! scripts/test-buf-generate.sh; then
   echo "test.sh: buf-generate FAILED" >&2

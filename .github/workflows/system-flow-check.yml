@@ -11,26 +11,30 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Lint markdown
-        uses: DavidAnson/markdownlint-cli2-action@v20
-        with:
-          globs: |
-            **/*.md
-            !**/node_modules/**
-            !**/testdata/**
-            !bin/**
+        run: scripts/lint-md.sh
+      # Every later step runs even when an earlier one failed, so one finding
+      # does not hide the others (I-0033). The job still fails.
+      - name: Test the markdown lint
+        if: ${{ !cancelled() }}
+        run: scripts/test-lint-md.sh
       - name: Check workflow secrets
+        if: ${{ !cancelled() }}
         run: scripts/test-workflow-secrets.sh
       - name: Test release secrets script
+        if: ${{ !cancelled() }}
         run: scripts/test-set-release-secrets.sh
       - name: Test what the release workflows run
+        if: ${{ !cancelled() }}
         run: |
           scripts/test-server-mounts.sh
           scripts/test-client-rust-mounts.sh
           scripts/test-client-elixir-mounts.sh
           scripts/test-release-workflows.sh
       - name: Install flai
+        if: ${{ !cancelled() }}
         run: |
           go install github.com/bytepunx/system-flow/flai@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Check standard conformance
+        if: ${{ !cancelled() }}
         run: flai check --strict

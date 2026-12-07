@@ -1,6 +1,6 @@
 ---
 title: Contributors guide
-updated: 2026-12-06
+updated: 2026-12-07
 status: active
 ---
 
@@ -65,3 +65,5 @@ From `server/`, `make install-hooks` points git at `server/githooks`. Its pre-co
 ## Design and work
 
 The design is in [`design/system/`](../../design/system/overview.md). Work items, the board, and agent narratives are under `wip/`; `make check` validates the whole repository and `make lint-md` lints the markdown.
+
+`make test` lints the markdown too, so a finding stops a story's close-out before it reaches `main`. The `system-flow check` workflow runs the same `scripts/lint-md.sh`, on a [pinned linter](../../design/tech/markdownlint.md) in Docker. Put paths, URLs, and names with underscores in backticks, including in the notes of an issue.
