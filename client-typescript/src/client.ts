@@ -24,9 +24,8 @@ import { SecretsServiceClient } from "./gen/signet/v1/secrets.js";
 import { errMessage } from "./errors.js";
 
 /**
- * GitOpsServiceClient/AdminServiceClient accept ChannelCredentials from
- * either source in this package: gitOpsClient/dialAdmin below (bearer-token
- * auth, full access) or workload.ts's workloadChannelCredentials/
+ * GitOpsServiceClient is reached two ways in this package: gitOpsClient/
+ * dialAdmin below (bearer-token auth, full access) or workload.ts's
  * dialWorkloadGitOps (SPIFFE mTLS, the caller's own workload identity) —
  * signet's server accepts both for SyncBundle, PatchServiceConfig, and
  * GetSOPSPublicKey, letting a workload self-service its own bundle/config

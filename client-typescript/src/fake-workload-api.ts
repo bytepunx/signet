@@ -4,7 +4,7 @@
 // certificate and can drop its connections to force a new handshake.
 // Imported by tests only.
 import { mkdtemp, rm } from "node:fs/promises";
-import { constants } from "node:crypto";
+import { constants, X509Certificate } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,6 +16,8 @@ import {
   Metadata,
   Server,
   ServerCredentials,
+  type ServerDuplexStream,
+  type ServerUnaryCall,
   type ServerWritableStream,
   type ServiceError,
   status,
@@ -24,7 +26,15 @@ import { Crypto } from "@peculiar/webcrypto";
 import * as x509 from "@peculiar/x509";
 import { type X509SVID, X509SVIDRequest, X509SVIDResponse } from "spiffe";
 import { GitOpsServiceService, type GitOpsServiceClient, type GetSOPSPublicKeyResponse } from "./gen/admin/v1/admin.js";
-import { SecretsServiceService, type SecretsServiceClient, type GetSecretResponse } from "./gen/signet/v1/secrets.js";
+import {
+  AcquireRestartLockResponse_MessageType,
+  type AcquireRestartLockRequest,
+  type AcquireRestartLockResponse,
+  SecretsServiceService,
+  type SecretsServiceClient,
+  type GetSecretRequest,
+  type GetSecretResponse,
+} from "./gen/signet/v1/secrets.js";
 import { derToPem } from "./pem.js";
 
 const webcrypto = new Crypto();
@@ -34,9 +44,11 @@ const keyAlgorithm = { name: "ECDSA", namedCurve: "P-256" };
 const signingAlgorithm = { name: "ECDSA", hash: "SHA-256" };
 const hourMs = 3_600_000;
 
-/** An SVID as the Workload API hands it out, with the expiry its certificate carries. */
+/** An SVID as the Workload API hands it out, with what its certificate carries. */
 export interface TestSVID extends X509SVID {
   notAfter: Date;
+  /** Serial number as TLS reports it. */
+  serial: string;
 }
 
 /** A throwaway CA that issues SVIDs for one trust domain. */
@@ -96,6 +108,7 @@ export class TestCA {
       bundle: new Uint8Array(this.cert.rawData),
       hint: "",
       notAfter: cert.notAfter,
+      serial: new X509Certificate(Buffer.from(cert.rawData)).serialNumber,
     };
   }
 }
@@ -198,28 +211,70 @@ export interface Handshake {
   refused?: string;
   /** True if TLS session resumption skipped certificate verification. */
   resumed: boolean;
+  /** Serial number of the client certificate presented. */
+  clientSerial: string;
+  /** Serial number of the certificate the server presented. */
+  serverSerial: string;
 }
 
 export interface MtlsServer {
-  /** "localhost:port"; a host name, since TLS SNI may not be an IP address. */
+  /** "localhost:port". */
   readonly address: string;
   readonly handshakes: readonly Handshake[];
+  /** Accepted connections still open. */
+  connections(): number;
+  /** Calls to the secret named "hold" still unanswered and not cancelled. */
+  held(): number;
+  /** Answers every held call. */
+  release(): void;
+  /** Messages received on AcquireRestartLock streams. */
+  lockMessages(): number;
+  /** Presents identity on handshakes from now on. */
+  setIdentity(identity: TestSVID): void;
   /** Destroys every live connection, so that a client must handshake again. */
   dropConnections(): void;
   stop(): void;
 }
 
 /**
- * Serves SecretsService.GetSecret and GitOpsService.GetSOPSPublicKey over TLS,
- * accepting only clients whose certificate ca signed and which is in date.
- * TLS is terminated here rather than by grpc-js so that the reason a handshake
- * was refused can be observed.
+ * Serves SecretsService.GetSecret and AcquireRestartLock and
+ * GitOpsService.GetSOPSPublicKey over TLS, accepting only clients whose
+ * certificate ca signed and which is in date. TLS is terminated here rather than
+ * by grpc-js so that each handshake can be observed.
  */
-export async function startMtlsServer(ca: TestCA, identity: X509SVID): Promise<MtlsServer> {
+export async function startMtlsServer(ca: TestCA, identity: TestSVID): Promise<MtlsServer> {
+  const held = new Set<() => void>();
+  let lockMessages = 0;
+  const secret: GetSecretResponse = { value: new Uint8Array([42]), version: 1 };
   const grpcServer = new Server();
   grpcServer.addService(SecretsServiceService, {
-    getSecret: (_call: unknown, callback: (err: null, response: GetSecretResponse) => void) =>
-      callback(null, { value: new Uint8Array([42]), version: 1 }),
+    getSecret: (
+      call: ServerUnaryCall<GetSecretRequest, GetSecretResponse>,
+      callback: (err: null, response: GetSecretResponse) => void,
+    ) => {
+      if (call.request.name !== "hold") {
+        callback(null, secret);
+        return;
+      }
+      const answer = () => {
+        held.delete(answer);
+        callback(null, secret);
+      };
+      held.add(answer);
+      call.on("cancelled", () => held.delete(answer));
+    },
+    acquireRestartLock: (call: ServerDuplexStream<AcquireRestartLockRequest, AcquireRestartLockResponse>) => {
+      call.on("data", () => {
+        lockMessages++;
+        call.write({
+          messageType: AcquireRestartLockResponse_MessageType.MESSAGE_TYPE_ACQUIRED,
+          position: 0,
+          token: "test",
+          expiresAt: undefined,
+        });
+      });
+      call.on("error", () => {});
+    },
   });
   grpcServer.addService(GitOpsServiceService, {
     getSopsPublicKey: (_call: unknown, callback: (err: null, response: GetSOPSPublicKeyResponse) => void) =>
@@ -227,23 +282,32 @@ export async function startMtlsServer(ca: TestCA, identity: X509SVID): Promise<M
   });
   const injector = grpcServer.createConnectionInjector(ServerCredentials.createInsecure());
 
+  const secureContext = (identity: TestSVID) => ({
+    ca: ca.pem,
+    cert: derToPem(identity.x509Svid, "CERTIFICATE"),
+    key: derToPem(identity.x509SvidKey, "PRIVATE KEY"),
+    secureOptions: constants.SSL_OP_NO_TICKET,
+  });
+  let presented = identity;
   const handshakes: Handshake[] = [];
   const sockets = new Set<TLSSocket>();
   const tlsServer = createTlsServer(
     {
-      ca: ca.pem,
-      cert: derToPem(identity.x509Svid, "CERTIFICATE"),
-      key: derToPem(identity.x509SvidKey, "PRIVATE KEY"),
+      ...secureContext(identity),
       requestCert: true,
       // Refused below, where the reason can be recorded; Node's own rejection is silent.
       rejectUnauthorized: false,
-      secureOptions: constants.SSL_OP_NO_TICKET,
       ALPNProtocols: ["h2"],
     },
     (socket) => {
       socket.on("error", () => {});
       const refused = socket.authorized ? undefined : String(socket.authorizationError);
-      handshakes.push({ refused, resumed: socket.isSessionReused() });
+      handshakes.push({
+        refused,
+        resumed: socket.isSessionReused(),
+        clientSerial: socket.getPeerCertificate().serialNumber,
+        serverSerial: presented.serial,
+      });
       if (refused !== undefined) {
         socket.destroy();
         return;
@@ -261,6 +325,16 @@ export async function startMtlsServer(ca: TestCA, identity: X509SVID): Promise<M
   return {
     address: `localhost:${(tlsServer.address() as AddressInfo).port}`,
     handshakes,
+    connections: () => sockets.size,
+    held: () => held.size,
+    release: () => {
+      for (const answer of held) answer();
+    },
+    lockMessages: () => lockMessages,
+    setIdentity: (identity) => {
+      presented = identity;
+      tlsServer.setSecureContext(secureContext(identity));
+    },
     dropConnections,
     stop: () => {
       tlsServer.close();
@@ -281,13 +355,13 @@ export async function forceNewHandshake(server: MtlsServer, client: Client): Pro
   });
 }
 
-/** One GetSecret call, rejecting with the gRPC ServiceError. */
-export function getSecret(client: SecretsServiceClient): Promise<GetSecretResponse> {
+/** One GetSecret call, rejecting with the gRPC ServiceError; the secret "hold" is not answered until released. */
+export function getSecret(client: SecretsServiceClient, name = "token"): Promise<GetSecretResponse> {
   return new Promise((resolve, reject) => {
     client.getSecret(
-      { namespace: "default", service: "app", name: "token" },
+      { namespace: "default", service: "app", name },
       new Metadata(),
-      { deadline: Date.now() + 5000 },
+      { deadline: Date.now() + 15_000 },
       (err: ServiceError | null, response: GetSecretResponse) => (err ? reject(err) : resolve(response)),
     );
   });

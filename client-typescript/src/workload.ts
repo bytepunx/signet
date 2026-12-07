@@ -1,10 +1,9 @@
 // Workload access to signet over SPIFFE mTLS, mirroring the Go client's
-// DialWorkload (client.go). dialWorkload and dialWorkloadGitOps present the SVID
-// that is current at each TLS handshake: an X509Source (x509source.ts) follows
-// the Workload API until the connection is closed. The Node SPIFFE ecosystem has
-// no equivalent of go-spiffe's X509Source or its trust-domain authorization, so
-// both are written here; see the "SPIFFE workload access" section of
-// ../README.md.
+// DialWorkload (client.go). A dialed client moves to each new SVID the Workload
+// API sends (x509source.ts, rotating-channel.ts) and uses no certificate that
+// has expired. The Node SPIFFE ecosystem has no equivalent of go-spiffe's
+// X509Source or its trust-domain authorization, so both are written here; see
+// the "SPIFFE workload access" section of ../README.md.
 //
 // Dialing retries by itself while the Workload API reports "no identity issued"
 // (identity-retry.ts, bytepunx/signet-clients#33).
@@ -14,18 +13,11 @@
 // bytepunx/signet#23, #38, #78): dialWorkloadGitOps dials it, and
 // examples/gitops-workload demonstrates it.
 import type { PeerCertificate } from "node:tls";
-import {
-  type ChannelCredentials,
-  type Client,
-  type ClientOptions,
-  credentials as grpcCredentials,
-  experimental,
-} from "@grpc/grpc-js";
-import type { X509SVID } from "spiffe";
+import { type ChannelCredentials, type Client, type ClientOptions, credentials as grpcCredentials } from "@grpc/grpc-js";
 import { GitOpsServiceClient } from "./gen/admin/v1/admin.js";
 import { SecretsServiceClient } from "./gen/signet/v1/secrets.js";
 import { errMessage } from "./errors.js";
-import { type SVIDPem, svidToPem } from "./pem.js";
+import { RotatingChannel } from "./rotating-channel.js";
 import { workloadApiStream } from "./workload-api.js";
 import { X509Source } from "./x509source.js";
 
@@ -62,102 +54,68 @@ export interface DialWorkloadOptions {
   channelOptions?: Partial<ClientOptions>;
   /**
    * Told why SVID rotation is failing: the Workload API stream ended or failed,
-   * or sent an update that cannot be used. The last good SVID stays in use and
-   * the stream is retried. Must not throw.
+   * sent an update that cannot be used, or the SVID expired with no new one. The
+   * last good SVID is used until it expires, never after. Must not throw.
    */
   onError?: (err: Error) => void;
 }
 
-export interface WorkloadConnection {
-  client: SecretsServiceClient;
-  /** Closes the gRPC channel and stops following the Workload API. Idempotent. */
+export interface WorkloadClientConnection<C extends Client> {
+  client: C;
+  /** Closes the gRPC channel and stops following the Workload API, as client.close() does. Idempotent. */
   close(): void;
 }
 
-export interface WorkloadGitOpsConnection {
-  client: GitOpsServiceClient;
-  /** Closes the gRPC channel and stops following the Workload API. Idempotent. */
-  close(): void;
-}
-
-/** mTLS ChannelCredentials that follow this workload's SVID until close(). */
-export interface WorkloadCredentials {
-  credentials: ChannelCredentials;
-  /** Stops following the Workload API; the last SVID is what later handshakes present. Idempotent. */
-  close(): void;
-}
+export type WorkloadConnection = WorkloadClientConnection<SecretsServiceClient>;
+export type WorkloadGitOpsConnection = WorkloadClientConnection<GitOpsServiceClient>;
 
 /**
- * rotatingWorkloadChannelCredentials builds mTLS ChannelCredentials as this
- * workload's SPIFFE identity that stay current: each TLS handshake presents the
- * SVID, and trusts the bundle, that the Workload API last sent. The server must
- * present a SPIFFE ID in trustDomain. Use it for a long-lived client of your own,
- * e.g. `new GitOpsServiceClient(opts.address, credentials, opts.channelOptions)`,
- * and call close() when done with that client. An open connection keeps the
- * certificate it was made with. Neither the stream nor its retries keep the
- * process alive once the first SVID has arrived.
+ * dialWorkloadClient connects any generated gRPC client to opts.address as this
+ * workload's SPIFFE identity, accepting only a server in trustDomain. Each new
+ * SVID takes new calls as it arrives. No call is sent or carried once either
+ * end's certificate has expired: a call or stream still running then fails with
+ * UNAVAILABLE, and while there is no unexpired SVID so does every new one.
+ * channelOptions apply; a channelOverride or channelFactoryOverride in them is
+ * ignored, since the connection's channel is what rotates.
  */
-export async function rotatingWorkloadChannelCredentials(opts: DialWorkloadOptions): Promise<WorkloadCredentials> {
+export async function dialWorkloadClient<C extends Client>(
+  ServiceClient: new (address: string, credentials: ChannelCredentials, options?: Partial<ClientOptions>) => C,
+  opts: DialWorkloadOptions,
+): Promise<WorkloadClientConnection<C>> {
   const checkServerIdentity = authorizeTrustDomainMember(opts.trustDomain);
+  const { channelOverride: _override, channelFactoryOverride: _factory, ...clientOptions } = opts.channelOptions ?? {};
   const source = await openX509Source(opts);
-  return {
-    credentials: experimental.createCertificateProviderChannelCredentials(source, source, { checkServerIdentity }),
-    close: () => source.close(),
-  };
+  let channel: RotatingChannel | undefined;
+  try {
+    channel = new RotatingChannel(opts.address, clientOptions, source, checkServerIdentity, opts.onError);
+    // The channel carries the credentials. These go unused, and with no client
+    // certificate would be refused by signet if they were not.
+    const client = new ServiceClient(opts.address, grpcCredentials.createSsl(), {
+      ...clientOptions,
+      channelOverride: channel,
+    });
+    return { client, close: () => client.close() };
+  } catch (err) {
+    channel?.close();
+    source.close();
+    throw err;
+  }
 }
 
-/**
- * workloadChannelCredentials builds mTLS ChannelCredentials from the one SVID
- * the Workload API holds now. They never rotate, so a handshake after that SVID
- * expires is refused: use them only for work shorter than the SVID's life, and
- * rotatingWorkloadChannelCredentials, dialWorkload, or dialWorkloadGitOps for
- * anything long-lived.
- */
-export async function workloadChannelCredentials(opts: DialWorkloadOptions): Promise<ChannelCredentials> {
-  const checkServerIdentity = authorizeTrustDomainMember(opts.trustDomain);
-  const source = await openX509Source(opts);
-  source.close();
-  return credentialsFromPem(source.current, checkServerIdentity);
-}
-
-/**
- * dialWorkload connects a SecretsServiceClient to signet as this workload's
- * SPIFFE identity, accepting only a server in trustDomain. The channel keeps
- * working across SVID rotation until close().
- */
+/** dialWorkloadClient for SecretsServiceClient. */
 export async function dialWorkload(opts: DialWorkloadOptions): Promise<WorkloadConnection> {
-  return dial(SecretsServiceClient, opts);
+  return dialWorkloadClient(SecretsServiceClient, opts);
 }
 
 /**
- * dialWorkloadGitOps is dialWorkload for GitOpsServiceClient. signet's server
- * accepts a workload's own identity for SyncBundle, PatchServiceConfig, and
+ * dialWorkloadClient for GitOpsServiceClient. signet's server accepts a
+ * workload's own identity for SyncBundle, PatchServiceConfig, and
  * GetSOPSPublicKey (bytepunx/signet#23, #38, #78); writes to another namespace
  * or service need a CreatePolicy grant, and every other GitOpsService or
  * AdminService RPC needs the bearer-token path in client.ts.
  */
 export async function dialWorkloadGitOps(opts: DialWorkloadOptions): Promise<WorkloadGitOpsConnection> {
-  return dial(GitOpsServiceClient, opts);
-}
-
-async function dial<C extends Client>(
-  ServiceClient: new (address: string, credentials: ChannelCredentials, options?: Partial<ClientOptions>) => C,
-  opts: DialWorkloadOptions,
-): Promise<{ client: C; close(): void }> {
-  const workload = await rotatingWorkloadChannelCredentials(opts);
-  try {
-    const client = new ServiceClient(opts.address, workload.credentials, opts.channelOptions);
-    return {
-      client,
-      close: () => {
-        client.close();
-        workload.close();
-      },
-    };
-  } catch (err) {
-    workload.close();
-    throw err;
-  }
+  return dialWorkloadClient(GitOpsServiceClient, opts);
 }
 
 /** Opens a source on the Workload API, resolving with its first SVID. */
@@ -173,15 +131,6 @@ async function openX509Source(opts: DialWorkloadOptions): Promise<X509Source> {
   } catch (err) {
     throw new Error(`signet: fetch X.509 SVID from workload API: ${errMessage(err)}`);
   }
-}
-
-/** Builds grpc-js mTLS ChannelCredentials from a fetched X509SVID. */
-export function credentialsFromSVID(svid: X509SVID, checkServerIdentity: CheckServerIdentityCallback): ChannelCredentials {
-  return credentialsFromPem(svidToPem(svid), checkServerIdentity);
-}
-
-function credentialsFromPem(pem: SVIDPem, checkServerIdentity: CheckServerIdentityCallback): ChannelCredentials {
-  return grpcCredentials.createSsl(pem.caCertificate, pem.privateKey, pem.certificate, { checkServerIdentity });
 }
 
 /**

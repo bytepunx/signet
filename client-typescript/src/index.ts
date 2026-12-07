@@ -20,10 +20,8 @@ export {
 export {
   dialWorkload,
   dialWorkloadGitOps,
-  workloadChannelCredentials,
-  rotatingWorkloadChannelCredentials,
+  dialWorkloadClient,
   authorizeTrustDomainMember,
-  credentialsFromSVID,
   derToPem,
   retryUntilIdentityIssued,
   isNoIdentityIssuedErr,
@@ -31,8 +29,8 @@ export {
   workloadDialMaxAttempts,
   type CheckServerIdentityCallback,
   type DialWorkloadOptions,
+  type WorkloadClientConnection,
   type WorkloadConnection,
-  type WorkloadCredentials,
   type WorkloadGitOpsConnection,
 } from "./workload.js";
 

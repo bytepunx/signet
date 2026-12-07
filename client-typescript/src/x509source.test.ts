@@ -14,7 +14,7 @@ import { startFakeWorkloadAPI, TestCA, type TestSVID, until } from "./fake-workl
 import { isNoIdentityIssuedErr } from "./identity-retry.js";
 import { svidToPem } from "./pem.js";
 import { workloadApiStream, type X509SVIDStream, type X509SVIDUpdate } from "./workload-api.js";
-import { X509Source } from "./x509source.js";
+import { type Identity, X509Source } from "./x509source.js";
 
 const spiffeId = "spiffe://example.org/ns/default/sa/app";
 
@@ -79,19 +79,10 @@ function updateOf(svid: TestSVID): X509SVIDUpdate {
 
 /** The certificate and trust bundle source currently provides. */
 function current(source: X509Source) {
-  let certificate = "";
-  let caCertificate = "";
-  const identity = (update: { certificate: Buffer } | null) => {
-    certificate = update!.certificate.toString();
+  return {
+    certificate: source.current?.certificate.toString(),
+    caCertificate: source.current?.caCertificate.toString(),
   };
-  const ca = (update: { caCertificate: Buffer } | null) => {
-    caCertificate = update!.caCertificate.toString();
-  };
-  source.addIdentityCertificateListener(identity);
-  source.addCaCertificateListener(ca);
-  source.removeIdentityCertificateListener(identity);
-  source.removeCaCertificateListener(ca);
-  return { certificate, caCertificate };
 }
 
 const certificateOf = (svid: TestSVID) => svidToPem(svid).certificate.toString();
@@ -101,43 +92,59 @@ async function twoSVIDs() {
   return { ca, first: await ca.issue(spiffeId), second: await ca.issue(spiffeId) };
 }
 
-test("a rotation pushed on the stream reaches every listener, until it is removed", async (t) => {
+test("a rotation pushed on the stream reaches every listener, until it stops listening", async (t) => {
   const { first, second } = await twoSVIDs();
   const api = memoryWorkloadAPI(updateOf(first));
   const source = await X509Source.open(api.stream);
   t.after(() => source.close());
-  const identities: string[] = [];
-  const bundles: string[] = [];
-  const identity = (update: { certificate: Buffer; privateKey: Buffer } | null) => {
-    identities.push(update!.certificate.toString());
-  };
-  source.addIdentityCertificateListener(identity);
-  source.addCaCertificateListener((update) => bundles.push(update!.caCertificate.toString()));
+  const heard: Identity[] = [];
+  const others: Identity[] = [];
+  const stop = source.onChange((identity) => heard.push(identity));
+  source.onChange((identity) => others.push(identity));
 
   api.push(updateOf(second));
-  await until("the rotated SVID", () => identities.length === 2);
-  assert.deepEqual(identities, [certificateOf(first), certificateOf(second)]);
-  assert.deepEqual(bundles, [svidToPem(first), svidToPem(second)].map((pem) => pem.caCertificate.toString()));
-
-  source.removeIdentityCertificateListener(identity);
-  api.push(updateOf(first));
-  await until("the next update", () => bundles.length === 3);
-  assert.equal(identities.length, 2);
-});
-
-test("a listener added after a rotation gets the latest values at once", async (t) => {
-  const { first, second } = await twoSVIDs();
-  const api = memoryWorkloadAPI(updateOf(first));
-  const source = await X509Source.open(api.stream);
-  t.after(() => source.close());
-
-  api.push(updateOf(second));
-  await until("the rotated SVID", () => current(source).certificate === certificateOf(second));
+  await until("the rotated SVID", () => heard.length === 1);
+  assert.equal(heard[0].certificate.toString(), certificateOf(second));
+  assert.equal(heard[0].notAfter.getTime(), second.notAfter.getTime());
+  assert.equal(current(source).certificate, certificateOf(second));
   assert.equal(current(source).caCertificate, svidToPem(second).caCertificate.toString());
+
+  stop();
+  api.push(updateOf(first));
+  await until("the next update", () => others.length === 2);
+  assert.equal(heard.length, 1);
 });
 
-test("an unusable update keeps the last good SVID and the stream, and is reported", async (t) => {
+test("the same SVID sent again is not a change", async (t) => {
   const { first, second } = await twoSVIDs();
+  const api = memoryWorkloadAPI(updateOf(first));
+  const source = await X509Source.open(api.stream);
+  t.after(() => source.close());
+  const heard: string[] = [];
+  source.onChange((identity) => heard.push(identity.certificate.toString()));
+
+  api.push(updateOf(first));
+  api.push(updateOf(second));
+  await until("the rotated SVID", () => heard.length > 0);
+
+  assert.deepEqual(heard, [certificateOf(second)]);
+});
+
+test("an SVID is not handed out once it has expired", async (t) => {
+  const ca = await TestCA.create();
+  const short = await ca.issue(spiffeId, 3000);
+  const api = memoryWorkloadAPI(updateOf(short));
+  const source = await X509Source.open(api.stream);
+  t.after(() => source.close());
+  assert.equal(current(source).certificate, certificateOf(short));
+
+  await until("the SVID to be withdrawn", () => source.current === undefined);
+
+  assert.ok(Date.now() < short.notAfter.getTime(), "withdrawn before it expires, not after");
+});
+
+test("an unusable or expired update keeps the last good SVID and the stream, and is reported", async (t) => {
+  const { ca, first, second } = await twoSVIDs();
   const api = memoryWorkloadAPI(updateOf(first));
   const errors: Error[] = [];
   const source = await X509Source.open(api.stream, { onError: (err) => errors.push(err) });
@@ -148,9 +155,11 @@ test("an unusable update keeps the last good SVID and the stream, and is reporte
     updateOf({ ...second, bundle: new Uint8Array() }),
     updateOf({ ...second, x509Svid: new Uint8Array([1, 2, 3]) }),
     updateOf({ ...second, x509SvidKey: first.x509SvidKey }),
+    updateOf(await ca.issue(spiffeId, -1000)),
   ];
   for (const update of unusable) api.push(update);
   await until("every unusable update to be reported", () => errors.length === unusable.length);
+  assert.match(errors[4].message, /SVID that expired at /);
   assert.equal(current(source).certificate, certificateOf(first));
 
   api.push(updateOf(second));

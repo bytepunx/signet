@@ -1,28 +1,40 @@
 // X509Source keeps this workload's SVID current, the counterpart of the Rust
 // crate's X509Source and go-spiffe's: it follows a FetchX509SVID stream for its
-// whole life and hands every rotation to grpc-js as an
-// experimental.CertificateProvider, so each new TLS handshake presents the SVID
-// that is current then. The stream is injected; workload-api.ts reads the real one.
+// whole life and tells its listeners of each new identity. It never hands out an
+// expired one. The stream is injected; workload-api.ts reads the real one.
+import { X509Certificate } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { createSecureContext } from "node:tls";
-import type { experimental } from "@grpc/grpc-js";
 import { asError } from "./errors.js";
 import { retryUntilIdentityIssued, workloadDialBackoffMs } from "./identity-retry.js";
 import { type SVIDPem, svidToPem } from "./pem.js";
 import type { X509SVIDStream, X509SVIDUpdate } from "./workload-api.js";
 
 export interface X509SourceOptions {
-  /** Told why the stream ended or an update was unusable; the last good SVID stays in use. Must not throw. */
+  /** Told why the stream ended or an update was unusable; the last good SVID stays until it expires. Must not throw. */
   onError?: (err: Error) => void;
   /** Waits between attempts, rejecting when signal aborts; the default does not keep the process alive. */
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
-/** A grpc-js certificate provider fed by the Workload API until close() is called. */
-export class X509Source implements experimental.CertificateProvider {
-  private latest!: SVIDPem;
-  private readonly caListeners = new Set<experimental.CaCertificateUpdateListener>();
-  private readonly identityListeners = new Set<experimental.IdentityCertificateUpdateListener>();
+/** An SVID, its key, and its trust bundle, with the moment its certificate expires. */
+export interface Identity extends SVIDPem {
+  notAfter: Date;
+}
+
+/**
+ * The moment, in epoch milliseconds, from which a certificate expiring at
+ * notAfter is treated as expired: a second early, so that no handshake or
+ * message is still on its way when it does.
+ */
+export function usableUntil(notAfter: Date): number {
+  return notAfter.getTime() - 1000;
+}
+
+/** This workload's identity, followed from the Workload API until close() is called. */
+export class X509Source {
+  private latest!: Identity;
+  private readonly listeners = new Set<(identity: Identity) => void>();
   private readonly closing = new AbortController();
   private readonly sleep: (ms: number) => Promise<void>;
 
@@ -53,29 +65,15 @@ export class X509Source implements experimental.CertificateProvider {
     }
   }
 
-  /** The SVID, key, and trust bundle in use now. */
-  get current(): SVIDPem {
-    return this.latest;
+  /** The latest identity, or undefined once it has expired and none has replaced it. */
+  get current(): Identity | undefined {
+    return Date.now() < usableUntil(this.latest.notAfter) ? this.latest : undefined;
   }
 
-  /** Adds listener and gives it the current trust bundle at once. */
-  addCaCertificateListener(listener: experimental.CaCertificateUpdateListener): void {
-    this.caListeners.add(listener);
-    listener({ caCertificate: this.latest.caCertificate });
-  }
-
-  removeCaCertificateListener(listener: experimental.CaCertificateUpdateListener): void {
-    this.caListeners.delete(listener);
-  }
-
-  /** Adds listener and gives it the current SVID and key at once. */
-  addIdentityCertificateListener(listener: experimental.IdentityCertificateUpdateListener): void {
-    this.identityListeners.add(listener);
-    listener({ certificate: this.latest.certificate, privateKey: this.latest.privateKey });
-  }
-
-  removeIdentityCertificateListener(listener: experimental.IdentityCertificateUpdateListener): void {
-    this.identityListeners.delete(listener);
+  /** Calls listener with each identity that replaces the current one; returns how to stop. */
+  onChange(listener: (identity: Identity) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   /** Ends the stream and any pending retry. Idempotent. */
@@ -146,12 +144,17 @@ export class X509Source implements experimental.CertificateProvider {
     const pem = svidToPem(svid);
     // Throws on a certificate or key TLS cannot use, or a pair that does not match.
     createSecureContext({ ca: pem.caCertificate, cert: pem.certificate, key: pem.privateKey });
-    this.latest = pem;
-    for (const listener of this.caListeners) {
-      listener({ caCertificate: pem.caCertificate });
+    const notAfter = new Date(new X509Certificate(pem.certificate).validTo);
+    // Written so that a date that does not parse is refused too.
+    if (!(Date.now() < usableUntil(notAfter))) {
+      throw new Error(`workload API sent an SVID that expired at ${notAfter.toISOString()}`);
     }
-    for (const listener of this.identityListeners) {
-      listener({ certificate: pem.certificate, privateKey: pem.privateKey });
+    if (this.latest && samePem(this.latest, pem)) {
+      return;
+    }
+    this.latest = { ...pem, notAfter };
+    for (const listener of this.listeners) {
+      listener(this.latest);
     }
   }
 
@@ -160,4 +163,12 @@ export class X509Source implements experimental.CertificateProvider {
       this.options.onError?.(asError(err));
     }
   }
+}
+
+function samePem(a: SVIDPem, b: SVIDPem): boolean {
+  return (
+    a.certificate.equals(b.certificate) &&
+    a.privateKey.equals(b.privateKey) &&
+    a.caCertificate.equals(b.caCertificate)
+  );
 }
