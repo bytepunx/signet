@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 13.2942
-accrued_seconds: 1593
-tasks_completed: 40
-last_run: 2026-12-07T19:45:16Z
+accrued_cost: 13.6408
+accrued_seconds: 1635
+tasks_completed: 41
+last_run: 2026-12-07T20:19:26Z
 ---
 
 # Curator activity
@@ -331,3 +331,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0046, D-0047, D-0055
 - Seconds: 50
 - Cost: 0.3998 USD, estimated
+
+### 2026-12-07T20:19:26Z
+
+- Summary: Wrote D-0056 from S-0045 and I-0033 (`flai issue` notes go into `design/issues` unlinted); merged none, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0045
+- Items: D-0056
+- Seconds: 42
+- Cost: 0.3466 USD, estimated

@@ -29,10 +29,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 20
-      output: 6516
-      cache_read: 1078503
-      cache_write: 34373
-      cost: 0.2986
+      output: 5952
+      cache_read: 1071735
+      cache_write: 31158
+      cost: 0.2809
 ---
 # T-0170 Make lint-md.sh run a pinned linter in Docker over the repository's own markdown, with a test that reproduces I-0033's findings
 

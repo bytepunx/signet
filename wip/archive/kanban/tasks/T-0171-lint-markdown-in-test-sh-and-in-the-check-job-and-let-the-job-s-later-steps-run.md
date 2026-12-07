@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 16
-      output: 5320
-      cache_read: 880560
-      cache_write: 28065
-      cost: 0.2438
+      output: 4860
+      cache_read: 875034
+      cache_write: 25439
+      cost: 0.2294
 ---
 # T-0171 Lint markdown in test.sh and in the check job, and let the job's later steps run when the lint fails
 

@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 15
-      output: 4807
-      cache_read: 795667
-      cache_write: 25359
-      cost: 0.2203
+      input: 14
+      output: 4391
+      cache_read: 790674
+      cache_write: 22987
+      cost: 0.2073
 ---
 # T-0169 Clear the two markdown lint findings in I-0012 and I-0020
 

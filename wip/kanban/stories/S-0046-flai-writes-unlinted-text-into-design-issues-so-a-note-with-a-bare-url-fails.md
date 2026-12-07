@@ -14,6 +14,21 @@ agent:
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 7
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 5
+          output: 29
+          cache_read: 131011
+          cache_write: 29057
+          cost: 0.1039
 draft: true
 ---
 # S-0046 flai writes unlinted text into design/issues, so a note with a bare URL fails the markdown lint later

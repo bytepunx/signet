@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 14
-      output: 4635
-      cache_read: 767261
-      cache_write: 24454
-      cost: 0.2124
+      output: 4234
+      cache_read: 762446
+      cache_write: 22166
+      cost: 0.1999
 ---
 # T-0172 Run the check job's steps on the branch and close I-0033
 
