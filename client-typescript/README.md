@@ -5,11 +5,8 @@ the schema in the mono-repo's [`proto/`](../proto) via
 [ts-proto](https://github.com/stephenh/ts-proto), which `buf generate` reads as a directory (see `buf.gen.yaml`).
 
 **Status:** implemented — connection helpers for both bearer-token (admin) access and SPIFFE
-mTLS (workload) access, plus in-memory coordinated-restart support (`watchBundle`/
-`acquireLock`/`waitForRestart`), mirroring the [Go client](../go). The one real gap is noted
-below: there is no SPIFFE library for Node as mature as Go's `go-spiffe`, so `dialWorkload`'s
-mTLS credentials are fetched once at dial time rather than rotated automatically in the
-background.
+mTLS (workload) access with [SVID rotation](#svid-rotation), plus in-memory coordinated-restart
+support (`watchBundle`/`acquireLock`/`waitForRestart`), mirroring the [Go client](../client-go).
 
 ```text
 npm install @bytepunx/signet-client
@@ -33,7 +30,7 @@ buf generate
 ```
 
 Reads `signet/v1` and `admin/v1` from `../proto/proto` and regenerates
-`src/gen`, which is committed (matching the [Go client](../go)'s `gen/` — this package now
+`src/gen`, which is committed (matching the [Go client](../client-go)'s `gen/` — this package now
 has real code depending on it, so it's tracked rather than gitignored like the
 not-yet-implemented clients). Commit the regenerated `src/gen`.
 
@@ -170,7 +167,7 @@ Job has no prior pod that might have already won this race for the same ServiceA
 lose it outright and see "no identity issued" even though the identity shows up moments
 later. This is the same race first hit (and hand-rolled around) in
 [bytepunx/kluster](https://github.com/bytepunx/kluster)'s RabbitMQ credential-provisioning
-Job; the fix now lives here instead, matching the [Go client](../go)'s `DialWorkload`.
+Job; the fix now lives here instead, matching the [Go client](../client-go)'s `DialWorkload`.
 
 The retry makes up to 5 attempts total — the initial attempt plus up to 4 retries — backing
 off 1s, 2s, 4s, 8s between them. Only the "no identity issued" failure (a `PERMISSION_DENIED`
@@ -178,37 +175,70 @@ status from the Workload API) is retried: every other error (a bad `workloadSock
 malformed `trustDomain`, a genuine authorization problem once identity issuance is actually
 broken rather than merely delayed, ...) is returned to the caller immediately, unretried, so
 this never masks a real misconfiguration as a transient blip. See `retryUntilIdentityIssued`
-and `isNoIdentityIssuedErr` in `src/workload.ts`.
+and `isNoIdentityIssuedErr` in `src/identity-retry.ts`.
 
-#### GitOpsService/AdminService over the same workload identity (`workloadChannelCredentials`)
+#### SVID rotation
+
+SPIRE replaces a workload's SVID before it expires. `dialWorkload` and `dialWorkloadGitOps`
+follow those replacements until you call `close()`.
+
+- The client holds the Workload API's `FetchX509SVID` stream open and keeps the latest
+  certificate, key, and trust bundle.
+- A new SVID takes effect at the next TLS handshake. An open connection keeps the certificate
+  it was made with.
+- If the stream ends or fails, the last good SVID and bundle stay in use. The client reopens
+  the stream after 1s, 2s, 4s, then every 8s. If the SVID expires before the Workload API
+  returns, new handshakes are refused until it does.
+- An update that cannot be used, such as one with no SVID or a key that does not match, is
+  discarded. The last good one stays.
+- `close()` closes the channel and ends the stream. Calling it twice is safe.
+- Once the first SVID has arrived, neither the stream nor its retries keep the process alive.
+  A script that never calls `close()` still exits.
+
+The library logs nothing. Pass `onError` to learn why rotation is failing. It must not throw.
+
+```ts
+const { client, close } = await dialWorkload({
+  address: "signet.internal:8443",
+  trustDomain: "example.org",
+  onError: (err) => log.warn("signet SVID rotation failing", err),
+});
+```
+
+`workloadSocket` defaults to the `SPIFFE_ENDPOINT_SOCKET` environment variable. It takes
+`unix:///path`, `tcp://host:port`, `dns:host:port`, or `host:port`.
+
+For a grpc-js client you build yourself, `rotatingWorkloadChannelCredentials` resolves to
+`WorkloadCredentials`: the `credentials`, and a `close()` that stops following the Workload
+API. Call it when you are done with the client.
+
+```ts
+import { rotatingWorkloadChannelCredentials, GitOpsServiceClient } from "@bytepunx/signet-client";
+
+const address = "signet.internal:8443";
+const workload = await rotatingWorkloadChannelCredentials({ address, trustDomain: "example.org" });
+const gitops = new GitOpsServiceClient(address, workload.credentials);
+// ... use gitops for as long as you like ...
+gitops.close();
+workload.close();
+```
+
+`workloadChannelCredentials` takes one SVID and never rotates it, so a handshake after that
+SVID expires is refused. Use it only for work shorter than the SVID's life.
+
+Rotation needs `@grpc/grpc-js` 1.14.3 or later, which this package depends on. It rests on
+grpc-js's [experimental certificate provider API](../design/tech/grpc-typescript.md).
+
+#### GitOpsService over the same workload identity (`dialWorkloadGitOps`)
 
 signet's server accepts a workload's own SPIFFE identity — no admin bearer token needed — for
 `SyncBundle`, `PatchServiceConfig`, and `GetSOPSPublicKey`, letting a workload self-service its
 own bundle/config writes and fetch the active SOPS public key (bytepunx/signet#23, #38, #78).
-Cross-namespace/service writes still require an explicit `CreatePolicy` grant from an operator;
-every other `GitOpsService`/`AdminService` RPC remains reachable only via the bearer-token path
-above.
+Cross-namespace/service writes still require an explicit `CreatePolicy` grant from an operator.
+Every other `GitOpsService` RPC, and all of `AdminService`, needs the bearer-token path above.
 
-`dialWorkload` builds its `ChannelCredentials` via `workloadChannelCredentials`, exported
-standalone so any other grpc-js client can be bound to the same workload identity:
-
-```ts
-import { workloadChannelCredentials, GitOpsServiceClient } from "@bytepunx/signet-client";
-
-const credentials = await workloadChannelCredentials({
-  address: "signet.internal:8443",
-  workloadSocket: "unix:///run/spire/sockets/agent.sock",
-  trustDomain: "example.org",
-});
-const gitops = new GitOpsServiceClient("signet.internal:8443", credentials);
-const resp = await new Promise((resolve, reject) =>
-  gitops.getSopsPublicKey({}, (err, r) => (err ? reject(err) : resolve(r))),
-);
-gitops.close();
-```
-
-`dialWorkloadGitOps` wraps that up with the same open/close ergonomics `dialWorkload` provides
-for `SecretsServiceClient`:
+`dialWorkloadGitOps` is `dialWorkload` for `GitOpsServiceClient`, with the same rotation and
+`close()`:
 
 ```ts
 import { dialWorkloadGitOps } from "@bytepunx/signet-client";
@@ -228,57 +258,24 @@ See `examples/gitops-workload/` for a runnable, CLI-driven version of the above.
 
 #### The SPIFFE gap (please read before relying on this in production)
 
-Go's client builds on [`go-spiffe`](https://github.com/spiffe/go-spiffe), a mature, official
-SPIFFE SDK: `workloadapi.NewX509Source` fetches and **continuously rotates** X.509 SVIDs in
-the background, and `tlsconfig.AuthorizeMemberOf` verifies a peer's SPIFFE ID against an
-expected trust domain — both battle-tested, both essentially free.
+Go's client builds on [`go-spiffe`](https://github.com/spiffe/go-spiffe), the official SPIFFE
+SDK, which rotates SVIDs and authorizes the server's SPIFFE ID. Nothing that mature exists for
+Node. The one maintained candidate found, [`spiffe`](https://www.npmjs.com/package/spiffe)
+([`depot/node-spiffe`](https://github.com/depot/node-spiffe)), is thin. This package uses it
+for the Workload API messages and certificate parsing, and writes the rest itself:
 
-Nothing at that level of maturity exists for Node. We surveyed the npm registry
-(`npm search spiffe`, plus manual review) for a maintained SPIFFE Workload API client and
-found exactly one real candidate: [`spiffe`](https://www.npmjs.com/package/spiffe)
-([`depot/node-spiffe`](https://github.com/depot/node-spiffe) on GitHub). It is thin: 7 GitHub
-stars, 9 open issues, and a ~2-year maintenance gap between v0.4.0 (Nov 2023) and v0.5.0 (Jan
-2026). It only fetches raw X.509 SVID bytes over the Workload API's gRPC/UDS protocol — it
-does not provide certificate rotation, mTLS credential construction, or trust-domain
-authorization.
+- **The Workload API stream** (`src/workload-api.ts`): read over `node:http2`, so that holding
+  it open does not keep the process alive
+  ([ADR-0002](../design/adrs/0002-the-typescript-client-follows-the-spiffe-workload-api-stream-over-node-http2-so.md)).
+- **Rotation** (`src/x509source.ts`): follows the stream and hands each SVID to grpc-js.
+- **Trust-domain authorization** (`authorizeTrustDomainMember` in `src/workload.ts`): rejects
+  a server whose `URI:spiffe://...` subject alternative name is missing or in another trust
+  domain, the same policy as `tlsconfig.AuthorizeMemberOf`.
 
-`dialWorkload` uses it anyway, for the one thing it's actually useful for (speaking the
-Workload API's UDS/gRPC/protobuf protocol, which would otherwise mean hand-rolling a
-non-trivial wire protocol), and this library fills in the two pieces `go-spiffe` normally
-provides for free:
-
-**A consequence for the #33 retry above:** go-spiffe exposes two distinct primitives —
-`FetchX509Context`, a single-shot, non-watching probe, and `NewX509Source`, a separate
-long-lived, internally-self-retrying source — so Go's `DialWorkload` probes readiness with
-the former before establishing the real connection via the latter (probing with a
-self-retrying source directly would mask the very error the retry needs to classify). `spiffe`
-has no long-lived/background-rotating equivalent of `NewX509Source` at all — every
-`fetchX509SVID` call is already a single-shot, non-watching fetch, identical in kind to
-`FetchX509Context`. So here, unlike Go, there's only one primitive to retry: the probe and the
-real fetch are the same operation. `retryUntilIdentityIssued` wraps the SVID fetch directly and
-its result becomes the connection's credentials, rather than probing once and re-fetching
-through a second, differently-shaped call. The externally observable behavior — 5 attempts,
-1s/2s/4s/8s backoff, retrying only "no identity issued" — is unchanged.
-
-- **Credential construction** (`credentialsFromSVID` in `src/workload.ts`): converts the
-  fetched DER cert chain, private key, and trust bundle to PEM and builds `@grpc/grpc-js`
-  mTLS `ChannelCredentials`.
-- **Trust-domain authorization** (`authorizeTrustDomainMember` in `src/workload.ts`): a
-  `checkServerIdentity` callback that parses the `URI:spiffe://...` subject alternative name
-  off the server's presented leaf certificate and rejects it unless it belongs to the
-  expected trust domain — the same policy as `tlsconfig.AuthorizeMemberOf`, reimplemented
-  here because nothing off-the-shelf provides it for Node. It's unit tested against
-  hand-written fake certificates in `src/workload.test.ts`.
-
-**The real, named gap:** `dialWorkload` fetches the SVID **once**, at dial time. There is no
-`X509Source`-equivalent background rotation. A long-lived connection holds onto whatever
-certificate was current when you dialed; if your process runs longer than SPIRE's configured
-SVID TTL (often on the order of an hour), redial periodically, or simply restart the process
-on a schedule (this pairs naturally with `waitForRestart` below) rather than assuming this
-connection stays valid indefinitely.
-
-This path has not been exercised against a live SPIRE deployment. Audit it before depending
-on it in production. If that's not acceptable for your deployment, two alternatives:
+This code is far younger than `go-spiffe`. Audit it before depending on it in production. On
+2026-12-07 it was checked against a SPIRE 1.12.4 agent: a dialed channel presented a new SVID
+after the first expired, including across an agent restart. If that is not enough, two
+alternatives:
 
 1. Terminate mTLS somewhere better-tested (an Envoy/SPIRE sidecar, for example) and have this
    client talk to that over already-established mTLS or plaintext-over-a-trusted-network.
@@ -368,8 +365,7 @@ See `examples/echo/` for a minimal end-to-end program (env-var configured, built
 Docker image) used by the [signet-smoke-test](https://github.com/bytepunx/signet-smoke-test)
 harness to verify this client against a real signet + SPIRE deployment, and
 `examples/gitops-workload/` for a minimal, CLI-flag-configured program demonstrating
-`dialWorkloadGitOps`/`workloadChannelCredentials` (see "GitOpsService/AdminService over the
-same workload identity" above).
+`dialWorkloadGitOps` (see "GitOpsService over the same workload identity" above).
 
 ## Testing
 
@@ -378,12 +374,13 @@ npm run build && npm test
 ```
 
 `npm test` runs `node --test dist/**/*.test.js` — Node's built-in test runner, against
-compiled output (kept as-is from the original scaffold). 63 test cases across three files,
-all driven against hand-written fakes implementing narrow `LockStream`/`WatchStream`
-interfaces (mirroring `go/restart_test.go`'s fake-based pattern) — no live network connection
-or signet instance is used anywhere:
+compiled output. No signet or SPIRE instance is used. The restart, admin-client, and workload
+suites run against hand-written fakes with no network connection (the restart ones mirror
+`go/restart_test.go`'s `LockStream`/`WatchStream` pattern). The rotation suites use real Unix
+sockets, TLS handshakes on localhost, and the fake Workload API and certificate authority in
+`src/fake-workload-api.ts`.
 
-- **`src/restart.test.ts`** (23 cases) — every case in `go/restart_test.go`, ported: `ttl <=
+- **`src/restart.test.ts`** — every case in `go/restart_test.go`, ported: `ttl <=
   0` rejected before opening any stream; `QUEUE_POSITION*` → `ACQUIRED` handoff; a stream
   error before `ACQUIRED` surfaces as a clear rejection; heartbeat interval is
   `ttlSeconds / 4`; `TTL_EXTENDED` updates the tracked expiry; lock loss is detectable and
@@ -393,7 +390,7 @@ or signet instance is used anywhere:
   eventually delivers a change. Plus cases beyond the Go set: a failing (rejecting) `open()`
   is treated the same as a mid-stream error; `AbortSignal` cancellation while waiting to
   acquire a lock, and while watching for changes, is honored promptly rather than hanging.
-- **`src/client.test.ts`** (20 cases) — every case in `go/client_test.go`, ported:
+- **`src/client.test.ts`** — every case in `go/client_test.go`, ported:
   `isLoopbackHost` table; loopback-defaults-to-plaintext / non-loopback-requires-TLS /
   `forceTLS`-forces-TLS-on-loopback; empty/whitespace token rejected with a clear message;
   invalid CA PEM produces a clear parse error, not a raw OpenSSL exception (including a
@@ -404,7 +401,7 @@ or signet instance is used anywhere:
   plaintext) on loopback, leaves existing behavior unchanged when omitted, and is rejected
   when combined with `forceTLS` or `caPem`, at both the `adminTransportMode` and `dialAdmin`
   entry points.
-- **`src/workload.test.ts`** (20 cases) — `authorizeTrustDomainMember` (the
+- **`src/workload.test.ts`** — `authorizeTrustDomainMember` (the
   `tlsconfig.AuthorizeMemberOf` reimplementation) against hand-written fake certificates:
   accepts a matching trust domain, rejects a mismatched one, rejects a missing SPIFFE URI
   SAN, normalizes a `spiffe://` prefix, rejects malformed input up front; `derToPem`
@@ -422,6 +419,16 @@ or signet instance is used anywhere:
   via `@peculiar/x509` proving `credentialsFromSVID`'s output — exactly what
   `workloadChannelCredentials` resolves to — constructs `GitOpsServiceClient`,
   `AdminServiceClient`, and `SecretsServiceClient` without connecting.
+- **`src/rotation.test.ts`** — credentials holding one SVID are refused at the first handshake
+  after it expires; channels from `dialWorkload` and `dialWorkloadGitOps` keep working past
+  that point; a channel keeps working, and reports why, while the Workload API is down;
+  `close()`, a failed dial, and `workloadChannelCredentials` leave no stream open; a process
+  that never closes still exits.
+- **`src/x509source.test.ts`** — rotation reaching listeners, unusable updates, reconnect
+  backoff, and `close()`, against an in-memory Workload API; then the `node:http2` stream
+  reader against real sockets.
+- **`src/jsonpatch.test.ts`** and **`src/sopsEncrypt.test.ts`** — the JSON Patch builders and
+  `encryptForSecret`. The cases that need the `sops` binary are skipped without it.
 
 The two timing-sensitive tests that must observe real elapsed time (the default heartbeat
 interval, and one coalescing test) use real timers and take ~200ms–1.3s each; every

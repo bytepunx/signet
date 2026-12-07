@@ -1,10 +1,9 @@
 // Command gitops-workload demonstrates calling GitOpsService over a
 // workload's own SPIFFE mTLS identity instead of an admin bearer token.
 //
-// dialWorkloadGitOps builds its ChannelCredentials via
-// workloadChannelCredentials — the same credential-building step
-// dialWorkload uses internally for SecretsServiceClient — so
-// GitOpsServiceClient ends up authenticated exactly the same way. This is
+// dialWorkloadGitOps authenticates GitOpsServiceClient with the same rotating
+// workload credentials dialWorkload gives SecretsServiceClient
+// (rotatingWorkloadChannelCredentials), until close(). This is
 // the self-service path signet's server already supports for SyncBundle,
 // PatchServiceConfig, and GetSOPSPublicKey (bytepunx/signet#23, #38, #78):
 // a workload can push its own bundle, patch its own config, or fetch

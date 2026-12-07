@@ -92,7 +92,7 @@ export interface WorkloadCredentials {
  * workload's SPIFFE identity that stay current: each TLS handshake presents the
  * SVID, and trusts the bundle, that the Workload API last sent. The server must
  * present a SPIFFE ID in trustDomain. Use it for a long-lived client of your own,
- * e.g. `new AdminServiceClient(opts.address, credentials, opts.channelOptions)`,
+ * e.g. `new GitOpsServiceClient(opts.address, credentials, opts.channelOptions)`,
  * and call close() when done with that client. An open connection keeps the
  * certificate it was made with. Neither the stream nor its retries keep the
  * process alive once the first SVID has arrived.
