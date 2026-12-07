@@ -3,10 +3,10 @@ id: I-0025
 title: flai test runs the whole suite for a markdown-only change, because the manifest declares no tests
 class: efficiency
 status: closed
-count: 3
+count: 4
 cost: 3m
 first_reported: 2026-12-06T22:46:49Z
-last_reported: 2026-12-07T19:33:35Z
+last_reported: 2026-12-07T21:43:19Z
 updated: 2026-12-07T21:54:26Z
 ---
 
@@ -28,6 +28,10 @@ S-0040 changed only scripts and docs. With no tests declared, flai test would ha
 ### 2026-12-07T19:33:35Z
 Story: S-0044.
 A TypeScript-only story: flai test would have run every component's tests, so each task ran scripts/test-client-typescript.sh directly instead.
+
+### 2026-12-07T21:43:19Z
+Story: S-0049.
+`flai test` on `design/issues/summary.md` and the closed I-0035 file, both markdown, ran the whole suite for 4m19s.
 
 ## Remediation
 
