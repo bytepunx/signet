@@ -237,6 +237,10 @@ deliberately diverges from a literal Go-to-Rust port, and why.
 cargo test
 ```
 
+`scripts/test-client-rust.sh`, from the repository root, runs the tests in Docker, as CI and
+the release workflow do. It keeps the build output in a Docker volume, so the checkout stays
+writable for the `cargo publish` that follows it in a release.
+
 No test needs a signet instance or any network beyond loopback. Most run against
 hand-written fakes (implementing the same internal `LockStream`/`WatchStream` traits the
 real `tonic`-backed streams implement), mirroring the fake-based pattern in
