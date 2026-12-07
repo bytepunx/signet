@@ -6,15 +6,48 @@ title: The system-flow check fails on every push to main on markdown lint in two
 status: backlog
 owner: alex
 created: 2026-12-07T19:12:21Z
-updated: 2026-12-07T19:12:21Z
+updated: 2026-12-07T19:44:15Z
 transitions: []
-tags: []
+tags: [ci, scripts, docs]
+topics: [ci, testing]
+touches: [design/issues/I-0012-concurrent-flai-test-runs-in-one-worktree-corrupt-client-elixir-deps-so-later.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/I-0033-the-system-flow-check-fails-on-every-push-to-main-on-markdown-lint-in-two-issue.md, design/issues/summary.md, scripts/lint-md.sh, scripts/test-lint-md.sh, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", design/tech/markdownlint.md, design/tech/README.md, docs/contributors/index.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
-draft: true
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 115
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 54
+          output: 453
+          cache_read: 1661359
+          cache_write: 211196
+          cost: 1.2243
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 20m
+    by: orchestrator
+    at: 2026-12-07T19:16:53Z
+  value: 50
+  by: planner-S-0045
+  at: 2026-12-07T19:17:30Z
+forecast:
+  duration: 21m
+  delivery: 2026-12-07T21:50:00Z
+  basis: "flai forecast: 89 s per unit of size over 8 done remediation stories on claude-sonnet-5-5, size 14 (2 criteria, 12 touches); behind S-0043 and S-0044."
+  by: planner-S-0045
+  at: 2026-12-07T19:15:45Z
+finalized:
+  by: alex
+  at: 2026-12-07T19:44:15Z
 ---
 # S-0045 The system-flow check fails on every push to main on markdown lint in two issue files, so its later steps never run
 
@@ -27,5 +60,42 @@ This story remediates [I-0033](../../../design/issues/I-0033-the-system-flow-che
 - [ ] I-0033 is closed with `flai issue close I-0033 --reason` saying what fixed it
 
 ## Tasks
+- T-0169 Clear the two markdown lint findings in I-0012 and I-0020
+- T-0170 Make lint-md.sh run a pinned linter in Docker over the repository's own markdown, with a test that reproduces I-0033's findings
+- T-0171 Lint markdown in test.sh and in the check job, and let the job's later steps run when the lint fails
+- T-0172 Run the check job's steps on the branch and close I-0033
 
 ## Notes
+
+### Planning
+
+#### Proposed solution
+
+| Cause | Fix | Task |
+|---|---|---|
+| Two instance lines in `design/issues` break MD037 and MD034 | Put the paths and the URL in backticks | T-0169 |
+| A story's close-out runs `scripts/test.sh` alone, which lints no markdown, so a bad line first fails on main | `test.sh` runs `lint-md.sh` | T-0171 |
+| `lint-md.sh` runs the newest linter through `npx`, and fails on `client-elixir/deps` in a checkout that has it | A pinned Docker image, the ignored folders excluded, and a test | T-0170 |
+| The lint is the job's first step, so its failure skips the rest | The later steps run even when it fails | T-0171 |
+
+Layers: T-0169 and T-0170, then T-0171, then T-0172.
+
+On 2026-12-07 the two files I-0033 names held the only findings in the 522 files linted, with `markdownlint-cli2` 0.24.2.
+
+#### Touches
+
+| Touch | Source |
+|---|---|
+| The I-0012 and I-0020 files | Design: I-0033's instance, confirmed by a lint run |
+| The I-0033 file, `design/issues/summary.md` | Criteria: the issue is closed |
+| `scripts/lint-md.sh`, `scripts/test.sh`, `.github/workflows/system-flow-check.yml` | Layout: where the lint is run and where it is missing |
+| `scripts/test-lint-md.sh` | Criteria: a test that reproduces the cause |
+| `design/tech/markdownlint.md`, `design/tech/README.md` | Conventions: a pinned dependency is recorded |
+| `scripts/README.md`, `docs/contributors/index.md` | Layout: they describe the scripts and `make lint-md` |
+
+No folder touch. `flai touches suggest` refused to start with no path, and with these paths listed only files that changed with them and that this story does not change. No `after`: the story reads no other story's output. S-0043, in progress, changes `scripts/test.sh`, `scripts/README.md`, and the workflow too; a trial merge judges that.
+
+#### Figures
+
+- Forecast: `flai forecast` stands at 21m. Much of it is two runs of the whole `test.sh`, about 5 minutes each (I-0025).
+- Cost of delay: `flai cod` stands at 50 USD a week, from 20m lost per week at 150 USD an hour. The orchestrator set that input on TH-0059.
