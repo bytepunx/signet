@@ -51,13 +51,8 @@ jobs:
           python -m build
           python -m twine check dist/*
 
-      - name: Check the wheel holds the stubs
-        working-directory: client-python
-        run: |
-          python -m zipfile -l dist/*.whl > wheel.txt
-          for p in signet/v1/ admin/v1/ signet_client/; do
-            grep -q " $p" wheel.txt || { echo "wheel lacks $p" >&2; exit 1; }
-          done
+      - name: Check the sdist and wheel hold the stubs
+        run: scripts/check-client-python-dist.sh client-python/dist
 
       - uses: actions/upload-artifact@v4
         with:

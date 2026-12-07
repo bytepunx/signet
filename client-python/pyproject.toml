@@ -47,6 +47,11 @@ workload = ["spiffe>=0.3.0"]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build]
+# The generated stubs are gitignored and hatchling leaves out what git ignores.
+# artifacts puts them back, in the sdist and in the wheel built from it.
+artifacts = ["src/signet/**", "src/admin/**"]
+
 [tool.hatch.build.targets.wheel]
 # buf generate lays output out mirroring the proto package path:
 # src/signet/v1/*_pb2.py(i), src/admin/v1/*_pb2.py(i). No __init__.py files
