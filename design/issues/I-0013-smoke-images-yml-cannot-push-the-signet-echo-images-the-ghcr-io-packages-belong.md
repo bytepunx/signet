@@ -7,7 +7,7 @@ count: 1
 cost: 30m
 first_reported: 2026-11-06T17:38:24Z
 last_reported: 2026-11-06T17:38:24Z
-updated: 2026-11-06T17:38:24Z
+updated: 2026-12-07T23:52:33Z
 ---
 
 # I-0013 smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository
@@ -26,3 +26,5 @@ Every push to main that changes a client fails the smoke-images workflow until t
 - time_lost_per_cycle: 30m
 
 ## Remediation
+
+Story S-0051 remediates this issue, created from it at 2026-12-07T23:52:33Z.
