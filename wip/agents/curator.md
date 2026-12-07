@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 14.3559
-accrued_seconds: 1725
-tasks_completed: 42
-last_run: 2026-12-07T21:28:57Z
+accrued_cost: 14.8947
+accrued_seconds: 1779
+tasks_completed: 43
+last_run: 2026-12-07T22:06:23Z
 ---
 
 # Curator activity
@@ -347,3 +347,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0045, D-0053, D-0057, D-0058, D-0059
 - Seconds: 90
 - Cost: 0.7151 USD, estimated
+
+### 2026-12-07T22:06:23Z
+
+- Summary: Wrote no entries; merged S-0048 into D-0044; updated D-0047 with the I-0025 fix and absorbed it into `design/system/release.md` § Tests before review (its title still says the manifest declares no tests, but packs never load absorbed entries); `flai digest compact` compacted none and recorded citers on two entries.
+- Trigger: accepted S-0048
+- Items: D-0044, D-0047
+- Seconds: 54
+- Cost: 0.5388 USD, estimated

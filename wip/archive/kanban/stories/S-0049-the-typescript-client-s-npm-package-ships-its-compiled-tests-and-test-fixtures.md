@@ -3,10 +3,10 @@ id: S-0049
 type: story
 nature: remediation
 title: The TypeScript client's npm package ships its compiled tests and test fixtures, because package.json publishes all of dist
-status: review
+status: done
 owner: alex
 created: 2026-12-07T21:27:23Z
-updated: 2026-12-07T21:52:42Z
+updated: 2026-12-07T22:06:45Z
 transitions:
   - to: ready
     at: 2026-12-07T21:30:41Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-07T21:52:42Z
     by: agent-S-0049
+  - to: done
+    at: 2026-12-07T22:06:45Z
+    by: alex
 tags: [client-typescript]
 topics: [release]
 touches: [client-typescript/package.json, client-typescript/src/package.test.ts, design/system/release.md, design/issues/I-0035-the-typescript-client-s-npm-package-ships-its-compiled-tests-and-test-fixtures.md, design/issues/summary.md, design/issues/I-0025-flai-test-runs-the-whole-suite-for-a-markdown-only-change-because-the-manifest.md]

@@ -2,14 +2,14 @@
 id: D-0044
 title: A story with nothing to deploy tears its kluster namespace down once its deploy passed, because stories share two agent namespaces
 kind: decision
-sources: [S-0024, I-0027, S-0030, S-0040, S-0022]
+sources: [S-0024, I-0027, S-0030, S-0040, S-0022, S-0048]
 topics: [kluster, testing, deployment]
 paths: [system-flow.yaml, docs/operators/kluster.md, scripts/kluster-deploy.sh]
 date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0048]
 ---
 
 # D-0044 A story with nothing to deploy tears its kluster namespace down once its deploy passed, because stories share two agent namespaces
@@ -34,6 +34,10 @@ S-0022 did the same for a branch that changed only markdown under `design/issues
 
 The I-0020 failure it cites is the certificate error of D-0036, for which the operator recreated the cluster. I-0020 was still open when this was written.
 
+S-0048 did the same for a branch that changed the manifest's test tiers, scripts, CI, and documents, and was accepted:
+
+> No kluster deploy: the branch changes nothing the deploy builds, and a deploy takes one of the two agent namespaces (D-0044, I-0027).
+
 A story's agent asks for the teardown of its own namespace with `flai kluster teardown S-nnnn --job`. I-0027, still open when this was written, proposes asking for a deploy only when the branch changes something the deploy builds or its checks read.
 
-Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0027; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); S-0040 narrative, Decisions (`wip/archive/agents/S-0040.md`); S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`).
+Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0027; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); S-0040 narrative, Decisions (`wip/archive/agents/S-0040.md`); S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`); S-0048 narrative, Decisions (`wip/archive/agents/S-0048.md`).

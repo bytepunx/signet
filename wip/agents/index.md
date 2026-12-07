@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-07T22:05:26Z
+updated: 2026-12-07T22:06:45Z
 ---
 
 # Active streams
@@ -8,12 +8,11 @@ updated: 2026-12-07T22:05:26Z
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
 | [S-0047](S-0047.md) | npm serves a TypeScript client with SVID rotation, since every release after 0.9.0 failed at the upload | in-progress | agent-S-0047 | 2026-12-07T21:28:40Z |
-| [S-0049](S-0049.md) | The TypeScript client's npm package ships its compiled tests and test fixtures, because package.json publishes all of dist | review | agent-S-0049 | 2026-12-07T21:52:41Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
 | [planner](planner.md) | 33 | 36.3860 USD | 57051 | 2026-12-07T21:31:53Z |
-| [orchestrator](orchestrator.md) | 325 | 44.9560 USD | 160744 | 2026-12-07T21:56:01Z |
-| [curator](curator.md) | 42 | 14.3559 USD | 1725 | 2026-12-07T21:28:57Z |
+| [orchestrator](orchestrator.md) | 326 | 45.1027 USD | 160759 | 2026-12-07T22:06:31Z |
+| [curator](curator.md) | 43 | 14.8947 USD | 1779 | 2026-12-07T22:06:23Z |

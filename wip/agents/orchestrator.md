@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 44.9560
-accrued_seconds: 160744
-tasks_completed: 325
-last_run: 2026-12-07T21:56:01Z
+accrued_cost: 45.1027
+accrued_seconds: 160759
+tasks_completed: 326
+last_run: 2026-12-07T22:06:31Z
 ---
 
 # Orchestrator activity
@@ -2286,6 +2286,13 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 12
 - Cost: 0.0819 USD, estimated
+
+### 2026-12-07T22:06:31Z
+
+- Summary: Left S-0046 a draft after the planner's notes edit: flai promote --drafts lists it complete (fifo position 1, value 25 USD a week, forecast 15m), but finalize_drafts is off and its solution awaits the operator on TH-0062; nothing to plan, promote or order.
+- Items: S-0046
+- Seconds: 15
+- Cost: 0.1467 USD, estimated
 
 ## Refusals
 
