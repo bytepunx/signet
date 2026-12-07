@@ -2,12 +2,12 @@
 id: I-0017
 title: Test scripts that run Docker leave root-owned files in the story worktree, so flai accept fails at git worktree remove with Permission denied
 class: defect
-status: open
+status: closed
 count: 2
 cost: 12m
 first_reported: 2026-11-09T05:50:12Z
 last_reported: 2026-12-07T01:57:31Z
-updated: 2026-12-07T01:57:47Z
+updated: 2026-12-07T19:23:02Z
 ---
 
 # I-0017 Test scripts that run Docker leave root-owned files in the story worktree, so flai accept fails at git worktree remove with Permission denied
@@ -32,3 +32,4 @@ Every acceptance of a story whose close-out ran the Docker-based test tiers hits
 ## Remediation
 
 Story S-0043 remediates this issue, created from it at 2026-12-07T01:57:47Z.
+Closed 2026-12-07T19:23:02Z: S-0043 stopped the remaining writes as root. The Elixir test, integration, and publish scripts run their containers as the caller (scripts/elixir-container.sh) and give back folders earlier root runs left, which covers client-elixir/deps, _build, and lib/gen. scripts/test-server.sh builds into /tmp/bin of its container, so no server/bin is written. client-rust/target was fixed by S-0042, and client-rust/Cargo.lock is created by the caller before cargo runs. test-client-elixir-mounts.sh and test-server-mounts.sh reproduce the cause. After scripts/test.sh, scripts/integration.sh, and the Elixir publish dry run with real Docker, nothing in the worktree belonged to another user.
