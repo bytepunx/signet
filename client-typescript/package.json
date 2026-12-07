@@ -22,7 +22,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/fake-workload-api.*"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p examples/echo/tsconfig.json && tsc -p examples/gitops-workload/tsconfig.json",

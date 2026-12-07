@@ -122,6 +122,7 @@ Each rule below is one a release failed on. The tests named run before any tag e
 | client-python | The stubs are gitignored, and `pyproject.toml` names them as build artifacts so the sdist and wheel hold them | `scripts/check-client-python-dist.sh` |
 | client-elixir | The publish script mounts the repository, since stubs come from `../proto/proto` | `scripts/test-client-elixir-mounts.sh` |
 | client-typescript | Trusted publishing needs npm 11.5.1 or later; the workflow installs a pinned [npm](../tech/npm.md) | `scripts/test-release-workflows.sh` |
+| client-typescript | The compiled tests and the test fixture are built into `dist`, where `npm test` runs them, so `files` in `package.json` excludes them from the package | `client-typescript/src/package.test.ts` |
 | client-csharp | The workflow stops before the tests without the secret `NUGET_USER` | `scripts/test-release-workflows.sh` |
 
 ## Baseline tags
