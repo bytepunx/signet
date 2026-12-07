@@ -1,6 +1,6 @@
 ---
 title: Publishing a release
-updated: 2026-12-06
+updated: 2026-12-07
 status: active
 topics: [all, release, ci, github]
 ---
@@ -77,9 +77,9 @@ the exact workflow filename.
 | Docker Hub | Secrets | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (an access token with write scope on `bytepunx/signet`) |
 | Buf Schema Registry | Secret | `BSR_AUTH_TOKEN`, a token with write access to `buf.build/bytepunx/signet-proto` |
 | PyPI | Trusted publisher | Register `bytepunx/signet`, workflow `release-client-python.yml`, on the `signet-client` project |
-| npm | Trusted publisher | Register `bytepunx/signet`, workflow `release-client-typescript.yml`, on `@bytepunx/signet-client` |
+| npm | Trusted publisher | Register `bytepunx/signet`, workflow `release-client-typescript.yml`, on `@bytepunx/signet-client`. Without it the publish fails with `E404` |
 | crates.io | Secret | `CARGO_REGISTRY_TOKEN` with publish scope for `signet-client` |
-| NuGet | Trusted publisher | Register `bytepunx/signet`, workflow `release-client-csharp.yml`, on `Signet.Client`; set `NUGET_USER` to the account that owns the policy |
+| NuGet | Trusted publisher | Register `bytepunx/signet`, workflow `release-client-csharp.yml`, on `Signet.Client`; set `NUGET_USER` to the account that owns the policy. Without the secret the release stops at its first step |
 | hex.pm | Secret | `HEX_API_KEY`, a key with `api:write` for the `signet_client` package |
 
 The publishers of the old repositories (`bytepunx/signet-clients`, `bytepunx/signet-proto`)
@@ -194,7 +194,20 @@ update fails is not archived. To undo, unarchive it under Settings, Danger Zone.
 
 ## If a release workflow fails
 
-The tag is already pushed and is the version. Fix the workflow on `main`, then re-run the
-failed workflow run from the Actions page; do not delete or move the tag. If the artifact
-itself is wrong, accept the fix and publish again: the next `flai release --pending` cuts
-the next patch.
+The tag is already pushed and is the version. Do not delete or move it. A run, and every
+re-run of it, uses the workflow and the scripts of the tagged commit, so a fix on `main`
+never reaches it.
+
+| The cause is | What to do |
+|--------------|------------|
+| A missing or wrong secret, a trusted publisher not registered, or a registry outage | Correct it, then re-run the failed run from the Actions page. It publishes the same version |
+| Something in the repository: a workflow, a script, or the component | Fix it in a story, accept it, and publish again. `flai release --pending` cuts the next patch, and the failed version stays unpublished |
+
+`flai release --pending` tags only the components an accepted story's commits changed. A fix
+that lies only in `.github/` or `scripts/` tags nothing, so the story must also change a file
+in the component's folder, such as its `README.md`.
+
+To check a client's packaging before a tag exists, run its test script,
+`scripts/test-<component>.sh`, and for Elixir
+`scripts/publish-client-elixir.sh --dry-run client-elixir/vX.Y.Z`. Neither checks a secret or
+a trusted publisher: only a real publish does.

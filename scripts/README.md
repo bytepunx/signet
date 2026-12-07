@@ -22,6 +22,10 @@ Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI cal
 | `test-client-python.sh` | Python client stub generation and `pytest`, inside Docker |
 | `test-client-typescript.sh` | TypeScript client stub drift, `npm ci`, build, and tests, inside Docker |
 | `test-client-rust.sh` | Rust client stub generation and `cargo test`, inside Docker |
+| `check-client-python-dist.sh` | Fails when the built `signet-client` sdist or wheel in the folder given lacks the generated stubs or `signet_client`; `test-client-python.sh` and `release-client-python.yml` run it |
+| `test-client-rust-mounts.sh` | Tests `test-client-rust.sh` against a fake `docker`: no volume is mounted inside the component folder, where it would leave a root-owned folder that stops `cargo publish`; `test.sh` and the `check` job run it |
+| `test-client-elixir-mounts.sh` | Tests `publish-client-elixir.sh` and `integration-client-elixir.sh` against a fake `docker`: every run can read `proto/proto` (I-0028); `test.sh` and the `check` job run it |
+| `test-release-workflows.sh` | Fails when `release-client-typescript.yml` publishes with an npm that cannot do trusted publishing, or `release-client-csharp.yml` does not stop early without `NUGET_USER`; `test.sh` and the `check` job run it |
 | `test-client-csharp.sh` | C# client stub generation and `dotnet test`, inside Docker |
 | `ensure-client-elixir-image.sh` | Builds the Elixir client's toolchain image only when it is missing or `client-elixir/Dockerfile` changed (the image label `signet.dockerfile-sha256` holds the hash); `SIGNET_REBUILD=1` forces a build |
 | `test-ensure-client-elixir-image.sh` | Tests the script above against a fake `docker`: the build is skipped when the label matches and runs otherwise |
@@ -29,7 +33,7 @@ Purpose-named shell scripts for common tasks. The `Makefile` calls these; CI cal
 | `test-elixir-lock.sh` | Tests the lock without Docker: runs started together go one after the other (I-0012), plus takeover, timeout, and release on `TERM`; `test.sh` runs it |
 | `test-workflow-secrets.sh` | Fails when a workflow under `.github/workflows/` reads a secret that `set-release-secrets.sh` does not manage and that is not `GITHUB_TOKEN` (I-0006); proves it on a fixture that reads `secrets.BUF_TOKEN`; `test.sh` and the `check` job of `system-flow-check.yml` run it |
 | `test-client-elixir.sh` | Ensures the Elixir client's toolchain image, then runs stub generation, compile, and `mix test` inside Docker; any other `mix` or `buf` command can be passed as arguments. A second Elixir script run in the same worktree waits for the first (`elixir-lock.sh`) |
-| `publish-client-elixir.sh` | Publishes `signet_client` to hex.pm from the Elixir toolchain image with the version of a `client-elixir/v*` tag (release workflow); `--dry-run` builds the package and publishes nothing. A second Elixir script run in the same worktree waits for the first (`elixir-lock.sh`) |
+| `publish-client-elixir.sh` | Publishes `signet_client` to hex.pm from the Elixir toolchain image with the version of a `client-elixir/v*` tag (release workflow); `--dry-run` builds the package and its docs and publishes nothing. A second Elixir script run in the same worktree waits for the first (`elixir-lock.sh`) |
 | `integration.sh` | Integration tests against real adapters (`make integration`); runs every component's integration script |
 | `integration-client-elixir.sh` | Ensures the Elixir client's toolchain image and runs `client-elixir/tests/integration/` inside Docker, where the real `sops` binary decrypts what `Signet.SopsEncrypt` produces. A second Elixir script run in the same worktree waits for the first (`elixir-lock.sh`) |
 | `set-release-secrets.sh` | `check` (default) lists which release secrets `bytepunx/signet` has, its own or organization secrets shared with it; `set` sets them as repository secrets from environment variables of the same name (operator) |

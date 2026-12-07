@@ -52,6 +52,7 @@ jobs:
             client-python:
               - "client-python/**"
               - "scripts/test-client-python.sh"
+              - "scripts/check-client-python-dist.sh"
               - "scripts/buf-generate.sh"
               - ".github/workflows/ci.yml"
             client-typescript:

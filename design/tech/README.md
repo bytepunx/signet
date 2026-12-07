@@ -1,6 +1,6 @@
 ---
 title: Technology index
-updated: 2026-10-27
+updated: 2026-12-07
 status: active
 ---
 
@@ -15,4 +15,5 @@ One file per technology: version, where used, why chosen, what was considered.
 | protobuf and protoc-gen-elixir | 0.17.1 | `client-elixir/` | [protobuf-elixir.md](protobuf-elixir.md) |
 | buf | 1.71.0 | `proto/`, every client | [buf.md](buf.md) |
 | age on OTP crypto | age format v1, no package | `client-elixir/` | [age-elixir.md](age-elixir.md) |
+| npm (publisher) | 11.21.3 | `release-client-typescript.yml` | [npm.md](npm.md) |
 | sops (test binary) | 3.13.3 | `client-elixir/` toolchain image | [sops.md](sops.md) |

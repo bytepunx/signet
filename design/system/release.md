@@ -1,6 +1,6 @@
 ---
 title: Release and CI
-updated: 2026-12-06
+updated: 2026-12-07
 status: active
 topics: [all, release, ci, github]
 ---
@@ -48,7 +48,8 @@ flowchart LR
    version into the package where the ecosystem needs one, builds and tests as CI does,
    publishes the artifacts in the table below, and creates a GitHub Release named by the
    tag with the tag annotation and the commits since the previous `<component>/v*` tag as
-   its body. No workflow commits to `main`.
+   its body. No workflow commits to `main`. A run and its re-runs use the workflow and the
+   scripts of the tagged commit, so a fix in the repository needs a new version.
 5. **Main-branch publishing.** Two workflows run on pushes to `main` filtered to their
    folder: the server's `main` image and the proto module's BSR push, which keeps external
    consumers current between releases.
@@ -100,7 +101,19 @@ workflow writes the tag's version before building:
 | client-typescript | `package.json` `version` (`npm version --no-git-tag-version`) |
 | client-rust | `Cargo.toml` `version` |
 | client-csharp | `dotnet pack -p:Version=X.Y.Z` |
-| client-elixir | `mix.exs`, from `SIGNET_CLIENT_VERSION` (default `0.0.0-dev`), set by `scripts/publish-client-elixir.sh` |
+| client-elixir | `mix.exs`, from `SIGNET_CLIENT_VERSION`, set by `scripts/publish-client-elixir.sh`; a project that depends on the package reads it from Hex's `hex_metadata.config`; a checkout has `0.0.0-dev` |
+
+## What a publish depends on
+
+Each rule below is one a release failed on. The tests named run before any tag exists.
+
+| Component | Rule | Held by |
+|-----------|------|---------|
+| client-rust | The test container writes its build output to a volume outside the mounted folder, so the runner's `cargo publish` can write `client-rust/target` | `scripts/test-client-rust-mounts.sh` |
+| client-python | The stubs are gitignored, and `pyproject.toml` names them as build artifacts so the sdist and wheel hold them | `scripts/check-client-python-dist.sh` |
+| client-elixir | The publish script mounts the repository, since stubs come from `../proto/proto` | `scripts/test-client-elixir-mounts.sh` |
+| client-typescript | Trusted publishing needs npm 11.5.1 or later; the workflow installs a pinned [npm](../tech/npm.md) | `scripts/test-release-workflows.sh` |
+| client-csharp | The workflow stops before the tests without the secret `NUGET_USER` | `scripts/test-release-workflows.sh` |
 
 ## Baseline tags
 
