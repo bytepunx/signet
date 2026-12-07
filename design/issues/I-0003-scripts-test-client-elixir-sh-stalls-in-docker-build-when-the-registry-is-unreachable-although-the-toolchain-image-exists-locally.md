@@ -7,7 +7,7 @@ count: 3
 cost: 20m
 first_reported: 2026-10-27T22:08:02Z
 last_reported: 2026-10-27T23:55:25Z
-updated: 2026-10-27T23:55:25Z
+updated: 2026-12-07T23:52:33Z
 ---
 
 # I-0003 scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally
@@ -30,3 +30,5 @@ Story: S-0007.
 Occurred again.
 
 ## Remediation
+
+Story S-0050 remediates this issue, created from it at 2026-12-07T23:52:33Z.
