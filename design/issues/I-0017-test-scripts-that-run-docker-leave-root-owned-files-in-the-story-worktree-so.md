@@ -7,7 +7,7 @@ count: 2
 cost: 12m
 first_reported: 2026-11-09T05:50:12Z
 last_reported: 2026-12-07T01:57:31Z
-updated: 2026-12-07T01:57:31Z
+updated: 2026-12-07T01:57:47Z
 ---
 
 # I-0017 Test scripts that run Docker leave root-owned files in the story worktree, so flai accept fails at git worktree remove with Permission denied
@@ -30,3 +30,5 @@ Every acceptance of a story whose close-out ran the Docker-based test tiers hits
 - time_lost_per_cycle: 20m
 
 ## Remediation
+
+Story S-0043 remediates this issue, created from it at 2026-12-07T01:57:47Z.
