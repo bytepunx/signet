@@ -6,3 +6,4 @@
 pnpm-lock.yaml linguist-generated=true
 go.sum linguist-generated=true
 CHANGELOG.md merge=union
+design/conventions/*.md merge=union
