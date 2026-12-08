@@ -1,6 +1,6 @@
 ---
 title: Smoke-test images and the harness
-updated: 2026-11-06
+updated: 2026-12-07
 status: active
 topics: [ci, github]
 ---
@@ -41,9 +41,32 @@ client folder builds nothing.
 
 ## What you must set
 
-The workflow needs no secret beyond `GITHUB_TOKEN`. After the first push of each image,
-set the package's visibility or access on ghcr.io so the harness can pull it. This is
-once per package.
+The workflow needs no secret beyond `GITHUB_TOKEN`. Each setting below is on a package's
+settings page on ghcr.io, once per package.
+
+### Push access for the workflow
+
+A package that this repository's workflow creates already gives the workflow write access.
+A package created elsewhere refuses the push:
+
+```text
+denied: permission_denied: write_package
+```
+
+The five echo packages were first created by the retired `bytepunx/signet-clients`
+repository. An image added later may be in the same position if its package already exists.
+
+1. Open the package's settings on ghcr.io.
+2. Under **Manage Actions access**, add the repository `bytepunx/signet` with the **Write**
+   role. GitHub has no REST endpoint for this, so do it in the browser.
+3. Run the failed jobs again: `gh run rerun <run-id> --failed`.
+
+Until then the harness pulls the last image that was pushed.
+
+### Pull access for the harness
+
+After the first push of each image, set the package's visibility or access so the harness
+can pull it.
 
 ## Running the harness
 
