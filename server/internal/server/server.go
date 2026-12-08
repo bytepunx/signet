@@ -15,7 +15,6 @@ import (
 
 	adminv1 "github.com/bytepunx/signet/server/gen/admin/v1"
 	signetv1 "github.com/bytepunx/signet/server/gen/signet/v1"
-	grpccredentials "github.com/spiffe/go-spiffe/v2/spiffegrpc/grpccredentials"
 	"github.com/spiffe/go-spiffe/v2/spiffeid"
 	"github.com/spiffe/go-spiffe/v2/spiffetls/tlsconfig"
 	"github.com/spiffe/go-spiffe/v2/workloadapi"
@@ -120,7 +119,8 @@ func (r *certReloader) watch(ctx context.Context, interval time.Duration) {
 //   - workload  — mTLS, serves SecretsService to workloads identified by SPIFFE SVIDs, plus
 //     GitOpsService.SyncBundle and PatchServiceConfig only (bytepunx/signet#23, #38 —
 //     self-service, namespace-scoped writes authenticated by the caller's own SPIFFE
-//     identity instead of an admin token; see workloadGitOpsScopeAllowedMethods).
+//     identity instead of an admin token; see workloadGitOpsScopeAllowedMethods). A
+//     connection ends when its client certificate expires (see MTLSCredentials).
 //   - admin     — plain TCP by default (port-forward, loopback-only), or TLS-terminated
 //     when AdminTLSCertFile/AdminTLSKeyFile are set (see Config.AdminAddr); serves
 //     AdminService and the full GitOpsService to operators, gated by an admin bearer token.
@@ -144,9 +144,10 @@ type Server struct {
 // webhook may be nil; if provided and cfg.WebhookAddr is non-empty, an HTTP
 // server is also started for GitHub push events.
 //
-// creds is applied to the workload server. In production this should be
-// grpccredentials.MTLSServerCredentials(...) from SpireCredentials. In tests,
-// pass google.golang.org/grpc/credentials/insecure.NewCredentials().
+// creds is applied to the workload server. In production this must be
+// MTLSCredentials, as SpireCredentials builds it: it is what ends a connection
+// when its client certificate expires. In tests, pass
+// google.golang.org/grpc/credentials/insecure.NewCredentials().
 func New(
 	cfg Config,
 	creds credentials.TransportCredentials,
@@ -512,13 +513,14 @@ func SpireSource(ctx context.Context, socketPath string) (*workloadapi.X509Sourc
 }
 
 // SpireCredentials builds mTLS gRPC transport credentials from a SPIRE
-// X509Source. Only SVIDs belonging to trustDomain are accepted by the server.
+// X509Source. Only SVIDs belonging to trustDomain are accepted by the server,
+// and a connection ends when the client's certificate expires.
 func SpireCredentials(source *workloadapi.X509Source, trustDomain string) (credentials.TransportCredentials, error) {
 	td, err := spiffeid.TrustDomainFromString(trustDomain)
 	if err != nil {
 		return nil, fmt.Errorf("server: parse trust domain %q: %w", trustDomain, err)
 	}
-	return grpccredentials.MTLSServerCredentials(source, source, tlsconfig.AuthorizeMemberOf(td)), nil
+	return MTLSCredentials(source, source, tlsconfig.AuthorizeMemberOf(td)), nil
 }
 
 // NewFromSPIRE is a convenience constructor that dials SPIRE, builds mTLS
