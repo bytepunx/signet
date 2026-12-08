@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-08T02:45:32Z
+updated: 2026-12-08T02:45:40Z
 ---
 
 # Active streams
@@ -9,6 +9,7 @@ updated: 2026-12-08T02:45:32Z
 |--------|-------|--------|------------|---------|
 | [S-0050](S-0050.md) | scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally | review | agent-S-0050 | 2026-12-08T01:21:56Z |
 | [S-0051](S-0051.md) | smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository | review | agent-S-0051 | 2026-12-08T01:20:02Z |
+| [S-0054](S-0054.md) | The kluster deploy grants signet-admin no admin permission, so a story cannot try an admin command against its namespace | in-progress | agent-S-0054 | 2026-12-08T02:45:34Z |
 
 ## Strategic agents
 
