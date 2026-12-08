@@ -97,6 +97,10 @@ tests:
     command: [scripts/test-kluster-needed.sh]
     paths: [scripts/test-kluster-needed.sh, scripts/kluster-needed.sh]
     format: plain
+  - name: convention-merge
+    command: [scripts/test-convention-merge.sh]
+    paths: [scripts/test-convention-merge.sh, ".gitattributes", "design/conventions/*.md"]
+    format: plain
   - name: check-release-head
     command: [scripts/test-check-release-head.sh]
     paths: [scripts/test-check-release-head.sh, scripts/check-release-head.sh, scripts/fetch.sh]

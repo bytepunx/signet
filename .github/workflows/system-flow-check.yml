@@ -38,6 +38,9 @@ jobs:
       - name: Test which tiers a change selects
         if: ${{ !cancelled() }}
         run: scripts/test-tiers.sh
+      - name: Test how the convention files merge
+        if: ${{ !cancelled() }}
+        run: scripts/test-convention-merge.sh
       - name: Check standard conformance
         if: ${{ !cancelled() }}
         run: flai check --strict

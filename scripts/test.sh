@@ -1,8 +1,9 @@
 #!/usr/bin/env sh
 # Behavior tests: the whole suite, as `make test` runs it. Needs Docker, and flai
-# on PATH for test-tiers.sh; no other external dependencies. flai test runs only
-# the tiers a change selects, as system-flow.yaml's `tests` declare them, so a
-# script added here needs a tier there too.
+# on PATH for test-tiers.sh and test-convention-merge.sh; no other external
+# dependencies. flai test runs only the tiers a change selects, as
+# system-flow.yaml's `tests` declare them, so a script added here needs a tier
+# there too.
 # One line per component; each script exits non-zero on failure. Every component
 # runs even when an earlier one fails, so one run shows every failure.
 # The markdown lint runs here too, first. A story's close-out lints through the
@@ -25,6 +26,11 @@ echo "test.sh: tiers"
 if ! scripts/test-tiers.sh; then
   echo "test.sh: tiers FAILED" >&2
   failed="${failed} tiers"
+fi
+echo "test.sh: convention-merge"
+if ! scripts/test-convention-merge.sh; then
+  echo "test.sh: convention-merge FAILED" >&2
+  failed="${failed} convention-merge"
 fi
 echo "test.sh: buf-generate"
 if ! scripts/test-buf-generate.sh; then
