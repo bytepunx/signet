@@ -1,10 +1,14 @@
 #!/usr/bin/env sh
 # Tests scripts/ensure-client-elixir-image.sh without a Docker daemon: a fake
 # `docker` first on PATH answers `docker image inspect` from FAKE_LABEL (empty
-# and failing when FAKE_MISSING=1) and records every call. Asserts the image
-# build is skipped when the image carries the Dockerfile's current hash, and runs
-# when the image is missing, when the label differs, when the image has no
-# label, and when SIGNET_REBUILD=1. This is I-0002: the build ran every run.
+# and failing when FAKE_MISSING=1) and records every call. FAKE_UNREACHABLE=1
+# makes it a host that cannot reach a registry: `build` and `pull` fail at once,
+# so a regression fails the suite instead of stalling it. Asserts the image build
+# is skipped when the image carries the Dockerfile's current hash, with or
+# without a registry, and runs when the image is missing, when the label differs,
+# when the image has no label, and when SIGNET_REBUILD=1. This covers I-0002 (the
+# build ran every run) and I-0003 (that build hung unattended, so a run with a
+# current image stalled).
 #
 #   scripts/test-ensure-client-elixir-image.sh
 set -eu
@@ -23,7 +27,12 @@ case "$1 $2" in
     [ "${FAKE_MISSING:-}" = "1" ] && exit 1
     echo "${FAKE_LABEL:-}"
     ;;
-  build*) ;;
+  build* | pull*)
+    if [ "${FAKE_UNREACHABLE:-}" = "1" ]; then
+      echo "fake docker: registry unreachable: $*" >&2
+      exit 1
+    fi
+    ;;
   *) echo "fake docker: unexpected call: $*" >&2; exit 2 ;;
 esac
 EOF
@@ -58,6 +67,12 @@ check() {
     failures=$((failures + 1))
     return
   fi
+  if [ "${expect}" = "skipped" ] && grep -qv '^image inspect ' "${work}/log"; then
+    echo "FAIL ${name}: expected only a local image inspect, got:" >&2
+    cat "${work}/log" >&2
+    failures=$((failures + 1))
+    return
+  fi
   if [ "${expect}" = "built" ] && ! grep -q "signet.dockerfile-sha256=${hash}" "${work}/log"; then
     echo "FAIL ${name}: build did not label the image with ${hash}" >&2
     failures=$((failures + 1))
@@ -67,6 +82,7 @@ check() {
 }
 
 check "label matches: build skipped" skipped FAKE_LABEL="${hash}"
+check "label matches, registry unreachable: run goes on" skipped FAKE_LABEL="${hash}" FAKE_UNREACHABLE=1
 check "image missing: build runs" built FAKE_MISSING=1
 check "label differs: build runs" built FAKE_LABEL="0000"
 check "image has no label: build runs" built FAKE_LABEL=""
