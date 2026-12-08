@@ -2,11 +2,11 @@
 id: I-0024
 title: Cancelling the Rust client's watch_bundle has no effect until the first change, because it does not watch cancel while opening the stream
 class: defect
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-06T22:33:22Z
 last_reported: 2026-12-06T22:33:22Z
-updated: 2026-12-07T23:52:34Z
+updated: 2026-12-08T02:49:13Z
 ---
 
 # I-0024 Cancelling the Rust client's watch_bundle has no effect until the first change, because it does not watch cancel while opening the stream
@@ -23,3 +23,4 @@ Found by reading in S-0038, not run. signetd's WatchServiceBundle sends nothing,
 ## Remediation
 
 Story S-0057 remediates this issue, created from it at 2026-12-07T23:52:34Z.
+Closed 2026-12-08T02:49:13Z: Fixed by S-0057: watch_loop in client-rust/src/restart.rs now selects on cancel while it opens the bundle watch stream. The tests cancel_closes_watch_bundle_before_the_server_answers and cancel_stops_wait_for_restart_before_the_server_answers failed without the change and pass with it.
