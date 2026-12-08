@@ -19,6 +19,58 @@ kluster:
   teardown: [scripts/kluster-teardown.sh]
 ```
 
+## Which `kluster:` block flai reads
+
+flai takes these commands from the `system-flow.yaml` of the main checkout, not from the story being deployed. It runs them in the story's worktree. This was checked on 2026-12-08 with flai 1.115.16: a branch that added `--dry-run` to `deploy` was still installed for real.
+
+| A story branch changes | A deploy of the story shows the change |
+|------------------------|----------------------------------------|
+| A script the block names, or what that script reads in the checkout | Yes |
+| The block: a command or its arguments | No. The change takes effect once the story is accepted. |
+
+So the block keeps naming the three scripts, and a change in what is built, deployed, or torn down goes inside them. Making flai read the block of the checkout it deploys is a change to flai, which belongs to system-flow.
+
+### Try a change to the block before acceptance
+
+This is for the operator: it uses the kubeconfig of the whole cluster, which no agent may use. Run the commands the branch's block names, with the arguments it gives them. The example runs the block as it stands above.
+
+Start a new shell in the main checkout, with the cluster up. The namespace is one of its own, so what flai deploys for the story is left alone.
+
+```sh
+cd .flai-cache/worktrees/S-nnnn
+export KUBECONFIG="$PWD/../../kluster/kubeconfig"
+export FLAI_KLUSTER_NAMESPACE=try-s-nnnn
+export FLAI_KLUSTER_TAG="try-$(git rev-parse --short=12 HEAD)"
+export FLAI_KLUSTER_IMAGES="$(mktemp)"
+```
+
+flai gives a job more variables than these, listed in system-flow's `design/system/kluster.md`. Set any other that a new command reads.
+
+Build, then import the images into every node, as flai does:
+
+```sh
+scripts/kluster-build.sh
+docker ps --filter label=k3d.cluster=signet-local --format '{{.Names}} {{.Label "k3d.role"}}' |
+  awk '$2 == "server" || $2 == "agent" { print $1 }' |
+  while read -r node; do
+    xargs docker save <"$FLAI_KLUSTER_IMAGES" | docker exec -i "$node" ctr -n k8s.io images import -
+  done
+```
+
+Deploy, and check what the change was for:
+
+```sh
+scripts/kluster-deploy.sh
+```
+
+Remove it all, then close the shell:
+
+```sh
+scripts/kluster-teardown.sh
+kubectl delete namespace "$FLAI_KLUSTER_NAMESPACE"
+rm "$FLAI_KLUSTER_IMAGES"
+```
+
 ## When a story deploys
 
 A story's agent asks `flai serve` for a deploy of its story in progress only when there is something to check there: the branch changes what the deploy reads, or an acceptance criterion needs a running system. It tears the namespace down once that is checked. The rule is under Project additions in [work-management.md](../../design/conventions/work-management.md#project-additions).
@@ -31,7 +83,7 @@ A story's agent asks `flai serve` for a deploy of its story in progress only whe
 | `1` | No deploy is needed. |
 | `2` | It could not tell, as without a local `main`. |
 
-The paths that call for a deploy are `server/` (but its markdown and `_test.go` files), `scripts/kluster-env.sh`, `kluster-build.sh`, `kluster-deploy.sh`, `kluster-teardown.sh`, `kluster.yaml`, and the `kluster:` block of `system-flow.yaml`.
+The paths that call for a deploy are `server/` (but its markdown and `_test.go` files), `scripts/kluster-env.sh`, `kluster-build.sh`, `kluster-deploy.sh`, `kluster-teardown.sh`, `kluster.yaml`, and the `kluster:` block of `system-flow.yaml`. A deploy [does not show a change to the block](#which-kluster-block-flai-reads), so a branch that changes nothing else asks for none.
 
 Stories in progress share `kluster.agent_namespaces` namespaces, two while the manifest does not set it. A deploy a story's agent asks for beyond that is refused. `flai kluster deployments` shows which stories hold one, and the last refusal. The deploy `flai serve` makes of each story in review is unchanged, and does not count against the limit.
 

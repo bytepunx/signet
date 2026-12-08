@@ -59,6 +59,11 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
 
 - Ask for a kluster deploy or checks run only when there is something to check there (I-0027). A story's pack asks every story to deploy before review; this rule narrows that. Stories in progress share the `kluster.agent_namespaces` namespaces, so one taken without need can get another story refused.
   - Before asking, run `scripts/kluster-needed.sh` in the story's worktree. Ask when it exits 0, or when an acceptance criterion can be verified only against a running system.
+  - flai takes the commands from `main`'s `kluster:` block and runs them in the story's worktree (I-0016). A deploy shows a branch's change to a script, never its change to the block.
+    - Keep the block naming the three scripts. Put a change in what is built, deployed, or torn down inside them.
+    - When the script lists only the block and no criterion needs a running system, ask for none.
+    - A story that must change the block asks on a thread for the operator to [try it by hand](../../docs/operators/kluster.md#try-a-change-to-the-block-before-acceptance).
+    - Reading the block from the checkout being deployed is a flai change, which belongs to system-flow.
   - When it exits 1 and no criterion needs one, ask for none, and say so in the narrative's `## Decisions`.
   - When it exits 2 it could not tell: fix what it names and run it again.
   - Once the namespace has shown what it was for, tear it down with `flai kluster teardown S-nnnn --job`, or the MCP tool `kluster_teardown`.
