@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 21.3460
-accrued_seconds: 2722
-tasks_completed: 55
-last_run: 2026-12-08T05:41:03Z
+accrued_cost: 21.7928
+accrued_seconds: 2776
+tasks_completed: 56
+last_run: 2026-12-08T06:17:45Z
 ---
 
 # Curator activity
@@ -451,3 +451,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0034, D-0059, D-0065
 - Seconds: 91
 - Cost: 0.6463 USD, estimated
+
+### 2026-12-08T06:17:45Z
+
+- Summary: Wrote no new entries; merged S-0065, I-0049 and TH-0087 into D-0063 (TH-0087 added to its `asked_again`; I-0049's teardown rule is already in `work-management.md`); absorbed none; `flai digest compact` compacted none.
+- Trigger: accepted S-0065
+- Items: D-0063
+- Seconds: 54
+- Cost: 0.4468 USD, estimated
