@@ -1,6 +1,6 @@
 ---
 title: Publishing a release
-updated: 2026-12-07
+updated: 2026-12-08
 status: active
 topics: [all, release, ci, github]
 ---
@@ -43,6 +43,21 @@ No version file is edited and no commit is made: the tag is the version.
 
 If the push is refused because `main` moved, merge the remote branch and run it again.
 Never rebase or force-push accepted history.
+
+### Finalize the stories that waited
+
+A story that checks a published result stays a draft until the publish is out, because
+nothing else holds it (see the
+[design](../../design/system/release.md#what-only-a-publish-can-show)). After a publish,
+follow its workflow runs to success and see that what they publish is there. Then find the
+drafts that waited, from the main checkout:
+
+```bash
+grep -r '^Waits for the publish of' wip/kanban/stories
+```
+
+Finalize each one whose publish is out, with `flai edit S-nnnn --no-draft`, and no other. A
+story whose run failed stays a draft: see [If a release workflow fails](#if-a-release-workflow-fails).
 
 ## What each release produces
 

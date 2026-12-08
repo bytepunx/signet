@@ -54,6 +54,16 @@ flowchart LR
    folder: the server's `main` image and the proto module's BSR push, which keeps external
    consumers current between releases.
 
+### What only a publish can show
+
+A story is accepted before it is published. `flai accept` refuses an unticked criterion, and
+`flai release --pending` tags only accepted work. So a criterion that needs a release tag, an
+artifact on a registry, or a workflow run that only a push of `main` starts can never be
+ticked in time (I-0034). The rule that keeps such a criterion out of a story, and holds the
+follow-up story that checks the published result, is in the project additions of
+[work-management.md](../conventions/work-management.md#project-additions). It is a written
+rule: flai neither warns of such a criterion nor holds `after` until a publish.
+
 ### Tests before review
 
 `flai test` and a story's close-out run the tiers of `system-flow.yaml`'s `tests` that the

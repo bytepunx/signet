@@ -68,3 +68,13 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
   - When it exits 2 it could not tell: fix what it names and run it again.
   - Once the namespace has shown what it was for, tear it down with `flai kluster teardown S-nnnn --job`, or the MCP tool `kluster_teardown`.
   - Run the script again before review. A later change to what the deploy reads needs a new deploy.
+
+- No acceptance criterion needs a publish (I-0034). `flai accept` refuses an unticked criterion, and `flai release --pending` tags only accepted work, so a story with such a criterion can never be accepted.
+  - Write only criteria the story can meet before acceptance. None needs a release tag, an artifact on a registry, or a workflow run that only a push of `main` starts. Check the packaging without publishing instead, as the [release runbook](../../docs/operators/release.md) says.
+  - This covers the stock criterion of a story made from an issue, when the issue's cause shows only after a publish.
+  - The planner writes no such criterion in a story it drafts.
+  - Whoever plans or pulls a story with such a criterion asks on a thread on it, before work starts, to move it, and proposes the wording.
+  - A story's agent does not move that story to `review` while the criterion still needs a publish, although the baseline lets a criterion that cannot be verified stay unticked: the operator can only send it back. With only the answer left, end the session as for any question.
+  - What only a publish can show goes in a follow-up story, made when the operator asks for it or confirms it on the thread: `flai story new "<title>" --draft --after S-nnnn`, naming the story that makes the change. Its Notes name that story, and hold a line that begins `Waits for the publish of` and names the components.
+  - `after` clears when that story is done, not when it is published. So the follow-up stays a draft until the publish is out. Nobody finalizes it before then: not with `flai edit --no-draft`, not with `flai move S-nnnn ready --yes`, and not the orchestrator with `finalize_drafts`.
+  - The publish is out when its workflow runs succeeded and what the criterion looks for is there. A pushed tag is not enough (I-0039).
