@@ -6,7 +6,7 @@ title: Cancelling the Rust client's watch_bundle has no effect until the first c
 status: in-progress
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:45:46Z
+updated: 2026-12-08T02:49:17Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:35Z
@@ -16,16 +16,27 @@ transitions:
     by: agent-S-0057
 tags: [client-rust]
 topics: [restart-lock]
-touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/summary.md]
+touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/summary.md, design/issues/I-0040-cancelling-the-rust-client-s-wait-for-restart-has-no-effect-while-it-waits-for.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 174
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-08
+      work: 9
+  models:
+    - model: claude-sonnet-5-5
+      input: 32
+      output: 237
+      cache_read: 1159930
+      cache_write: 137541
+      cost: 0.3964
   strategic:
     - kind: planner
       seconds: 109
@@ -72,8 +83,8 @@ finalized:
 This story remediates [I-0024](../../../design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md), "Cancelling the Rust client's watch_bundle has no effect until the first change, because it does not watch cancel while opening the stream". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0024 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0024 is closed with `flai issue close I-0024 --reason` saying what fixed it
+- [x] The cause I-0024 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0024 is closed with `flai issue close I-0024 --reason` saying what fixed it
 
 ## Tasks
 - T-0186 Watch cancel while the Rust client opens the bundle watch stream

@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0057, T-0186, TH-0071]
 ---
 
 # D-0042 signetd sends nothing, response headers included, before it has read the first lock request, and stays that way: a client must send that request without waiting on the server

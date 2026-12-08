@@ -3,10 +3,10 @@ id: S-0051
 type: story
 nature: remediation
 title: "smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository"
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T01:20:02Z
+updated: 2026-12-08T02:49:21Z
 transitions:
   - to: ready
     at: 2026-12-08T01:18:45Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T01:20:02Z
     by: agent-S-0051
+  - to: done
+    at: 2026-12-08T02:49:21Z
+    by: alex
 tags: []
 topics: [ci, github]
 touches: [docs/operators/smoke-tests.md, design/issues/I-0013-smoke-images-yml-cannot-push-the-signet-echo-images-the-ghcr-io-packages-belong.md, design/issues/summary.md]

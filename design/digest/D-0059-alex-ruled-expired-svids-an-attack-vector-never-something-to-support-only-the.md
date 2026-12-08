@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0063, TH-0081]
 ---
 
 # D-0059 alex ruled expired SVIDs an attack vector, never something to support: only the TypeScript client enforces this on open connections so far

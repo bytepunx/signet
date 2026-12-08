@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0054, TH-0070]
 ---
 
 # D-0039 A story's kluster namespace gives `signet-admin` no admin permission, so an admin command such as `signet bundle push` is refused there and rests on unit tests

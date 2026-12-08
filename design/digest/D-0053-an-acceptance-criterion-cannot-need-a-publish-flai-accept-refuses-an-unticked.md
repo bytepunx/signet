@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: [TH-0063]
-cited: []
+cited: [S-0062, T-0196]
 ---
 
 # D-0053 An acceptance criterion cannot need a publish: `flai accept` refuses an unticked criterion and `flai release` tags only accepted work

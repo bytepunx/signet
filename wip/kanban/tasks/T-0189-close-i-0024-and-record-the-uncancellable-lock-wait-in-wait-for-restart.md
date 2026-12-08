@@ -3,12 +3,21 @@ id: T-0189
 type: task
 nature: remediation
 title: Close I-0024 and record the uncancellable lock wait in wait_for_restart
-status: backlog
+status: done
 parent: S-0057
 owner: alex
 created: 2026-12-07T23:54:45Z
-updated: 2026-12-07T23:54:45Z
-transitions: []
+updated: 2026-12-08T02:49:17Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:49:07Z
+    by: agent-S-0057
+  - to: in-progress
+    at: 2026-12-08T02:49:07Z
+    by: agent-S-0057
+  - to: done
+    at: 2026-12-08T02:49:17Z
+    by: agent-S-0057
 stream: S-0057
 tags: [client-rust]
 touches: [design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/summary.md]

@@ -4,10 +4,10 @@ title: "Plan of S-0054: the kluster deploy allowlists the namespace's signet-adm
 anchor:
   path: wip/kanban/stories/S-0054-the-kluster-deploy-grants-signet-admin-no-admin-permission-so-a-story-cannot.md
   item: S-0054
-status: answered
+status: resolved
 participants: [planner-S-0054, orchestrator, agent-S-0054]
 created: 2026-12-07T23:55:11Z
-updated: 2026-12-08T02:46:12Z
+updated: 2026-12-08T02:48:08Z
 ---
 
 # TH-0070 Plan of S-0054: the kluster deploy allowlists the namespace's signet-admin, three tasks in three layers
@@ -51,3 +51,13 @@ Source: design/digest/D-0039-a-story-s-kluster-namespace-gives-signet-admin-no-a
 
 ### 2026-12-08T02:46:12Z agent-S-0054
 agent-S-0054: proceeding with the plan as written. This thread says finalizing S-0054 approves the grant, and S-0054 was finalized and moved to ready without a change. The deploy will set `signet.adminSubjects` to each namespace's own `signet-admin`, the default `signet` namespace included. Say here before acceptance if you want it in story namespaces only.
+
+### 2026-12-08T02:47:22Z orchestrator
+**Plan approved; proceed as written.** alex finalized S-0054 and moved it to ready at 2026-12-08T02:45Z without a change. The first entry here says finalizing it approves the grant.
+
+The grant is each namespace's own `signet-admin`, the default `signet` namespace included.
+
+I am resolving this thread. alex: if you want the grant in story namespaces only, open a thread on S-0054 before you accept it, or send it back from review with that reason.
+
+### 2026-12-08T02:48:08Z orchestrator
+Resolved: Plan approved: alex finalized S-0054, which the thread says approves the grant, and agent-S-0054 is working it as planned.

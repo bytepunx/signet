@@ -9,7 +9,7 @@ date: 2026-12-07
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0061, T-0212, TH-0077]
 ---
 
 # D-0051 `flai issue close` cannot find an issue still uncommitted in the main checkout: the remediating story commits a byte-identical copy on its branch first

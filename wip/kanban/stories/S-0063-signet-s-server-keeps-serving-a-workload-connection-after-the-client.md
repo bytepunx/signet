@@ -3,11 +3,14 @@ id: S-0063
 type: story
 nature: remediation
 title: signet's server keeps serving a workload connection after the client certificate on it has expired
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T02:46:17Z
-transitions: []
+updated: 2026-12-08T02:48:06Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:48:06Z
+    by: orchestrator
 tags: [server]
 topics: [server, spiffe, security]
 touches: [server/internal/server/server.go, server/internal/server/server_test.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, server/internal/auth/auth.go, server/internal/auth/auth_test.go, design/adrs/README.md, design/issues/summary.md, design/issues/I-0038-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md, docs/users/index.md, server/docs/restart-lock.md, server/docs/configuration.md]
@@ -32,15 +35,15 @@ usage:
           cache_write: 161358
           cost: 3.434
     - kind: orchestrator
-      seconds: 6
+      seconds: 23
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 2
-          output: 31
-          cache_read: 143566
-          cache_write: 16246
-          cost: 0.1019
+          input: 4
+          output: 56
+          cache_read: 246773
+          cache_write: 18655
+          cost: 0.1691
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h

@@ -6,7 +6,7 @@ title: flai creates an epic with touches that flai edit then refuses to change o
 status: backlog
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:46:17Z
+updated: 2026-12-08T02:46:28Z
 transitions: []
 tags: []
 topics: [flai, issues]
@@ -92,7 +92,7 @@ Touches:
 Figures:
 
 - Forecast 10m: `flai forecast` gave 8m. S-0026, which reproduced a flai defect on a scratch clone and closed its issue, took 570 s.
-- Delivery 2026-12-08T00:58:00Z: flai's figure plus the 2m. It does not count the wait for a flai release.
+- Delivery: flai replans it as the pull order moves. No such date counts the wait for a flai release.
 - Cost of delay 5.00 USD a week: `flai cod` on `time_lost_per_cycle: 2m` at 150 USD an hour, one cycle a week. The orchestrator set that input on TH-0075. Not adjusted.
 
 No `after`: the story reads no other signet story's output.

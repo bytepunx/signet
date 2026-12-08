@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0060, T-0202, TH-0072]
 ---
 
 # D-0043 A `roles.definition` finding that a role lists a tool its rules refuse is fixed by granting the tool in the role file, which a flai template update may rewrite

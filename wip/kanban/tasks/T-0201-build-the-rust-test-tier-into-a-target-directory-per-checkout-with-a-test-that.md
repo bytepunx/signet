@@ -3,12 +3,18 @@ id: T-0201
 type: task
 nature: remediation
 title: Build the Rust test tier into a target directory per checkout, with a test that fails on a shared one
-status: backlog
+status: in-progress
 parent: S-0056
 owner: alex
 created: 2026-12-07T23:55:01Z
-updated: 2026-12-07T23:55:01Z
-transitions: []
+updated: 2026-12-08T02:46:52Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:46:52Z
+    by: agent-S-0056
+  - to: in-progress
+    at: 2026-12-08T02:46:52Z
+    by: agent-S-0056
 stream: S-0056
 tags: [testing, scripts, docker]
 touches: [scripts/test-client-rust.sh, scripts/test-client-rust-mounts.sh, scripts/README.md, docs/contributors/index.md, design/system/release.md]

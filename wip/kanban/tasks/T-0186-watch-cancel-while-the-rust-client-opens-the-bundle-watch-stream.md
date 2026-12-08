@@ -3,11 +3,11 @@ id: T-0186
 type: task
 nature: remediation
 title: Watch cancel while the Rust client opens the bundle watch stream
-status: in-progress
+status: done
 parent: S-0057
 owner: alex
 created: 2026-12-07T23:54:41Z
-updated: 2026-12-08T02:45:58Z
+updated: 2026-12-08T02:48:37Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:58Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-08T02:45:58Z
     by: agent-S-0057
+  - to: done
+    at: 2026-12-08T02:48:37Z
+    by: agent-S-0057
 stream: S-0057
 tags: [client-rust]
 touches: [client-rust/src/restart.rs, client-rust/README.md]
+usage:
+  source: log
+  seconds: 159
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 18
+      output: 107
+      cache_read: 805749
+      cache_write: 50241
+      cost: 0.2615
 ---
 # T-0186 Watch cancel while the Rust client opens the bundle watch stream
 

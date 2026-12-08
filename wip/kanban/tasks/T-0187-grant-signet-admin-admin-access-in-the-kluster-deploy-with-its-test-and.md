@@ -3,11 +3,11 @@ id: T-0187
 type: task
 nature: improvement
 title: Grant signet-admin admin access in the kluster deploy, with its test and operator docs
-status: in-progress
+status: done
 parent: S-0054
 owner: alex
 created: 2026-12-07T23:54:42Z
-updated: 2026-12-08T02:46:06Z
+updated: 2026-12-08T02:48:53Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:06Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-08T02:46:06Z
     by: agent-S-0054
+  - to: done
+    at: 2026-12-08T02:48:53Z
+    by: agent-S-0054
 stream: S-0054
 tags: [kluster]
 touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md, scripts/README.md]
+usage:
+  source: log
+  seconds: 167
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 26
+      output: 46
+      cache_read: 1456745
+      cache_write: 52205
+      cost: 0.4614
 ---
 # T-0187 Grant signet-admin admin access in the kluster deploy, with its test and operator docs
 

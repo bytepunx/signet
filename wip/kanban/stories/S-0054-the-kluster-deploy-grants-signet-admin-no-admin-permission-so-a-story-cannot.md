@@ -23,20 +23,31 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 201
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-08
+      work: 12
+  models:
+    - model: claude-sonnet-5-5
+      input: 44
+      output: 161
+      cache_read: 2071335
+      cache_write: 182516
+      cost: 0.6892
   strategic:
     - kind: orchestrator
-      seconds: 7
+      seconds: 87
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 4
-          output: 28
-          cache_read: 105809
-          cache_write: 16074
-          cost: 0.0777
+          input: 16
+          output: 204
+          cache_read: 449220
+          cache_write: 119281
+          cost: 0.3619
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
