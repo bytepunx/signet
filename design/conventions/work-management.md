@@ -68,7 +68,6 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
   - When it exits 2 it could not tell: fix what it names and run it again.
   - Once the namespace has shown what it was for, tear it down with `flai kluster teardown S-nnnn --job`, or the MCP tool `kluster_teardown`.
   - Run the script again before review. A later change to what the deploy reads needs a new deploy.
-
 - No acceptance criterion needs a publish (I-0034). `flai accept` refuses an unticked criterion, and `flai release --pending` tags only accepted work, so a story with such a criterion can never be accepted.
   - Write only criteria the story can meet before acceptance. None needs a release tag, an artifact on a registry, or a workflow run that only a push of `main` starts. Check the packaging without publishing instead, as the [release runbook](../../docs/operators/release.md) says.
   - This covers the stock criterion of a story made from an issue, when the issue's cause shows only after a publish.
