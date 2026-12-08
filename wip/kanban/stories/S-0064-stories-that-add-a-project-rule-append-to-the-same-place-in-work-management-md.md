@@ -6,7 +6,7 @@ title: Stories that add a project rule append to the same place in work-manageme
 status: backlog
 owner: alex
 created: 2026-12-08T03:46:28Z
-updated: 2026-12-08T03:46:28Z
+updated: 2026-12-08T03:47:48Z
 transitions: []
 tags: []
 agent:
@@ -14,12 +14,29 @@ agent:
   model: claude-sonnet-5-5
   config:
     effort: high
-draft: true
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 12
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 10
+          output: 64
+          cache_read: 256929
+          cache_write: 31539
+          cost: 0.1874
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 3m
     by: flai
     at: 2026-12-08T03:46:28Z
+finalized:
+  by: alex
+  at: 2026-12-08T03:47:48Z
 ---
 # S-0064 Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict
 
