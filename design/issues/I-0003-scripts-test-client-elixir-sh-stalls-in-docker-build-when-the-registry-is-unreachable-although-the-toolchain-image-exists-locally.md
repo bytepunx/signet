@@ -2,12 +2,12 @@
 id: I-0003
 title: scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally
 class: efficiency
-status: open
+status: closed
 count: 3
 cost: 20m
 first_reported: 2026-10-27T22:08:02Z
 last_reported: 2026-10-27T23:55:25Z
-updated: 2026-12-07T23:52:33Z
+updated: 2026-12-08T01:21:32Z
 ---
 
 # I-0003 scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally
@@ -32,3 +32,4 @@ Occurred again.
 ## Remediation
 
 Story S-0050 remediates this issue, created from it at 2026-12-07T23:52:33Z.
+Closed 2026-12-08T01:21:32Z: S-0021 builds the toolchain image only when it is missing or stale, so a run with a current image needs no registry and no credential helper. S-0050 (T-0193) pins that case in scripts/test-ensure-client-elixir-image.sh. A build or pull that is needed can still hang in the credential helper; the workaround is in design/tech/elixir.md.
