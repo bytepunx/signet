@@ -6,7 +6,7 @@ title: flai issue close cannot find an issue still uncommitted in the main check
 status: ready
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T03:11:14Z
+updated: 2026-12-08T03:12:49Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:04Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-07T23:55:32Z
 forecast:
   duration: 10m
-  delivery: 2026-12-08T05:27:00Z
+  delivery: 2026-12-08T05:29:00Z
   basis: "Its own forecast of 10m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
   by: flai
-  at: 2026-12-08T03:11:14Z
+  at: 2026-12-08T03:12:49Z
 finalized:
   by: alex
   at: 2026-12-08T02:45:44Z
