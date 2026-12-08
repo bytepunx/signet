@@ -3,17 +3,20 @@ id: T-0199
 type: task
 nature: remediation
 title: Check the rule against the three instances and the open stories, then close I-0034
-status: in-progress
+status: done
 parent: S-0062
 owner: alex
 created: 2026-12-07T23:55:00Z
-updated: 2026-12-08T03:14:59Z
+updated: 2026-12-08T03:15:10Z
 transitions:
   - to: ready
     at: 2026-12-08T03:14:59Z
     by: agent-S-0062
   - to: in-progress
     at: 2026-12-08T03:14:59Z
+    by: agent-S-0062
+  - to: done
+    at: 2026-12-08T03:15:10Z
     by: agent-S-0062
 stream: S-0062
 tags: [release, planning]

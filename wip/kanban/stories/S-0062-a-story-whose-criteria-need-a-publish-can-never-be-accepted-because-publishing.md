@@ -92,6 +92,22 @@ This story remediates [I-0034](../../../design/issues/I-0034-a-story-whose-crite
 
 ## Notes
 
+### Result
+
+The fix is a written rule in the project additions of `design/conventions/work-management.md`. Nothing enforces it: flai neither warns of such a criterion nor holds `after` until a publish. That would be a system-flow change.
+
+| Instance | What in the rule stops it |
+|----------|---------------------------|
+| S-0042: criteria 1 and 2 needed the clients on their registries | No criterion needs an artifact on a registry; the planner drafts none; whoever plans or pulls the story asks before work starts |
+| S-0044: criterion 2 needed a `client-typescript` release, and TH-0058's advice was never acted on | The agent does not move the story to `review` while the criterion still needs a publish, so the question gets settled first |
+| S-0047: made ready before any publish, because `after` cleared at acceptance | The follow-up stays a draft until its workflow runs succeeded and the result is there |
+
+No test reproduces the cause. Both behaviors the issue names, the refusal to accept and `after` clearing at acceptance, are flai's. A check here would have to guess from a criterion's wording, and nothing in this repository runs before a story is made ready. What was checked: the markdown lint passes, and `flai prime` prints the rule for the planner, the orchestrator, and a story's agent.
+
+Open stories read for a criterion that needs a publish, on 2026-12-08: S-0052, S-0053, S-0058, S-0059, S-0060, S-0061, S-0063, and this one. Each has only the two stock criteria, and none of the issues they remediate shows only after a publish of signet. No thread was opened. There is no open epic.
+
+No kluster deploy: the branch changes only documents and one issue, so there is nothing to check in a namespace (I-0027).
+
 Cost of delay inputs set by flai from I-0034. time_lost_per_cycle 39m: 13m per occurrence × 3 occurrences ÷ 1 cycle of 168h (first reported 2026-12-07T04:41:59Z, 0.8 days before this story; under one cycle counts as one).
 
 ### Planning

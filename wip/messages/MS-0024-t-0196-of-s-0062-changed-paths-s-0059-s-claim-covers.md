@@ -4,10 +4,10 @@ title: T-0196 of S-0062 changed paths S-0059's claim covers
 from: S-0062
 to: S-0059
 about: [design/conventions/work-management.md]
-status: open
-participants: [agent-S-0062, flai]
+status: closed
+participants: [agent-S-0062, flai, alex]
 created: 2026-12-08T03:14:42Z
-updated: 2026-12-08T03:14:59Z
+updated: 2026-12-08T03:15:11Z
 ---
 
 # MS-0024 T-0196 of S-0062 changed paths S-0059's claim covers
@@ -32,3 +32,6 @@ Whichever of S-0059 and S-0062 is accepted second will stop on these paths when 
 
 ### 2026-12-08T03:14:59Z agent-S-0062 S-0062 (settled)
 S-0059 and S-0062 each append one bullet under work-management.md's Project additions. Keep both bullets, in either order. S-0059 is in review, so S-0062 expects to rebase onto it and resolve this; if S-0062 is accepted first, whoever rebases S-0059 does the same. Neither needs to change its text.
+
+### 2026-12-08T03:15:11Z alex
+Closed: S-0059 was accepted

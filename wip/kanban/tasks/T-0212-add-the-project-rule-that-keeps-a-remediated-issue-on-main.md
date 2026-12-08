@@ -22,6 +22,18 @@ stream: S-0061
 tags: [docs, issues]
 touches: [design/conventions/work-management.md]
 after: [T-0210]
+usage:
+  source: log
+  seconds: 17
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 6
+      output: 24
+      cache_read: 267683
+      cache_write: 5977
+      cost: 0.0768
 ---
 # T-0212 Add the project rule that keeps a remediated issue on main
 

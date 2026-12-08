@@ -3,10 +3,10 @@ id: S-0059
 type: story
 nature: improvement
 title: A story with nothing to deploy takes one of the two kluster agent namespaces, so a story with code to check is refused one
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:55:08Z
+updated: 2026-12-08T03:15:11Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:00Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T02:55:08Z
     by: agent-S-0059
+  - to: done
+    at: 2026-12-08T03:15:11Z
+    by: alex
 tags: []
 topics: [kluster, deployment, testing, scripts]
 touches: [scripts/kluster-needed.sh, scripts/test-kluster-needed.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/conventions/work-management.md, docs/operators/kluster.md, design/issues/I-0027-a-story-with-nothing-to-deploy-takes-one-of-the-two-kluster-agent-namespaces-so.md, design/issues/summary.md]
