@@ -51,7 +51,7 @@ agent:
 kluster:
   config: kluster.yaml
   build: [scripts/kluster-build.sh]
-  deploy: [scripts/kluster-deploy.sh]
+  deploy: [scripts/kluster-deploy.sh, --dry-run]
   teardown: [scripts/kluster-teardown.sh]
 planning:
   hour_rate: 150
