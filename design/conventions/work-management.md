@@ -57,6 +57,8 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
 
 ## Project additions
 
+- Give an epic no `touches`, neither with `flai epic new --touches` nor with the MCP tool `item_new` ([I-0026](../issues/I-0026-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md)). flai writes them and `flai check` passes the epic, but `flai edit` and `flai touches` then refuse to change or clear them. Name the paths on the epic's stories and tasks.
+  - To clear an open epic that holds some, delete the `touches:` line from its front matter in the main checkout, then run `flai check --strict`. No command can make this change.
 - Ask for a kluster deploy or checks run only when there is something to check there (I-0027). A story's pack asks every story to deploy before review; this rule narrows that. Stories in progress share the `kluster.agent_namespaces` namespaces, so one taken without need can get another story refused.
   - Before asking, run `scripts/kluster-needed.sh` in the story's worktree. Ask when it exits 0, or when an acceptance criterion can be verified only against a running system.
   - flai takes the commands from `main`'s `kluster:` block and runs them in the story's worktree (I-0016). A deploy shows a branch's change to a script, never its change to the block.
