@@ -3,15 +3,36 @@ id: T-0206
 type: task
 nature: remediation
 title: Stop the kluster deploy before step 1 with the cause and the remedy when kubectl does not trust the API certificate
-status: backlog
+status: done
 parent: S-0053
 owner: alex
 created: 2026-12-07T23:55:06Z
-updated: 2026-12-07T23:55:06Z
-transitions: []
+updated: 2026-12-08T03:53:53Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:52:37Z
+    by: agent-S-0053
+  - to: in-progress
+    at: 2026-12-08T03:52:37Z
+    by: agent-S-0053
+  - to: done
+    at: 2026-12-08T03:53:53Z
+    by: agent-S-0053
 stream: S-0053
 tags: [scripts, kluster, docs]
-touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md]
+touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md, scripts/README.md]
+usage:
+  source: log
+  seconds: 76
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 12
+      output: 3206
+      cache_read: 863807
+      cache_write: 18775
+      cost: 0.1904
 ---
 # T-0206 Stop the kluster deploy before step 1 with the cause and the remedy when kubectl does not trust the API certificate
 

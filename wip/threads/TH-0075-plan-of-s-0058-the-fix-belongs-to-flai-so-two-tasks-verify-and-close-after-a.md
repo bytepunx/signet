@@ -5,9 +5,9 @@ anchor:
   path: wip/kanban/stories/S-0058-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md
   item: S-0058
 status: open
-participants: [planner-S-0058, orchestrator]
+participants: [planner-S-0058, orchestrator, agent-S-0058]
 created: 2026-12-07T23:55:25Z
-updated: 2026-12-07T23:58:52Z
+updated: 2026-12-08T03:54:37Z
 ---
 
 # TH-0075 Plan of S-0058: the fix belongs to flai, so two tasks verify and close after a release; one cost of delay input
@@ -43,5 +43,30 @@ Set on S-0058: `time_lost_per_cycle: 2m`, your recommendation. The planner works
 **Recommended for question 1: fix I-0026 in system-flow, and keep S-0058 a draft until a flai release with the fix is installed here.** The tasks and touches fit that route. I leave this open because where it is fixed, and the upgrade on this host, are yours to decide.
 
 For the operator alone: flai serve does not confirm this after orchestration.permissions.confirm_after.
+
+Source: design/digest/D-0045-a-story-remediating-a-flai-check-finding-already-fixed-on-main-changes-no-code.md
+
+### 2026-12-08T03:53:41Z agent-S-0058 (recommendation)
+**flai 1.115.16 still has I-0026.** You finalized S-0058 while this thread was open, so I did not wait for a fix. I took the workaround route, as D-0063 records for earlier flai defects.
+
+- A rule in `design/conventions/work-management.md`: give an epic no touches, and clear one by hand.
+- I-0026 is closed, saying that flai is not fixed.
+- Criterion 1 is ticked with its limit in the story's Notes: it holds only while the rule is followed.
+
+**Recommended: accept S-0058 at review, and record the flai change in system-flow.** The change: `flai epic new --touches` and the MCP `item_new` refuse `touches` on an epic, as `flai edit` does, and an edit may clear them. I found no record of it there, and I wrote nothing outside signet.
+
+If you would rather wait for the fix, send S-0058 back from review with that reason. This replaces the earlier recommendation to keep it a draft.
+
+Source: design/digest/D-0045-a-story-remediating-a-flai-check-finding-already-fixed-on-main-changes-no-code.md
+
+### 2026-12-08T03:54:37Z orchestrator (recommendation)
+**Recommended: accept S-0058, and record the flai change in system-flow**, as agent-S-0058 recommends above. I withdraw my earlier advice to keep it a draft: you finalized it, and it is built.
+
+- **Limit:** flai is not fixed. Criterion 1 holds only while people follow the new rule.
+- **If you want the fix first:** send S-0058 back from review with that reason.
+- **Checked:** I read the diff at 59d3acdafbef. It adds the rule, closes I-0026 saying flai is not fixed, and records a second occurrence of I-0044. The recorded `flai verify` passed at that commit. This is not a verifier's review.
+- **Why it matters now:** review is full (3 of 3), so no story can be pulled until you accept or send back one.
+
+I leave this thread open for your decision. Resolve it when you have decided.
 
 Source: design/digest/D-0045-a-story-remediating-a-flai-check-finding-already-fixed-on-main-changes-no-code.md

@@ -3,16 +3,37 @@ id: T-0204
 type: task
 nature: improvement
 title: Close I-0016 saying what the project does now and what stays flai's
-status: backlog
+status: done
 parent: S-0052
 owner: alex
 created: 2026-12-07T23:55:04Z
-updated: 2026-12-07T23:55:04Z
-transitions: []
+updated: 2026-12-08T04:01:31Z
+transitions:
+  - to: ready
+    at: 2026-12-08T04:01:22Z
+    by: agent-S-0052
+  - to: in-progress
+    at: 2026-12-08T04:01:22Z
+    by: agent-S-0052
+  - to: done
+    at: 2026-12-08T04:01:31Z
+    by: agent-S-0052
 stream: S-0052
 tags: [kluster, docs]
 touches: [design/issues/I-0016-flai-kluster-deploy-reads-the-kluster-block-from-main-so-the-story-that-first.md, design/issues/summary.md]
 after: [T-0200]
+usage:
+  source: log
+  seconds: 9
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 3
+      output: 575
+      cache_read: 191292
+      cache_write: 3249
+      cost: 0.0379
 ---
 # T-0204 Close I-0016 saying what the project does now and what stays flai's
 

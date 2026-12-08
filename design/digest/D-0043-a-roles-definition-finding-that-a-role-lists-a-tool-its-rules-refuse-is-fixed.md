@@ -2,7 +2,7 @@
 id: D-0043
 title: "A `roles.definition` finding that a role lists a tool its rules refuse is fixed by granting the tool in the role file, which a flai template update may rewrite"
 kind: cause
-sources: [I-0014, S-0025]
+sources: [I-0014, S-0025, I-0029, S-0060]
 topics: [roles, orchestration]
 paths: [design/workflows/roles/orchestrator.md]
 date: 2026-12-06
@@ -20,4 +20,6 @@ S-0025 fixed it by adding `verify` to the `tools` of the `orchestration.permissi
 
 This is a different cause from the copied definitions under `.claude/agents/` that D-0025 covers: relinking does not fix it.
 
-Sources: I-0014, S-0025 (commit "fix: [S-0025] grant verify to the orchestrator role under accept_reviews").
+The close-out of S-0024 had also recorded the finding as I-0029, from a check it ran before that commit reached `main`. S-0060 closed I-0029 as fixed already.
+
+Sources: I-0014, S-0025 (commit "fix: [S-0025] grant verify to the orchestrator role under accept_reviews"); I-0029, S-0060.

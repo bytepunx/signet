@@ -3,16 +3,37 @@ id: T-0200
 type: task
 nature: improvement
 title: "Document which kluster: block flai deploys, and how to try a change to it before acceptance"
-status: backlog
+status: done
 parent: S-0052
 owner: alex
 created: 2026-12-07T23:55:00Z
-updated: 2026-12-07T23:55:00Z
-transitions: []
+updated: 2026-12-08T04:01:09Z
+transitions:
+  - to: ready
+    at: 2026-12-08T04:00:55Z
+    by: agent-S-0052
+  - to: in-progress
+    at: 2026-12-08T04:00:55Z
+    by: agent-S-0052
+  - to: done
+    at: 2026-12-08T04:01:09Z
+    by: agent-S-0052
 stream: S-0052
 tags: [kluster, docs]
-touches: [docs/operators/kluster.md]
+touches: [docs/operators/kluster.md, design/conventions/work-management.md]
 after: [T-0195]
+usage:
+  source: log
+  seconds: 14
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 7
+      output: 1662
+      cache_read: 552725
+      cache_write: 9389
+      cost: 0.1095
 ---
 # T-0200 Document which kluster: block flai deploys, and how to try a change to it before acceptance
 

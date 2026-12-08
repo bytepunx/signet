@@ -3,23 +3,43 @@ id: S-0058
 type: story
 nature: remediation
 title: flai creates an epic with touches that flai edit then refuses to change or clear
-status: backlog
+status: review
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T03:47:44Z
-transitions: []
+updated: 2026-12-08T03:54:02Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:51:06Z
+    by: orchestrator
+  - to: in-progress
+    at: 2026-12-08T03:51:11Z
+    by: agent-S-0058
+  - to: review
+    at: 2026-12-08T03:54:02Z
+    by: agent-S-0058
 tags: []
 topics: [flai, issues]
-touches: [design/issues/I-0026-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md, design/issues/summary.md]
+touches: [design/issues/I-0026-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md, design/issues/summary.md, design/conventions/work-management.md, design/issues/I-0044-stories-that-add-a-project-rule-append-to-the-same-place-in-work-management-md.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 176
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      hand_edits: 1
+      work: 30
+  models:
+    - model: claude-sonnet-5-5
+      input: 70
+      output: 21633
+      cache_read: 3969336
+      cache_write: 145316
+      cost: 1.1947
   strategic:
     - kind: planner
       seconds: 10512
@@ -32,15 +52,15 @@ usage:
           cache_write: 313210
           cost: 20.016
     - kind: orchestrator
-      seconds: 20
+      seconds: 67
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 11
-          output: 88
-          cache_read: 340235
-          cache_write: 64237
-          cost: 0.2596
+          input: 28
+          output: 209
+          cache_read: 986602
+          cache_write: 141635
+          cost: 0.7275
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -66,14 +86,29 @@ finalized:
 This story remediates [I-0026](../../../design/issues/I-0026-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md), "flai creates an epic with touches that flai edit then refuses to change or clear". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0026 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0026 is closed with `flai issue close I-0026 --reason` saying what fixed it
+- [x] The cause I-0026 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0026 is closed with `flai issue close I-0026 --reason` saying what fixed it
 
 ## Tasks
-- T-0211 Show on a scratch clone that the installed flai no longer shows I-0026
-- T-0213 Close I-0026 with the flai release that fixed it
+- T-0211 Show on a scratch clone whether the installed flai still has I-0026
+- T-0213 Close I-0026, naming the rule and what stays flai's
+- T-0226 Add the project rule that an epic takes no touches
 
 ## Notes
+
+### Result
+
+Written by `agent-S-0058` on 2026-12-08. **flai is not fixed.** The installed 1.115.16 still has I-0026 (T-0211's Notes).
+
+This story did not wait for a fix, as the planning note below proposed. It took the route of D-0063: a project rule in `design/conventions/work-management.md`, and I-0026 closed naming what stays flai's.
+
+The limit of criterion 1, which is ticked:
+
+- The cause does not arise here only while the rule is followed. flai still writes `touches` on a new epic when asked to, and the rule reaches no person who has not read it.
+- An epic that has them can be cleared only by hand.
+- No test reproduces it: no test tier here covers flai.
+
+Left for the operator: record the flai change in system-flow. It would make `flai epic new --touches` and the MCP `item_new` refuse `touches` on an epic, as `flai edit` does, and let an edit clear them.
 
 ### Planning
 

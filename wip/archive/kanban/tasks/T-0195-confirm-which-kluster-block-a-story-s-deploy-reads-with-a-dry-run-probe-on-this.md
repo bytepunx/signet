@@ -3,15 +3,35 @@ id: T-0195
 type: task
 nature: research
 title: "Confirm which kluster: block a story's deploy reads, with a dry-run probe on this branch"
-status: backlog
+status: done
 parent: S-0052
 owner: alex
 created: 2026-12-07T23:54:54Z
-updated: 2026-12-07T23:54:54Z
-transitions: []
+updated: 2026-12-08T04:00:32Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:52:07Z
+    by: agent-S-0052
+  - to: in-progress
+    at: 2026-12-08T03:52:07Z
+    by: agent-S-0052
+  - to: done
+    at: 2026-12-08T04:00:32Z
+    by: agent-S-0052
 stream: S-0052
 tags: [kluster]
-touches: [system-flow.yaml]
+usage:
+  source: log
+  seconds: 505
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 92
+      output: 21031
+      cache_read: 6996207
+      cache_write: 118843
+      cost: 1.3855
 ---
 # T-0195 Confirm which kluster: block a story's deploy reads, with a dry-run probe on this branch
 

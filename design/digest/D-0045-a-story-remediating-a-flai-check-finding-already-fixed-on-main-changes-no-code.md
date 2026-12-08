@@ -2,14 +2,14 @@
 id: D-0045
 title: "A story remediating a `flai check` finding already fixed on main changes no code and adds no repository test: it reproduces the finding once in a scratch copy and closes the issue"
 kind: decision
-sources: [S-0024, I-0008, S-0026, I-0001, S-0030, I-0010, S-0022, I-0004, S-0051, I-0013]
+sources: [S-0024, I-0008, S-0026, I-0001, S-0030, I-0010, S-0022, I-0004, S-0051, I-0013, S-0060, I-0029]
 topics: [ci, testing, roles]
 paths: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/workflows/roles, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md, design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, docs/operators/smoke-tests.md]
 date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0051, S-0058, S-0060, S-0062, T-0175, T-0198, T-0210, T-0211, TH-0072, TH-0075]
+cited: [S-0051, S-0058, S-0060, S-0061, S-0062, T-0175, T-0198, T-0210, T-0211, TH-0072, TH-0075]
 ---
 
 # D-0045 A story remediating a `flai check` finding already fixed on main changes no code and adds no repository test: it reproduces the finding once in a scratch copy and closes the issue
@@ -48,4 +48,6 @@ The CI record was the proof, in place of a reproduction:
 
 It wrote what push access a package needs into [the smoke tests guide](../../docs/operators/smoke-tests.md), closed I-0013, and the operator accepted the story.
 
-Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008; S-0026 narrative, Decisions (`wip/archive/agents/S-0026.md`); I-0001; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); I-0010; S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`); I-0004; S-0051 narrative, Decisions (`wip/archive/agents/S-0051.md`); I-0013.
+S-0060 did the same for I-0029, a `roles.definition` finding that S-0025 had already fixed (D-0043). The finding was gone from every open story branch and came back only with the grant removed. The story changed no code, closed I-0029, and the operator accepted it.
+
+Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008; S-0026 narrative, Decisions (`wip/archive/agents/S-0026.md`); I-0001; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); I-0010; S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`); I-0004; S-0051 narrative, Decisions (`wip/archive/agents/S-0051.md`); I-0013; S-0060 narrative, Log and Decisions (`wip/archive/agents/S-0060.md`); I-0029.

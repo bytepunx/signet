@@ -2,7 +2,7 @@
 id: D-0062
 title: "A `flai test` probe goes in a folder outside every checkout, because in a scratch folder under a worktree flai takes the worktree as its root and runs the real suite"
 kind: cause
-sources: [S-0055, I-0041]
+sources: [S-0055, I-0041, S-0061]
 topics: [testing, scripts, flai]
 paths: [scripts/test-tiers.sh]
 date: 2026-12-08
@@ -18,4 +18,6 @@ In S-0055 a sub-agent probed the JSON output of `flai test --all` in a scratch f
 
 Make such a probe in a folder outside every checkout, as `scripts/test-tiers.sh` does with `mktemp -d`.
 
-Sources: S-0055 narrative, Decisions (`wip/archive/agents/S-0055.md`); I-0041, open when this was written.
+A scratch clone is the exception: it has its own `.git`, so flai takes the clone as its root. The start prompt of S-0061 granted no folder outside the project, so its agent made the clones under the git-ignored `bin/S-0061/` of the worktree. Nothing it recorded there reached this project.
+
+Sources: S-0055 narrative, Decisions (`wip/archive/agents/S-0055.md`); I-0041, open when this was written; S-0061 narrative, Decisions and Log (`wip/archive/agents/S-0061.md`).

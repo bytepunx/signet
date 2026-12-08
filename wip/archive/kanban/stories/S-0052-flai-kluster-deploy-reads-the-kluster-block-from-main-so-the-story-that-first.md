@@ -3,34 +3,58 @@ id: S-0052
 type: story
 nature: improvement
 title: "flai kluster deploy reads the kluster: block from main, so the story that first writes deploy cannot be deployed before it merges"
-status: backlog
+status: done
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T03:47:38Z
-transitions: []
+updated: 2026-12-08T05:28:58Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:51:04Z
+    by: orchestrator
+  - to: in-progress
+    at: 2026-12-08T03:51:09Z
+    by: agent-S-0052
+  - to: review
+    at: 2026-12-08T04:02:15Z
+    by: agent-S-0052
+  - to: done
+    at: 2026-12-08T05:28:58Z
+    by: alex
 tags: [kluster, docs]
 topics: [kluster, deployment]
-touches: [docs/operators/kluster.md, system-flow.yaml, design/issues/I-0016-flai-kluster-deploy-reads-the-kluster-block-from-main-so-the-story-that-first.md, design/issues/summary.md]
+touches: [docs/operators/kluster.md, design/issues/I-0016-flai-kluster-deploy-reads-the-kluster-block-from-main-so-the-story-that-first.md, design/issues/summary.md, design/issues/I-0049-a-kluster-teardown-asked-while-the-story-s-deploy-job-runs-is-answered-with-the.md, design/conventions/work-management.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 673
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 2
+      hand_edits: 1
+      work: 71
+  models:
+    - model: claude-sonnet-5-5
+      input: 156
+      output: 35758
+      cache_read: 11895150
+      cache_write: 202060
+      cost: 2.3556
   strategic:
     - kind: orchestrator
-      seconds: 21
+      seconds: 103
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 11
-          output: 82
-          cache_read: 257938
-          cache_write: 65797
-          cost: 0.2083
+          input: 40
+          output: 301
+          cache_read: 1085166
+          cache_write: 182807
+          cost: 0.8179
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -56,8 +80,8 @@ finalized:
 This story remediates [I-0016](../../../design/issues/I-0016-flai-kluster-deploy-reads-the-kluster-block-from-main-so-the-story-that-first.md), "flai kluster deploy reads the kluster: block from main, so the story that first writes deploy cannot be deployed before it merges". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0016 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0016 is closed with `flai issue close I-0016 --reason` saying what fixed it
+- [x] The cause I-0016 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0016 is closed with `flai issue close I-0016 --reason` saying what fixed it
 
 ## Tasks
 - T-0195 Confirm which kluster: block a story's deploy reads, with a dry-run probe on this branch
@@ -65,6 +89,19 @@ This story remediates [I-0016](../../../design/issues/I-0016-flai-kluster-deploy
 - T-0204 Close I-0016 saying what the project does now and what stays flai's
 
 ## Notes
+
+### Delivered
+
+Criterion 1 is ticked with a limit, as D-0063 does for a flai defect signet cannot fix. **flai 1.115.16 still reads main's `kluster:` block.** What keeps the cause from arising here:
+
+- main's block has named build, deploy, and teardown since S-0035, so no story is the first to write `deploy`.
+- A new project rule keeps the block naming those three scripts. A branch's change to a script is deployed before acceptance.
+
+A story that does change the block still cannot have flai deploy that change. The operator can try it by hand, as `docs/operators/kluster.md` says. If the criterion must hold without this limit, it needs a flai change in system-flow first: send the story back.
+
+No test reproduces the cause: the behaviour is flai's. The probe showed it: commit aa1ca57 added `--dry-run` to the branch's `deploy`, and the deploy still logged `helm upgrade --install`. Only `deploy` was probed.
+
+The hand procedure ran against fake `docker`, `kubectl`, and `helm`, not against the cluster: no agent may use the cluster's kubeconfig.
 
 Cost of delay inputs set by flai from I-0016. time_lost_per_cycle 15m carried over from I-0016's Impact section. Its Impact time_lost_per_cycle was taken rather than the 4m derived from its cost and count.
 

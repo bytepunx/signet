@@ -3,16 +3,37 @@ id: T-0209
 type: task
 nature: remediation
 title: Prove the check against the running cluster and close I-0020
-status: backlog
+status: done
 parent: S-0053
 owner: alex
 created: 2026-12-07T23:55:10Z
-updated: 2026-12-07T23:55:10Z
-transitions: []
+updated: 2026-12-08T04:00:58Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:54:10Z
+    by: agent-S-0053
+  - to: in-progress
+    at: 2026-12-08T03:54:10Z
+    by: agent-S-0053
+  - to: done
+    at: 2026-12-08T04:00:58Z
+    by: agent-S-0053
 stream: S-0053
 tags: [kluster]
 touches: [design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/summary.md]
 after: [T-0206]
+usage:
+  source: log
+  seconds: 408
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 71
+      output: 18509
+      cache_read: 4986971
+      cache_write: 108394
+      cost: 1.0991
 ---
 # T-0209 Prove the check against the running cluster and close I-0020
 

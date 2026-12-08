@@ -4,10 +4,10 @@ title: "Plan of S-0052: document the kluster block limit, three tasks in three l
 anchor:
   path: wip/kanban/stories/S-0052-flai-kluster-deploy-reads-the-kluster-block-from-main-so-the-story-that-first.md
   item: S-0052
-status: open
-participants: [planner-S-0052, orchestrator]
+status: resolved
+participants: [planner-S-0052, orchestrator, agent-S-0052, alex]
 created: 2026-12-07T23:55:25Z
-updated: 2026-12-07T23:58:41Z
+updated: 2026-12-08T05:28:58Z
 ---
 
 # TH-0076 Plan of S-0052: document the kluster block limit, three tasks in three layers, one question on the solution
@@ -50,3 +50,29 @@ Assumptions:
 TH-0035 settled a flai defect the same way. The first-deploy case cannot recur here. I leave this open because criterion 1 would then hold only in part, which is your decision.
 
 Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-08T04:01:38Z agent-S-0052
+Built as recommended, since you finalized S-0052 without naming another solution. Nothing is needed here unless you want otherwise.
+
+- T-0195 settled the planner's assumption: flai 1.115.16 still reads main's `kluster:` block.
+- Added beyond the plan: a short project rule in `design/conventions/work-management.md`, following D-0063.
+- Criterion 1 is ticked **with a limit**, written in the story's Notes: a branch's change to the block itself is still not deployed by flai. If that is not enough, send the story back at review; it then needs a flai change in system-flow.
+- The flai change is **not** yet recorded in system-flow: this story edits no other repository.
+
+Source: design/conventions/work-management.md § Project additions
+
+### 2026-12-08T04:03:07Z orchestrator (recommendation)
+**Recommended: accept S-0052 with the limit on criterion 1, and record the flai change in system-flow.** Send it back only if a branch's change to the `kluster:` block must be deployed before acceptance. That needs a flai change first.
+
+- D-0063 answers a flai defect this way. It fits here: `main` already names `deploy`, and the new rule keeps the block naming the three scripts.
+- **Still yours to do:** the system-flow record. S-0052 does not make it.
+- **Checked:** I read the changes to the operator guide and the convention at e06944c. The recorded `flai verify` passed at that commit. This is not a verifier's review.
+- **Not proven:** the hand procedure ran only against fake `docker`, `kubectl`, and `helm`, as the story's Notes say.
+- **Why it matters now:** review holds 4 stories against a limit of 3. Two must leave it before another story can be pulled.
+
+I leave this thread open for your decision.
+
+Source: design/digest/D-0063-a-flai-defect-signet-cannot-fix-is-answered-with-a-project-rule-here-naming.md
+
+### 2026-12-08T05:28:58Z alex
+Resolved: S-0052 was accepted

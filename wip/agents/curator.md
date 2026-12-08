@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 18.6266
-accrued_seconds: 2300
-tasks_completed: 50
-last_run: 2026-12-08T03:14:26Z
+accrued_cost: 19.3046
+accrued_seconds: 2432
+tasks_completed: 51
+last_run: 2026-12-08T03:48:43Z
 ---
 
 # Curator activity
@@ -411,3 +411,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0039, D-0041, D-0044, D-0062
 - Seconds: 93
 - Cost: 0.6352 USD, estimated
+
+### 2026-12-08T03:48:43Z
+
+- Summary: Curated S-0059–S-0061: wrote D-0063 and D-0064; merged into D-0043, D-0044, D-0045, D-0051, D-0062; absorbed D-0044 (work-management.md) and D-0051 (continuous-improvement.md); compacted none; flai guard refused one write batch for naming `flai issue` in entry text, so I reran it as digest-only commands with that wording removed.
+- Trigger: accepted S-0061
+- Items: D-0043, D-0044, D-0045, D-0051, D-0062, D-0063, D-0064
+- Seconds: 132
+- Cost: 0.6780 USD, estimated

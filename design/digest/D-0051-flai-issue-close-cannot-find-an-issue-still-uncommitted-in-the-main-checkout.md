@@ -2,12 +2,12 @@
 id: D-0051
 title: "`flai issue close` cannot find an issue still uncommitted in the main checkout: the remediating story commits a byte-identical copy on its branch first"
 kind: decision
-sources: [S-0041, I-0031]
+sources: [S-0041, I-0031, S-0061]
 topics: [flai, issues, git]
 paths: [design/issues]
 date: 2026-12-07
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/conventions/continuous-improvement.md#project-additions"
 asked_again: []
 cited: [S-0061, T-0212, TH-0077]
 ---

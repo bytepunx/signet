@@ -3,23 +3,43 @@ id: S-0053
 type: story
 nature: remediation
 title: "flai serve's kluster deploy fails at the namespace step: kubectl cannot verify the cluster API certificate (x509: signed by unknown authority)"
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T03:47:41Z
-transitions: []
+updated: 2026-12-08T04:01:39Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:51:05Z
+    by: orchestrator
+  - to: in-progress
+    at: 2026-12-08T03:51:14Z
+    by: agent-S-0053
+blocked:
+  - from: 2026-12-08T04:01:39Z
+    reason: awaiting the operator on TH-0085
 tags: []
 topics: [kluster, deployment, testing]
-touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/summary.md]
+touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md, design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md, design/issues/summary.md, scripts/README.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 626
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      hand_edits: 1
+      work: 55
+  models:
+    - model: claude-sonnet-5-5
+      input: 130
+      output: 34110
+      cache_read: 9190187
+      cache_write: 199753
+      cost: 2.0254
   strategic:
     - kind: planner
       seconds: 773
@@ -32,15 +52,15 @@ usage:
           cache_write: 106457
           cost: 3.4343
     - kind: orchestrator
-      seconds: 20
+      seconds: 37
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 11
-          output: 82
-          cache_read: 257936
-          cache_write: 65796
-          cost: 0.2083
+          input: 19
+          output: 182
+          cache_read: 494053
+          cache_write: 95224
+          cost: 0.3802
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -67,7 +87,7 @@ This story remediates [I-0020](../../../design/issues/I-0020-flai-serve-s-kluste
 
 ## Acceptance criteria
 - [ ] The cause I-0020 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0020 is closed with `flai issue close I-0020 --reason` saying what fixed it
+- [x] I-0020 is closed with `flai issue close I-0020 --reason` saying what fixed it
 
 ## Tasks
 - T-0206 Stop the kluster deploy before step 1 with the cause and the remedy when kubectl does not trust the API certificate
@@ -110,3 +130,11 @@ No folder touch is kept. No `after`: the story reads no other story's output. S-
 #### Cost of delay
 
 25 USD a week stands, as `flai cod` gave it: 10m a week at 150 USD an hour. The input counts one occurrence, while D-0036 shows four deploys failing the same way. The input is left as flai set it.
+
+### Delivered
+
+- The deploy asks the API server for its version before step 1. For an untrusted certificate it applies nothing and names the cause and the remedy. `docs/operators/kluster.md` holds the runbook.
+- The test reproduces the error with a fake `kubectl`. The same script with the real `kubectl`, against a local server with an untrusted certificate, stopped the same way with exit 1.
+- The deploy of `s-0053` passed at `fb05244`, so the new check does not refuse a healthy cluster.
+
+Criterion 1 is not ticked. flai's kubeconfig can still stop matching the cluster, so "the cause no longer occurs" is not true. TH-0085 asks the operator what the criterion should say.
