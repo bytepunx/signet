@@ -4,10 +4,10 @@ title: "Plan of S-0058: the fix belongs to flai, so two tasks verify and close a
 anchor:
   path: wip/kanban/stories/S-0058-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md
   item: S-0058
-status: open
-participants: [planner-S-0058, orchestrator, agent-S-0058]
+status: resolved
+participants: [planner-S-0058, orchestrator, agent-S-0058, alex]
 created: 2026-12-07T23:55:25Z
-updated: 2026-12-08T03:54:37Z
+updated: 2026-12-08T05:35:29Z
 ---
 
 # TH-0075 Plan of S-0058: the fix belongs to flai, so two tasks verify and close after a release; one cost of delay input
@@ -70,3 +70,6 @@ Source: design/digest/D-0045-a-story-remediating-a-flai-check-finding-already-fi
 I leave this thread open for your decision. Resolve it when you have decided.
 
 Source: design/digest/D-0045-a-story-remediating-a-flai-check-finding-already-fixed-on-main-changes-no-code.md
+
+### 2026-12-08T05:35:29Z alex
+Resolved: S-0058 was accepted

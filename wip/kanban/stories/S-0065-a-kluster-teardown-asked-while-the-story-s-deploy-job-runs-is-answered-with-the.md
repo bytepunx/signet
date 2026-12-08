@@ -21,16 +21,26 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 14
+    - kind: planner
+      seconds: 135
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 12
-          output: 121
-          cache_read: 281641
-          cache_write: 72440
-          cost: 0.2282
+          input: 40
+          output: 14809
+          cache_read: 1986047
+          cache_write: 131515
+          cost: 0.8728
+    - kind: orchestrator
+      seconds: 64
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 38
+          output: 360
+          cache_read: 1043602
+          cache_write: 188973
+          cost: 0.7948
 draft: true
 cost_of_delay:
   inputs:

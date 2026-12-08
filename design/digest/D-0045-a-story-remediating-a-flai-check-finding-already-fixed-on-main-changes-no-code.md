@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0051, S-0058, S-0060, S-0061, S-0062, T-0175, T-0198, T-0210, T-0211, TH-0072, TH-0075]
+cited: [S-0051, S-0058, S-0060, S-0061, S-0062, T-0175, T-0198, T-0210, T-0211, T-0227, TH-0072, TH-0075, TH-0087]
 ---
 
 # D-0045 A story remediating a `flai check` finding already fixed on main changes no code and adds no repository test: it reproduces the finding once in a scratch copy and closes the issue

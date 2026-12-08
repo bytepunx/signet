@@ -2,14 +2,14 @@
 id: D-0063
 title: A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
 kind: decision
-sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076]
+sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076, S-0062, I-0034]
 topics: [flai, issues]
 paths: [design/conventions, docs/operators/kluster.md]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0052, S-0053, S-0058, TH-0075, TH-0076, TH-0085]
+cited: [S-0052, S-0053, S-0058, S-0065, T-0229, TH-0075, TH-0076, TH-0085, TH-0087]
 ---
 
 # D-0063 A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
@@ -26,6 +26,8 @@ It closed I-0031 naming the rules and system-flow's own record of the defect, an
 
 S-0052 did the same for flai reading the `kluster:` block from `main` (I-0016): a project rule, an operator page, and criterion 1 ticked with its limit. The operator accepted it. The story edits no other repository, so recording the flai change in system-flow was left to the operator (TH-0076).
 
+S-0062 did the same for `flai accept` and `flai release` making a criterion that needs a publish impossible to tick (I-0034). It wrote a project rule, with no test and no ADR because no tool enforces it. Its Notes say that warning of such a criterion, or holding `after` until a publish, would be a system-flow change. The operator accepted it.
+
 When a later flai release has already fixed the defect, D-0045 applies instead.
 
-Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076.
+Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076, S-0062 (`wip/archive/agents/S-0062.md`, Decisions), I-0034.

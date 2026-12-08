@@ -6,8 +6,8 @@ sources: [TH-0058]
 topics: []
 paths: []
 date: 2026-12-07
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/conventions/work-management.md#project-additions"
 asked_again: []
 cited: []
 ---

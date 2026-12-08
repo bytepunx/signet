@@ -2,12 +2,12 @@
 id: D-0053
 title: "An acceptance criterion cannot need a publish: `flai accept` refuses an unticked criterion and `flai release` tags only accepted work"
 kind: decision
-sources: [S-0042, I-0034, TH-0057, S-0044, TH-0058, TH-0063]
+sources: [S-0042, I-0034, TH-0057, S-0044, TH-0058, TH-0063, S-0062]
 topics: [release, planning]
 paths: [docs/operators/release.md]
 date: 2026-12-07
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/conventions/work-management.md#project-additions"
 asked_again: [TH-0063]
 cited: [S-0062, T-0196]
 ---
@@ -22,4 +22,6 @@ S-0044's criterion 2 also asked that a `client-typescript` release carry the cha
 
 Write criteria a story can meet before acceptance, such as the package building and passing its check without publishing. A criterion about a published artifact belongs in a follow-up story that waits for the publish (I-0034).
 
-Sources: S-0042 (`wip/archive/agents/S-0042.md`, Decisions), I-0034, TH-0057, S-0044 (`wip/archive/agents/S-0044.md`, Decisions), TH-0058, TH-0063.
+S-0062 wrote this as a project rule in `design/conventions/work-management.md`. No tool enforces it.
+
+Sources: S-0042 (`wip/archive/agents/S-0042.md`, Decisions), I-0034, TH-0057, S-0044 (`wip/archive/agents/S-0044.md`, Decisions), TH-0058, TH-0063, S-0062 (`wip/archive/agents/S-0062.md`, Decisions).

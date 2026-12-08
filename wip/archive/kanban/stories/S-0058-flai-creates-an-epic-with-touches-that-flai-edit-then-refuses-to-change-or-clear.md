@@ -3,10 +3,10 @@ id: S-0058
 type: story
 nature: remediation
 title: flai creates an epic with touches that flai edit then refuses to change or clear
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T03:54:02Z
+updated: 2026-12-08T05:35:29Z
 transitions:
   - to: ready
     at: 2026-12-08T03:51:06Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T03:54:02Z
     by: agent-S-0058
+  - to: done
+    at: 2026-12-08T05:35:29Z
+    by: alex
 tags: []
 topics: [flai, issues]
 touches: [design/issues/I-0026-flai-creates-an-epic-with-touches-that-flai-edit-then-refuses-to-change-or-clear.md, design/issues/summary.md, design/conventions/work-management.md, design/issues/I-0044-stories-that-add-a-project-rule-append-to-the-same-place-in-work-management-md.md]

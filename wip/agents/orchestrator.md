@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 56.7639
-accrued_seconds: 162496
-tasks_completed: 423
-last_run: 2026-12-08T05:30:22Z
+accrued_cost: 57.4715
+accrued_seconds: 162584
+tasks_completed: 428
+last_run: 2026-12-08T05:33:02Z
 ---
 
 # Orchestrator activity
@@ -2972,6 +2972,41 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 37
 - Cost: 0.0615 USD, estimated
+
+### 2026-12-08T05:31:50Z
+
+- Summary: Answered TH-0087, citing design/digest/D-0063-a-flai-defect-signet-cannot-fix-is-answered-with-a-project-rule-here-naming.md
+- Items: S-0065
+- Seconds: 23
+- Cost: 0.2543 USD, estimated
+
+### 2026-12-08T05:32:07Z
+
+- Summary: Approved S-0065's plan and resolved TH-0087 per D-0063 (forecast 12m, value 7.50 USD/week); left it a draft (finalize_drafts off); flai had nothing to plan and no candidate to promote.
+- Items: S-0065
+- Seconds: 17
+- Cost: 0.1120 USD, estimated
+
+### 2026-12-08T05:32:25Z
+
+- Summary: S-0065's plan is approved and TH-0087 is resolved. The story is still a draft, so nothing can start it.
+- Items: none
+- Seconds: 18
+- Cost: 0.0871 USD, estimated
+
+### 2026-12-08T05:32:42Z
+
+- Summary: Checked the S-0065 plan (T-0227 to T-0229): TH-0087 was already approved and resolved, so nothing more to settle; not promoted (draft, finalize_drafts off, 0 fifo candidates) and flai plan --candidates lists nothing.
+- Items: S-0065
+- Seconds: 10
+- Cost: 0.2003 USD, estimated
+
+### 2026-12-08T05:33:02Z
+
+- Summary: Both reasons are handled, since TH-0087 was already approved and resolved and S-0065 is still a draft I can't promote; I've logged that and I'm ending the run.
+- Items: none
+- Seconds: 20
+- Cost: 0.0539 USD, estimated
 
 ## Refusals
 
