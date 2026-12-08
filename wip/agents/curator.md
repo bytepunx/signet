@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 17.9914
-accrued_seconds: 2207
-tasks_completed: 49
-last_run: 2026-12-08T03:00:19Z
+accrued_cost: 18.6266
+accrued_seconds: 2300
+tasks_completed: 50
+last_run: 2026-12-08T03:14:26Z
 ---
 
 # Curator activity
@@ -403,3 +403,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0041, D-0042, D-0044
 - Seconds: 68
 - Cost: 0.6140 USD, estimated
+
+### 2026-12-08T03:14:26Z
+
+- Summary: Wrote D-0062 (probe `flai test` outside every checkout); merged S-0054/TH-0070 into D-0039, S-0056/I-0023 into D-0041, and S-0055 and S-0056 into D-0044 (sources only); absorbed D-0039, whose fact is no longer true, into the operator guide `docs/operators/kluster.md` § Admin access; `flai digest compact` compacted none.
+- Trigger: accepted S-0054, S-0055, S-0056
+- Items: D-0039, D-0041, D-0044, D-0062
+- Seconds: 93
+- Cost: 0.6352 USD, estimated

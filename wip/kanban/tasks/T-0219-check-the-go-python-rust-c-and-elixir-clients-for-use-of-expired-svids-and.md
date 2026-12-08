@@ -3,12 +3,18 @@ id: T-0219
 type: task
 nature: research
 title: "Check the Go, Python, Rust, C#, and Elixir clients for use of expired SVIDs, and record what each does"
-status: backlog
+status: in-progress
 parent: S-0063
 owner: alex
 created: 2026-12-07T23:56:48Z
-updated: 2026-12-07T23:56:48Z
-transitions: []
+updated: 2026-12-08T03:13:12Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:13:11Z
+    by: agent-S-0063
+  - to: in-progress
+    at: 2026-12-08T03:13:12Z
+    by: agent-S-0063
 stream: S-0063
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 touches: [design/issues/summary.md]

@@ -3,12 +3,21 @@ id: T-0212
 type: task
 nature: improvement
 title: Add the project rule that keeps a remediated issue on main
-status: backlog
+status: done
 parent: S-0061
 owner: alex
 created: 2026-12-07T23:55:16Z
-updated: 2026-12-07T23:55:16Z
-transitions: []
+updated: 2026-12-08T03:14:59Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:14:41Z
+    by: agent-S-0061
+  - to: in-progress
+    at: 2026-12-08T03:14:42Z
+    by: agent-S-0061
+  - to: done
+    at: 2026-12-08T03:14:59Z
+    by: agent-S-0061
 stream: S-0061
 tags: [docs, issues]
 touches: [design/conventions/work-management.md]

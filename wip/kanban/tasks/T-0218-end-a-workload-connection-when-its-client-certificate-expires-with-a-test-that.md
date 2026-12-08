@@ -3,12 +3,18 @@ id: T-0218
 type: task
 nature: remediation
 title: End a workload connection when its client certificate expires, with a test that holds one across the expiry
-status: backlog
+status: in-progress
 parent: S-0063
 owner: alex
 created: 2026-12-07T23:56:44Z
-updated: 2026-12-07T23:56:44Z
-transitions: []
+updated: 2026-12-08T03:13:11Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:13:11Z
+    by: agent-S-0063
+  - to: in-progress
+    at: 2026-12-08T03:13:11Z
+    by: agent-S-0063
 stream: S-0063
 tags: [server]
 touches: [server/internal/server/server.go, server/internal/server/server_test.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, server/internal/auth/auth.go, server/internal/auth/auth_test.go, design/adrs/README.md]

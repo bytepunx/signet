@@ -3,10 +3,10 @@ id: S-0060
 type: story
 nature: improvement
 title: "flai check finds `roles.definition` outside the story at close-out"
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:53:58Z
+updated: 2026-12-08T03:15:03Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:02Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T02:53:58Z
     by: agent-S-0060
+  - to: done
+    at: 2026-12-08T03:15:03Z
+    by: alex
 tags: []
 topics: [roles, orchestration]
 touches: [design/issues/I-0029-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md, wip/kanban/stories/S-0060-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md]

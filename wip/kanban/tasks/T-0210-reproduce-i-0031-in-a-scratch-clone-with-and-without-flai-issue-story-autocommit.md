@@ -3,14 +3,35 @@ id: T-0210
 type: task
 nature: research
 title: Reproduce I-0031 in a scratch clone, with and without flai issue story --autocommit
-status: backlog
+status: done
 parent: S-0061
 owner: alex
 created: 2026-12-07T23:55:12Z
-updated: 2026-12-07T23:55:12Z
-transitions: []
+updated: 2026-12-08T03:14:26Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:13:47Z
+    by: agent-S-0061
+  - to: in-progress
+    at: 2026-12-08T03:13:48Z
+    by: agent-S-0061
+  - to: done
+    at: 2026-12-08T03:14:26Z
+    by: agent-S-0061
 stream: S-0061
 tags: [flai, issues]
+usage:
+  source: log
+  seconds: 38
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 8
+      output: 11
+      cache_read: 490854
+      cache_write: 8720
+      cost: 0.1402
 ---
 # T-0210 Reproduce I-0031 in a scratch clone, with and without flai issue story --autocommit
 

@@ -3,15 +3,36 @@ id: T-0196
 type: task
 nature: remediation
 title: Write the rule that no criterion needs a publish, and that its follow-up story stays a draft until the publish is out
-status: backlog
+status: done
 parent: S-0062
 owner: alex
 created: 2026-12-07T23:54:54Z
-updated: 2026-12-07T23:54:54Z
-transitions: []
+updated: 2026-12-08T03:14:42Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:13:41Z
+    by: agent-S-0062
+  - to: in-progress
+    at: 2026-12-08T03:13:41Z
+    by: agent-S-0062
+  - to: done
+    at: 2026-12-08T03:14:42Z
+    by: agent-S-0062
 stream: S-0062
 tags: [release, planning]
 touches: [design/conventions/work-management.md, design/system/release.md, docs/operators/release.md]
+usage:
+  source: log
+  seconds: 61
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 18
+      output: 59
+      cache_read: 928495
+      cache_write: 21426
+      cost: 0.2666
 ---
 # T-0196 Write the rule that no criterion needs a publish, and that its follow-up story stays a draft until the publish is out
 

@@ -2,7 +2,7 @@
 id: D-0044
 title: A story with nothing to deploy tears its kluster namespace down once its deploy passed, because stories share two agent namespaces
 kind: decision
-sources: [S-0024, I-0027, S-0030, S-0040, S-0022, S-0048, S-0047, S-0046, S-0051, S-0057]
+sources: [S-0024, I-0027, S-0030, S-0040, S-0022, S-0048, S-0047, S-0046, S-0051, S-0057, S-0055, S-0056]
 topics: [kluster, testing, deployment]
 paths: [system-flow.yaml, docs/operators/kluster.md, scripts/kluster-deploy.sh]
 date: 2026-12-06

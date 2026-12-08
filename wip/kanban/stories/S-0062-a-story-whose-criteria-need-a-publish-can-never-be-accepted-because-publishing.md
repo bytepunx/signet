@@ -3,14 +3,17 @@ id: S-0062
 type: story
 nature: remediation
 title: A story whose criteria need a publish can never be accepted, because publishing tags only accepted work
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T03:12:49Z
+updated: 2026-12-08T03:12:58Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:09Z
     by: alex
+  - to: in-progress
+    at: 2026-12-08T03:12:58Z
+    by: agent-S-0062
 tags: []
 topics: [release, planning]
 touches: [design/conventions/work-management.md, design/system/release.md, docs/operators/release.md, design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md, design/issues/summary.md]
@@ -20,9 +23,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 105
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-08
+      work: 15
+  models:
+    - model: claude-sonnet-5-5
+      input: 42
+      output: 287
+      cache_read: 1849353
+      cache_write: 133716
+      cost: 0.5567
   strategic:
     - kind: planner
       seconds: 2

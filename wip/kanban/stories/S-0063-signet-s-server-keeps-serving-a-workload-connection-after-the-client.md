@@ -3,14 +3,17 @@ id: S-0063
 type: story
 nature: remediation
 title: signet's server keeps serving a workload connection after the client certificate on it has expired
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T03:12:49Z
+updated: 2026-12-08T03:12:54Z
 transitions:
   - to: ready
     at: 2026-12-08T02:48:06Z
     by: orchestrator
+  - to: in-progress
+    at: 2026-12-08T03:12:54Z
+    by: agent-S-0063
 tags: [server]
 topics: [server, spiffe, security]
 touches: [server/internal/server/server.go, server/internal/server/server_test.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, server/internal/auth/auth.go, server/internal/auth/auth_test.go, design/adrs/README.md, design/issues/summary.md, design/issues/I-0038-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md, docs/users/index.md, server/docs/restart-lock.md, server/docs/configuration.md]

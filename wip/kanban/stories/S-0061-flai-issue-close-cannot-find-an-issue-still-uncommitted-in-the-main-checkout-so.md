@@ -3,14 +3,17 @@ id: S-0061
 type: story
 nature: improvement
 title: flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch
-status: ready
+status: in-progress
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T03:12:49Z
+updated: 2026-12-08T03:12:53Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:04Z
     by: alex
+  - to: in-progress
+    at: 2026-12-08T03:12:53Z
+    by: agent-S-0061
 tags: []
 topics: [flai, issues]
 touches: [design/conventions/work-management.md, design/issues/I-0031-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout-so.md, design/issues/summary.md]
@@ -20,9 +23,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 94
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-08
+      work: 15
+  models:
+    - model: claude-sonnet-5-5
+      input: 34
+      output: 207
+      cache_read: 1400801
+      cache_write: 112959
+      cost: 0.4249
   strategic:
     - kind: planner
       seconds: 17

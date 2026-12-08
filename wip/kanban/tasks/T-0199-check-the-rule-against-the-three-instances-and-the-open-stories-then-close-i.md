@@ -3,12 +3,18 @@ id: T-0199
 type: task
 nature: remediation
 title: Check the rule against the three instances and the open stories, then close I-0034
-status: backlog
+status: in-progress
 parent: S-0062
 owner: alex
 created: 2026-12-07T23:55:00Z
-updated: 2026-12-07T23:55:00Z
-transitions: []
+updated: 2026-12-08T03:14:59Z
+transitions:
+  - to: ready
+    at: 2026-12-08T03:14:59Z
+    by: agent-S-0062
+  - to: in-progress
+    at: 2026-12-08T03:14:59Z
+    by: agent-S-0062
 stream: S-0062
 tags: [release, planning]
 touches: [design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md, design/issues/summary.md]
