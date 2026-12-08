@@ -23,6 +23,18 @@ Run `make test` for every component, or `make test-<component>` for one. `make t
 | `client-csharp/` | C# client | `make test-client-csharp`: stub generation, `dotnet test` | [README](../../client-csharp/README.md) |
 | `client-elixir/` | Elixir client | `make test-client-elixir`: builds the toolchain image once, then stub generation, compile, `mix test` | [README](../../client-elixir/README.md) |
 
+## The Rust build volume
+
+`scripts/test-client-rust.sh` keeps its build output in the Docker volume `signet-client-rust-target`, with a directory for each checkout. A worktree therefore never tests another's build. The downloaded crates stay shared, in `signet-client-rust-cargo`.
+
+- The first run in a new worktree builds the dependencies afresh.
+- The directory of a removed worktree stays in the volume.
+- To reclaim the space, remove the volume while no Rust test runs. This also removes the output of the old shared directory. The next run in each checkout builds afresh.
+
+```bash
+docker volume rm signet-client-rust-target
+```
+
 ## Which tests a change runs
 
 `flai test` and a story's close-out run only the tiers that the changed paths select. The tiers are the `tests` list in `system-flow.yaml`: the markdown lint, one for each test script, and one for each component. `make test` still runs the whole suite.

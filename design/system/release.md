@@ -67,6 +67,10 @@ fails when a tier runs it, or a failing script's output does not reach the repor
 when a script of `test.sh` or a component has no tier. It runs in `make test` and in the
 system-flow check.
 
+The Rust tier never reads another checkout's build: each checkout has its own directory in
+the shared build volume. In one directory, cargo took another worktree's later build for
+this one's and tested it (I-0023). `scripts/test-client-rust-mounts.sh` holds the rule.
+
 ## Components
 
 Tags carry the component's `name` from `system-flow.yaml`. The version is the tag with

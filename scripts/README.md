@@ -26,9 +26,9 @@ Each test script also has a tier of its own in `system-flow.yaml`, so `flai test
 | `test-client-go.sh` | Go client stub drift, `go vet`, and `go test -race`, inside Docker |
 | `test-client-python.sh` | Python client stub generation and `pytest`, inside Docker |
 | `test-client-typescript.sh` | TypeScript client stub drift, `npm ci`, build, and tests, inside Docker |
-| `test-client-rust.sh` | Rust client stub generation and `cargo test`, inside Docker |
+| `test-client-rust.sh` | Rust client stub generation and `cargo test`, inside Docker; each checkout builds into its own directory of the `signet-client-rust-target` volume, so it never tests another's build (I-0023) |
 | `check-client-python-dist.sh` | Fails when the built `signet-client` sdist or wheel in the folder given lacks the generated stubs or `signet_client`; `test-client-python.sh` and `release-client-python.yml` run it |
-| `test-client-rust-mounts.sh` | Tests `test-client-rust.sh` against a fake `docker`: no volume is mounted inside the component folder, where it would leave a root-owned folder that stops `cargo publish`; `test.sh` and the `check` job run it |
+| `test-client-rust-mounts.sh` | Tests `test-client-rust.sh` against a fake `docker`: no volume is mounted inside the component folder, where it would leave a root-owned folder that stops `cargo publish`, and two checkouts build into different directories (I-0023); `test.sh` and the `check` job run it |
 | `test-client-elixir-mounts.sh` | Tests `test-client-elixir.sh`, `publish-client-elixir.sh`, and `integration-client-elixir.sh` against a fake `docker`: every run can read `proto/proto` (I-0028) and is the caller's, and files another user left are given to the caller first (I-0017); `test.sh` and the `check` job run it |
 | `test-release-workflows.sh` | Fails when `release-client-typescript.yml` publishes with an npm that cannot do trusted publishing, or `release-client-csharp.yml` does not stop early without `NUGET_USER`; `test.sh` and the `check` job run it |
 | `test-client-csharp.sh` | C# client stub generation and `dotnet test`, inside Docker |
