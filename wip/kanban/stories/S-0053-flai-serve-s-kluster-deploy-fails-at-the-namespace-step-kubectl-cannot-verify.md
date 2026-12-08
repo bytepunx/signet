@@ -6,7 +6,7 @@ title: "flai serve's kluster deploy fails at the namespace step: kubectl cannot 
 status: backlog
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T03:12:49Z
+updated: 2026-12-08T03:46:28Z
 transitions: []
 tags: []
 topics: [kluster, deployment, testing]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-07T23:55:34Z
 forecast:
   duration: 19m
-  delivery: 2026-12-08T03:52:00Z
-  basis: "Its own forecast of 19m; 5th in the pull order with an in-progress limit of 4, behind S-0061, S-0062, S-0063 and S-0052."
+  delivery: 2026-12-08T04:16:00Z
+  basis: "Its own forecast of 19m; 2nd in the pull order with an in-progress limit of 4, behind S-0052."
   by: flai
-  at: 2026-12-08T03:12:49Z
+  at: 2026-12-08T03:46:28Z
 ---
 # S-0053 flai serve's kluster deploy fails at the namespace step: kubectl cannot verify the cluster API certificate (x509: signed by unknown authority)
 
