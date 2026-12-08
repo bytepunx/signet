@@ -19,6 +19,22 @@ kluster:
   teardown: [scripts/kluster-teardown.sh]
 ```
 
+## When a story deploys
+
+A story's agent asks `flai serve` for a deploy of its story in progress only when there is something to check there: the branch changes what the deploy reads, or an acceptance criterion needs a running system. It tears the namespace down once that is checked. The rule is under Project additions in [work-management.md](../../design/conventions/work-management.md#project-additions).
+
+`scripts/kluster-needed.sh`, run in the story's worktree, answers the first question. It compares the working tree with the commit where the branch left `main`.
+
+| Exit | Meaning |
+|------|---------|
+| `0` | A deploy is needed. It lists the paths that call for it. |
+| `1` | No deploy is needed. |
+| `2` | It could not tell, as without a local `main`. |
+
+The paths that call for a deploy are `server/` (but its markdown and `_test.go` files), `scripts/kluster-env.sh`, `kluster-build.sh`, `kluster-deploy.sh`, `kluster-teardown.sh`, `kluster.yaml`, and the `kluster:` block of `system-flow.yaml`.
+
+Stories in progress share `kluster.agent_namespaces` namespaces, two while the manifest does not set it. A deploy a story's agent asks for beyond that is refused. `flai kluster deployments` shows which stories hold one, and the last refusal. The deploy `flai serve` makes of each story in review is unchanged, and does not count against the limit.
+
 ## Prerequisites
 
 | Tool | Used by |
@@ -104,3 +120,5 @@ Then stop the port-forward with `kill %1` and remove the scratch repository.
 ## Tests
 
 `scripts/test-kluster-env.sh`, `test-kluster-build.sh`, `test-kluster-deploy.sh`, and `test-kluster-teardown.sh` run from `scripts/test.sh`. They put fake `docker`, `helm`, and `kubectl` first on `PATH`. The deploy test also renders the chart for real in the pinned `alpine/helm` image, so a value the chart's schema rejects fails there; it skips that part, with a message, when Docker or the image is not available.
+
+`scripts/test-kluster-needed.sh` runs from `scripts/test.sh` too. It tests `kluster-needed.sh` against throwaway git repositories.

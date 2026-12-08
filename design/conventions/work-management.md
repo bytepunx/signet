@@ -1,6 +1,6 @@
 ---
 title: Work management
-updated: 2026-11-02
+updated: 2026-12-08
 audience: agent
 order: 30
 status: active
@@ -56,3 +56,10 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
 <!-- system-flow:end-of-baseline -->
 
 ## Project additions
+
+- Ask for a kluster deploy or checks run only when there is something to check there (I-0027). A story's pack asks every story to deploy before review; this rule narrows that. Stories in progress share the `kluster.agent_namespaces` namespaces, so one taken without need can get another story refused.
+  - Before asking, run `scripts/kluster-needed.sh` in the story's worktree. Ask when it exits 0, or when an acceptance criterion can be verified only against a running system.
+  - When it exits 1 and no criterion needs one, ask for none, and say so in the narrative's `## Decisions`.
+  - When it exits 2 it could not tell: fix what it names and run it again.
+  - Once the namespace has shown what it was for, tear it down with `flai kluster teardown S-nnnn --job`, or the MCP tool `kluster_teardown`.
+  - Run the script again before review. A later change to what the deploy reads needs a new deploy.
