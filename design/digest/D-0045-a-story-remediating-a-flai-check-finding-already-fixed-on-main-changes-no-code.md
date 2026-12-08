@@ -2,9 +2,9 @@
 id: D-0045
 title: "A story remediating a `flai check` finding already fixed on main changes no code and adds no repository test: it reproduces the finding once in a scratch copy and closes the issue"
 kind: decision
-sources: [S-0024, I-0008, S-0026, I-0001, S-0030, I-0010, S-0022, I-0004]
+sources: [S-0024, I-0008, S-0026, I-0001, S-0030, I-0010, S-0022, I-0004, S-0051, I-0013]
 topics: [ci, testing, roles]
-paths: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/workflows/roles, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md, design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md]
+paths: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/workflows/roles, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md, design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, docs/operators/smoke-tests.md]
 date: 2026-12-06
 status: active
 absorbed_by: ""
@@ -38,4 +38,14 @@ S-0030 found the cause of I-0010 gone and the issue already closed by S-0032, so
 
 It also noted that flai 1.115.15 leaves an `item.blocked-closed` outside the story out of a story-scoped check, so that finding no longer reaches another story's close-out. The story was accepted.
 
-Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008; S-0026 narrative, Decisions (`wip/archive/agents/S-0026.md`); I-0001; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); I-0010; S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`); I-0004.
+S-0051 applied it to a failure that was not a `flai check` finding: `smoke-images.yml` could not push the echo images (I-0013), because of a package setting on ghcr.io that was already fixed:
+
+> No code, workflow, or test change, per D-0045: the cause was a package setting on ghcr.io, already fixed, and no repository tier can test it.
+
+The CI record was the proof, in place of a reproduction:
+
+> Criterion 1 verified from the Actions record, with no test: run 42190668838 attempt 1 failed all five pushes, and each image's newest push from `main` succeeded (D-0045). The package settings themselves were not inspected.
+
+It wrote what push access a package needs into [the smoke tests guide](../../docs/operators/smoke-tests.md), closed I-0013, and the operator accepted the story.
+
+Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008; S-0026 narrative, Decisions (`wip/archive/agents/S-0026.md`); I-0001; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); I-0010; S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`); I-0004; S-0051 narrative, Decisions (`wip/archive/agents/S-0051.md`); I-0013.

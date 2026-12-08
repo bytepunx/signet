@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 159
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 18
-      output: 107
-      cache_read: 805749
-      cache_write: 50241
-      cost: 0.2615
+      input: 17
+      output: 5006
+      cache_read: 852283
+      cache_write: 47192
+      cost: 0.3042
 ---
 # T-0186 Watch cancel while the Rust client opens the bundle watch stream
 

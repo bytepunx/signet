@@ -3,16 +3,31 @@ id: T-0202
 type: task
 nature: improvement
 title: Close I-0029 naming the fix that was already in place
-status: backlog
+status: done
 parent: S-0060
 owner: alex
 created: 2026-12-07T23:55:01Z
-updated: 2026-12-07T23:55:01Z
-transitions: []
+updated: 2026-12-08T02:52:56Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:52:54Z
+    by: agent-S-0060
+  - to: in-progress
+    at: 2026-12-08T02:52:54Z
+    by: agent-S-0060
+  - to: done
+    at: 2026-12-08T02:52:56Z
+    by: agent-S-0060
 stream: S-0060
 tags: [flai, roles]
 touches: [design/issues/I-0029-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md]
 after: [T-0198]
+usage:
+  source: log
+  seconds: 2
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0202 Close I-0029 naming the fix that was already in place
 

@@ -3,16 +3,37 @@ id: T-0192
 type: task
 nature: improvement
 title: Close I-0021, saying what fixed it
-status: backlog
+status: done
 parent: S-0054
 owner: alex
 created: 2026-12-07T23:54:49Z
-updated: 2026-12-07T23:54:49Z
-transitions: []
+updated: 2026-12-08T02:53:01Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:52:56Z
+    by: agent-S-0054
+  - to: in-progress
+    at: 2026-12-08T02:52:56Z
+    by: agent-S-0054
+  - to: done
+    at: 2026-12-08T02:53:01Z
+    by: agent-S-0054
 stream: S-0054
 tags: [kluster]
 touches: [design/issues/I-0021-the-kluster-deploy-grants-signet-admin-no-admin-permission-so-a-story-cannot.md, design/issues/summary.md]
 after: [T-0190]
+usage:
+  source: log
+  seconds: 5
+  estimated: true
+  priced_by: estimate
+  models:
+    - model: claude-sonnet-5-5
+      input: 4
+      output: 20
+      cache_read: 379165
+      cache_write: 2929
+      cost: 0.117
 ---
 # T-0192 Close I-0021, saying what fixed it
 

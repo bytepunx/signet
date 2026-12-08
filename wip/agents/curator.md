@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 16.8028
-accrued_seconds: 2062
-tasks_completed: 47
-last_run: 2026-12-08T02:48:12Z
+accrued_cost: 17.3774
+accrued_seconds: 2139
+tasks_completed: 48
+last_run: 2026-12-08T02:50:51Z
 ---
 
 # Curator activity
@@ -387,3 +387,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0028, D-0036, D-0039, D-0042, D-0043, D-0044, D-0045, D-0051, D-0053, D-0059
 - Seconds: 107
 - Cost: 0.5955 USD, estimated
+
+### 2026-12-08T02:50:51Z
+
+- Summary: Wrote no entries; merged S-0051's decisions into D-0044 and D-0045 (D-0045 also takes I-0013); absorbed none (D-0054 stays active, as only the operator guide `docs/operators/release.md` states it, not a design document, convention or ADR); `flai digest compact` compacted none and updated the citers of D-0044.
+- Trigger: accepted S-0051
+- Items: D-0044, D-0045
+- Seconds: 77
+- Cost: 0.5746 USD, estimated

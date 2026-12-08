@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 51.1344
-accrued_seconds: 161705
-tasks_completed: 378
-last_run: 2026-12-08T02:48:55Z
+accrued_cost: 52.3594
+accrued_seconds: 161847
+tasks_completed: 388
+last_run: 2026-12-08T02:57:11Z
 ---
 
 # Orchestrator activity
@@ -2657,6 +2657,76 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 15
 - Cost: 0.0876 USD, estimated
+
+### 2026-12-08T02:50:58Z
+
+- Summary: Left S-0057 in review for the operator to accept, because orchestration.permissions.accept_reviews is off; its last verify passed at the branch head 61f3142, and I did not check the diff against its criteria.
+- Items: S-0057
+- Seconds: 9
+- Cost: 0.1495 USD, estimated
+
+### 2026-12-08T02:51:14Z
+
+- Summary: **S-0057 is still in review and is yours to accept.** `accept_reviews` is off in `system-flow.yaml`, so I did not accept it.
+- Items: none
+- Seconds: 16
+- Cost: 0.0745 USD, estimated
+
+### 2026-12-08T02:52:20Z
+
+- Summary: Left S-0055 in review for the operator: orchestration.permissions.accept_reviews is not set, so no acceptance, verifier run, or thread; its close-out passed at dab17f77b733, the branch head; cost of delay value 5 USD a week.
+- Items: S-0055
+- Seconds: 14
+- Cost: 0.1489 USD, estimated
+
+### 2026-12-08T02:52:38Z
+
+- Summary: S-0055 is still in review and is yours to accept. `accept_reviews` is not set in `system-flow.yaml`, so I did not accept it, run the verifier or open a thread. I logged that decision.
+- Items: none
+- Seconds: 18
+- Cost: 0.0751 USD, estimated
+
+### 2026-12-08T02:54:43Z
+
+- Summary: Left S-0060 (value 2.50 USD/week) in review for the operator: accept_reviews is off, so no acceptance; its last flai verify passed at branch head dcf6323d; review is full (3 of 3: S-0057, S-0055, S-0060), which holds S-0061, S-0062 and S-0063 in ready.
+- Items: S-0060
+- Seconds: 12
+- Cost: 0.1469 USD, estimated
+
+### 2026-12-08T02:54:56Z
+
+- Summary: S-0060 stays in review for you to accept or send back. `accept_reviews` is off, so I did not accept it or have its diff reviewed against the criteria.
+- Items: none
+- Seconds: 13
+- Cost: 0.0689 USD, estimated
+
+### 2026-12-08T02:55:53Z
+
+- Summary: S-0058 plan (T-0211, T-0213; value 5 USD/week, forecast 10m) fits and TH-0075 stays open on my earlier operator-only recommendation; S-0059 left in review for the operator because accept_reviews is off; ready order already matches fifo.
+- Items: S-0058, S-0059
+- Seconds: 17
+- Cost: 0.2190 USD, estimated
+
+### 2026-12-08T02:56:11Z
+
+- Summary: Both reasons are handled and logged, and I changed no work items or threads.
+- Items: none
+- Seconds: 18
+- Cost: 0.1216 USD, estimated
+
+### 2026-12-08T02:56:56Z
+
+- Summary: Left S-0056 in review for the operator (accept_reviews is off): its last verify passed at the branch head 20825421124d, value 12.5 USD/week; review holds 5 stories against a limit of 3, so no ready story can be pulled.
+- Items: S-0056
+- Seconds: 10
+- Cost: 0.1491 USD, estimated
+
+### 2026-12-08T02:57:11Z
+
+- Summary: ## S-0056 stays in review for you to accept
+- Items: none
+- Seconds: 15
+- Cost: 0.0715 USD, estimated
 
 ## Refusals
 

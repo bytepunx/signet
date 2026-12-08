@@ -3,16 +3,37 @@ id: T-0205
 type: task
 nature: remediation
 title: Reproduce I-0023 with real cargo from two checkouts, then close the issue
-status: backlog
+status: done
 parent: S-0056
 owner: alex
 created: 2026-12-07T23:55:05Z
-updated: 2026-12-07T23:55:05Z
-transitions: []
+updated: 2026-12-08T02:55:07Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:50:39Z
+    by: agent-S-0056
+  - to: in-progress
+    at: 2026-12-08T02:50:39Z
+    by: agent-S-0056
+  - to: done
+    at: 2026-12-08T02:55:07Z
+    by: agent-S-0056
 stream: S-0056
 tags: [testing, docker]
 touches: [design/issues/I-0023-the-rust-test-tier-can-test-another-worktree-s-build-because-every-worktree.md, design/issues/summary.md]
 after: [T-0201]
+usage:
+  source: log
+  seconds: 268
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 22
+      output: 6662
+      cache_read: 1348525
+      cache_write: 41533
+      cost: 0.3592
 ---
 # T-0205 Reproduce I-0023 with real cargo from two checkouts, then close the issue
 
@@ -35,3 +56,16 @@ Remove the throwaway test and the scratch checkout, and commit neither. Write wh
 - Neither checkout holds the throwaway test.
 
 ## Notes
+
+Run on 2026-12-08 with real Docker: the worktree held a throwaway test appended to `client-rust/src/lib.rs`, and the second checkout under `bin/S-0056/` did not. Main's script ran against a throwaway volume.
+
+The three steps run one after the other do not reproduce the bug, even with main's script. `scripts/buf-generate.sh` rewrites `src/gen` with a fresh modification time on every run, so the worktree recompiled and found its test. It reproduces when the other checkout builds between this run's stub generation and its cargo step, as two overlapping runs do. A fake `docker` on `PATH` forced that overlap by running the other checkout's whole run first.
+
+| Case | Script | The worktree's filtered run printed |
+|------|--------|-------------------------------------|
+| In turn | main | `running 1 test`, `1 passed; 37 filtered out` |
+| Overlapping | main | `running 0 tests`, `0 passed; 37 filtered out` |
+| Overlapping | new | `running 1 test`, `1 passed; 37 filtered out` |
+| In turn | new | `running 1 test`, `1 passed; 37 filtered out` |
+
+The throwaway test, the second checkout, its build directory, and the throwaway volume are removed.

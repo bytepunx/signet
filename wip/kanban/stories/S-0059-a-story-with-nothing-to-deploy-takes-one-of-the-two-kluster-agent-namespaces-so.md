@@ -3,14 +3,20 @@ id: S-0059
 type: story
 nature: improvement
 title: A story with nothing to deploy takes one of the two kluster agent namespaces, so a story with code to check is refused one
-status: ready
+status: review
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:46:17Z
+updated: 2026-12-08T02:55:08Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:00Z
     by: alex
+  - to: in-progress
+    at: 2026-12-08T02:50:25Z
+    by: agent-S-0059
+  - to: review
+    at: 2026-12-08T02:55:08Z
+    by: agent-S-0059
 tags: []
 topics: [kluster, deployment, testing, scripts]
 touches: [scripts/kluster-needed.sh, scripts/test-kluster-needed.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, design/conventions/work-management.md, docs/operators/kluster.md, design/issues/I-0027-a-story-with-nothing-to-deploy-takes-one-of-the-two-kluster-agent-namespaces-so.md, design/issues/summary.md]
@@ -20,20 +26,32 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 295
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 3
+      hand_edits: 1
+      work: 29
+  models:
+    - model: claude-sonnet-5-5
+      input: 82
+      output: 30255
+      cache_read: 5733494
+      cache_write: 204802
+      cost: 1.6721
   strategic:
     - kind: orchestrator
-      seconds: 38
+      seconds: 46
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 15
-          output: 149
-          cache_read: 1152431
-          cache_write: 47885
-          cost: 0.7665
+          input: 20
+          output: 182
+          cache_read: 1289603
+          cache_write: 81202
+          cost: 0.876
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -59,8 +77,8 @@ finalized:
 This story remediates [I-0027](../../../design/issues/I-0027-a-story-with-nothing-to-deploy-takes-one-of-the-two-kluster-agent-namespaces-so.md), "A story with nothing to deploy takes one of the two kluster agent namespaces, so a story with code to check is refused one". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0027 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0027 is closed with `flai issue close I-0027 --reason` saying what fixed it
+- [x] The cause I-0027 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0027 is closed with `flai issue close I-0027 --reason` saying what fixed it
 
 ## Tasks
 - T-0215 Add a script that says whether a branch changes anything the kluster deploy reads, with its test and tier

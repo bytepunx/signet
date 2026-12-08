@@ -3,10 +3,10 @@ id: S-0057
 type: story
 nature: remediation
 title: Cancelling the Rust client's watch_bundle has no effect until the first change, because it does not watch cancel while opening the stream
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:49:17Z
+updated: 2026-12-08T02:59:07Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:35Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-08T02:45:46Z
     by: agent-S-0057
+  - to: review
+    at: 2026-12-08T02:50:05Z
+    by: agent-S-0057
+  - to: done
+    at: 2026-12-08T02:59:07Z
+    by: alex
 tags: [client-rust]
 topics: [restart-lock]
 touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/summary.md, design/issues/I-0040-cancelling-the-rust-client-s-wait-for-restart-has-no-effect-while-it-waits-for.md]
@@ -24,19 +30,18 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 174
-  estimated: true
-  priced_by: estimate
+  seconds: 267
+  priced_by: harness
   turns:
     - day: 2026-12-08
-      work: 9
+      work: 21
   models:
     - model: claude-sonnet-5-5
-      input: 32
-      output: 237
-      cache_read: 1159930
-      cache_write: 137541
-      cost: 0.3964
+      input: 60
+      output: 17186
+      cache_read: 2925753
+      cache_write: 162003
+      cost: 1.0443
   strategic:
     - kind: planner
       seconds: 109
@@ -49,15 +54,15 @@ usage:
           cache_write: 258125
           cost: 5.5531
     - kind: orchestrator
-      seconds: 32
+      seconds: 41
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 7
-          output: 58
-          cache_read: 260858
-          cache_write: 23444
-          cost: 0.1814
+          input: 15
+          output: 135
+          cache_read: 436188
+          cache_write: 82276
+          cost: 0.3309
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

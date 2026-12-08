@@ -3,16 +3,19 @@ id: S-0056
 type: story
 nature: remediation
 title: The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:46:25Z
+updated: 2026-12-08T02:56:12Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:29Z
     by: alex
   - to: in-progress
     at: 2026-12-08T02:46:25Z
+    by: agent-S-0056
+  - to: review
+    at: 2026-12-08T02:56:12Z
     by: agent-S-0056
 tags: []
 topics: [testing, scripts, docker]
@@ -23,9 +26,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 629
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 1
+      hand_edits: 1
+      work: 30
+  models:
+    - model: claude-sonnet-5-5
+      input: 94
+      output: 28310
+      cache_read: 5730424
+      cache_write: 176489
+      cost: 1.5265
   strategic:
     - kind: planner
       seconds: 4
@@ -38,15 +53,15 @@ usage:
           cache_write: 17293
           cost: 0.1489
     - kind: orchestrator
-      seconds: 8
+      seconds: 18
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 4
-          output: 28
-          cache_read: 136198
-          cache_write: 17149
-          cost: 0.0978
+          input: 12
+          output: 109
+          cache_read: 312237
+          cache_write: 73197
+          cost: 0.2469
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -72,8 +87,8 @@ finalized:
 This story remediates [I-0023](../../../design/issues/I-0023-the-rust-test-tier-can-test-another-worktree-s-build-because-every-worktree.md), "The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0023 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0023 is closed with `flai issue close I-0023 --reason` saying what fixed it
+- [x] The cause I-0023 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0023 is closed with `flai issue close I-0023 --reason` saying what fixed it
 
 ## Tasks
 - T-0201 Build the Rust test tier into a target directory per checkout, with a test that fails on a shared one

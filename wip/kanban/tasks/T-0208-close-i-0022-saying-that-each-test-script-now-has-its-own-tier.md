@@ -3,16 +3,37 @@ id: T-0208
 type: task
 nature: improvement
 title: Close I-0022 saying that each test script now has its own tier
-status: backlog
+status: done
 parent: S-0055
 owner: alex
 created: 2026-12-07T23:55:09Z
-updated: 2026-12-07T23:55:09Z
-transitions: []
+updated: 2026-12-08T02:50:46Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:50:03Z
+    by: agent-S-0055
+  - to: in-progress
+    at: 2026-12-08T02:50:03Z
+    by: agent-S-0055
+  - to: done
+    at: 2026-12-08T02:50:46Z
+    by: agent-S-0055
 stream: S-0055
 tags: [docs]
 touches: [design/issues/I-0022-the-close-out-keeps-only-the-tail-of-scripts-test-sh-so-a-component-that-fails.md, design/issues/summary.md]
 after: [T-0203]
+usage:
+  source: log
+  seconds: 43
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 19
+      output: 4627
+      cache_read: 1005602
+      cache_write: 34157
+      cost: 0.2769
 ---
 # T-0208 Close I-0022 saying that each test script now has its own tier
 

@@ -3,10 +3,10 @@ id: S-0055
 type: story
 nature: improvement
 title: The close-out keeps only the tail of scripts/test.sh, so a component that fails before the last one leaves no cause
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T02:45:43Z
+updated: 2026-12-08T02:51:32Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:25Z
@@ -14,18 +14,32 @@ transitions:
   - to: in-progress
     at: 2026-12-08T02:45:43Z
     by: agent-S-0055
+  - to: review
+    at: 2026-12-08T02:51:32Z
+    by: agent-S-0055
 tags: []
 topics: [testing, scripts, ci]
-touches: [scripts/test-tiers.sh, scripts/README.md, design/system/release.md, docs/contributors/index.md, design/issues/I-0022-the-close-out-keeps-only-the-tail-of-scripts-test-sh-so-a-component-that-fails.md, design/issues/summary.md]
+touches: [scripts/test-tiers.sh, scripts/README.md, design/system/release.md, docs/contributors/index.md, design/issues/I-0022-the-close-out-keeps-only-the-tail-of-scripts-test-sh-so-a-component-that-fails.md, design/issues/summary.md, design/issues/I-0041-a-flai-test-probe-in-a-scratch-folder-under-a-worktree-runs-the-real-suite.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 356
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 1
+      work: 27
+  models:
+    - model: claude-sonnet-5-5
+      input: 92
+      output: 23008
+      cache_read: 5000665
+      cache_write: 169856
+      cost: 1.3769
   strategic:
     - kind: planner
       seconds: 6
@@ -38,15 +52,15 @@ usage:
           cache_write: 22198
           cost: 0.4289
     - kind: orchestrator
-      seconds: 39
+      seconds: 53
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 8
-          output: 34
-          cache_read: 403606
-          cache_write: 43366
-          cost: 0.2853
+          input: 16
+          output: 97
+          cache_read: 579736
+          cache_write: 100087
+          cost: 0.4342
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -72,8 +86,8 @@ finalized:
 This story remediates [I-0022](../../../design/issues/I-0022-the-close-out-keeps-only-the-tail-of-scripts-test-sh-so-a-component-that-fails.md), "The close-out keeps only the tail of scripts/test.sh, so a component that fails before the last one leaves no cause". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0022 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0022 is closed with `flai issue close I-0022 --reason` saying what fixed it
+- [x] The cause I-0022 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0022 is closed with `flai issue close I-0022 --reason` saying what fixed it
 
 ## Tasks
 - T-0203 The tier test fails when a failing component's output is lost behind a later one's

@@ -32,7 +32,7 @@ usage:
       output: 46
       cache_read: 1456745
       cache_write: 52205
-      cost: 0.4614
+      cost: 0.4622
 ---
 # T-0187 Grant signet-admin admin access in the kluster deploy, with its test and operator docs
 

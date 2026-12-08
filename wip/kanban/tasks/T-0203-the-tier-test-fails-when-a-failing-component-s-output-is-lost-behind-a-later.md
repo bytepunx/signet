@@ -3,11 +3,11 @@ id: T-0203
 type: task
 nature: improvement
 title: The tier test fails when a failing component's output is lost behind a later one's
-status: in-progress
+status: done
 parent: S-0055
 owner: alex
 created: 2026-12-07T23:55:03Z
-updated: 2026-12-08T02:46:03Z
+updated: 2026-12-08T02:49:58Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:02Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-08T02:46:03Z
     by: agent-S-0055
+  - to: done
+    at: 2026-12-08T02:49:58Z
+    by: agent-S-0055
 stream: S-0055
 tags: [scripts, ci]
 touches: [scripts/test-tiers.sh]
+usage:
+  source: log
+  seconds: 235
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 30
+      output: 7581
+      cache_read: 1647691
+      cache_write: 55967
+      cost: 0.4537
 ---
 # T-0203 The tier test fails when a failing component's output is lost behind a later one's
 

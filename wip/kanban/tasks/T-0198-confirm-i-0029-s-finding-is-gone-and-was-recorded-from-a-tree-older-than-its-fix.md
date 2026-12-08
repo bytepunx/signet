@@ -3,15 +3,36 @@ id: T-0198
 type: task
 nature: research
 title: Confirm I-0029's finding is gone and was recorded from a tree older than its fix
-status: backlog
+status: done
 parent: S-0060
 owner: alex
 created: 2026-12-07T23:54:57Z
-updated: 2026-12-07T23:54:57Z
-transitions: []
+updated: 2026-12-08T02:52:49Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:51:52Z
+    by: agent-S-0060
+  - to: in-progress
+    at: 2026-12-08T02:51:52Z
+    by: agent-S-0060
+  - to: done
+    at: 2026-12-08T02:52:49Z
+    by: agent-S-0060
 stream: S-0060
 tags: [flai, roles]
 touches: [wip/kanban/stories/S-0060-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]
+usage:
+  source: log
+  seconds: 57
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 18
+      output: 3529
+      cache_read: 877577
+      cache_write: 32000
+      cost: 0.2452
 ---
 # T-0198 Confirm I-0029's finding is gone and was recorded from a tree older than its fix
 

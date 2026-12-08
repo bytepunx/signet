@@ -22,6 +22,18 @@ stream: S-0057
 tags: [client-rust]
 touches: [design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/summary.md]
 after: [T-0186]
+usage:
+  source: log
+  seconds: 10
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 2
+      output: 698
+      cache_read: 118853
+      cache_write: 6581
+      cost: 0.0424
 ---
 # T-0189 Close I-0024 and record the uncancellable lock wait in wait_for_restart
 

@@ -3,16 +3,37 @@ id: T-0207
 type: task
 nature: improvement
 title: The documents say why each test script keeps its own tier
-status: backlog
+status: done
 parent: S-0055
 owner: alex
 created: 2026-12-07T23:55:06Z
-updated: 2026-12-07T23:55:06Z
-transitions: []
+updated: 2026-12-08T02:50:21Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:50:03Z
+    by: agent-S-0055
+  - to: in-progress
+    at: 2026-12-08T02:50:03Z
+    by: agent-S-0055
+  - to: done
+    at: 2026-12-08T02:50:21Z
+    by: agent-S-0055
 stream: S-0055
 tags: [docs]
 touches: [scripts/README.md, design/system/release.md, docs/contributors/index.md]
 after: [T-0203]
+usage:
+  source: log
+  seconds: 18
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 2
+      output: 616
+      cache_read: 133886
+      cache_write: 4548
+      cost: 0.0369
 ---
 # T-0207 The documents say why each test script keeps its own tier
 
