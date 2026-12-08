@@ -87,6 +87,8 @@ The paths that call for a deploy are `server/` (but its markdown and `_test.go` 
 
 Stories in progress share `kluster.agent_namespaces` namespaces, two while the manifest does not set it. A deploy a story's agent asks for beyond that is refused. `flai kluster deployments` shows which stories hold one, and the last refusal. The deploy `flai serve` makes of each story in review is unchanged, and does not count against the limit.
 
+A teardown asked with `--job`, or with the MCP tool `kluster_teardown`, while a deploy or checks job of the story waits or runs is answered with that job, and queues nothing. The namespace then stays. So a story's agent asks only once those jobs have ended, and the [rule](../../design/conventions/work-management.md#project-additions) says how to read the answer. If `flai kluster deployments` still lists a story's namespace after its agent finished with it, run `flai kluster teardown S-nnnn`. A running deploy job was seen to do this with flai 1.115.17 on 2026-12-08; that a waiting job and a checks job do too is from reading flai's source. Queuing the teardown behind the other job is a change to flai, which belongs to system-flow.
+
 ## Prerequisites
 
 | Tool | Used by |

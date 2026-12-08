@@ -69,6 +69,9 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
   - When the script exits 1 and no criterion needs one, ask for none, and say so in the narrative's `## Decisions`.
   - When it exits 2 it could not tell: fix what it names and run it again.
   - Once the namespace has shown what it was for, tear it down with `flai kluster teardown S-nnnn --job`, or the MCP tool `kluster_teardown`.
+    - Ask only once every deploy or checks job of the story has ended: the `kluster` event of each has come (I-0049). flai answers a teardown asked sooner with that other job, and queues nothing.
+    - Read the answer. A teardown job's id holds `-teardown-`, and its `job_kind` is `teardown`. Any other job means no teardown is queued: hold for that job's event and ask again. `kind` reads `teardown` either way.
+    - Queuing the teardown behind the other job is a flai change, which belongs to system-flow.
   - Run the script again before review. A later change to what the deploy reads needs a new deploy.
 - No acceptance criterion needs a publish (I-0034). `flai accept` refuses an unticked criterion, and `flai release --pending` tags only accepted work, so a story with such a criterion can never be accepted.
   - Write only criteria the story can meet before acceptance. None needs a release tag, an artifact on a registry, or a workflow run that only a push of `main` starts. Check the packaging without publishing instead, as the [release runbook](../../docs/operators/release.md) says.
