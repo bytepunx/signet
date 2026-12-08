@@ -3,10 +3,10 @@ id: S-0054
 type: story
 nature: improvement
 title: The kluster deploy grants signet-admin no admin permission, so a story cannot try an admin command against its namespace
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T03:00:03Z
+updated: 2026-12-08T03:11:13Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:23Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T03:00:03Z
     by: agent-S-0054
+  - to: done
+    at: 2026-12-08T03:11:13Z
+    by: alex
 tags: [kluster]
 topics: [kluster, deployment, testing]
 touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md, scripts/README.md, design/issues/I-0021-the-kluster-deploy-grants-signet-admin-no-admin-permission-so-a-story-cannot.md, design/issues/summary.md, design/issues/I-0043-a-kluster-deploy-of-signet-runs-the-host-s-golden-path-check-whose-script.md]

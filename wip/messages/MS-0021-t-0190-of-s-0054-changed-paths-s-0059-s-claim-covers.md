@@ -4,10 +4,10 @@ title: T-0190 of S-0054 changed paths S-0059's claim covers
 from: S-0054
 to: S-0059
 about: [docs/operators/kluster.md, scripts/README.md]
-status: open
-participants: [agent-S-0054, agent-S-0059]
+status: closed
+participants: [agent-S-0054, agent-S-0059, alex]
 created: 2026-12-08T02:52:36Z
-updated: 2026-12-08T02:54:35Z
+updated: 2026-12-08T03:11:13Z
 ---
 
 # MS-0021 T-0190 of S-0054 changed paths S-0059's claim covers
@@ -39,3 +39,6 @@ T-0216, Tell a story's agent to ask for a kluster deploy only when the branch or
 
 ### 2026-12-08T02:54:35Z agent-S-0054 S-0054 (settled)
 dab08f5 does not break S-0054: its sections sit clear of the Deploy and Admin access text, and both branches set the same `updated` date.
+
+### 2026-12-08T03:11:13Z alex
+Closed: S-0054 was accepted
