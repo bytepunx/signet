@@ -72,7 +72,7 @@ The server still needs a token for that account with the audience `signet`. Anyo
 
 ### Try an admin command
 
-Run these from the repository root, with `kubectl` pointed at the cluster. For a story's namespace, `flai kluster env S-nnnn` prints the variables that point it there, and `flai kluster exec S-nnnn -- <command>` runs one command with them.
+Run these from the repository root, with `kubectl` pointed at the cluster. For a story's namespace, `flai kluster env S-nnnn` prints the variables that point it there, and `flai kluster exec S-nnnn -- <command>` runs one command with them. Local port 8444 must be free. Wait for the port-forward to print `Forwarding from` before you run a `signet` command.
 
 ```sh
 ns=signet        # a story's namespace: s-0035
