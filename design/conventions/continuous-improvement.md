@@ -1,6 +1,6 @@
 ---
 title: Continuous improvement
-updated: 2026-10-07
+updated: 2026-12-08
 audience: agent
 order: 100
 status: active
@@ -49,3 +49,8 @@ How to record recurring friction, defects, blockers, and inefficiencies so they 
 <!-- system-flow:end-of-baseline -->
 
 ## Project additions
+
+- To make a story for an issue the main checkout holds, run `flai issue story I-nnnn --autocommit`, a story's agent too, and not the MCP tool `issue_story`, which commits nothing. The story and its issue are then on `main` before the story's branch is cut. A story's worktree does not hold an issue the main checkout has not committed, and `flai issue close` reads only the checkout it runs in ([I-0031](../issues/I-0031-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout-so.md)).
+- When `flai issue close`, or the MCP tool `issue_close`, in a story's worktree answers `I-nnnn not found`:
+  - if `main` has committed the issue's file since the branch was last synced, run `flai stream sync`, then close it
+  - if the main checkout holds the file uncommitted, commit a byte-identical copy on the story's branch, then close it, and leave the main checkout's copy as it is until the story is accepted ([D-0051](../digest/D-0051-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout.md))
