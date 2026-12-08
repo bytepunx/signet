@@ -6,7 +6,7 @@ title: A story whose criteria need a publish can never be accepted, because publ
 status: ready
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T02:46:17Z
+updated: 2026-12-08T02:49:31Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:09Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-07T23:55:15Z
 forecast:
   duration: 12m
-  delivery: 2026-12-08T03:29:00Z
-  basis: "Its own forecast of 12m; 5th in the pull order with an in-progress limit of 4, behind S-0054, S-0055, S-0057, S-0056, S-0059, S-0060 and S-0061."
+  delivery: 2026-12-08T03:25:00Z
+  basis: "Its own forecast of 12m; 4th in the pull order with an in-progress limit of 4, behind S-0054, S-0055, S-0056, S-0057, S-0059, S-0060 and S-0061."
   by: flai
-  at: 2026-12-08T02:46:17Z
+  at: 2026-12-08T02:49:31Z
 finalized:
   by: alex
   at: 2026-12-08T02:45:51Z
