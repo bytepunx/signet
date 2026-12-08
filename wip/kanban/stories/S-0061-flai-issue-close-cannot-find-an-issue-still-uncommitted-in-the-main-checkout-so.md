@@ -6,7 +6,7 @@ title: flai issue close cannot find an issue still uncommitted in the main check
 status: ready
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:46:04Z
+updated: 2026-12-08T02:46:17Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:04Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-07T23:55:32Z
 forecast:
   duration: 10m
-  delivery: 2026-12-08T00:56:00Z
-  basis: flai's 7m (80 s per unit over 11 done improvement stories, size 5) raised by 3m for T-0210's two-case reproduction in a scratch clone, and its delivery moved by the same 3m.
-  by: planner-S-0061
-  at: 2026-12-07T23:55:32Z
+  delivery: 2026-12-08T05:26:00Z
+  basis: "Its own forecast of 10m; 4th in the pull order with an in-progress limit of 4, behind S-0054, S-0055, S-0057, S-0056, S-0059 and S-0060."
+  by: flai
+  at: 2026-12-08T02:46:17Z
 finalized:
   by: alex
   at: 2026-12-08T02:45:44Z

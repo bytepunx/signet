@@ -6,7 +6,7 @@ title: signet's server keeps serving a workload connection after the client cert
 status: backlog
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T02:45:54Z
+updated: 2026-12-08T02:46:17Z
 transitions: []
 tags: [server]
 topics: [server, spiffe, security]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-07T23:59:32Z
 forecast:
   duration: 35m
-  delivery: 2026-12-08T01:54:00Z
-  basis: "flai forecast gave 17m (72 s per unit, size 14, 10 stories); raised to 35m for a real-handshake test that waits across an expiry, a new route to the certificate's NotAfter, an ADR, and a read of five clients. Delivery is flai's slot start of about 00:58Z plus 35m times its cycle factor of 1.6."
-  by: planner-S-0063
-  at: 2026-12-07T23:57:25Z
+  delivery: 2026-12-08T04:21:00Z
+  basis: "Its own forecast of 35m; 9th in the pull order with an in-progress limit of 4, behind S-0054, S-0055, S-0057, S-0056, S-0059, S-0060, S-0061, S-0062, S-0052, S-0053 and S-0058."
+  by: flai
+  at: 2026-12-08T02:46:17Z
 finalized:
   by: alex
   at: 2026-12-08T02:45:54Z

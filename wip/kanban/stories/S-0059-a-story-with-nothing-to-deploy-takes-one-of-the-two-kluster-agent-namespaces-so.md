@@ -6,7 +6,7 @@ title: A story with nothing to deploy takes one of the two kluster agent namespa
 status: ready
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:46:00Z
+updated: 2026-12-08T02:46:17Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:00Z
@@ -44,10 +44,10 @@ cost_of_delay:
   at: 2026-12-07T23:59:31Z
 forecast:
   duration: 15m
-  delivery: 2026-12-08T00:58:00Z
-  basis: "Adjusted from flai's 11m: a new script with a git-fixture test is more than the median; S-0040 and S-0048, scripts with tests and documents, took about 16m each."
-  by: planner-S-0059
-  at: 2026-12-07T23:56:33Z
+  delivery: 2026-12-08T03:25:00Z
+  basis: "Its own forecast of 15m; 2nd in the pull order with an in-progress limit of 4, behind S-0054, S-0055, S-0057 and S-0056."
+  by: flai
+  at: 2026-12-08T02:46:17Z
 finalized:
   by: alex
   at: 2026-12-08T02:45:40Z

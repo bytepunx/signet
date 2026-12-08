@@ -6,7 +6,7 @@ title: The Rust test tier can test another worktree's build, because every workt
 status: ready
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:45:29Z
+updated: 2026-12-08T02:46:17Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:29Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-07T23:54:49Z
 forecast:
   duration: 24m
-  delivery: 2026-12-08T00:34:00Z
-  basis: "flai forecast: median 158 s per unit of size over 6 done remediation stories on claude-sonnet-5-5, times size 9 (2 criteria, 7 touches); kept as computed."
-  by: planner-S-0056
-  at: 2026-12-07T23:54:49Z
+  delivery: 2026-12-08T03:19:00Z
+  basis: "Its own forecast of 24m; 1st in the pull order with an in-progress limit of 4, behind S-0054, S-0055 and S-0057."
+  by: flai
+  at: 2026-12-08T02:46:17Z
 finalized:
   by: alex
   at: 2026-12-08T02:45:27Z
