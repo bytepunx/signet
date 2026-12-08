@@ -2,12 +2,12 @@
 id: I-0013
 title: "smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository"
 class: blocker
-status: open
+status: closed
 count: 1
 cost: 30m
 first_reported: 2026-11-06T17:38:24Z
 last_reported: 2026-11-06T17:38:24Z
-updated: 2026-12-07T23:52:33Z
+updated: 2026-12-08T01:19:38Z
 ---
 
 # I-0013 smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository
@@ -28,3 +28,4 @@ Every push to main that changes a client fails the smoke-images workflow until t
 ## Remediation
 
 Story S-0051 remediates this issue, created from it at 2026-12-07T23:52:33Z.
+Closed 2026-12-08T01:19:38Z: Fixed outside the repository: run 42190668838 failed on its first attempt with `denied: permission_denied: write_package` for all five images, and its third attempt on 2026-11-09 pushed all five at the same commit. Every image has pushed from `main` since: Go in run 47709500828, Python, Rust, and C# in run 47910130416, TypeScript in run 47939190391. S-0051 added the push access step to `docs/operators/smoke-tests.md`.
