@@ -6,7 +6,7 @@ title: "flai kluster deploy reads the kluster: block from main, so the story tha
 status: backlog
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T02:46:17Z
+updated: 2026-12-08T02:59:08Z
 transitions: []
 tags: [kluster, docs]
 topics: [kluster, deployment]
@@ -42,10 +42,10 @@ cost_of_delay:
   at: 2026-12-07T23:55:20Z
 forecast:
   duration: 12m
-  delivery: 2026-12-08T05:56:00Z
-  basis: "Its own forecast of 12m; 6th in the pull order with an in-progress limit of 4, behind S-0054, S-0055, S-0057, S-0056, S-0059, S-0060, S-0061 and S-0062."
+  delivery: 2026-12-08T05:48:00Z
+  basis: "Its own forecast of 12m; 4th in the pull order with an in-progress limit of 4, behind S-0054, S-0061, S-0062 and S-0063."
   by: flai
-  at: 2026-12-08T02:46:17Z
+  at: 2026-12-08T02:59:08Z
 ---
 # S-0052 flai kluster deploy reads the kluster: block from main, so the story that first writes deploy cannot be deployed before it merges
 
