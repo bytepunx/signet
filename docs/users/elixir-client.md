@@ -1,6 +1,6 @@
 ---
 title: Elixir client
-updated: 2026-10-27
+updated: 2026-12-08
 status: active
 topics: [client-elixir]
 ---
@@ -31,6 +31,10 @@ fetches the pod's X.509-SVID from the socket, waits out the few seconds a brand-
 identity can take to be registered, and verifies that the server it reaches presents a
 SPIFFE ID in that trust domain. Keep `source` for as long as the channel is open and
 pass both to `Signet.Workload.disconnect/2` afterwards.
+
+signet closes the connection when that SVID expires, and the channel does not take a new
+one. Connect again before then: see
+[When your SVID expires](index.md#when-your-svid-expires).
 
 ## Operator access
 

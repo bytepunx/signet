@@ -179,6 +179,11 @@ re-sends it whenever any key changes. Clients are responsible for acting on
 updates — a rolling restart, a config reload, or a hot-reload depending on the
 workload's needs.
 
+The stream ends with `UNAVAILABLE` when the client certificate expires
+([ADR-0004](../../design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md)). Open it again on a connection with a new SVID. The new stream sends
+the current document first, so no change is missed. `WatchSecret` does the same. See
+[When your SVID expires](../../docs/users/index.md#when-your-svid-expires).
+
 ```go
 stream, _ := client.WatchServiceConfig(ctx, &signetv1.WatchServiceConfigRequest{
     Namespace: "payments",
@@ -231,6 +236,11 @@ re-fetches configuration on the next startup via `GetServiceBundle`.
 
 No event is sent on initial connection; a workload should always call
 `GetServiceBundle` on startup before opening the watch stream.
+
+This stream also ends with `UNAVAILABLE` when the client certificate expires
+([ADR-0004](../../design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md)). Open it again on a connection with a new SVID. A change made while it
+was closed is not sent. Fetch the bundle again after reopening, and compare. See
+[When your SVID expires](../../docs/users/index.md#when-your-svid-expires).
 
 ```go
 stream, _ := client.WatchServiceBundle(ctx, &signetv1.WatchServiceBundleRequest{

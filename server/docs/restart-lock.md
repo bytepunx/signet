@@ -203,6 +203,18 @@ If unsure, err toward a longer TTL — the lock is released immediately when the
 stream closes, so a generous TTL only affects crash recovery time, not normal
 operation.
 
+### Client certificate expiry
+
+signet closes a workload connection when its client certificate expires
+([ADR-0004](../../design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md)). A lock held on that connection is released, and the next waiter gets
+it. Heartbeats do not prevent this.
+
+The holder's stream fails with `UNAVAILABLE`, and the client libraries report the lock as
+lost. Treat the lock as no longer yours: another replica may hold it. Connect again with a
+new SVID and take the lock again. A replica still queued gets an error and must ask again.
+
+See [When your SVID expires](../../docs/users/index.md#when-your-svid-expires) for what each client does.
+
 ---
 
 ## Access control
