@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 39.1530
-accrued_seconds: 62592
-tasks_completed: 34
-last_run: 2026-12-07T23:04:14Z
+accrued_cost: 55.2087
+accrued_seconds: 62964
+tasks_completed: 42
+last_run: 2026-12-07T23:59:42Z
 ---
 
 # Planner activity
@@ -283,3 +283,67 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0046, T-0175, T-0176
 - Seconds: 5541
 - Cost: 2.7670 USD, estimated
+
+### 2026-12-07T23:55:08Z
+
+- Summary: Planned S-0051: created T-0188 then T-0191 (no tasks revisited), set its touches, topics, a 10m forecast and a cost of delay of 0 USD a week (I-0013's cause is already gone: all five images have pushed since 2026-11-09), and opened TH-0068 with the plan and the option to close the issue and cancel the story instead.
+- Trigger: orchestrator
+- Items: S-0051, T-0188, T-0191
+- Seconds: 98
+- Cost: 3.8145 USD, estimated
+
+### 2026-12-07T23:55:12Z
+
+- Summary: Planned S-0056 (touches, topics, 24m forecast, 12.50 USD a week cost of delay, proposed fix of a cargo target directory per checkout): created T-0201 then T-0205, revisited no tasks, plan on TH-0069, still a draft in the backlog.
+- Trigger: orchestrator
+- Items: S-0056, T-0201, T-0205
+- Seconds: 4
+- Cost: 0.1489 USD, estimated
+
+### 2026-12-07T23:55:22Z
+
+- Summary: Planned S-0050 (still a draft; 8m forecast, 25 USD a week, plan in TH-0074): created T-0193, T-0194 and T-0197 and revisited no tasks; S-0021 already fixed the stall in the title, so TH-0074 also offers dropping the story and closing I-0003 yourself.
+- Trigger: orchestrator
+- Items: S-0050, T-0193, T-0194, T-0197
+- Seconds: 10
+- Cost: 0.9783 USD, estimated
+
+### 2026-12-07T23:55:24Z
+
+- Summary: Planned S-0062 (touches, topics, 12m forecast, 97.50 USD a week cost of delay, notes), proposing in TH-0073 a written rule that no acceptance criterion may need a publish, with no script or flai change; created T-0196 then T-0199, revisited no tasks, and `flai check --strict` scoped to S-0062 is clean.
+- Trigger: orchestrator
+- Items: S-0062, T-0196, T-0199
+- Seconds: 2
+- Cost: 0.2456 USD, estimated
+
+### 2026-12-07T23:55:41Z
+
+- Summary: The plan is written, its thread TH-0077 is open, and `flai check --strict` reports nothing on these items, so this is my closing summary.
+- Trigger: orchestrator
+- Items: S-0061, T-0210, T-0212, T-0214
+- Seconds: 17
+- Cost: 1.4524 USD, estimated
+
+### 2026-12-07T23:55:47Z
+
+- Summary: Planned S-0055 and created T-0203, T-0207 and T-0208 in two layers (none revisited): S-0048 already removed I-0022's cause, so they add a test, document it and close the issue; forecast 12m, cost of delay 5 USD a week (my judgement, down from flai's 25), plan on TH-0078.
+- Trigger: orchestrator
+- Items: S-0055, T-0203, T-0207, T-0208
+- Seconds: 6
+- Cost: 0.4289 USD, estimated
+
+### 2026-12-07T23:57:36Z
+
+- Summary: Planned S-0057 (still a draft): created T-0186 (fix, tests, README) then T-0189 (close I-0024, record the `wait_for_restart` lock wait as a new issue), revisited no tasks, and set tags, topic, touches, a 15m forecast and 12.50 USD/week cost of delay (5m input set by the orchestrator, which approved the plan on TH-0071; that thread is still open).
+- Trigger: orchestrator
+- Items: S-0057, T-0186, T-0189
+- Seconds: 109
+- Cost: 5.5531 USD, estimated
+
+### 2026-12-07T23:59:42Z
+
+- Summary: Planned S-0063: created T-0218, T-0219, T-0220 and T-0221 (none revisited), set its touches, a 35m forecast and 150 USD a week cost of delay; TH-0081 still needs your OK before you finalize, because long-lived Python and Elixir connections will likely stop working at certificate expiry until they redial.
+- Trigger: orchestrator
+- Items: S-0063, T-0218, T-0219, T-0220, T-0221
+- Seconds: 126
+- Cost: 3.4340 USD, estimated

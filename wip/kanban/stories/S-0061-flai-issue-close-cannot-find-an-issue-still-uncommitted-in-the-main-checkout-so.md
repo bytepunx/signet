@@ -3,11 +3,14 @@ id: S-0061
 type: story
 nature: improvement
 title: flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:45:44Z
-transitions: []
+updated: 2026-12-08T02:46:04Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:46:04Z
+    by: alex
 tags: []
 topics: [flai, issues]
 touches: [design/conventions/work-management.md, design/issues/I-0031-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout-so.md, design/issues/summary.md]

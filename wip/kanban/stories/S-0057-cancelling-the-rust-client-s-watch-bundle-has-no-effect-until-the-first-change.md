@@ -3,11 +3,17 @@ id: S-0057
 type: story
 nature: remediation
 title: Cancelling the Rust client's watch_bundle has no effect until the first change, because it does not watch cancel while opening the stream
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:45:32Z
-transitions: []
+updated: 2026-12-08T02:45:46Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:45:35Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-08T02:45:46Z
+    by: agent-S-0057
 tags: [client-rust]
 topics: [restart-lock]
 touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0024-cancelling-the-rust-client-s-watch-bundle-has-no-effect-until-the-first-change.md, design/issues/summary.md]

@@ -1,0 +1,33 @@
+---
+id: T-0212
+type: task
+nature: improvement
+title: Add the project rule that keeps a remediated issue on main
+status: backlog
+parent: S-0061
+owner: alex
+created: 2026-12-07T23:55:16Z
+updated: 2026-12-07T23:55:16Z
+transitions: []
+stream: S-0061
+tags: [docs, issues]
+touches: [design/conventions/work-management.md]
+after: [T-0210]
+---
+# T-0212 Add the project rule that keeps a remediated issue on main
+
+## Work
+
+Add two rules under `## Project additions` in `design/conventions/work-management.md`, naming I-0031, and bump its `updated`.
+
+- Whoever runs `flai issue story` in the main checkout gives it `--autocommit`, so the story and the issue it names are on main before the story's branch is cut.
+- When `flai issue close` in a story's worktree answers `I-nnnn not found`: if main has committed the file since, run `flai stream sync`. If the main checkout holds it uncommitted, commit a byte-identical copy on the branch, then close it, and leave the main checkout's copy alone until acceptance (D-0051).
+
+It waits for T-0210, which shows whether each rule holds on the host's flai. If flai now closes the issue in the first case, write no rule and cancel this task, saying why in the narrative.
+
+## Done when
+
+- The project additions hold both rules, and nothing above the baseline marker changed.
+- `flai test design/conventions/work-management.md` passes.
+
+## Notes

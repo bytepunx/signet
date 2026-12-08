@@ -3,11 +3,14 @@ id: S-0060
 type: story
 nature: improvement
 title: "flai check finds `roles.definition` outside the story at close-out"
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:45:42Z
-transitions: []
+updated: 2026-12-08T02:46:02Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:46:02Z
+    by: alex
 tags: []
 topics: [roles, orchestration]
 touches: [design/issues/I-0029-flai-check-finds-roles-definition-outside-the-story-at-close-out.md, design/issues/summary.md, wip/kanban/stories/S-0060-flai-check-finds-roles-definition-outside-the-story-at-close-out.md]

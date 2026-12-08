@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-07T00:02:32Z
-updated: 2026-12-07T23:09:20Z
+updated: 2026-12-08T01:18:49Z
 ---
 
 # TH-0053 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -134,3 +134,56 @@ The list changed. No story in ready can start, no backlog story can be promoted,
 This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
 
 The backlog holds no story that is not in ready: write or plan one to start work again.
+
+### 2026-12-07T23:52:33Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 4 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0050 scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally: a draft; finalize it.
+- S-0051 smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository: a draft; finalize it.
+- S-0052 flai kluster deploy reads the kluster: block from main, so the story that first writes deploy cannot be deployed before it merges: a draft; finalize it.
+
+### 2026-12-08T00:07:43Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 4 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0050 scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally: a draft; finalize it.
+- S-0051 smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository: a draft; finalize it.
+- S-0052 flai kluster deploy reads the kluster: block from main, so the story that first writes deploy cannot be deployed before it merges: a draft; finalize it. It waits on TH-0076 Plan of S-0052: document the kluster block limit, three tasks in three layers, one question on the solution.
+- S-0053 flai serve's kluster deploy fails at the namespace step: kubectl cannot verify the cluster API certificate (x509: signed by unknown authority): a draft; finalize it. It waits on TH-0079 Plan of S-0053: the deploy names the stale kubeconfig and its remedy; criterion 1 asks for more than signet can do.
+- S-0054 The kluster deploy grants signet-admin no admin permission, so a story cannot try an admin command against its namespace: a draft; finalize it. It waits on TH-0070 Plan of S-0054: the kluster deploy allowlists the namespace's signet-admin, three tasks in three layers.
+- S-0055 The close-out keeps only the tail of scripts/test.sh, so a component that fails before the last one leaves no cause: a draft; finalize it.
+- S-0056 The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume: a draft; finalize it.
+- S-0057 Cancelling the Rust client's watch_bundle has no effect until the first change, because it does not watch cancel while opening the stream: a draft; finalize it.
+- S-0058 flai creates an epic with touches that flai edit then refuses to change or clear: a draft; finalize it. It waits on TH-0075 Plan of S-0058: the fix belongs to flai, so two tasks verify and close after a release; one cost of delay input.
+- S-0059 A story with nothing to deploy takes one of the two kluster agent namespaces, so a story with code to check is refused one: a draft; finalize it.
+- S-0060 flai check finds `roles.definition` outside the story at close-out: a draft; finalize it.
+- S-0061 flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch: a draft; finalize it.
+- S-0062 A story whose criteria need a publish can never be accepted, because publishing tags only accepted work: a draft; finalize it.
+- S-0063 signet's server keeps serving a workload connection after the client certificate on it has expired: a draft; finalize it. It waits on TH-0081 Plan of S-0063: close a workload connection at the client certificate's expiry, four tasks in two layers, one cost of delay input.
+
+### 2026-12-08T01:18:49Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 2 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0052 flai kluster deploy reads the kluster: block from main, so the story that first writes deploy cannot be deployed before it merges: a draft; finalize it. It waits on TH-0076 Plan of S-0052: document the kluster block limit, three tasks in three layers, one question on the solution.
+- S-0053 flai serve's kluster deploy fails at the namespace step: kubectl cannot verify the cluster API certificate (x509: signed by unknown authority): a draft; finalize it. It waits on TH-0079 Plan of S-0053: the deploy names the stale kubeconfig and its remedy; criterion 1 asks for more than signet can do.
+- S-0054 The kluster deploy grants signet-admin no admin permission, so a story cannot try an admin command against its namespace: a draft; finalize it. It waits on TH-0070 Plan of S-0054: the kluster deploy allowlists the namespace's signet-admin, three tasks in three layers.
+- S-0055 The close-out keeps only the tail of scripts/test.sh, so a component that fails before the last one leaves no cause: a draft; finalize it.
+- S-0056 The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume: a draft; finalize it.
+- S-0057 Cancelling the Rust client's watch_bundle has no effect until the first change, because it does not watch cancel while opening the stream: a draft; finalize it.
+- S-0058 flai creates an epic with touches that flai edit then refuses to change or clear: a draft; finalize it. It waits on TH-0075 Plan of S-0058: the fix belongs to flai, so two tasks verify and close after a release; one cost of delay input.
+- S-0059 A story with nothing to deploy takes one of the two kluster agent namespaces, so a story with code to check is refused one: a draft; finalize it.
+- S-0060 flai check finds `roles.definition` outside the story at close-out: a draft; finalize it.
+- S-0061 flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch: a draft; finalize it.
+- S-0062 A story whose criteria need a publish can never be accepted, because publishing tags only accepted work: a draft; finalize it.
+- S-0063 signet's server keeps serving a workload connection after the client certificate on it has expired: a draft; finalize it. It waits on TH-0081 Plan of S-0063: close a workload connection at the client certificate's expiry, four tasks in two layers, one cost of delay input.

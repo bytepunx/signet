@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 15.8030
-accrued_seconds: 1893
-tasks_completed: 45
-last_run: 2026-12-07T23:10:15Z
+accrued_cost: 16.2073
+accrued_seconds: 1955
+tasks_completed: 46
+last_run: 2026-12-07T23:17:09Z
 ---
 
 # Curator activity
@@ -371,3 +371,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0044, D-0052, D-0060, D-0061
 - Seconds: 68
 - Cost: 0.5372 USD, estimated
+
+### 2026-12-07T23:17:09Z
+
+- Summary: Wrote no new entries; merged S-0046 into D-0056 (with TH-0062; the lint now skips flai's issue files, so D-0056's title advice to backquote is out of date) and D-0044; absorbed D-0056 into `design/tech/markdownlint.md` § Why; `flai digest compact` compacted none and updated `cited` on two entries.
+- Trigger: accepted S-0046
+- Items: D-0044, D-0056
+- Seconds: 62
+- Cost: 0.4043 USD, estimated

@@ -3,11 +3,20 @@ id: S-0051
 type: story
 nature: remediation
 title: "smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository"
-status: backlog
+status: review
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T01:18:38Z
-transitions: []
+updated: 2026-12-08T01:20:02Z
+transitions:
+  - to: ready
+    at: 2026-12-08T01:18:45Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-08T01:18:49Z
+    by: agent-S-0051
+  - to: review
+    at: 2026-12-08T01:20:02Z
+    by: agent-S-0051
 tags: []
 topics: [ci, github]
 touches: [docs/operators/smoke-tests.md, design/issues/I-0013-smoke-images-yml-cannot-push-the-signet-echo-images-the-ghcr-io-packages-belong.md, design/issues/summary.md]
@@ -17,9 +26,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 77
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      work: 20
+  models:
+    - model: claude-sonnet-5-5
+      input: 46
+      output: 7170
+      cache_read: 2184585
+      cache_write: 116700
+      cost: 0.7571
   strategic:
     - kind: planner
       seconds: 98
@@ -38,15 +57,15 @@ usage:
           cache_write: 1263990
           cost: 3.686
     - kind: orchestrator
-      seconds: 57
+      seconds: 69
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 23
-          output: 219
-          cache_read: 818876
-          cache_write: 109690
-          cost: 0.593
+          input: 29
+          output: 271
+          cache_read: 929993
+          cache_write: 165760
+          cost: 0.6988
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -72,8 +91,8 @@ finalized:
 This story remediates [I-0013](../../../design/issues/I-0013-smoke-images-yml-cannot-push-the-signet-echo-images-the-ghcr-io-packages-belong.md), "smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0013 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0013 is closed with `flai issue close I-0013 --reason` saying what fixed it
+- [x] The cause I-0013 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0013 is closed with `flai issue close I-0013 --reason` saying what fixed it
 
 ## Tasks
 - T-0188 Say in the smoke-test guide what access an echo package needs for the workflow to push it

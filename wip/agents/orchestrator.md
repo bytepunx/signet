@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 46.8046
-accrued_seconds: 161006
-tasks_completed: 343
-last_run: 2026-12-07T23:13:54Z
+accrued_cost: 50.6954
+accrued_seconds: 161580
+tasks_completed: 373
+last_run: 2026-12-08T01:22:55Z
 ---
 
 # Orchestrator activity
@@ -2412,6 +2412,216 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 18
 - Cost: 0.0910 USD, estimated
+
+### 2026-12-07T23:53:38Z
+
+- Summary: TH-0053 (board starved): started planners for all 14 stories flai plan --candidates listed, S-0050 to S-0063 (each lacked touches, forecast, value and tasks); promoted and ordered nothing (promote candidates 0, policy fifo; all are drafts, finalize_drafts is off; ready empty); no reply on TH-0053, flai serve's notice with answer_threads off.
+- Items: S-0050, S-0051, S-0052, S-0053, S-0054, S-0055, S-0056, S-0057, S-0058, S-0059, S-0060, S-0061, S-0062, S-0063
+- Seconds: 33
+- Cost: 0.6121 USD, estimated
+
+### 2026-12-07T23:54:02Z
+
+- Summary: **I started planners for all 14 backlog stories, S-0050 to S-0063, but the board stays starved until you finalize some.** All are drafts, and `finalize_drafts` is off.
+- Items: none
+- Seconds: 24
+- Cost: 0.0289 USD, estimated
+
+### 2026-12-07T23:55:53Z
+
+- Summary: Answered TH-0068, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0051
+- Seconds: 47
+- Cost: 0.4952 USD, estimated
+
+### 2026-12-07T23:56:06Z
+
+- Summary: Answered TH-0069, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0056
+- Seconds: 13
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:56:23Z
+
+- Summary: Answered TH-0073, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0062
+- Seconds: 17
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:56:52Z
+
+- Summary: Answered TH-0074, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0050
+- Seconds: 29
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:57:17Z
+
+- Summary: Answered TH-0071, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0057
+- Seconds: 25
+- Cost: 0.0795 USD, estimated
+
+### 2026-12-07T23:57:27Z
+
+- Summary: Answered TH-0072, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0060
+- Seconds: 10
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:57:37Z
+
+- Summary: Recommended an answer on TH-0070, citing design/digest/D-0039-a-story-s-kluster-namespace-gives-signet-admin-no-admin-permission-so-an-admin.md
+- Items: S-0054
+- Seconds: 10
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:58:08Z
+
+- Summary: Answered TH-0078, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0055
+- Seconds: 31
+- Cost: 0.1875 USD, estimated
+
+### 2026-12-07T23:58:19Z
+
+- Summary: Answered TH-0077, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0061
+- Seconds: 11
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:58:32Z
+
+- Summary: Recommended an answer on TH-0079, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0053
+- Seconds: 13
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:58:41Z
+
+- Summary: Recommended an answer on TH-0076, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0052
+- Seconds: 9
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:58:52Z
+
+- Summary: Recommended an answer on TH-0075, citing design/digest/D-0045-a-story-remediating-a-flai-check-finding-already-fixed-on-main-changes-no-code.md
+- Items: S-0058
+- Seconds: 11
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:59:23Z
+
+- Summary: Answered TH-0080, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0059
+- Seconds: 31
+- Cost: 0.6646 USD, estimated
+
+### 2026-12-07T23:59:33Z
+
+- Summary: Recommended an answer on TH-0081, citing design/digest/D-0059-alex-ruled-expired-svids-an-attack-vector-never-something-to-support-only-the.md
+- Items: S-0063
+- Seconds: 10
+- Cost: 0.0000 USD
+
+### 2026-12-07T23:59:49Z
+
+- Summary: Approved and resolved the plans (plan_backlog_stories) of S-0050 (value 25), S-0051 (0), S-0055 (5), S-0056 (12.5), S-0061 (12.5), S-0062 (97.5): tasks, touches, and figures fit; all stay drafts since finalize_drafts is off.
+- Items: S-0050, S-0051, S-0055, S-0056, S-0061, S-0062
+- Seconds: 16
+- Cost: 0.1206 USD, estimated
+
+### 2026-12-07T23:59:58Z
+
+- Summary: Set first cost of delay inputs as each planner recommended: S-0057 5m (value 12.5), S-0058 2m (5), S-0059 10m (25), S-0060 1m (2.5), S-0063 1h (150); approved and resolved the plans of S-0057, S-0059, S-0060.
+- Items: S-0057, S-0058, S-0059, S-0060, S-0063
+- Seconds: 9
+- Cost: 0.1212 USD, estimated
+
+### 2026-12-08T00:00:07Z
+
+- Summary: Recommended and left open for the operator: S-0052 solution (TH-0076), S-0053 criterion reword (TH-0079), S-0054 admin grant (TH-0070, operator only), S-0058 where to fix (TH-0075, operator only), S-0063 cut at expiry before client fixes (TH-0081). Nothing promoted: all 14 backlog stories are drafts.
+- Items: S-0052, S-0053, S-0054, S-0058, S-0063
+- Seconds: 9
+- Cost: 0.0000 USD
+
+### 2026-12-08T00:00:27Z
+
+- Summary: All 14 backlog stories now have a complete plan, but none can start: they're all drafts, and `finalize_drafts` is off, so finalizing is yours. Nothing was promoted or reordered.
+- Items: none
+- Seconds: 20
+- Cost: 0.0827 USD, estimated
+
+### 2026-12-08T00:01:10Z
+
+- Summary: Changed nothing: nine planner threads are already resolved; TH-0070, TH-0075, TH-0076, TH-0079 and TH-0081 await the operator on standing recommendations; flai plan --candidates and promote --candidates (policy fifo) list none and ready is empty, so nothing to plan, promote or order; 14 drafts are complete but finalize_drafts is off.
+- Items: S-0050, S-0051, S-0052, S-0053, S-0054, S-0055, S-0056, S-0057, S-0058, S-0059, S-0060, S-0061, S-0062, S-0063
+- Seconds: 29
+- Cost: 0.2463 USD, estimated
+
+### 2026-12-08T00:01:27Z
+
+- Summary: My reasons are all checked and nothing needed changing, so I'm ending the run; the full report follows.
+- Items: none
+- Seconds: 17
+- Cost: 0.2940 USD, estimated
+
+### 2026-12-08T00:08:34Z
+
+- Summary: TH-0053 (starved board): nothing I may do. flai plan --candidates and promote --candidates (fifo) list none; ready is empty; all 14 backlog drafts are complete, but finalize_drafts is off, so finalizing is yours: 9 have no open thread (S-0050, S-0051, S-0055, S-0056, S-0057, S-0059 to S-0062), 5 await your answer first (TH-0076, TH-0079, TH-0070, TH-0075, TH-0081). No reply on flai serve's notice.
+- Items: S-0050, S-0051, S-0052, S-0053, S-0054, S-0055, S-0056, S-0057, S-0058, S-0059, S-0060, S-0061, S-0062, S-0063
+- Seconds: 19
+- Cost: 0.2296 USD, estimated
+
+### 2026-12-08T00:08:54Z
+
+- Summary: The board is still starved, and only you can unblock it. All 14 backlog stories are drafts, and `finalize_drafts` is off. There is nothing to plan, promote or order.
+- Items: none
+- Seconds: 20
+- Cost: 0.0426 USD, estimated
+
+### 2026-12-08T01:19:47Z
+
+- Summary: TH-0053 starved board: changed nothing. flai plan --candidates lists none; promote_candidates (fifo) lists none, with "draft" the only reason for each of S-0052 to S-0063; finalize_drafts and answer_threads are off, so these wait on the operator.
+- Items: TH-0053
+- Seconds: 26
+- Cost: 0.1847 USD, estimated
+
+### 2026-12-08T01:20:17Z
+
+- Summary: I'm wrapping up: I checked the starved board (TH-0053), found nothing I'm permitted to move, and logged that. flai says my reasons are done, so I'm ending the run.
+- Items: none
+- Seconds: 30
+- Cost: 0.0853 USD, estimated
+
+### 2026-12-08T01:20:53Z
+
+- Summary: Left S-0051 in review for the operator: orchestration.permissions.accept_reviews is off, so I neither verified the diff nor accepted it; its last flai verify passed at the branch head 92a7f2b.
+- Items: S-0051
+- Seconds: 12
+- Cost: 0.1058 USD, estimated
+
+### 2026-12-08T01:21:12Z
+
+- Summary: S-0051 stays in review for you to accept or send back, because `orchestration.permissions.accept_reviews` is off.
+- Items: none
+- Seconds: 19
+- Cost: 0.0888 USD, estimated
+
+### 2026-12-08T01:22:43Z
+
+- Summary: Left S-0050 in review for the operator: orchestration.permissions.accept_reviews is off. Its last flai verify passed at the branch head c034ad830fef; its diff was not checked against the criteria. Value 25 USD a week, forecast 8m.
+- Items: S-0050
+- Seconds: 12
+- Cost: 0.1474 USD, estimated
+
+### 2026-12-08T01:22:55Z
+
+- Summary: ## S-0050 is waiting for your acceptance
+- Items: none
+- Seconds: 12
+- Cost: 0.0740 USD, estimated
 
 ## Refusals
 

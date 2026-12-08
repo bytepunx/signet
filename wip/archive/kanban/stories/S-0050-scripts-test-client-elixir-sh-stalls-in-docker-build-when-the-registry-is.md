@@ -3,11 +3,23 @@ id: S-0050
 type: story
 nature: improvement
 title: scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally
-status: backlog
+status: done
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T01:18:36Z
-transitions: []
+updated: 2026-12-08T02:46:16Z
+transitions:
+  - to: ready
+    at: 2026-12-08T01:18:43Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-08T01:18:48Z
+    by: agent-S-0050
+  - to: review
+    at: 2026-12-08T01:21:57Z
+    by: agent-S-0050
+  - to: done
+    at: 2026-12-08T02:46:16Z
+    by: alex
 tags: []
 topics: [client-elixir, elixir, scripts]
 touches: [scripts/test-ensure-client-elixir-image.sh, design/tech/elixir.md, design/issues/I-0003-scripts-test-client-elixir-sh-stalls-in-docker-build-when-the-registry-is-unreachable-although-the-toolchain-image-exists-locally.md, design/issues/summary.md]
@@ -17,9 +29,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 194
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 1
+      work: 24
+  models:
+    - model: claude-sonnet-5-5
+      input: 72
+      output: 16737
+      cache_read: 3646135
+      cache_write: 152476
+      cost: 1.1246
   strategic:
     - kind: planner
       seconds: 10
@@ -32,15 +55,15 @@ usage:
           cache_write: 102876
           cost: 0.9783
     - kind: orchestrator
-      seconds: 11
+      seconds: 23
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 5
-          output: 30
-          cache_read: 136201
-          cache_write: 17151
-          cost: 0.0978
+          input: 13
+          output: 85
+          cache_read: 311415
+          cache_write: 74205
+          cost: 0.2452
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -66,8 +89,8 @@ finalized:
 This story remediates [I-0003](../../../design/issues/I-0003-scripts-test-client-elixir-sh-stalls-in-docker-build-when-the-registry-is-unreachable-although-the-toolchain-image-exists-locally.md), "scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0003 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0003 is closed with `flai issue close I-0003 --reason` saying what fixed it
+- [x] The cause I-0003 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0003 is closed with `flai issue close I-0003 --reason` saying what fixed it
 
 ## Tasks
 - T-0193 Pin I-0003's case in the image test: an unreachable registry does not stop a run whose image is current

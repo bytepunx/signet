@@ -3,11 +3,14 @@ id: S-0056
 type: story
 nature: remediation
 title: The Rust test tier can test another worktree's build, because every worktree shares one cargo target volume
-status: backlog
+status: ready
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T02:45:27Z
-transitions: []
+updated: 2026-12-08T02:45:29Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:45:29Z
+    by: alex
 tags: []
 topics: [testing, scripts, docker]
 touches: [scripts/test-client-rust.sh, scripts/test-client-rust-mounts.sh, scripts/README.md, docs/contributors/index.md, design/system/release.md, design/issues/I-0023-the-rust-test-tier-can-test-another-worktree-s-build-because-every-worktree.md, design/issues/summary.md]

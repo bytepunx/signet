@@ -3,11 +3,17 @@ id: S-0055
 type: story
 nature: improvement
 title: The close-out keeps only the tail of scripts/test.sh, so a component that fails before the last one leaves no cause
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T02:45:22Z
-transitions: []
+updated: 2026-12-08T02:45:43Z
+transitions:
+  - to: ready
+    at: 2026-12-08T02:45:25Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-08T02:45:43Z
+    by: agent-S-0055
 tags: []
 topics: [testing, scripts, ci]
 touches: [scripts/test-tiers.sh, scripts/README.md, design/system/release.md, docs/contributors/index.md, design/issues/I-0022-the-close-out-keeps-only-the-tail-of-scripts-test-sh-so-a-component-that-fails.md, design/issues/summary.md]
