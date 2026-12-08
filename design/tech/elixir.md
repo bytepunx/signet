@@ -1,6 +1,6 @@
 ---
 title: Elixir and Erlang/OTP
-updated: 2026-12-07
+updated: 2026-12-08
 status: active
 topics: [client-elixir, elixir]
 ---
@@ -51,6 +51,24 @@ the repository root:
 ```sh
 rm -rf client-elixir/deps client-elixir/_build
 ```
+
+The toolchain image is built only when it is missing, when `client-elixir/Dockerfile`
+changed since it was built, or when `SIGNET_REBUILD=1`
+(`scripts/ensure-client-elixir-image.sh`). A run with a current image needs no registry.
+
+A build or pull that is needed can still hang in an unattended session, in Docker
+Desktop's credential helper
+([I-0003](../issues/I-0003-scripts-test-client-elixir-sh-stalls-in-docker-build-when-the-registry-is-unreachable-although-the-toolchain-image-exists-locally.md)).
+The workaround is to point `DOCKER_CONFIG` at a folder whose `config.json` is `{}`, for
+that command only. The command then has no registry login. For the build, at the
+repository root:
+
+```sh
+config="$(mktemp -d)" && echo '{}' >"$config/config.json"
+DOCKER_CONFIG="$config" scripts/ensure-client-elixir-image.sh
+```
+
+Changing `~/.docker/config.json` is the operator's choice. No script changes it.
 
 ## Alternatives considered
 
