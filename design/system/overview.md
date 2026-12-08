@@ -1,6 +1,6 @@
 ---
 title: System overview
-updated: 2026-11-06
+updated: 2026-12-08
 status: active
 topics: [all]
 ---
@@ -24,6 +24,7 @@ flowchart LR
 - `proto/` holds only `.proto` sources and buf configuration; every other part builds against it.
 - `client-*/` are the six client libraries workloads use to fetch secrets and watch for changes.
 - The admin web interface is planned, not built; see [admin.md](admin.md).
+- A workload connection lasts no longer than the client certificate it was authenticated with: the server closes it at the expiry, and the workload connects again with a new SVID ([ADR-0004](../adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md)).
 
 ## Principles
 
