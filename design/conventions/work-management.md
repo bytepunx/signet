@@ -64,7 +64,7 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
     - When the script lists only the block and no criterion needs a running system, ask for none.
     - A story that must change the block asks on a thread for the operator to [try it by hand](../../docs/operators/kluster.md#try-a-change-to-the-block-before-acceptance).
     - Reading the block from the checkout being deployed is a flai change, which belongs to system-flow.
-  - When it exits 1 and no criterion needs one, ask for none, and say so in the narrative's `## Decisions`.
+  - When the script exits 1 and no criterion needs one, ask for none, and say so in the narrative's `## Decisions`.
   - When it exits 2 it could not tell: fix what it names and run it again.
   - Once the namespace has shown what it was for, tear it down with `flai kluster teardown S-nnnn --job`, or the MCP tool `kluster_teardown`.
   - Run the script again before review. A later change to what the deploy reads needs a new deploy.
