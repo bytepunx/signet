@@ -1,6 +1,6 @@
 ---
 title: Deploying signet into the local kluster
-updated: 2026-11-08
+updated: 2026-12-08
 status: active
 topics: [kluster, deployment, testing]
 ---
@@ -58,11 +58,44 @@ The release name carries the namespace because the chart's ClusterRole and Clust
 
 1. Makes the namespace.
 1. Makes the master key secret and the database and audit secret, each only when absent, so a redeploy keeps the master key and the audit chain key.
-1. Runs `helm upgrade --install` of `server/deploy/helm/signet` with the values of kluster's own signet addon: the SPIRE socket, auto-unseal, the in-chart CockroachDB, and admin cluster access without TLS (a disposable local cluster). The image is the one flai loaded, with `image.pullPolicy=Never`.
+1. Runs `helm upgrade --install` of `server/deploy/helm/signet` with the values of kluster's own signet addon: the SPIRE socket, auto-unseal, the in-chart CockroachDB, and admin cluster access without TLS (a disposable local cluster). The image is the one flai loaded, with `image.pullPolicy=Never`. One value is added to the addon's: `signet.adminSubjects`, which [lets the namespace's `signet-admin` administer](#admin-access).
 1. Waits for the CockroachDB StatefulSet and the Deployment, then for `unsealed via Kubernetes Secret` in signetd's log, and fails with the last log lines when it does not appear.
 1. Prints the release, namespace, image, chart version, and the in-cluster names of the workload port (`<release>.<namespace>.svc.cluster.local:8443`) and the admin port (`:8444`).
 
 `scripts/kluster-deploy.sh --dry-run` renders the chart with `helm template` and writes nothing to the cluster.
+
+## Admin access
+
+Each deploy allows one identity to run admin commands against it: the `signet-admin` ServiceAccount the chart makes in the same namespace. The deploy sets `signet.adminSubjects=serviceaccount:<namespace>:signet-admin`, in the default namespace and in each story's. Nobody else is granted: one namespace's account cannot administer another namespace's signet. This setting is this project's addition to the values it copies from kluster's own signet addon.
+
+The server still needs a token for that account with the audience `signet`. Anyone who may create such a token in the namespace may therefore administer its signet. That is meant for this disposable cluster only.
+
+### Try an admin command
+
+Run these from the repository root, with `kubectl` pointed at the cluster. For a story's namespace, `flai kluster env S-nnnn` prints the variables that point it there, and `flai kluster exec S-nnnn -- <command>` runs one command with them.
+
+```sh
+ns=signet        # a story's namespace: s-0035
+release=signet   # a story's release: signet-s-0035
+(cd server && go build -o ../bin/signet ./cmd/signet)
+kubectl port-forward --namespace "$ns" "deployment/$release" 8444:8444 &
+TOKEN="$(kubectl create token signet-admin --namespace "$ns" --audience signet --duration 10m)"
+bin/signet repo list --server localhost:8444 --token "$TOKEN"
+```
+
+A new deploy has no repositories, and `repo list` says so. To push plain config, commit a file laid out as `config/<namespace>/<service>.yaml` to a scratch repository and push it:
+
+```sh
+scratch="$(mktemp -d)"
+git -C "$scratch" init
+mkdir -p "$scratch/config/demo"
+echo 'greeting: hello' >"$scratch/config/demo/echo.yaml"
+git -C "$scratch" add config
+git -C "$scratch" commit -m demo
+bin/signet bundle push "$scratch" --config-path config/ --server localhost:8444 --token "$TOKEN"
+```
+
+Then stop the port-forward with `kill %1` and remove the scratch repository.
 
 ## Teardown
 

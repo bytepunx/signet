@@ -4,7 +4,8 @@
 # FAKE_SECRETS, and `kubectl create secret` keeps the files it was given.
 # Asserts, for the default namespace and for s-0035:
 #
-#   - the helm release name and the values
+#   - the helm release name and the values, among them the admin allowlist
+#     naming the namespace's own signet-admin ServiceAccount
 #   - both secrets are made on a first run, with a 32-byte master key and a
 #     64-hex-digit audit chain key, and neither is made on a second run
 #   - --dry-run writes nothing to the cluster
@@ -13,7 +14,9 @@
 #
 # Then it replays the values of --dry-run through `helm template` in the pinned
 # alpine/helm image, so a value the chart's values.schema.json rejects fails
-# here. That part is skipped, saying so, when Docker or the image is missing.
+# here, and checks that the rendered SIGNET_ADMIN_SUBJECTS names the admin
+# ServiceAccount the chart makes. That part is skipped, saying so, when Docker or
+# the image is missing.
 #
 #   scripts/test-kluster-deploy.sh
 set -eu
@@ -98,7 +101,12 @@ has() { if grep -qF -- "$3" "$2"; then pass "$1"; else fail "$1: '$3' not in $2"
 lacks() { if grep -qF -- "$3" "$2"; then fail "$1: '$3' found in $2"; else pass "$1"; fi; }
 code_is() { if [ "${code}" = "$2" ]; then pass "$1"; else fail "$1: exit ${code}, want $2"; sed 's/^/    /' "${work}/out" >&2; fi; }
 
-values="--set signet.trustDomain=dev.cluster.local --set signet.existingSecret=signet-secrets --set signet.spireSocket=unix:///run/spire/sockets/spire-agent.sock --set spire.socketHostPath=/run/spire/agent-sockets --set autoUnseal.enabled=true --set autoUnseal.secretName=signet-master-key --set cockroachdb.enabled=true --set admin.clusterAccess=true --set admin.tls.acknowledgeInsecure=true --set image.registry=ghcr.io --set image.repository=bytepunx/signetd --set image.tag=${tag} --set image.pullPolicy=Never"
+# values_for <namespace> <image tag> — the --set arguments helm must get.
+values_for() {
+  echo "--set signet.trustDomain=dev.cluster.local --set signet.existingSecret=signet-secrets --set signet.spireSocket=unix:///run/spire/sockets/spire-agent.sock --set spire.socketHostPath=/run/spire/agent-sockets --set autoUnseal.enabled=true --set autoUnseal.secretName=signet-master-key --set cockroachdb.enabled=true --set admin.clusterAccess=true --set admin.tls.acknowledgeInsecure=true --set signet.adminSubjects=serviceaccount:$1:signet-admin --set image.registry=ghcr.io --set image.repository=bytepunx/signetd --set image.tag=$2 --set image.pullPolicy=Never"
+}
+values="$(values_for s-0035 "${tag}")"
+default_values="$(values_for signet main-0123456789ab)"
 
 # A story namespace, first run.
 args=""
@@ -142,7 +150,8 @@ has "master key exists: database secret made" "${work}/kubectl.log" "create secr
 run KUBECONFIG=/fake/kubeconfig FLAI_KLUSTER_NAMESPACE=signet FLAI_KLUSTER_TAG=main-0123456789ab \
   FAKE_LOGS="unsealed via Kubernetes Secret"
 code_is "default namespace: exits 0" 0
-has "default namespace: release signet" "${work}/helm.log" "upgrade --install signet server/deploy/helm/signet --namespace signet "
+has "default namespace: release signet, with its own signet-admin allowed" "${work}/helm.log" \
+  "upgrade --install signet server/deploy/helm/signet --namespace signet --wait --timeout 10m ${default_values}"
 has "default namespace: connection string" "${work}/files/signet-secrets.SIGNET_DB_CONN_STRING" \
   "postgresql://root@signet-cockroachdb.signet.svc.cluster.local:26257"
 
@@ -158,6 +167,8 @@ lacks "dry run: no secret created" "${work}/kubectl.log" "create secret generic"
 lacks "dry run: no rollout wait" "${work}/kubectl.log" "rollout"
 cp "${work}/helm.log" "${work}/dry-run-story.log"
 run KUBECONFIG=/fake/kubeconfig FLAI_KLUSTER_NAMESPACE=signet FLAI_KLUSTER_TAG=main-0123456789ab
+has "dry run, default namespace: helm template" "${work}/helm.log" \
+  "template signet server/deploy/helm/signet --namespace signet ${default_values}"
 cp "${work}/helm.log" "${work}/dry-run-default.log"
 
 # The unseal wait fails with the last log lines when the line never comes.
@@ -184,7 +195,7 @@ lacks "refusals call neither tool" "${work}/helm.log" "upgrade"
 
 # Render the values for real, against the chart and its values.schema.json.
 image="alpine/helm:3.17.0"
-render() { # render <name> <recorded helm call file> <want image tag>
+render() { # render <name> <recorded helm call file> <want image tag> <namespace>
   line="$(cat "$2")"
   rest="${line#template }"
   release="${rest%% *}"
@@ -202,6 +213,14 @@ render() { # render <name> <recorded helm call file> <want image tag>
   has "$1: image from the build" "${work}/render" "ghcr.io/bytepunx/signetd:$3"
   has "$1: admin listener rebound" "${work}/render" '"0.0.0.0:8444"'
   has "$1: CockroachDB rendered" "${work}/render" "kind: StatefulSet"
+  # I-0021: without this the server refuses every admin command.
+  subjects="$(sed -n 's/^ *SIGNET_ADMIN_SUBJECTS: *//p' "${work}/render")"
+  if [ "${subjects}" = "\"serviceaccount:$4:signet-admin\"" ]; then
+    pass "$1: only the namespace's signet-admin may administer"
+  else
+    fail "$1: SIGNET_ADMIN_SUBJECTS is ${subjects}, want \"serviceaccount:$4:signet-admin\""
+  fi
+  has "$1: the chart makes that ServiceAccount" "${work}/render" "  name: signet-admin"
 }
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -210,8 +229,8 @@ elif ! docker image inspect "${image}" >/dev/null 2>&1 &&
   ! { command -v timeout >/dev/null 2>&1 && timeout 120 docker pull "${image}" >/dev/null 2>&1; }; then
   echo "skip chart render: ${image} is not present and could not be pulled in 120s"
 else
-  render "story namespace" "${work}/dry-run-story.log" "${tag}"
-  render "default namespace" "${work}/dry-run-default.log" "main-0123456789ab"
+  render "story namespace" "${work}/dry-run-story.log" "${tag}" s-0035
+  render "default namespace" "${work}/dry-run-default.log" "main-0123456789ab" signet
 fi
 
 if [ "${failures}" -gt 0 ]; then

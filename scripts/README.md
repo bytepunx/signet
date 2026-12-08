@@ -49,7 +49,7 @@ Each test script also has a tier of its own in `system-flow.yaml`, so `flai test
 | `smoke.sh` | Builds the echo images tagged `local` (`make smoke`), then runs the external signet-smoke-test harness when `SIGNET_SMOKE_TEST_DIR` names a checkout, or says it did not run |
 | `kluster-env.sh` | Sourced by the three scripts below: the namespace, image, Helm release, secret, and trust-domain names, and `require_tool` |
 | `kluster-build.sh` | The kluster `build` command: builds the `signetd` image and lists it in `FLAI_KLUSTER_IMAGES` |
-| `kluster-deploy.sh` | The kluster `deploy` command: installs `server/deploy/helm/signet` into `FLAI_KLUSTER_NAMESPACE` with kluster's dev values, keeping existing secrets; `--dry-run` renders only |
+| `kluster-deploy.sh` | The kluster `deploy` command: installs `server/deploy/helm/signet` into `FLAI_KLUSTER_NAMESPACE` with kluster's dev values, allowing the namespace's own `signet-admin` to run admin commands, keeping existing secrets; `--dry-run` renders only |
 | `kluster-teardown.sh` | The kluster `teardown` command: uninstalls the release and removes its leftover cluster-scoped objects |
 | `test-kluster-env.sh`, `test-kluster-build.sh`, `test-kluster-deploy.sh`, `test-kluster-teardown.sh` | Test the four scripts above against fake `docker`, `helm`, and `kubectl`; the deploy test also renders the chart in the `alpine/helm` image; `test.sh` runs them |
 

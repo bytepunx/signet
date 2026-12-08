@@ -17,7 +17,12 @@
 #   3. runs `helm upgrade --install` with the values kluster's own signet addon
 #      uses (kluster-lib/addon/signet.go), so the working tree comes up as a
 #      released chart would: SPIRE socket, auto-unseal, in-chart CockroachDB,
-#      admin cluster access, and the image flai loaded (pullPolicy Never)
+#      admin cluster access, and the image flai loaded (pullPolicy Never).
+#      To those it adds one value of this project's own: the admin allowlist
+#      (signet.adminSubjects) naming this namespace's own signet-admin
+#      ServiceAccount, so an admin command can be tried against the deploy.
+#      An allowlist, not a ClusterRoleBinding, which would let that account
+#      administer every namespace's signet and outlive the namespace
 #   4. waits for the CockroachDB StatefulSet and the Deployment, then for
 #      signetd's "unsealed via Kubernetes Secret" log line
 #   5. prints the release, namespace, image, chart version, and the DNS names
@@ -101,7 +106,8 @@ else
   fi
 fi
 
-# Kluster's dev values for its signet addon, plus the image flai loaded.
+# Kluster's dev values for its signet addon, plus this namespace's admin
+# account and the image flai loaded.
 set -- \
   --set "signet.trustDomain=${signet_trust_domain}" \
   --set "signet.existingSecret=${signet_secret}" \
@@ -112,6 +118,7 @@ set -- \
   --set "cockroachdb.enabled=true" \
   --set "admin.clusterAccess=true" \
   --set "admin.tls.acknowledgeInsecure=true" \
+  --set "signet.adminSubjects=serviceaccount:${signet_namespace}:signet-admin" \
   --set "image.registry=${signet_image_registry}" \
   --set "image.repository=${signet_image_repository}" \
   --set "image.tag=${signet_image_tag}" \
