@@ -2,6 +2,8 @@
 # Tests scripts/kluster-deploy.sh without a cluster: fake `helm` and `kubectl`
 # first on PATH record every call. `kubectl get secret` answers from
 # FAKE_SECRETS, and `kubectl create secret` keeps the files it was given.
+# FAKE_API_ERROR makes every `kubectl` call fail with that text, as a cluster
+# that cannot be reached does.
 # Asserts, for the default namespace and for s-0035:
 #
 #   - the helm release name and the values, among them the admin allowlist
@@ -11,6 +13,9 @@
 #   - --dry-run writes nothing to the cluster
 #   - the unseal wait fails with the last log lines when the line is absent
 #   - the refusals (no KUBECONFIG, no tag, no namespace, an unknown option)
+#   - an API certificate kubectl does not trust (I-0020) stops the deploy before
+#     anything is applied, naming the cause and the remedy; another API failure
+#     stops it the same way, without that advice
 #
 # Then it replays the values of --dry-run through `helm template` in the pinned
 # alpine/helm image, so a value the chart's values.schema.json rejects fails
@@ -39,7 +44,12 @@ EOF
 cat >"${work}/bin/kubectl" <<'EOF'
 #!/usr/bin/env sh
 echo "$*" >>"${FAKE_KUBECTL_LOG}"
+if [ -n "${FAKE_API_ERROR:-}" ]; then
+  echo "${FAKE_API_ERROR}" >&2
+  exit 1
+fi
 case "$1 $2" in
+  "get --raw") echo '{"gitVersion": "v1.31.0"}' ;;
   "get secret")
     case " ${FAKE_SECRETS:-} " in
       *" $3 "*) echo "secret/$3" ;;
@@ -165,6 +175,7 @@ lacks "dry run: no apply" "${work}/kubectl.log" "apply"
 lacks "dry run: no secret read" "${work}/kubectl.log" "get secret"
 lacks "dry run: no secret created" "${work}/kubectl.log" "create secret generic"
 lacks "dry run: no rollout wait" "${work}/kubectl.log" "rollout"
+lacks "dry run: no API check" "${work}/kubectl.log" "get --raw"
 cp "${work}/helm.log" "${work}/dry-run-story.log"
 run KUBECONFIG=/fake/kubeconfig FLAI_KLUSTER_NAMESPACE=signet FLAI_KLUSTER_TAG=main-0123456789ab
 has "dry run, default namespace: helm template" "${work}/helm.log" \
@@ -177,6 +188,32 @@ story FAKE_LOGS="listening on :8443"
 code_is "no unseal line: exits 1" 1
 has "no unseal line: names the line" "${work}/out" "unsealed via Kubernetes Secret"
 has "no unseal line: shows the last log lines" "${work}/out" "listening on :8443"
+
+# nothing_applied <name> — the deploy changed nothing and called no helm.
+nothing_applied() {
+  lacks "$1: no apply" "${work}/kubectl.log" "apply"
+  lacks "$1: no secret read or made" "${work}/kubectl.log" "secret"
+  if [ -s "${work}/helm.log" ]; then fail "$1: helm was called"; else pass "$1: no helm call"; fi
+}
+
+# I-0020: a kubeconfig that no longer matches the cluster.
+untrusted="Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority"
+advice="the kubeconfig flai gave this job does not match the cluster"
+story FAKE_API_ERROR="${untrusted}"
+code_is "untrusted certificate: exits 1" 1
+has "untrusted certificate: shows kubectl's error" "${work}/out" "${untrusted}"
+has "untrusted certificate: names the cause" "${work}/out" "${advice}"
+has "untrusted certificate: clears the change being deployed" "${work}/out" "The change being deployed is not the cause"
+has "untrusted certificate: names the remedy" "${work}/out" "flai kluster up"
+nothing_applied "untrusted certificate"
+lacks "untrusted certificate: stops before step 1" "${work}/out" "[1/5]"
+
+refused="The connection to the server 127.0.0.1:41154 was refused - did you specify the right host or port?"
+story FAKE_API_ERROR="${refused}"
+code_is "other API failure: exits 1" 1
+has "other API failure: shows kubectl's error" "${work}/out" "${refused}"
+lacks "other API failure: no certificate advice" "${work}/out" "${advice}"
+nothing_applied "other API failure"
 
 # Refusals.
 run FLAI_KLUSTER_NAMESPACE=s-0035 FLAI_KLUSTER_TAG="${tag}"

@@ -124,7 +124,11 @@ The release name carries the namespace because the chart's ClusterRole and Clust
 
 ## Deploy
 
-`scripts/kluster-deploy.sh` is idempotent. A second run at a new commit upgrades the release in place. It:
+`scripts/kluster-deploy.sh` is idempotent. A second run at a new commit upgrades the release in place.
+
+Before it changes anything, it asks the cluster's API server for its version. When that fails, it prints `kubectl`'s error and exits 1, with nothing applied. For an untrusted certificate it also names the cause and the remedy: see [the runbook](#when-kubectl-does-not-trust-the-api-certificate).
+
+Then it:
 
 1. Makes the namespace.
 1. Makes the master key secret and the database and audit secret, each only when absent, so a redeploy keeps the master key and the audit chain key.
@@ -133,6 +137,26 @@ The release name carries the namespace because the chart's ClusterRole and Clust
 1. Prints the release, namespace, image, chart version, and the in-cluster names of the workload port (`<release>.<namespace>.svc.cluster.local:8443`) and the admin port (`:8444`).
 
 `scripts/kluster-deploy.sh --dry-run` renders the chart with `helm template` and writes nothing to the cluster.
+
+## When kubectl does not trust the API certificate
+
+The deploy fails with this, in `flai kluster log S-nnnn --step deploy`:
+
+```text
+tls: failed to verify certificate: x509: certificate signed by unknown authority
+```
+
+The kubeconfig flai gave the job does not match the cluster. The change being deployed is not the cause, and every story's deploy fails the same way until it is fixed. On 2026-12-06 four stories' deploys failed like this. Why the certificate stopped matching was not established.
+
+Fix it on the host, in the project's main checkout:
+
+1. Run `flai kluster up`. For a running cluster it recreates nothing: it writes the kubeconfig again. Then deploy again, with `flai kluster deploy S-nnnn` for a story. `main` is deployed again at the next acceptance.
+1. If it refuses because the cluster is stopped, start the cluster's containers, then run `flai kluster up` again. `docker ps --all --filter name=k3d-signet-local` lists them, and `docker start <name>` starts one.
+1. If the deploy still fails the same way, run `flai kluster down`, then `flai kluster up`. This is the last resort: it destroys the cluster and all its data, in every namespace. The bring-up takes minutes.
+
+To keep it from happening, run `flai kluster up` after Docker or the host restarts, before the next deploy. The cluster's API port can change when its containers restart, leaving the old one in the kubeconfig. That is not known to be what happened on 2026-12-06. A connection refused by the API server after a restart has the same remedy.
+
+flai writes the kubeconfig, so this project's scripts do not fetch or replace one.
 
 ## Admin access
 

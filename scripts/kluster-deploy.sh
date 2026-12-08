@@ -9,6 +9,14 @@
 #
 # It is idempotent: a second run at a new commit upgrades the release in place
 # and keeps both secrets, so the master key never changes under existing data.
+#
+# Before step 1 it asks the API server for its version, and stops with kubectl's
+# error when that fails, having applied nothing. When kubectl does not trust the
+# server's certificate (I-0020) it also names the cause, a kubeconfig that does
+# not match the cluster, and the remedy, `flai kluster up` on the host: the
+# runbook is in docs/operators/kluster.md. It never reads, fetches, or replaces a
+# kubeconfig itself.
+#
 # What it does, in order:
 #
 #   1. makes the namespace
@@ -29,7 +37,8 @@
 #      of the workload (8443) and admin (8444) ports
 #
 # --dry-run renders the chart with `helm template` and prints the namespace
-# manifest; it writes nothing to the cluster and reads no secret.
+# manifest; it writes nothing to the cluster, reads no secret, and skips the
+# version check.
 #
 # The unseal wait is SIGNET_KLUSTER_UNSEAL_ATTEMPTS polls (default 24) of
 # SIGNET_KLUSTER_POLL_SECONDS (default 5), two minutes in all.
@@ -69,6 +78,22 @@ trap 'rm -rf "${tmp}"' EXIT
 # The chart's fullname is the release name, because the release name contains
 # the chart's name, so the CockroachDB service is <release>-cockroachdb.
 db_host="${signet_release}-cockroachdb.${signet_namespace}.svc.cluster.local"
+
+# Ask the API server something every identity may ask, so a cluster that cannot
+# be reached is reported as that, not as a failure to make the namespace.
+if [ "${dry_run}" -eq 0 ] && ! api_error="$(kubectl get --raw /version 2>&1 >/dev/null)"; then
+  echo "kluster-deploy.sh: the cluster's API server did not answer, so nothing was applied. kubectl said:" >&2
+  printf '%s\n' "${api_error}" >&2
+  case "${api_error}" in
+    *"x509: certificate signed by unknown authority"*)
+      cat >&2 <<'EOF'
+kluster-deploy.sh: cause: the kubeconfig flai gave this job does not match the cluster, so kubectl does not trust the API server's certificate. The change being deployed is not the cause.
+kluster-deploy.sh: remedy: the operator runs `flai kluster up` on the host, which writes the kubeconfig again for a running cluster, then deploys again. See docs/operators/kluster.md.
+EOF
+      ;;
+  esac
+  exit 1
+fi
 
 echo "kluster-deploy.sh: [1/5] namespace ${signet_namespace}"
 echo "+ kubectl create namespace ${signet_namespace} --dry-run=client -o yaml"
