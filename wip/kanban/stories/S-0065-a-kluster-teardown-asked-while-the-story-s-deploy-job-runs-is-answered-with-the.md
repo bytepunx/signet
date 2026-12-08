@@ -3,11 +3,17 @@ id: S-0065
 type: story
 nature: remediation
 title: A kluster teardown asked while the story's deploy job runs is answered with the deploy job and queues nothing
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-08T05:28:58Z
-updated: 2026-12-08T05:35:37Z
-transitions: []
+updated: 2026-12-08T05:35:43Z
+transitions:
+  - to: ready
+    at: 2026-12-08T05:35:38Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-08T05:35:43Z
+    by: agent-S-0065
 tags: []
 topics: [flai, issues, kluster, deployment]
 touches: [docs/operators/kluster.md, design/conventions/work-management.md, design/issues/I-0049-a-kluster-teardown-asked-while-the-story-s-deploy-job-runs-is-answered-with-the.md, design/issues/summary.md]

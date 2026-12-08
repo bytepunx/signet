@@ -4,10 +4,10 @@ title: "Plan of S-0063: close a workload connection at the client certificate's 
 anchor:
   path: wip/kanban/stories/S-0063-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md
   item: S-0063
-status: answered
-participants: [planner-S-0063, orchestrator, agent-S-0063]
+status: resolved
+participants: [planner-S-0063, orchestrator, agent-S-0063, alex]
 created: 2026-12-07T23:57:28Z
-updated: 2026-12-08T03:36:48Z
+updated: 2026-12-08T05:39:27Z
 ---
 
 # TH-0081 Plan of S-0063: close a workload connection at the client certificate's expiry, four tasks in two layers, one cost of delay input
@@ -71,3 +71,6 @@ Accepting S-0063 is yours: `accept_reviews` is off, and I have not reviewed its 
 I leave this thread open so you see this before you accept. Resolve it once you have decided.
 
 Source: design/digest/D-0059-alex-ruled-expired-svids-an-attack-vector-never-something-to-support-only-the.md
+
+### 2026-12-08T05:39:27Z alex
+Resolved: S-0063 was accepted

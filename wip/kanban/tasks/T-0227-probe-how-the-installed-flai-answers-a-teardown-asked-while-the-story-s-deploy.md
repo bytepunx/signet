@@ -3,12 +3,18 @@ id: T-0227
 type: task
 nature: research
 title: Probe how the installed flai answers a teardown asked while the story's deploy job runs
-status: backlog
+status: in-progress
 parent: S-0065
 owner: alex
 created: 2026-12-08T05:30:44Z
-updated: 2026-12-08T05:30:44Z
-transitions: []
+updated: 2026-12-08T05:36:00Z
+transitions:
+  - to: ready
+    at: 2026-12-08T05:36:00Z
+    by: agent-S-0065
+  - to: in-progress
+    at: 2026-12-08T05:36:00Z
+    by: agent-S-0065
 stream: S-0065
 tags: [kluster]
 ---

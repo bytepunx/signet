@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 20.2754
-accrued_seconds: 2564
-tasks_completed: 53
-last_run: 2026-12-08T05:32:36Z
+accrued_cost: 20.6997
+accrued_seconds: 2631
+tasks_completed: 54
+last_run: 2026-12-08T05:36:40Z
 ---
 
 # Curator activity
@@ -435,3 +435,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0045, D-0053, D-0057, D-0058, D-0063
 - Seconds: 67
 - Cost: 0.4148 USD, estimated
+
+### 2026-12-08T05:36:40Z
+
+- Summary: I've finished: S-0058 is merged into D-0063 and the compaction found nothing to compact, so the summary follows.
+- Trigger: accepted S-0058
+- Items: D-0063
+- Seconds: 67
+- Cost: 0.4243 USD, estimated

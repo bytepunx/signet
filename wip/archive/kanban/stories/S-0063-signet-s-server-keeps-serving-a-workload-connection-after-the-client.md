@@ -3,10 +3,10 @@ id: S-0063
 type: story
 nature: remediation
 title: signet's server keeps serving a workload connection after the client certificate on it has expired
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T03:35:54Z
+updated: 2026-12-08T05:39:27Z
 transitions:
   - to: ready
     at: 2026-12-08T02:48:06Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T03:35:54Z
     by: agent-S-0063
+  - to: done
+    at: 2026-12-08T05:39:27Z
+    by: alex
 tags: [server]
 topics: [server, spiffe, security]
 touches: [server/internal/server/server.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, design/adrs/README.md, design/issues/summary.md, design/issues/I-0038-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md, docs/users/index.md, server/docs/restart-lock.md, server/docs/configuration.md, design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md, design/issues/I-0045-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md, design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md, design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md, design/issues/I-0048-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md, docs/users/elixir-client.md, design/system/overview.md]
