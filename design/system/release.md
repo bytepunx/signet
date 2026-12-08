@@ -1,6 +1,6 @@
 ---
 title: Release and CI
-updated: 2026-12-07
+updated: 2026-12-08
 status: active
 topics: [all, release, ci, github]
 ---
@@ -62,6 +62,12 @@ each selected by the paths its script reads. A change that no tier selects runs 
 `make test` runs the whole suite. `scripts/test-tiers.sh` holds the selection, and fails
 when a script of `test.sh` or a component has no tier. It runs in `make test` and in the
 system-flow check.
+
+A failing tier's report holds only the tail of its output, so each script keeps its own
+tier and no tier runs `scripts/test.sh`: one tier over the whole suite lost why a
+component failed behind what the later ones printed (I-0022). `scripts/test-tiers.sh`
+fails a component's script in its scratch repository and requires the report to name that
+tier and hold the script's output.
 
 ## Components
 

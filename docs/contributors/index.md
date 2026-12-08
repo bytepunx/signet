@@ -1,6 +1,6 @@
 ---
 title: Contributors guide
-updated: 2026-12-07
+updated: 2026-12-08
 status: active
 ---
 
@@ -36,6 +36,7 @@ flai test --all                    # every tier
 - A lone argument that names a tier runs that tier alone. `flai test proto` does not run the server or the clients, though a changed file under `proto/proto/` does.
 - A change that no tier selects runs no test, such as to `Makefile` or `kluster.yaml` alone.
 - A new test script or component needs a tier. A component's tier takes the component's name. Add it with `flai manifest set tests=<JSON>`, which replaces the whole list. `scripts/test-tiers.sh` fails when a script that `test.sh` runs, or a component, has no tier.
+- No tier runs `scripts/test.sh`. A failing tier's report holds only the tail of its output, so one tier over the whole suite loses why an earlier component failed (I-0022). `scripts/test-tiers.sh` fails when a tier runs it, or when a failing script's output does not reach the report.
 
 ## Schema changes
 

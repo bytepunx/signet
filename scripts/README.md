@@ -8,7 +8,7 @@ Each test script also has a tier of its own in `system-flow.yaml`, so `flai test
 |--------|------|
 | `check.sh` | Runs `flai check --strict` on this repository |
 | `test.sh` | The whole behavior suite (`make test`); needs `flai` on `PATH`; lints the markdown first, then runs the script tests and every component's test script, all of them even when one fails, and names the failed ones |
-| `test-tiers.sh` | Tests which tiers of `system-flow.yaml`'s `tests` a changed path selects, with the real `flai test` in a scratch repository (I-0025); fails when a script `test.sh` runs, or a component, has no tier; needs `flai`; `test.sh` and the `check` job run it |
+| `test-tiers.sh` | Tests which tiers of `system-flow.yaml`'s `tests` a changed path selects, with the real `flai test` in a scratch repository (I-0025); fails when a script `test.sh` runs, or a component, has no tier, when a failing script's output does not reach the report, and when a tier runs `test.sh`, whose tail loses an earlier component's cause (I-0022); needs `flai`; `test.sh` and the `check` job run it |
 | `close-out.sh` | Closes a story out before review: `flai verify`, the commit, and the sync check, stopping at the first step that fails; runs as a `flai serve` job |
 | `fetch.sh` | `git fetch --tags`, then `check-release-head.sh`: the first step of the publish formula |
 | `check-release-head.sh` | Refuses a checkout that is not a release head: not on `main`, not containing `origin/main`, or lacking a component's `release-<name>.yml` (I-0011); fetches nothing |
