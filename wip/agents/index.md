@@ -1,17 +1,19 @@
 ---
 title: Active streams
-updated: 2026-12-08T01:18:38Z
+updated: 2026-12-08T02:45:19Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
+| [S-0050](S-0050.md) | scripts/test-client-elixir.sh stalls in docker build when the registry is unreachable although the toolchain image exists locally | review | agent-S-0050 | 2026-12-08T01:21:56Z |
+| [S-0051](S-0051.md) | smoke-images.yml cannot push the signet-echo-* images: the ghcr.io packages belong to the retired signet-clients repository | review | agent-S-0051 | 2026-12-08T01:20:02Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
 | [planner](planner.md) | 42 | 55.2087 USD | 62964 | 2026-12-07T23:59:42Z |
-| [orchestrator](orchestrator.md) | 367 | 50.0094 USD | 161469 | 2026-12-08T00:08:54Z |
+| [orchestrator](orchestrator.md) | 373 | 50.6954 USD | 161580 | 2026-12-08T01:22:55Z |
 | [curator](curator.md) | 46 | 16.2073 USD | 1955 | 2026-12-07T23:17:09Z |
