@@ -6,7 +6,7 @@ title: signet's server keeps serving a workload connection after the client cert
 status: ready
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T03:08:49Z
+updated: 2026-12-08T03:11:14Z
 transitions:
   - to: ready
     at: 2026-12-08T02:48:06Z
@@ -54,10 +54,10 @@ cost_of_delay:
   at: 2026-12-07T23:59:32Z
 forecast:
   duration: 35m
-  delivery: 2026-12-08T04:05:00Z
+  delivery: 2026-12-08T04:08:00Z
   basis: "Its own forecast of 35m; 3rd in the pull order with an in-progress limit of 4, behind S-0061 and S-0062."
   by: flai
-  at: 2026-12-08T03:08:49Z
+  at: 2026-12-08T03:11:14Z
 finalized:
   by: alex
   at: 2026-12-08T02:45:54Z
