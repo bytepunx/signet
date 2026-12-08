@@ -3,10 +3,10 @@ id: S-0065
 type: story
 nature: remediation
 title: A kluster teardown asked while the story's deploy job runs is answered with the deploy job and queues nothing
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-08T05:28:58Z
-updated: 2026-12-08T05:35:43Z
+updated: 2026-12-08T06:16:48Z
 transitions:
   - to: ready
     at: 2026-12-08T05:35:38Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-08T05:35:43Z
     by: agent-S-0065
+  - to: review
+    at: 2026-12-08T05:41:30Z
+    by: agent-S-0065
+  - to: done
+    at: 2026-12-08T06:16:48Z
+    by: alex
 tags: []
 topics: [flai, issues, kluster, deployment]
 touches: [docs/operators/kluster.md, design/conventions/work-management.md, design/issues/I-0049-a-kluster-teardown-asked-while-the-story-s-deploy-job-runs-is-answered-with-the.md, design/issues/summary.md]
@@ -23,9 +29,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 352
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 1
+      hand_edits: 2
+      work: 29
+  models:
+    - model: claude-sonnet-5-5
+      input: 72
+      output: 12463
+      cache_read: 3908068
+      cache_write: 150572
+      cost: 1.1179
   strategic:
     - kind: planner
       seconds: 135
@@ -38,15 +56,15 @@ usage:
           cache_write: 131515
           cost: 0.8728
     - kind: orchestrator
-      seconds: 64
+      seconds: 79
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 38
-          output: 360
-          cache_read: 1043602
-          cache_write: 188973
-          cost: 0.7948
+          input: 49
+          output: 457
+          cache_read: 1281579
+          cache_write: 248394
+          cost: 0.9867
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 3m
@@ -72,8 +90,8 @@ finalized:
 This story remediates [I-0049](../../../design/issues/I-0049-a-kluster-teardown-asked-while-the-story-s-deploy-job-runs-is-answered-with-the.md), "A kluster teardown asked while the story's deploy job runs is answered with the deploy job and queues nothing". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0049 is closed with `flai issue close I-0049 --reason` saying what fixed it
+- [x] The cause I-0049 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0049 is closed with `flai issue close I-0049 --reason` saying what fixed it
 
 ## Tasks
 - T-0227 Probe how the installed flai answers a teardown asked while the story's deploy job runs
@@ -119,3 +137,15 @@ Figures:
 - Cost of delay 7.50 USD a week: `flai cod` on the 3m input at 150 USD an hour. Not adjusted: one occurrence in under one cycle gives no better rate.
 
 No `after`: the story reads no open story's output. S-0058, S-0062, and S-0064 concern `work-management.md` or its rules, which a trial merge judges.
+
+### Delivery
+
+Written by `agent-S-0065`.
+
+The limit of criterion 1, as D-0063 and TH-0087 have it:
+
+- flai is unchanged. A teardown asked while the story's deploy job runs is still answered with that job and queues nothing (reproduced on 1.115.17, T-0227).
+- The cause no longer occurs only while agents follow the project rule: ask once the story's other jobs have ended, and read the answer.
+- No repository test was added: the behaviour is flai's. The probe in T-0227 is the reproduction.
+
+Left for the operator to record in system-flow: queue such a teardown behind the story's deploy or checks job, or refuse it, and correct the tool's description of `started` false.

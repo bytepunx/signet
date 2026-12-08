@@ -3,16 +3,37 @@ id: T-0228
 type: task
 nature: remediation
 title: "Write the rule: ask for a kluster teardown only once the story's other jobs have ended"
-status: backlog
+status: done
 parent: S-0065
 owner: alex
 created: 2026-12-08T05:30:48Z
-updated: 2026-12-08T05:30:48Z
-transitions: []
+updated: 2026-12-08T05:40:41Z
+transitions:
+  - to: ready
+    at: 2026-12-08T05:40:23Z
+    by: agent-S-0065
+  - to: in-progress
+    at: 2026-12-08T05:40:24Z
+    by: agent-S-0065
+  - to: done
+    at: 2026-12-08T05:40:41Z
+    by: agent-S-0065
 stream: S-0065
 tags: [kluster, docs]
 touches: [design/conventions/work-management.md, docs/operators/kluster.md]
 after: [T-0227]
+usage:
+  source: log
+  seconds: 17
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 7
+      output: 1218
+      cache_read: 382022
+      cache_write: 14719
+      cost: 0.1093
 ---
 # T-0228 Write the rule: ask for a kluster teardown only once the story's other jobs have ended
 

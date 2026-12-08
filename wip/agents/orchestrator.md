@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 57.4715
-accrued_seconds: 162584
-tasks_completed: 428
-last_run: 2026-12-08T05:33:02Z
+accrued_cost: 58.0140
+accrued_seconds: 162671
+tasks_completed: 434
+last_run: 2026-12-08T05:45:49Z
 ---
 
 # Orchestrator activity
@@ -3007,6 +3007,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 20
 - Cost: 0.0539 USD, estimated
+
+### 2026-12-08T05:40:16Z
+
+- Summary: Did not publish after S-0063's acceptance: orchestration.permissions.publish is off. The prime pack's figures: policy judgement, not met, 2 accepted and unreleased stories (S-0057 12.5, S-0063 150), 162.5 USD/week in total. Releasing is the operator's.
+- Items: S-0063, S-0057
+- Seconds: 14
+- Cost: 0.0970 USD, estimated
+
+### 2026-12-08T05:40:31Z
+
+- Summary: ## Outcome
+- Items: none
+- Seconds: 15
+- Cost: 0.0611 USD, estimated
+
+### 2026-12-08T05:42:15Z
+
+- Summary: Left S-0065 in review for the operator: accept_reviews is off, so nothing was accepted, enqueued, or moved; its last verify passed at the branch head 372e3087 (value 7.5/week, forecast 12m); the diff was not checked against the criteria.
+- Items: S-0065
+- Seconds: 11
+- Cost: 0.1461 USD, estimated
+
+### 2026-12-08T05:42:31Z
+
+- Summary: ## S-0065 stays in review for you
+- Items: none
+- Seconds: 16
+- Cost: 0.0639 USD, estimated
+
+### 2026-12-08T05:45:29Z
+
+- Summary: TH-0083 (board starved): took no action and did not reply (flai serve's notice; answer_threads off); flai plan --candidates has nothing and promote_candidates (fifo) lists 0, so only the operator can move work: accept S-0065, answer TH-0085 (S-0053) and TH-0086 (S-0064), or add backlog work.
+- Items: S-0065, S-0053, S-0064
+- Seconds: 11
+- Cost: 0.1373 USD, estimated
+
+### 2026-12-08T05:45:49Z
+
+- Summary: **The board is still starved, and nothing I'm permitted to do changes that.** `flai plan --candidates` has nothing to plan, there are no stories to promote, and the ready column is empty. I didn't reply on TH-0083: its last entry is a `flai serve` notice and `answer_threads` is off. I logged this and changed nothing on the board.
+- Items: none
+- Seconds: 20
+- Cost: 0.0371 USD, estimated
 
 ## Refusals
 

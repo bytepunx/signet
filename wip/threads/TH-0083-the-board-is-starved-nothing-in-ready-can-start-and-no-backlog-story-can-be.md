@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-08T03:28:33Z
-updated: 2026-12-08T05:28:58Z
+updated: 2026-12-08T05:44:46Z
 ---
 
 # TH-0083 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -53,3 +53,10 @@ This host has no reminder channel, so without one nothing reminds you of this th
 Each backlog story, in the pull order, and the decision it waits on:
 
 - S-0065 A kluster teardown asked while the story's deploy job runs is answered with the deploy job and queues nothing: a draft; finalize it.
+
+### 2026-12-08T05:44:46Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 2 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+The backlog holds no story that is not in ready: write or plan one to start work again.

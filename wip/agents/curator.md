@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 20.6997
-accrued_seconds: 2631
-tasks_completed: 54
-last_run: 2026-12-08T05:36:40Z
+accrued_cost: 21.3460
+accrued_seconds: 2722
+tasks_completed: 55
+last_run: 2026-12-08T05:41:03Z
 ---
 
 # Curator activity
@@ -443,3 +443,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0063
 - Seconds: 67
 - Cost: 0.4243 USD, estimated
+
+### 2026-12-08T05:41:03Z
+
+- Summary: Wrote D-0065; merged S-0063 into D-0059 and D-0034; absorbed D-0059 (ADR-0004) and D-0034 (`design/conventions/work-management.md` § Project additions), both no longer true as titled; `flai digest compact` compacted none.
+- Trigger: accepted S-0063
+- Items: D-0034, D-0059, D-0065
+- Seconds: 91
+- Cost: 0.6463 USD, estimated

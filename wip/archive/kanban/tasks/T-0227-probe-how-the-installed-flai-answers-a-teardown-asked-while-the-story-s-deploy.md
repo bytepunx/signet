@@ -3,11 +3,11 @@ id: T-0227
 type: task
 nature: research
 title: Probe how the installed flai answers a teardown asked while the story's deploy job runs
-status: in-progress
+status: done
 parent: S-0065
 owner: alex
 created: 2026-12-08T05:30:44Z
-updated: 2026-12-08T05:36:00Z
+updated: 2026-12-08T05:40:17Z
 transitions:
   - to: ready
     at: 2026-12-08T05:36:00Z
@@ -15,8 +15,23 @@ transitions:
   - to: in-progress
     at: 2026-12-08T05:36:00Z
     by: agent-S-0065
+  - to: done
+    at: 2026-12-08T05:40:17Z
+    by: agent-S-0065
 stream: S-0065
 tags: [kluster]
+usage:
+  source: log
+  seconds: 257
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 24
+      output: 4098
+      cache_read: 1285081
+      cache_write: 49512
+      cost: 0.3676
 ---
 # T-0227 Probe how the installed flai answers a teardown asked while the story's deploy job runs
 
@@ -42,3 +57,15 @@ If the deploy is refused because the agent namespaces are all held, ask again la
 - `flai kluster deployments` shows no namespace left for S-0065.
 
 ## Notes
+
+Probed on 2026-12-08 with flai 1.115.17, commit 5ce0bdda2. I-0049 still occurs.
+
+| Asked | `job` answered | `job_kind` | `started` |
+|-------|----------------|------------|-----------|
+| Deploy | `S-0065-deploy-20261208T053602Z` | `deploy` | true |
+| Teardown, while that job ran | `S-0065-deploy-20261208T053602Z` | `deploy` | false |
+| Teardown, after the deploy's `kluster` event | `S-0065-teardown-20261208T053845Z` | `teardown` | true |
+
+In both teardown answers `kind` was `teardown`. Only `job_kind` and `started` tell that the first queued nothing.
+
+The deploy passed at a87f64503674 at 05:38:44Z, and the teardown at 05:40:10Z. `flai kluster deployments` then listed no namespace for S-0065.

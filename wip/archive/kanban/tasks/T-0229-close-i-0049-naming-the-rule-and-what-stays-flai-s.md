@@ -3,16 +3,37 @@ id: T-0229
 type: task
 nature: remediation
 title: Close I-0049 naming the rule and what stays flai's
-status: backlog
+status: done
 parent: S-0065
 owner: alex
 created: 2026-12-08T05:30:52Z
-updated: 2026-12-08T05:30:52Z
-transitions: []
+updated: 2026-12-08T05:41:01Z
+transitions:
+  - to: ready
+    at: 2026-12-08T05:40:52Z
+    by: agent-S-0065
+  - to: in-progress
+    at: 2026-12-08T05:40:53Z
+    by: agent-S-0065
+  - to: done
+    at: 2026-12-08T05:41:01Z
+    by: agent-S-0065
 stream: S-0065
 tags: [kluster]
 touches: [design/issues/I-0049-a-kluster-teardown-asked-while-the-story-s-deploy-job-runs-is-answered-with-the.md, design/issues/summary.md]
 after: [T-0228]
+usage:
+  source: log
+  seconds: 8
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 5
+      output: 847
+      cache_read: 265493
+      cache_write: 10229
+      cost: 0.0759
 ---
 # T-0229 Close I-0049 naming the rule and what stays flai's
 
