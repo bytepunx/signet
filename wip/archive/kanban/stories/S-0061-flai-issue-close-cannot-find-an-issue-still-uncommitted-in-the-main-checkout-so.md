@@ -3,10 +3,10 @@ id: S-0061
 type: story
 nature: improvement
 title: flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T03:12:53Z
+updated: 2026-12-08T03:46:27Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:04Z
@@ -14,9 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-08T03:12:53Z
     by: agent-S-0061
+  - to: review
+    at: 2026-12-08T03:17:08Z
+    by: agent-S-0061
+  - to: done
+    at: 2026-12-08T03:46:27Z
+    by: alex
 tags: []
 topics: [flai, issues]
-touches: [design/conventions/work-management.md, design/issues/I-0031-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout-so.md, design/issues/summary.md]
+touches: [design/conventions/continuous-improvement.md, design/issues/I-0031-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout-so.md, design/issues/summary.md, design/issues/I-0044-stories-that-add-a-project-rule-append-to-the-same-place-in-work-management-md.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -24,19 +30,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 126
-  estimated: true
-  priced_by: estimate
+  seconds: 260
+  priced_by: harness
   turns:
     - day: 2026-12-08
-      work: 18
+      hand_edits: 1
+      work: 38
   models:
     - model: claude-sonnet-5-5
-      input: 42
-      output: 234
-      cache_read: 1796836
-      cache_write: 121961
-      cost: 0.5386
+      input: 86
+      output: 31428
+      cache_read: 5266732
+      cache_write: 158747
+      cost: 1.4761
   strategic:
     - kind: planner
       seconds: 17
@@ -49,15 +55,15 @@ usage:
           cache_write: 106358
           cost: 1.4524
     - kind: orchestrator
-      seconds: 12
+      seconds: 23
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 6
-          output: 70
-          cache_read: 224417
-          cache_write: 34493
-          cost: 0.1659
+          input: 12
+          output: 126
+          cache_read: 334807
+          cache_write: 84002
+          cost: 0.2695
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -83,8 +89,8 @@ finalized:
 This story remediates [I-0031](../../../design/issues/I-0031-flai-issue-close-cannot-find-an-issue-still-uncommitted-in-the-main-checkout-so.md), "flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0031 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0031 is closed with `flai issue close I-0031 --reason` saying what fixed it
+- [x] The cause I-0031 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0031 is closed with `flai issue close I-0031 --reason` saying what fixed it
 
 ## Tasks
 - T-0210 Reproduce I-0031 in a scratch clone, with and without flai issue story --autocommit
@@ -112,3 +118,13 @@ The story declared no touches. The files `flai touches suggest` lists are co-cha
 Forecast: 10m. `flai forecast` gave 7m from criteria and touches; 3m is added for the scratch reproduction, which neither counts. Delivery is flai's 00:53Z moved by the same 3m.
 
 Cost of delay: 12.50 USD a week, as `flai cod` gave it from the 5m input at 150 USD an hour. It stands: I-0031 has one occurrence.
+
+### Result
+
+**Criterion 1 holds only where the new rule is followed.** flai is unchanged: on 1.115.16, `flai issue close` still answers `not found` for an issue the main checkout has not committed. It is ticked on the plan approved on TH-0077, after which the story was finalized. Untick it if only a fix in flai will do.
+
+The rules are in the project additions of `design/conventions/continuous-improvement.md`, not `work-management.md` as planned above: the baseline rules for these commands are there, and `work-management.md` conflicted with S-0059 and S-0062.
+
+Verified in scratch clones: without `--autocommit` the close failed as I-0031 says; with it, the close worked; the byte-identical copy also closed. No repository test: no test tier here covers flai (D-0045).
+
+No kluster deploy: `scripts/kluster-needed.sh` exited 1, and no criterion needs a running system.

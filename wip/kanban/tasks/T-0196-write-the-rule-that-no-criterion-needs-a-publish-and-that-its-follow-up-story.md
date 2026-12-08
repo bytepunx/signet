@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 61
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 18
-      output: 59
-      cache_read: 928495
-      cache_write: 21426
-      cost: 0.2666
+      input: 16
+      output: 4400
+      cache_read: 947323
+      cache_write: 33587
+      cost: 0.269
 ---
 # T-0196 Write the rule that no criterion needs a publish, and that its follow-up story stays a draft until the publish is out
 

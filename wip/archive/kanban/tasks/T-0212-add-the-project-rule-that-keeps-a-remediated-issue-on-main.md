@@ -7,7 +7,7 @@ status: done
 parent: S-0061
 owner: alex
 created: 2026-12-07T23:55:16Z
-updated: 2026-12-08T03:14:59Z
+updated: 2026-12-08T03:15:48Z
 transitions:
   - to: ready
     at: 2026-12-08T03:14:41Z
@@ -20,20 +20,19 @@ transitions:
     by: agent-S-0061
 stream: S-0061
 tags: [docs, issues]
-touches: [design/conventions/work-management.md]
 after: [T-0210]
 usage:
   source: log
   seconds: 17
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 24
-      cache_read: 267683
-      cache_write: 5977
-      cost: 0.0768
+      input: 4
+      output: 1585
+      cache_read: 265654
+      cache_write: 8007
+      cost: 0.0745
 ---
 # T-0212 Add the project rule that keeps a remediated issue on main
 

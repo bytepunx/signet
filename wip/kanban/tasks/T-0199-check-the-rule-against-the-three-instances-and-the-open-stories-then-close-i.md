@@ -22,6 +22,18 @@ stream: S-0062
 tags: [release, planning]
 touches: [design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md, design/issues/summary.md]
 after: [T-0196]
+usage:
+  source: log
+  seconds: 11
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 8
+      output: 2032
+      cache_read: 437627
+      cache_write: 15516
+      cost: 0.1243
 ---
 # T-0199 Check the rule against the three instances and the open stories, then close I-0034
 

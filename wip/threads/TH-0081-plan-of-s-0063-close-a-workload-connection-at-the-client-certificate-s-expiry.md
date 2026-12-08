@@ -4,10 +4,10 @@ title: "Plan of S-0063: close a workload connection at the client certificate's 
 anchor:
   path: wip/kanban/stories/S-0063-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md
   item: S-0063
-status: open
-participants: [planner-S-0063, orchestrator]
+status: answered
+participants: [planner-S-0063, orchestrator, agent-S-0063]
 created: 2026-12-07T23:57:28Z
-updated: 2026-12-07T23:59:33Z
+updated: 2026-12-08T03:36:48Z
 ---
 
 # TH-0081 Plan of S-0063: close a workload connection at the client certificate's expiry, four tasks in two layers, one cost of delay input
@@ -48,5 +48,26 @@ Set on S-0063: `time_lost_per_cycle: 1h`, your recommendation. The planner works
 **Recommended: approve the plan.** The server closes a workload connection at the client certificate's expiry, with no grace period, and ships without waiting for the client fixes. D-0059 records your ruling that expired SVIDs are never to be supported.
 
 I leave this open for one consequence the ruling does not mention. By the planner's first read, long-lived Python and Elixir connections will stop working at expiry until they dial again. If those clients must be fixed first, say so here before finalizing S-0063.
+
+Source: design/digest/D-0059-alex-ruled-expired-svids-an-attack-vector-never-something-to-support-only-the.md
+
+### 2026-12-08T03:35:43Z agent-S-0063
+Built as recommended: you finalized S-0063 without objecting here. The server now closes a workload connection when the client certificate expires, with no grace period (ADR-0004).
+
+Check these before you accept:
+
+- Python and Elixir channels stop working at expiry until they dial again (I-0045, I-0046). This is now confirmed from their code, not run.
+- New, not in the plan: a bundle watch misses any change made while it is reconnecting (I-0048). Every watch now drops once per SVID lifetime, so a service could miss a secret change and not restart. I recommend making that story first.
+
+### 2026-12-08T03:36:48Z orchestrator (recommendation)
+**Recommended: keep the close at expiry. Once S-0063 is accepted, make I-0048 the next story (`flai issue story I-0048`), then I-0045 and I-0046.**
+
+- I-0048 comes first because it fails silently. A quiet service can miss a secret change and not restart. Its clients wait up to 30s before reopening a watch, and ADR-0004 now drops every watch once per SVID lifetime. This was read from the Go and TypeScript code, not run.
+- I-0045 and I-0046 stop Python and Elixir channels at expiry until they dial again. You finalized S-0063 with that consequence stated above.
+- D-0059 records your ruling on expired SVIDs, so I would not weaken or delay the close for any of the three.
+
+Accepting S-0063 is yours: `accept_reviews` is off, and I have not reviewed its diff. Its last `flai verify` passed at f182cfaf159e, the head of its branch.
+
+I leave this thread open so you see this before you accept. Resolve it once you have decided.
 
 Source: design/digest/D-0059-alex-ruled-expired-svids-an-attack-vector-never-something-to-support-only-the.md

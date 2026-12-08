@@ -3,16 +3,19 @@ id: S-0062
 type: story
 nature: remediation
 title: A story whose criteria need a publish can never be accepted, because publishing tags only accepted work
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T03:12:58Z
+updated: 2026-12-08T03:15:44Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:09Z
     by: alex
   - to: in-progress
     at: 2026-12-08T03:12:58Z
+    by: agent-S-0062
+  - to: review
+    at: 2026-12-08T03:15:44Z
     by: agent-S-0062
 tags: []
 topics: [release, planning]
@@ -24,19 +27,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 105
-  estimated: true
-  priced_by: estimate
+  seconds: 171
+  priced_by: harness
   turns:
     - day: 2026-12-08
-      work: 15
+      hand_edits: 1
+      work: 29
   models:
     - model: claude-sonnet-5-5
-      input: 42
-      output: 287
-      cache_read: 1849353
-      cache_write: 133716
-      cost: 0.5567
+      input: 76
+      output: 20501
+      cache_read: 4414354
+      cache_write: 156511
+      cost: 1.2536
   strategic:
     - kind: planner
       seconds: 2
@@ -49,15 +52,15 @@ usage:
           cache_write: 20087
           cost: 0.2456
     - kind: orchestrator
-      seconds: 12
+      seconds: 22
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 5
-          output: 69
-          cache_read: 224417
-          cache_write: 34493
-          cost: 0.1659
+          input: 11
+          output: 125
+          cache_read: 334781
+          cache_write: 89737
+          cost: 0.2729
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 39m
@@ -83,8 +86,8 @@ finalized:
 This story remediates [I-0034](../../../design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md), "A story whose criteria need a publish can never be accepted, because publishing tags only accepted work". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0034 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0034 is closed with `flai issue close I-0034 --reason` saying what fixed it
+- [x] The cause I-0034 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0034 is closed with `flai issue close I-0034 --reason` saying what fixed it
 
 ## Tasks
 - T-0196 Write the rule that no criterion needs a publish, and that its follow-up story stays a draft until the publish is out

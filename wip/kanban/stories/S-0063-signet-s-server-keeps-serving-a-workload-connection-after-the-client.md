@@ -3,10 +3,10 @@ id: S-0063
 type: story
 nature: remediation
 title: signet's server keeps serving a workload connection after the client certificate on it has expired
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T03:12:54Z
+updated: 2026-12-08T03:35:54Z
 transitions:
   - to: ready
     at: 2026-12-08T02:48:06Z
@@ -14,18 +14,33 @@ transitions:
   - to: in-progress
     at: 2026-12-08T03:12:54Z
     by: agent-S-0063
+  - to: review
+    at: 2026-12-08T03:35:54Z
+    by: agent-S-0063
 tags: [server]
 topics: [server, spiffe, security]
-touches: [server/internal/server/server.go, server/internal/server/server_test.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, server/internal/auth/auth.go, server/internal/auth/auth_test.go, design/adrs/README.md, design/issues/summary.md, design/issues/I-0038-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md, docs/users/index.md, server/docs/restart-lock.md, server/docs/configuration.md]
+touches: [server/internal/server/server.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, design/adrs/README.md, design/issues/summary.md, design/issues/I-0038-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md, docs/users/index.md, server/docs/restart-lock.md, server/docs/configuration.md, design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md, design/issues/I-0045-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md, design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md, design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md, design/issues/I-0048-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md, docs/users/elixir-client.md, design/system/overview.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1385
+  priced_by: harness
+  turns:
+    - day: 2026-12-08
+      ceremony: 1
+      hand_edits: 2
+      work: 38
+  models:
+    - model: claude-sonnet-5-5
+      input: 154
+      output: 77641
+      cache_read: 12471361
+      cache_write: 391476
+      cost: 3.305
   strategic:
     - kind: planner
       seconds: 126
@@ -38,15 +53,15 @@ usage:
           cache_write: 161358
           cost: 3.434
     - kind: orchestrator
-      seconds: 27
+      seconds: 74
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 7
-          output: 97
-          cache_read: 334993
-          cache_write: 35999
-          cost: 0.2372
+          input: 19
+          output: 244
+          cache_read: 711124
+          cache_write: 107345
+          cost: 0.5281
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h
@@ -72,8 +87,8 @@ finalized:
 This story remediates [I-0038](../../../design/issues/I-0038-signet-s-server-keeps-serving-a-workload-connection-after-the-client.md), "signet's server keeps serving a workload connection after the client certificate on it has expired". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0038 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0038 is closed with `flai issue close I-0038 --reason` saying what fixed it
+- [x] The cause I-0038 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0038 is closed with `flai issue close I-0038 --reason` saying what fixed it
 
 ## Tasks
 - T-0218 End a workload connection when its client certificate expires, with a test that holds one across the expiry
@@ -105,3 +120,22 @@ No `after`: the story reads no other story's output.
 Forecast: `flai forecast` gave 17m. Raised to 35m: the test does a real handshake and waits across an expiry, the certificate's `NotAfter` needs a new route out of the handshake, and the story writes an ADR and reads five clients. Delivery is flai's slot start of about 00:58Z plus 35m times its cycle factor of 1.6.
 
 Cost of delay: 150 USD a week stands as `flai cod` gave it, from `time_lost_per_cycle: 1h` at 150 USD an hour. The orchestrator set that input, the figure recommended on TH-0081.
+
+### Client check (T-0219)
+
+From reading each client's code; no client was run against the new server.
+
+| Client | After signet closes the connection | Gaps |
+|--------|------------------------------------|------|
+| Go | Connects again with the current SVID, reopens its watch, reports a held lock lost | I-0047, I-0048 |
+| Rust, C# | As Go | I-0047, I-0048 |
+| Python | Presents the SVID read at dial: stops working until dialed again | I-0045, I-0047, I-0048 |
+| Elixir | Presents the SVID read at connect: stops working until connected again | I-0046, I-0047, I-0048 |
+
+Go, Rust, and C# need no change to survive the close. Each builds its TLS from a live X.509 source. go-spiffe's source was read and asks the source on each handshake; the Rust and C# libraries' sources were not read. A replica still queued for the restart lock when the connection closes gets an error, and no client queues again by itself.
+
+### Verification
+
+Criterion 1 rests on `TestWorkloadConnectionEndsAtClientCertificateExpiry`, which does a real mutual-TLS handshake and holds a unary channel, a bundle watch, and a restart lock across the expiry. It failed before the fix.
+
+The branch was also deployed to `s-0063` at f182cfa: signetd started with the new credentials from the cluster's SPIRE and unsealed. No workload connected there, and no expiry was observed there.

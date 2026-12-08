@@ -3,11 +3,11 @@ id: T-0219
 type: task
 nature: research
 title: "Check the Go, Python, Rust, C#, and Elixir clients for use of expired SVIDs, and record what each does"
-status: in-progress
+status: done
 parent: S-0063
 owner: alex
 created: 2026-12-07T23:56:48Z
-updated: 2026-12-08T03:13:12Z
+updated: 2026-12-08T03:24:06Z
 transitions:
   - to: ready
     at: 2026-12-08T03:13:11Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-08T03:13:12Z
     by: agent-S-0063
+  - to: done
+    at: 2026-12-08T03:24:06Z
+    by: agent-S-0063
 stream: S-0063
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 touches: [design/issues/summary.md]
+usage:
+  source: log
+  seconds: 654
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 43
+      output: 21429
+      cache_read: 3442080
+      cache_write: 108047
+      cost: 0.9122
 ---
 # T-0219 Check the Go, Python, Rust, C#, and Elixir clients for use of expired SVIDs, and record what each does
 

@@ -3,11 +3,11 @@ id: T-0218
 type: task
 nature: remediation
 title: End a workload connection when its client certificate expires, with a test that holds one across the expiry
-status: in-progress
+status: done
 parent: S-0063
 owner: alex
 created: 2026-12-07T23:56:44Z
-updated: 2026-12-08T03:13:11Z
+updated: 2026-12-08T03:21:48Z
 transitions:
   - to: ready
     at: 2026-12-08T03:13:11Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-08T03:13:11Z
     by: agent-S-0063
+  - to: done
+    at: 2026-12-08T03:21:48Z
+    by: agent-S-0063
 stream: S-0063
 tags: [server]
-touches: [server/internal/server/server.go, server/internal/server/server_test.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, server/internal/auth/auth.go, server/internal/auth/auth_test.go, design/adrs/README.md]
+touches: [server/internal/server/server.go, server/internal/server/expiry.go, server/internal/server/expiry_test.go, design/adrs/README.md, design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md]
+usage:
+  source: log
+  seconds: 517
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 25
+      output: 12740
+      cache_read: 2046473
+      cache_write: 64239
+      cost: 0.5423
 ---
 # T-0218 End a workload connection when its client certificate expires, with a test that holds one across the expiry
 

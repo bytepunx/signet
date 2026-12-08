@@ -24,14 +24,14 @@ usage:
   source: log
   seconds: 38
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
       input: 8
-      output: 11
-      cache_read: 490854
-      cache_write: 8720
-      cost: 0.1402
+      output: 2894
+      cache_read: 484957
+      cache_write: 14617
+      cost: 0.1359
 ---
 # T-0210 Reproduce I-0031 in a scratch clone, with and without flai issue story --autocommit
 

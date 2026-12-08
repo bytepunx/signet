@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 53.1730
-accrued_seconds: 161937
-tasks_completed: 394
-last_run: 2026-12-08T03:13:31Z
+accrued_cost: 54.1590
+accrued_seconds: 162095
+tasks_completed: 403
+last_run: 2026-12-08T03:37:18Z
 ---
 
 # Orchestrator activity
@@ -2769,6 +2769,69 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.1565 USD, estimated
+
+### 2026-12-08T03:16:28Z
+
+- Summary: Left S-0062 in review for the operator: orchestration.permissions.accept_reviews is off, so I did not accept or review it; flai's last verify passed at the branch head 0c82eaf (value 97.50 USD a week).
+- Items: S-0062
+- Seconds: 10
+- Cost: 0.1070 USD, estimated
+
+### 2026-12-08T03:16:51Z
+
+- Summary: ## S-0062 is waiting for you to accept it
+- Items: none
+- Seconds: 23
+- Cost: 0.0857 USD, estimated
+
+### 2026-12-08T03:17:52Z
+
+- Summary: Left S-0061 in review for the operator: accept_reviews is off. Its last verify passed at the branch head b3b619ecc668. Before accepting, note that criterion 1 holds only where the new project rule is followed, because flai itself is unchanged (see the story's Result notes).
+- Items: S-0061
+- Seconds: 11
+- Cost: 0.1036 USD, estimated
+
+### 2026-12-08T03:18:11Z
+
+- Summary: S-0061 stays in review for you to accept or send back, because `accept_reviews` is off. I accepted nothing, opened no thread and logged that decision.
+- Items: none
+- Seconds: 19
+- Cost: 0.0776 USD, estimated
+
+### 2026-12-08T03:29:20Z
+
+- Summary: TH-0083 (starved board): no action open to me. flai plan --candidates: nothing to plan; flai promote --candidates (fifo): 0 candidates, S-0052, S-0053, S-0058 held only as drafts; finalize_drafts and answer_threads are off, so these wait on the operator via TH-0076, TH-0079, TH-0075. No reply on flai serve's notice, no new thread.
+- Items: S-0052, S-0053, S-0058
+- Seconds: 14
+- Cost: 0.1445 USD, estimated
+
+### 2026-12-08T03:29:39Z
+
+- Summary: **The board is still starved, and I could not clear it.** There is nothing to plan and nothing to promote. S-0052, S-0053 and S-0058 are blocked only because they are drafts. `finalize_drafts` and `answer_threads` are off, so I changed no work item and left TH-0083 unanswered. I logged that decision.
+- Items: none
+- Seconds: 19
+- Cost: 0.0563 USD, estimated
+
+### 2026-12-08T03:36:48Z
+
+- Summary: Recommended an answer on TH-0081, citing design/digest/D-0059-alex-ruled-expired-svids-an-attack-vector-never-something-to-support-only-the.md
+- Items: S-0063
+- Seconds: 32
+- Cost: 0.2284 USD, estimated
+
+### 2026-12-08T03:37:03Z
+
+- Summary: Recommended on TH-0081: keep the close at expiry and make I-0048 the next story, then I-0045 and I-0046 (source D-0059; S-0063 value 150 USD a week); left S-0063 in review at f182cfaf159e because accept_reviews is off, so acceptance is the operator's.
+- Items: S-0063
+- Seconds: 15
+- Cost: 0.0625 USD, estimated
+
+### 2026-12-08T03:37:18Z
+
+- Summary: S-0063 is still in review, waiting for you to accept it: `accept_reviews` is off. I did not review its diff. Its last `flai verify` passed at the branch head, f182cfaf159e.
+- Items: none
+- Seconds: 15
+- Cost: 0.1204 USD, estimated
 
 ## Refusals
 
