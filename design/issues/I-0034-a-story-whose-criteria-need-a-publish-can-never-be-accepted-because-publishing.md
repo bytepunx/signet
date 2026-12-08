@@ -2,12 +2,12 @@
 id: I-0034
 title: A story whose criteria need a publish can never be accepted, because publishing tags only accepted work
 class: blocker
-status: open
+status: closed
 count: 3
 cost: 13m
 first_reported: 2026-12-07T04:41:59Z
 last_reported: 2026-12-07T21:28:34Z
-updated: 2026-12-07T23:52:35Z
+updated: 2026-12-08T03:15:08Z
 ---
 
 # I-0034 A story whose criteria need a publish can never be accepted, because publishing tags only accepted work
@@ -32,3 +32,4 @@ S-0047, whose first criterion needs a publish, was made ready 14 seconds after S
 ## Remediation
 
 Story S-0062 remediates this issue, created from it at 2026-12-07T23:52:35Z.
+Closed 2026-12-08T03:15:08Z: Fixed by S-0062: the project additions of design/conventions/work-management.md now say no acceptance criterion needs a publish, and that what only a publish can show goes in a follow-up story that stays a draft until the publish is out. The rule is written, not enforced: flai still neither warns of such a criterion nor holds after until a publish.
