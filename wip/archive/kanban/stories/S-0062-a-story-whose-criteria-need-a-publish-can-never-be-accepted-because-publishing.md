@@ -3,10 +3,10 @@ id: S-0062
 type: story
 nature: remediation
 title: A story whose criteria need a publish can never be accepted, because publishing tags only accepted work
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:35Z
-updated: 2026-12-08T03:15:44Z
+updated: 2026-12-08T05:31:25Z
 transitions:
   - to: ready
     at: 2026-12-08T02:46:09Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T03:15:44Z
     by: agent-S-0062
+  - to: done
+    at: 2026-12-08T05:31:25Z
+    by: alex
 tags: []
 topics: [release, planning]
 touches: [design/conventions/work-management.md, design/system/release.md, docs/operators/release.md, design/issues/I-0034-a-story-whose-criteria-need-a-publish-can-never-be-accepted-because-publishing.md, design/issues/summary.md]

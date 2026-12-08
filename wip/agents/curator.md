@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 19.3046
-accrued_seconds: 2432
-tasks_completed: 51
-last_run: 2026-12-08T03:48:43Z
+accrued_cost: 19.8606
+accrued_seconds: 2497
+tasks_completed: 52
+last_run: 2026-12-08T05:30:05Z
 ---
 
 # Curator activity
@@ -419,3 +419,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0043, D-0044, D-0045, D-0051, D-0062, D-0063, D-0064
 - Seconds: 132
 - Cost: 0.6780 USD, estimated
+
+### 2026-12-08T05:30:05Z
+
+- Summary: Wrote no entries; merged S-0052, I-0016 and TH-0076 into D-0063; absorbed none; compacted none (`flai digest compact` also recorded citers on two entries); I-0016's own finding got no entry because `design/conventions/work-management.md` already states it.
+- Trigger: accepted S-0052
+- Items: D-0063, D-0064
+- Seconds: 65
+- Cost: 0.5560 USD, estimated

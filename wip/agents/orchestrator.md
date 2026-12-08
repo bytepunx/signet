@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 56.4742
-accrued_seconds: 162445
-tasks_completed: 421
-last_run: 2026-12-08T04:04:31Z
+accrued_cost: 56.7639
+accrued_seconds: 162496
+tasks_completed: 423
+last_run: 2026-12-08T05:30:22Z
 ---
 
 # Orchestrator activity
@@ -2958,6 +2958,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 16
 - Cost: 0.1015 USD, estimated
+
+### 2026-12-08T05:29:45Z
+
+- Summary: TH-0083 (board starved): started the planner on S-0065, listed by flai plan --candidates (no touches, forecast, value, or tasks; promote candidates: 0, policy fifo); no reply on the flai serve notice; review is full (3 of 3) and accept_reviews, finalize_drafts, and answer_threads are off
+- Items: S-0065
+- Seconds: 14
+- Cost: 0.2282 USD, estimated
+
+### 2026-12-08T05:30:22Z
+
+- Summary: The board is still starved. I started the planner on S-0065, the only backlog story, and that is all my permissions allowed. I did not reply on TH-0083: it is a `flai serve` notice and `answer_threads` is off.
+- Items: none
+- Seconds: 37
+- Cost: 0.0615 USD, estimated
 
 ## Refusals
 

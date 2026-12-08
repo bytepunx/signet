@@ -2,14 +2,14 @@
 id: D-0063
 title: A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
 kind: decision
-sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027]
+sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076]
 topics: [flai, issues]
-paths: [design/conventions]
+paths: [design/conventions, docs/operators/kluster.md]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0052, S-0053, S-0058, TH-0075, TH-0076, TH-0085]
 ---
 
 # D-0063 A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
@@ -24,6 +24,8 @@ S-0061 followed it for a defect in how flai closes an issue (I-0031), with the p
 
 It closed I-0031 naming the rules and system-flow's own record of the defect, and the operator accepted the story. S-0059 closed I-0027 the same way, saying that the story pack from flai still asks every story to deploy.
 
+S-0052 did the same for flai reading the `kluster:` block from `main` (I-0016): a project rule, an operator page, and criterion 1 ticked with its limit. The operator accepted it. The story edits no other repository, so recording the flai change in system-flow was left to the operator (TH-0076).
+
 When a later flai release has already fixed the defect, D-0045 applies instead.
 
-Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027.
+Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076.

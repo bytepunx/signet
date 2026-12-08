@@ -9,7 +9,7 @@ date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0052]
 ---
 
 # D-0064 A story that adds a test script adds its tier to system-flow.yaml, although CLAUDE.md allows editing only name, description, and dashboard there

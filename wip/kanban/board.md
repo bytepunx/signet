@@ -5,7 +5,7 @@ status: active
 wip_limits:
   ready: 5
   in-progress: 4
-  review: 3
+  review: 2
 order: []
 ---
 
