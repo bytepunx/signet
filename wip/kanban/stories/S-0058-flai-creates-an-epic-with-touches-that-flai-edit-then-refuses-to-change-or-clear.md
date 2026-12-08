@@ -6,7 +6,7 @@ title: flai creates an epic with touches that flai edit then refuses to change o
 status: backlog
 owner: alex
 created: 2026-12-07T23:52:34Z
-updated: 2026-12-08T03:46:28Z
+updated: 2026-12-08T03:47:44Z
 transitions: []
 tags: []
 topics: [flai, issues]
@@ -41,7 +41,6 @@ usage:
           cache_read: 340235
           cache_write: 64237
           cost: 0.2596
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 10m; 3rd in the pull order with an in-progress limit of 4, behind S-0052 and S-0053."
   by: flai
   at: 2026-12-08T03:46:28Z
+finalized:
+  by: alex
+  at: 2026-12-08T03:47:44Z
 ---
 # S-0058 flai creates an epic with touches that flai edit then refuses to change or clear
 
