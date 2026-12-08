@@ -9,6 +9,11 @@
 # tier's paths leave out its own command, and when a file in a sub-project does
 # not select the tier of the sub-project's name.
 #
+# I-0022: flai keeps only the tail of a failing tier's output, so one tier over
+# test.sh lost why a component failed behind what the later ones printed. The
+# last case fails a component's script and makes the later ones noisy: the
+# report must name that tier and hold the cause, and no tier may run test.sh.
+#
 # Needs flai on PATH; no Docker, no network.
 #
 #   scripts/test-tiers.sh              # system-flow.yaml
@@ -61,6 +66,14 @@ run() {
 # names — the tiers of the last answer, one a line.
 names() {
   sed -n 's/^ *"name": "\(.*\)",$/\1/p' "${work}/out"
+}
+
+# commands — each tier of the last answer and its command, one a line.
+commands() {
+  awk '
+    /^ *"name": / { name = $2; gsub(/[",]/, "", name) }
+    /^ *"command": \[/ { getline; gsub(/^ +|[",]/, ""); print name, $0 }
+  ' "${work}/out"
 }
 
 # sorted <word ...> — the words, sorted, on one line.
@@ -120,10 +133,7 @@ LC_ALL=C sort -u "${work}/ran" >"${work}/suite"
 
 # --all lists every tier, each command as the line after its "command" key.
 if run --all; then
-  awk '
-    /^ *"name": / { name = $2; gsub(/[",]/, "", name) }
-    /^ *"command": \[/ { getline; gsub(/^ +|[",]/, ""); print name, $0 }
-  ' "${work}/out" >"${work}/tiers"
+  commands >"${work}/tiers"
 
   while read -r script; do
     grep -q " ${script}\$" "${work}/tiers" || fail "test.sh runs ${script}, which is no tier's command"
@@ -149,8 +159,30 @@ while read -r name path; do
   names | grep -qx "${name}" || fail "sub-project ${name}: ${path}/ selects no tier named ${name}"
 done <"${work}/projects"
 
+# A failing script's output reaches the report (I-0022). This case rewrites
+# fakes, so it comes last.
+cause="the cause client-rust failed with"
+printf '#!/usr/bin/env sh\necho "%s"\nexit 1\n' "${cause}" >scripts/test-client-rust.sh
+# The components test.sh runs after client-rust print more than flai keeps.
+for later in client-csharp client-elixir; do
+  # shellcheck disable=SC2016 # the fake expands $i, not this script
+  printf '#!/usr/bin/env sh\ni=0\nwhile [ "$i" -lt 30 ]; do echo "passing"; i=$((i + 1)); done\n' >"scripts/test-${later}.sh"
+done
+status=0
+flai test --all --json >"${work}/out" 2>"${work}/err" || status=$?
+[ "${status}" -eq 1 ] || fail "I-0022: flai test --all exited ${status}, not 1, with a failing client-rust"
+failed="$(awk '
+  /^ *"name": / { name = $2; gsub(/[",]/, "", name) }
+  /^ *"state": "failed"/ { print name }
+' "${work}/out")"
+[ "${failed}" = client-rust ] || fail "I-0022: expected the failed tier client-rust - got ${failed:-none}"
+grep -q "\"message\": .*${cause}" "${work}/out" || fail "I-0022: no finding holds the failing script's output"
+if commands | grep -q ' scripts/test\.sh$'; then
+  fail "I-0022: a tier runs the whole suite, scripts/test.sh"
+fi
+
 if [ "${failures}" -ne 0 ]; then
   echo "test-tiers: ${failures} failed" >&2
   exit 1
 fi
-echo "test-tiers: each path selects its tiers; every script of test.sh and every sub-project has one"
+echo "test-tiers: each path selects its tiers; every script of test.sh and every sub-project has one; a failing script's output reaches the report"
