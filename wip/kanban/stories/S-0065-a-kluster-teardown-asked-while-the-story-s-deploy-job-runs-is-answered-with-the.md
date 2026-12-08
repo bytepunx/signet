@@ -6,7 +6,7 @@ title: A kluster teardown asked while the story's deploy job runs is answered wi
 status: backlog
 owner: alex
 created: 2026-12-08T05:28:58Z
-updated: 2026-12-08T05:35:30Z
+updated: 2026-12-08T05:35:37Z
 transitions: []
 tags: []
 topics: [flai, issues, kluster, deployment]
@@ -41,7 +41,6 @@ usage:
           cache_read: 1043602
           cache_write: 188973
           cost: 0.7948
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 3m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 12m; 1st in the pull order with an in-progress limit of 4, behind S-0053 and S-0064."
   by: flai
   at: 2026-12-08T05:35:30Z
+finalized:
+  by: alex
+  at: 2026-12-08T05:35:37Z
 ---
 # S-0065 A kluster teardown asked while the story's deploy job runs is answered with the deploy job and queues nothing
 
