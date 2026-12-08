@@ -478,7 +478,7 @@ impl WatchStream for RealWatchStream {
 /// doesn't get a second one queued behind it.
 ///
 /// The background task (and the returned receiver) stops when `cancel` is
-/// cancelled.
+/// cancelled, whether or not signet has answered the call yet.
 pub fn watch_bundle(
     client: SecretsServiceClient<Channel>,
     namespace: impl Into<String>,
@@ -526,7 +526,14 @@ where
             return;
         }
 
-        let mut stream = match open().await {
+        // signetd sends nothing, response headers included, until the first
+        // change, so opening stays pending until then. Dropping the pending
+        // future abandons the call.
+        let opened = tokio::select! {
+            () = cancel.cancelled() => return,
+            opened = open() => opened,
+        };
+        let mut stream = match opened {
             Ok(stream) => stream,
             Err(_) => {
                 if !sleep_or_cancelled(backoff, &cancel).await {
@@ -979,9 +986,10 @@ mod tests {
         lock.release().await.unwrap();
     }
 
-    /// `acquire_lock` against an in-process gRPC server that, like signetd,
-    /// sends nothing (response headers included) until it has read the first
-    /// request. A fake [`LockStream`] has no headers to wait for.
+    /// `acquire_lock` and `watch_bundle` against an in-process gRPC server
+    /// that, like signetd, sends nothing (response headers included) until it
+    /// has read the first lock request, or until the first bundle change. A
+    /// fake [`LockStream`] or [`WatchStream`] has no headers to wait for.
     mod grpc_server {
         use super::*;
         use crate::signet::v1::secrets_service_server::{SecretsService, SecretsServiceServer};
@@ -997,10 +1005,12 @@ mod tests {
 
         /// Serves one `AcquireRestartLock` stream: the answers given, or a
         /// refusal with the given code. Everything it reads goes to `received`,
-        /// which closes when that stream ends.
+        /// which closes when that stream ends. With `watched` set, each
+        /// `WatchServiceBundle` call is reported there and never answered.
         struct LockServer {
             answer: Result<Vec<AcquireRestartLockResponse>, tonic::Code>,
             received: StdMutex<Option<mpsc::UnboundedSender<AcquireRestartLockRequest>>>,
+            watched: Option<mpsc::UnboundedSender<WatchServiceBundleRequest>>,
         }
 
         fn unused<T>() -> Result<T, Status> {
@@ -1091,15 +1101,33 @@ mod tests {
 
             async fn watch_service_bundle(
                 &self,
-                _: Request<WatchServiceBundleRequest>,
+                request: Request<WatchServiceBundleRequest>,
             ) -> Result<Response<Self::WatchServiceBundleStream>, Status> {
-                unused()
+                let Some(watched) = &self.watched else {
+                    return unused();
+                };
+                let _ = watched.send(request.into_inner());
+                std::future::pending().await
             }
         }
 
         /// Longer than any of these exchanges on loopback; reached only on a
         /// deadlock.
         const DEADLOCK: Duration = Duration::from_secs(5);
+
+        /// Starts `server` on loopback and returns a client connected to it.
+        async fn serve(server: LockServer) -> SecretsServiceClient<Channel> {
+            let incoming = TcpIncoming::bind("127.0.0.1:0".parse().unwrap()).expect("bind");
+            let addr = incoming.local_addr().expect("local address");
+            let server = SecretsServiceServer::new(server);
+            tokio::spawn(Server::builder().add_service(server).serve_with_incoming(incoming));
+            let channel = Endpoint::from_shared(format!("http://{addr}"))
+                .expect("endpoint")
+                .connect()
+                .await
+                .expect("connect");
+            SecretsServiceClient::new(channel)
+        }
 
         /// Calls the public [`acquire_lock`] against a [`LockServer`].
         async fn acquire_from(
@@ -1109,20 +1137,13 @@ mod tests {
             mpsc::UnboundedReceiver<AcquireRestartLockRequest>,
         ) {
             let (received_tx, received_rx) = mpsc::unbounded_channel();
-            let incoming = TcpIncoming::bind("127.0.0.1:0".parse().unwrap()).expect("bind");
-            let addr = incoming.local_addr().expect("local address");
-            let server = SecretsServiceServer::new(LockServer {
+            let client = serve(LockServer {
                 answer,
                 received: StdMutex::new(Some(received_tx)),
-            });
-            tokio::spawn(Server::builder().add_service(server).serve_with_incoming(incoming));
-            let channel = Endpoint::from_shared(format!("http://{addr}"))
-                .expect("endpoint")
-                .connect()
-                .await
-                .expect("connect");
+                watched: None,
+            })
+            .await;
 
-            let client = SecretsServiceClient::new(channel);
             let result = tokio::time::timeout(
                 DEADLOCK,
                 acquire_lock(client, "ns", "svc", Duration::from_secs(30)),
@@ -1174,6 +1195,74 @@ mod tests {
             assert!(
                 matches!(&err, RestartError::OpenStream(status) if status.contains("refused by the test server")),
                 "expected OpenStream carrying the refusal, got {err:?}"
+            );
+        }
+
+        /// A client of a [`LockServer`] that never answers a bundle watch. The
+        /// receiver gets each watch call the server has taken.
+        async fn silent_watch() -> (
+            SecretsServiceClient<Channel>,
+            mpsc::UnboundedReceiver<WatchServiceBundleRequest>,
+        ) {
+            let (watched_tx, watched_rx) = mpsc::unbounded_channel();
+            let client = serve(LockServer {
+                answer: Ok(Vec::new()),
+                received: StdMutex::new(None),
+                watched: Some(watched_tx),
+            })
+            .await;
+            (client, watched_rx)
+        }
+
+        /// Waits until the server has a watch call, so the client is now
+        /// waiting for response headers.
+        async fn watch_call_received(
+            watched: &mut mpsc::UnboundedReceiver<WatchServiceBundleRequest>,
+        ) {
+            tokio::time::timeout(DEADLOCK, watched.recv())
+                .await
+                .expect("the server never got the watch call")
+                .expect("server gone");
+        }
+
+        #[tokio::test]
+        async fn cancel_closes_watch_bundle_before_the_server_answers() {
+            let (client, mut watched) = silent_watch().await;
+            let cancel = CancellationToken::new();
+            let mut changes = watch_bundle(client, "ns", "svc", cancel.clone());
+            watch_call_received(&mut watched).await;
+
+            cancel.cancel();
+
+            let closed = tokio::time::timeout(DEADLOCK, changes.recv())
+                .await
+                .expect("watch_bundle ignored cancel while opening the stream");
+            assert_eq!(closed, None);
+        }
+
+        #[tokio::test]
+        async fn cancel_stops_wait_for_restart_before_the_server_answers() {
+            let (client, mut watched) = silent_watch().await;
+            let cancel = CancellationToken::new();
+            let waiting = tokio::spawn(wait_for_restart(
+                client,
+                "ns",
+                "svc",
+                Duration::from_secs(30),
+                Duration::ZERO,
+                cancel.clone(),
+            ));
+            watch_call_received(&mut watched).await;
+
+            cancel.cancel();
+
+            let result = tokio::time::timeout(DEADLOCK, waiting)
+                .await
+                .expect("wait_for_restart ignored cancel while opening the watch")
+                .expect("wait_for_restart panicked");
+            assert!(
+                matches!(result, Err(RestartError::WatchStopped)),
+                "expected WatchStopped, got {result:?}"
             );
         }
     }

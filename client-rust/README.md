@@ -205,6 +205,11 @@ because signet sends nothing, response headers included, until it has read that 
 A request signet refuses (for example with `PERMISSION_DENIED`) returns
 `RestartError::OpenStream`.
 
+Cancelling the token given to `watch_bundle` stops the watch and closes the receiver, also
+while no change has arrived yet: signet sends nothing on `WatchServiceBundle`, response
+headers included, until the first change. A `wait_for_restart` still waiting for that change
+then returns `RestartError::WatchStopped`.
+
 Heartbeats are sent at `ttl / 4`, not `ttl / 2` — this was a real bug found (and already
 fixed) in [kickr](https://github.com/bytepunx/kickr)'s own restart-lock client, and is
 called out explicitly in
@@ -245,8 +250,9 @@ No test needs a signet instance or any network beyond loopback. Most run against
 hand-written fakes (implementing the same internal `LockStream`/`WatchStream` traits the
 real `tonic`-backed streams implement), mirroring the fake-based pattern in
 `../go/restart_test.go`. A fake stream has no response headers to wait for, so
-`acquire_lock` is also run against an in-process gRPC server that, like signet, answers
-nothing until it has read the first request. The tests cover:
+`acquire_lock` and `watch_bundle` are also run against an in-process gRPC server that, like
+signet, answers nothing until it has read the first lock request, or until the first bundle
+change. The tests cover:
 
 - `acquire_lock` rejects `ttl <= 0` with a specific `RestartError::InvalidTtl`, before ever
   opening a stream (and `validate_ttl`'s whole-second truncation/flooring is tested
@@ -271,6 +277,8 @@ nothing until it has read the first request. The tests cover:
   signal (bounded `mpsc` channel of capacity 1, filled via non-blocking `try_send`).
 - `watch_bundle` reconnects with backoff (1s doubling to a 30s cap) after a stream error and
   eventually delivers a change.
+- Cancelling while that server has not answered the watch call closes `watch_bundle`'s
+  receiver, and makes `wait_for_restart` return `RestartError::WatchStopped`.
 - `dial_admin`/`admin_transport_decision`: empty/whitespace-only token rejected; loopback
   address defaults to plaintext; non-loopback address requires TLS; `force_tls` upgrades a
   loopback address; a CA PEM bundle forces TLS even on loopback; an invalid CA PEM bundle
