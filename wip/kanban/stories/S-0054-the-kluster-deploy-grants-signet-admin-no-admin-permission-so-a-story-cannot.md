@@ -3,10 +3,10 @@ id: S-0054
 type: story
 nature: improvement
 title: The kluster deploy grants signet-admin no admin permission, so a story cannot try an admin command against its namespace
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T02:53:10Z
+updated: 2026-12-08T03:00:03Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:23Z
@@ -14,9 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-08T02:45:34Z
     by: agent-S-0054
+  - to: review
+    at: 2026-12-08T03:00:03Z
+    by: agent-S-0054
 tags: [kluster]
 topics: [kluster, deployment, testing]
-touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md, scripts/README.md, design/issues/I-0021-the-kluster-deploy-grants-signet-admin-no-admin-permission-so-a-story-cannot.md, design/issues/summary.md]
+touches: [scripts/kluster-deploy.sh, scripts/test-kluster-deploy.sh, docs/operators/kluster.md, scripts/README.md, design/issues/I-0021-the-kluster-deploy-grants-signet-admin-no-admin-permission-so-a-story-cannot.md, design/issues/summary.md, design/issues/I-0043-a-kluster-deploy-of-signet-runs-the-host-s-golden-path-check-whose-script.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -24,31 +27,30 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 449
-  estimated: true
-  priced_by: estimate
+  seconds: 876
+  priced_by: harness
   turns:
     - day: 2026-12-08
-      hand_edits: 1
-      work: 58
+      hand_edits: 3
+      work: 134
   models:
     - model: claude-sonnet-5-5
-      input: 142
-      output: 952
-      cache_read: 10045081
-      cache_write: 231124
-      cost: 3.1478
+      input: 302
+      output: 40635
+      cache_read: 27272562
+      cache_write: 286360
+      cost: 4.2198
   strategic:
     - kind: orchestrator
-      seconds: 87
+      seconds: 92
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 16
-          output: 204
-          cache_read: 449220
-          cache_write: 119281
-          cost: 0.3619
+          input: 19
+          output: 246
+          cache_read: 537441
+          cache_write: 136626
+          cost: 0.43
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -85,6 +87,10 @@ This story remediates [I-0021](../../../design/issues/I-0021-the-kluster-deploy-
 ## Notes
 
 Cost of delay inputs set by flai from I-0021. time_lost_per_cycle 10m: 10m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-12-06T21:55:52Z, 1.1 days before this story; under one cycle counts as one).
+
+### Kluster verification
+
+The deploy of `s-0054` passed at `86c45b68f8f6`, and the admin commands in T-0190's notes gave the same outcomes there. The same job's checks step failed: this host's `golden-path` check names a script signet does not have, so no check of this story ran (I-0043). The branch was then rebased onto main, which brought S-0057's Rust client, and gained the commit recording I-0043. Neither changes anything the deploy builds, so it was not deployed again.
 
 ### Planning
 

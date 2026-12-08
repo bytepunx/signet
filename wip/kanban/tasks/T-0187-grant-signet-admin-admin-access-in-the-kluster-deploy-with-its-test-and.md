@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 167
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 26
-      output: 46
-      cache_read: 1456745
-      cache_write: 52205
-      cost: 0.4622
+      input: 17
+      output: 2239
+      cache_read: 1502693
+      cache_write: 15778
+      cost: 0.2325
 ---
 # T-0187 Grant signet-admin admin access in the kluster deploy, with its test and operator docs
 

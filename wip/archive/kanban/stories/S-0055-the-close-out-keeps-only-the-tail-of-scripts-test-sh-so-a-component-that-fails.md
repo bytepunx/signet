@@ -3,10 +3,10 @@ id: S-0055
 type: story
 nature: improvement
 title: The close-out keeps only the tail of scripts/test.sh, so a component that fails before the last one leaves no cause
-status: review
+status: done
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T02:51:32Z
+updated: 2026-12-08T03:08:49Z
 transitions:
   - to: ready
     at: 2026-12-08T02:45:25Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-08T02:51:32Z
     by: agent-S-0055
+  - to: done
+    at: 2026-12-08T03:08:49Z
+    by: alex
 tags: []
 topics: [testing, scripts, ci]
 touches: [scripts/test-tiers.sh, scripts/README.md, design/system/release.md, docs/contributors/index.md, design/issues/I-0022-the-close-out-keeps-only-the-tail-of-scripts-test-sh-so-a-component-that-fails.md, design/issues/summary.md, design/issues/I-0041-a-flai-test-probe-in-a-scratch-folder-under-a-worktree-runs-the-real-suite.md]

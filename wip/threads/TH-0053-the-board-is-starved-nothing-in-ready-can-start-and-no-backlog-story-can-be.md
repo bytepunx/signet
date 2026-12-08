@@ -3,10 +3,10 @@ id: TH-0053
 title: "The board is starved: nothing in ready can start and no backlog story can be promoted"
 anchor:
   path: wip/kanban/board.md
-status: open
+status: resolved
 participants: [flai serve]
 created: 2026-12-07T00:02:32Z
-updated: 2026-12-08T01:18:49Z
+updated: 2026-12-08T03:00:25Z
 ---
 
 # TH-0053 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -187,3 +187,6 @@ Each backlog story, in the pull order, and the decision it waits on:
 - S-0061 flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch: a draft; finalize it.
 - S-0062 A story whose criteria need a publish can never be accepted, because publishing tags only accepted work: a draft; finalize it.
 - S-0063 signet's server keeps serving a workload connection after the client certificate on it has expired: a draft; finalize it. It waits on TH-0081 Plan of S-0063: close a workload connection at the client certificate's expiry, four tasks in two layers, one cost of delay input.
+
+### 2026-12-08T03:00:25Z flai serve
+Resolved: S-0061 flai issue close cannot find an issue still uncommitted in the main checkout, so the story remediating it must copy the file onto its branch in ready can start, so the board is no longer starved.

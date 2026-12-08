@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 52.3594
-accrued_seconds: 161847
-tasks_completed: 388
-last_run: 2026-12-08T02:57:11Z
+accrued_cost: 52.8518
+accrued_seconds: 161899
+tasks_completed: 392
+last_run: 2026-12-08T03:01:10Z
 ---
 
 # Orchestrator activity
@@ -2727,6 +2727,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 15
 - Cost: 0.0715 USD, estimated
+
+### 2026-12-08T02:59:47Z
+
+- Summary: Published nothing for S-0057: orchestration.permissions.publish is off, so releasing is the operator's; pending is 1 story, 12.5 USD/week, policy judgement.
+- Items: S-0057
+- Seconds: 7
+- Cost: 0.0966 USD, estimated
+
+### 2026-12-08T02:59:58Z
+
+- Summary: ## Outcome
+- Items: none
+- Seconds: 11
+- Cost: 0.0576 USD, estimated
+
+### 2026-12-08T03:00:55Z
+
+- Summary: Left S-0054 in review (accept_reviews off; review 5 of 3 blocks pulls). Ready low: promote_candidates and flai plan --candidates list none; S-0052, S-0053, S-0058 are drafts (finalize_drafts off). Applied fifo order: S-0061, S-0062, S-0063.
+- Items: S-0054, S-0061, S-0062, S-0063
+- Seconds: 19
+- Cost: 0.2722 USD, estimated
+
+### 2026-12-08T03:01:10Z
+
+- Summary: **Nothing can be pulled until you clear review: it holds 5 stories against a limit of 3.**
+- Items: none
+- Seconds: 15
+- Cost: 0.0660 USD, estimated
 
 ## Refusals
 

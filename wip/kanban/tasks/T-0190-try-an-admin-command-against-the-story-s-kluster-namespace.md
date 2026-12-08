@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 161
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 90
-      output: 766
-      cache_read: 7266953
-      cache_write: 32339
-      cost: 2.2359
+      input: 80
+      output: 10830
+      cache_read: 7268988
+      cache_write: 76324
+      cost: 1.1247
 ---
 # T-0190 Try an admin command against the story's kluster namespace
 

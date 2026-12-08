@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0056]
 ---
 
 # D-0041 The stub cache restores with `tar -m`, giving stubs a fresh modification time, because cargo compares times in a target volume the worktrees share
