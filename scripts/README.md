@@ -52,5 +52,7 @@ Each test script also has a tier of its own in `system-flow.yaml`, so `flai test
 | `kluster-deploy.sh` | The kluster `deploy` command: installs `server/deploy/helm/signet` into `FLAI_KLUSTER_NAMESPACE` with kluster's dev values, allowing the namespace's own `signet-admin` to run admin commands, keeping existing secrets; `--dry-run` renders only |
 | `kluster-teardown.sh` | The kluster `teardown` command: uninstalls the release and removes its leftover cluster-scoped objects |
 | `test-kluster-env.sh`, `test-kluster-build.sh`, `test-kluster-deploy.sh`, `test-kluster-teardown.sh` | Test the four scripts above against fake `docker`, `helm`, and `kubectl`; the deploy test also renders the chart in the `alpine/helm` image; `test.sh` runs them |
+| `kluster-needed.sh` | Says whether the branch changes anything the kluster deploy reads: `server/` but its markdown and Go tests, the four kluster scripts above, `kluster.yaml`, or the manifest's `kluster:` block; exits 0 when it does, naming the paths, 1 when it does not, and 2 when it cannot tell. A story's agent runs it before asking for a deploy (I-0027) |
+| `test-kluster-needed.sh` | Tests the script above against throwaway repositories, offline, including the I-0027 shape, a branch that changes only `design/issues/` markdown; `test.sh` runs it |
 
 Docker and network access to the Buf Schema Registry and the package registries are the only prerequisites of the component test scripts, `test-<component>.sh`. `make test-<component>` runs one of them, such as `make test-client-go`.

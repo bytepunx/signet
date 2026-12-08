@@ -93,6 +93,10 @@ tests:
     command: [scripts/test-kluster-teardown.sh]
     paths: [scripts/test-kluster-teardown.sh, scripts/kluster-teardown.sh, scripts/kluster-env.sh]
     format: plain
+  - name: kluster-needed
+    command: [scripts/test-kluster-needed.sh]
+    paths: [scripts/test-kluster-needed.sh, scripts/kluster-needed.sh]
+    format: plain
   - name: check-release-head
     command: [scripts/test-check-release-head.sh]
     paths: [scripts/test-check-release-head.sh, scripts/check-release-head.sh, scripts/fetch.sh]
