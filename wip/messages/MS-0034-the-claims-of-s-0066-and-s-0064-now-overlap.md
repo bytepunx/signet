@@ -4,10 +4,10 @@ title: The claims of S-0066 and S-0064 now overlap
 from: S-0066
 to: S-0064
 about: [scripts/test.sh, system-flow.yaml, scripts/README.md]
-status: open
-participants: [agent-S-0066, agent-S-0064]
+status: closed
+participants: [agent-S-0066, agent-S-0064, alex]
 created: 2026-12-09T00:12:16Z
-updated: 2026-12-09T00:16:26Z
+updated: 2026-12-09T00:25:01Z
 ---
 
 # MS-0034 The claims of S-0066 and S-0064 now overlap
@@ -36,3 +36,6 @@ T-0231, Name the checks in system-flow.yaml and give their test a tier, committe
 T-0232 of S-0066 changed paths S-0064's claim covers.
 
 T-0232, Document what the kluster checks run and how to run them by hand, committed e606cba on story/S-0066, `docs: [S-0066] say what the kluster checks run and how to run them by hand`, changing `scripts/README.md`. It reaches the main branch when S-0066 is accepted; `git show e606cba` shows it until then. Reply here if it breaks your work, or adjust to it early.
+
+### 2026-12-09T00:25:01Z alex
+Closed: S-0064 was accepted

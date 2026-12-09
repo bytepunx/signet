@@ -2,9 +2,9 @@
 id: D-0036
 title: "flai serve could not deploy S-0028 into its kluster namespace: I have recreated the cluster, try again"
 kind: answer
-sources: [TH-0043, TH-0041, TH-0042, TH-0044]
+sources: [TH-0043, TH-0041, TH-0042, TH-0044, S-0053, I-0020]
 topics: [kluster, testing, deployment]
-paths: [scripts/kluster-deploy.sh, docs/operators/kluster.md]
+paths: [scripts/kluster-deploy.sh, docs/operators/kluster.md, scripts/test-kluster-deploy.sh]
 date: 2026-12-06
 status: active
 absorbed_by: ""
@@ -28,4 +28,6 @@ I have recreated the cluster, try again
 
 S-0028's deploy then passed at the same commit. A story that sees this error reports it on its thread as outside the story, and the fix, the cluster, is the operator's.
 
-Sources: TH-0043, TH-0041, TH-0042, TH-0044.
+S-0053 (I-0020) then had `scripts/kluster-deploy.sh` ask the API server for its version before it changes anything, and stop there when that fails. The script fetches and replaces no kubeconfig, since flai writes it. Recreating the cluster is now the last resort: `flai kluster up` rewrites the kubeconfig of a running cluster. The [runbook](../../docs/operators/kluster.md#when-kubectl-does-not-trust-the-api-certificate) has the steps.
+
+Sources: TH-0043, TH-0041, TH-0042, TH-0044, S-0053 (`wip/archive/agents/S-0053.md`, Decisions), I-0020.

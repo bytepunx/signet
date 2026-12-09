@@ -3,10 +3,10 @@ id: S-0064
 type: story
 nature: improvement
 title: Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict
-status: review
+status: done
 owner: alex
 created: 2026-12-08T03:46:28Z
-updated: 2026-12-09T00:13:12Z
+updated: 2026-12-09T00:25:01Z
 transitions:
   - to: ready
     at: 2026-12-08T03:51:07Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T00:13:12Z
     by: agent-S-0064
+  - to: done
+    at: 2026-12-09T00:25:01Z
+    by: alex
 blocked:
   - from: 2026-12-08T03:54:53Z
     until: 2026-12-09T00:10:18Z

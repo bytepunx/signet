@@ -2,7 +2,7 @@
 id: D-0065
 title: Twice a story alex finalized with a recommendation still unconfirmed on its plan thread was built without waiting for a reply, and he accepted both
 kind: decision
-sources: [S-0063, TH-0081, S-0058, TH-0075]
+sources: [S-0063, TH-0081, S-0058, TH-0075, S-0053, TH-0079, TH-0085]
 topics: [planning, orchestration, threads]
 paths: []
 date: 2026-12-08
@@ -22,6 +22,8 @@ It built what was recommended, and said so on the thread. alex accepted the stor
 
 On TH-0075 the recommendation was to keep S-0058 a draft until a flai release. alex finalized it with the thread open, so its agent did the work instead of waiting. alex accepted that story too.
 
+Finalizing does not carry out a recommended rewording. S-0053 was finalized with criterion 1 unchanged while TH-0079 recommended rewording it, and its agent asked again on TH-0085 before finishing (D-0066).
+
 alex has not stated this as a rule.
 
-Sources: S-0063 (`wip/archive/agents/S-0063.md`, Decisions), TH-0081, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), TH-0075.
+Sources: S-0063 (`wip/archive/agents/S-0063.md`, Decisions), TH-0081, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), TH-0075, S-0053, TH-0079, TH-0085.
