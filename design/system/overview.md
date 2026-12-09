@@ -28,6 +28,7 @@ flowchart LR
 - The admin web interface is planned, not built; see [admin.md](admin.md).
 - A workload connection lasts no longer than the client certificate it was authenticated with: the server closes it at the expiry, and the workload connects again with a new SVID ([ADR-0004](../adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md)).
 - A bundle watch carries a revision of the bundle, sent when it opens and with each change, so a client that reopens a watch reports a change made while it was closed ([ADR-0006](../adrs/0006-signet-sends-a-bundle-s-revision-when-a-watch-opens-and-with-each-change-and-a.md)).
+- `GetServiceBundle` returns the same revision, computed from the rows the fetch read. A caller hands it to the watch it starts, which treats it as the last revision it saw, so a change made after the fetch is reported when the watch first opens. A watch started with none signals nothing on its first open ([ADR-0011](../adrs/0011-getservicebundle-returns-the-bundle-s-revision-and-a-caller-hands-it-to-the.md)).
 
 ## Principles
 
