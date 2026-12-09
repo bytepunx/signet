@@ -97,6 +97,10 @@ This story remediates [I-0059](../../../design/issues/I-0059-flai-serve-s-kluste
 
 ## Notes
 
+### Criterion 1 and what stays flai's
+
+Criterion 1 is ticked with its limit (D-0063). It asks that the cause no longer occurs, and that cannot be met in this repository: flai serve deploys every story it moves to review (ADR-0292), and its `up` step runs `kluster status` before any script the manifest names, so a stopped Docker daemon still fails that deploy. TH-0115 asked to reword it, and alex finalized the story with the thread open. What this story does is let a story's agent see the stopped daemon before review: `scripts/kluster-ready.sh`, tested by `scripts/test-kluster-ready.sh` with a stopped-daemon case, and the rule in `design/conventions/work-management.md`. What stays flai's, recorded in I-0059's close: skipping the review deploy of a story that needs none, and telling a stopped daemon from a failed deploy. A daemon that stops between the script's answer and the deploy still fails it.
+
 ### Planning
 
 The proposal the issue asks for, from its one instance (S-0079, TH-0104) and the nearby one in D-0075 (S-0080, TH-0105):
