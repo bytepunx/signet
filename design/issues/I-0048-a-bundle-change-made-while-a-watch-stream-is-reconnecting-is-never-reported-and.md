@@ -2,11 +2,11 @@
 id: I-0048
 title: A bundle change made while a watch stream is reconnecting is never reported, and signet now ends every watch at the client SVID's expiry
 class: defect
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-08T03:23:55Z
 last_reported: 2026-12-08T03:23:55Z
-updated: 2026-12-09T00:36:54Z
+updated: 2026-12-09T01:27:12Z
 ---
 
 # I-0048 A bundle change made while a watch stream is reconnecting is never reported, and signet now ends every watch at the client SVID's expiry
@@ -23,3 +23,4 @@ Found by S-0063's check of the clients (T-0219), reading code; not run. WatchSer
 ## Remediation
 
 Story S-0074 remediates this issue, created from it at 2026-12-09T00:36:54Z.
+Closed 2026-12-09T01:27:12Z: S-0074 (ADR-0006): signet sends the bundle's revision when a watch opens and with each change, and each client reports a change when the revision on reopening differs from the one it last saw. Still not reported: a change between a service's first fetch and the first open of its watch (I-0052); a change between two watches the caller starts itself, as when a Python or Elixir caller replaces its channel; and a client or server that predates the revision.
