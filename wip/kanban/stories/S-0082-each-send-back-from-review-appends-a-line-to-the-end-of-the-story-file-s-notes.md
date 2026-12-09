@@ -3,11 +3,20 @@ id: S-0082
 type: story
 nature: remediation
 title: Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T18:06:23Z
-updated: 2026-12-09T18:35:36Z
-transitions: []
+updated: 2026-12-09T18:46:39Z
+transitions:
+  - to: ready
+    at: 2026-12-09T18:35:40Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T18:35:48Z
+    by: agent-S-0082
+  - to: review
+    at: 2026-12-09T18:46:39Z
+    by: agent-S-0082
 tags: []
 touches: [scripts/test-story-file-merge.sh, scripts/check-story-tail.sh, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", docs/contributors/index.md, design/conventions/work-management.md, design/issues/I-0060-each-send-back-from-review-appends-a-line-to-the-end-of-the-story-file-s-notes.md, design/issues/summary.md]
 agent:
@@ -16,9 +25,23 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 658
+  priced_by: harness
+  empty_wakes: 6
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      empty_wakes: 6
+      hand_edits: 2
+      work: 40
+  models:
+    - model: claude-sonnet-5-5
+      input: 100
+      output: 21687
+      cache_read: 5906282
+      cache_write: 131247
+      cost: 1.3327
   strategic:
     - kind: planner
       seconds: 13
@@ -31,15 +54,15 @@ usage:
           cache_write: 15919
           cost: 0.1294
     - kind: orchestrator
-      seconds: 29
+      seconds: 35
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 14
-          output: 118
-          cache_read: 527869
-          cache_write: 41591
-          cost: 0.3767
+          input: 22
+          output: 241
+          cache_read: 718718
+          cache_write: 92041
+          cost: 0.5359
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -62,8 +85,8 @@ finalized:
 This story remediates [I-0060](../../../design/issues/I-0060-each-send-back-from-review-appends-a-line-to-the-end-of-the-story-file-s-notes.md), "Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0060 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0060 is closed with `flai issue close I-0060 --reason` saying what fixed it
+- [x] The cause I-0060 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0060 is closed with `flai issue close I-0060 --reason` saying what fixed it
 
 ## Tasks
 - T-0299 Reproduce I-0060 in a script test: a branch's append at the end of its story file conflicts with a send-back line, a section above Planning does not

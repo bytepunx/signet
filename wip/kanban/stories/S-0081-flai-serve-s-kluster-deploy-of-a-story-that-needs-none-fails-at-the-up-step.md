@@ -3,11 +3,20 @@ id: S-0081
 type: story
 nature: remediation
 title: flai serve's kluster deploy of a story that needs none fails at the up step when the docker daemon is not running
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T18:06:22Z
-updated: 2026-12-09T18:35:34Z
-transitions: []
+updated: 2026-12-09T18:38:03Z
+transitions:
+  - to: ready
+    at: 2026-12-09T18:35:38Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T18:35:42Z
+    by: agent-S-0081
+  - to: review
+    at: 2026-12-09T18:38:03Z
+    by: agent-S-0081
 tags: []
 topics: [kluster, deployment]
 touches: [scripts/kluster-ready.sh, scripts/test-kluster-ready.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, docs/operators/kluster.md, design/conventions/work-management.md, design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md, design/issues/summary.md]
@@ -17,9 +26,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 147
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      hand_edits: 1
+      work: 25
+  models:
+    - model: claude-sonnet-5-5
+      input: 60
+      output: 14467
+      cache_read: 3266890
+      cache_write: 129920
+      cost: 0.9912
   strategic:
     - kind: planner
       seconds: 181
@@ -32,15 +53,15 @@ usage:
           cache_write: 255368
           cost: 1.4942
     - kind: orchestrator
-      seconds: 36
+      seconds: 55
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 30
-          output: 213
-          cache_read: 880585
-          cache_write: 131878
-          cost: 0.6694
+          input: 38
+          output: 262
+          cache_read: 1068181
+          cache_write: 175229
+          cost: 0.8216
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 15m
@@ -66,8 +87,8 @@ finalized:
 This story remediates [I-0059](../../../design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md), "flai serve's kluster deploy of a story that needs none fails at the up step when the docker daemon is not running". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0059 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0059 is closed with `flai issue close I-0059 --reason` saying what fixed it
+- [x] The cause I-0059 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0059 is closed with `flai issue close I-0059 --reason` saying what fixed it
 
 ## Tasks
 - T-0300 Add scripts/kluster-ready.sh and its test: say whether the Docker daemon and the cluster answer before a story goes to review

@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 98.8089
-accrued_seconds: 77044
-tasks_completed: 61
-last_run: 2026-12-09T06:14:10Z
+accrued_cost: 100.4325
+accrued_seconds: 77238
+tasks_completed: 64
+last_run: 2026-12-09T18:29:03Z
 ---
 
 # Planner activity
@@ -499,3 +499,27 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0080, T-0297, T-0298
 - Seconds: 83
 - Cost: 0.5270 USD, estimated
+
+### 2026-12-09T18:26:55Z
+
+- Summary: Planned S-0081 from scratch. It now has predicted touches (files only), a 1h30m forecast and a `### Planning` note. I did not write a cost-of-delay value, because the inputs are the operator's and `flai cod` has none to work from. I created T-0300, T-0302 and T-0304 and revisited no tasks. The plan is on thread TH-0115, which asks the operator to reword criterion 1 and give the inputs. I suggested `time_lost_per_cycle` of 15m. `flai check --strict` shows no findings on these items.
+- Trigger: asked
+- Items: S-0081, T-0300, T-0302, T-0304
+- Seconds: 144
+- Cost: 1.2314 USD, estimated
+
+### 2026-12-09T18:27:08Z
+
+- Summary: S-0082 is planned, but its cost of delay value is not set. The input is the operator's and was missing, so I asked for it on TH-0116 and left it for my next run.
+- Trigger: asked
+- Items: S-0082, T-0299, T-0301, T-0303, T-0305
+- Seconds: 13
+- Cost: 0.1294 USD, estimated
+
+### 2026-12-09T18:29:03Z
+
+- Summary: Revisited S-0081: wrote its cost of delay value (37.50 USD a week from the 15m input), kept the 1h30m forecast with a new basis and updated `### Planning`, and left tasks T-0300, T-0302 and T-0304 and their touches unchanged. Criterion 1 still awaits the operator on TH-0115.
+- Trigger: orchestrator
+- Items: S-0081
+- Seconds: 37
+- Cost: 0.2628 USD, estimated

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 72.8055
-accrued_seconds: 165091
-tasks_completed: 578
-last_run: 2026-12-09T18:23:20Z
+accrued_cost: 74.5856
+accrued_seconds: 165261
+tasks_completed: 592
+last_run: 2026-12-09T18:47:32Z
 ---
 
 # Orchestrator activity
@@ -4057,6 +4057,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 13
 - Cost: 0.0569 USD, estimated
+
+### 2026-12-09T18:24:47Z
+
+- Summary: Release-due S-0080: took no release action. orchestration.permissions.publish is off, so I did not publish. I had already called release_evaluate before I read the permissions. It answered policy judgement, not met, 1 accepted story pending worth 12.5 USD/week. Nothing was published or changed.
+- Items: S-0080
+- Seconds: 4
+- Cost: 0.0947 USD, estimated
+
+### 2026-12-09T18:24:59Z
+
+- Summary: I did not publish the release for S-0080, because `orchestration.permissions.publish` is off in `system-flow.yaml`. That leaves S-0080 accepted but unreleased: it is the one pending story, worth 12.5 USD/week.
+- Items: none
+- Seconds: 12
+- Cost: 0.0441 USD, estimated
+
+### 2026-12-09T18:27:21Z
+
+- Summary: Recommended an answer on TH-0115, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0081
+- Seconds: 18
+- Cost: 0.3168 USD, estimated
+
+### 2026-12-09T18:27:39Z
+
+- Summary: Answered TH-0116, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0082
+- Seconds: 18
+- Cost: 0.1756 USD, estimated
+
+### 2026-12-09T18:27:49Z
+
+- Summary: S-0081: set the first cost of delay input time_lost_per_cycle 15m (planner's recommendation) and recommended rewording criterion 1 on TH-0115, left open as a scope change. S-0082: approved planner-S-0082's plan on TH-0116 (4 tasks, 10 touches, forecast 22m), set time_lost_per_cycle 10m, resolved the thread. Drafts stay unfinalized: finalize_drafts is off.
+- Items: S-0081, S-0082, TH-0115, TH-0116
+- Seconds: 10
+- Cost: 0.0610 USD, estimated
+
+### 2026-12-09T18:28:03Z
+
+- Summary: I acted on all four reasons. I did not finalize either draft, because `finalize_drafts` is off.
+- Items: none
+- Seconds: 14
+- Cost: 0.0767 USD, estimated
+
+### 2026-12-09T18:28:27Z
+
+- Summary: TH-0116 was already resolved with S-0082's cost of delay input set (time_lost_per_cycle 10m). S-0081's TH-0115 stays open for the operator's decision on criterion 1. Started the planner for S-0081 to work out its cost of delay value (flai plan --candidates listed S-0081 and S-0082, both without a value). S-0082's planner waits until S-0081's ends; one at a time.
+- Items: S-0081, S-0082, TH-0116, TH-0115
+- Seconds: 12
+- Cost: 0.3411 USD, estimated
+
+### 2026-12-09T18:28:40Z
+
+- Summary: TH-0116 was already resolved. S-0082's cost of delay input (`time_lost_per_cycle` 10m) is set, and the plan and its four tasks were approved earlier.
+- Items: none
+- Seconds: 13
+- Cost: 0.0462 USD, estimated
+
+### 2026-12-09T18:29:39Z
+
+- Summary: Reviewed S-0081 draft and TH-0115: the planner's tasks (T-0300, T-0302, T-0304), touches, 1h30m forecast and cost of delay value 37.5 (from my 15m input) fit the story. My recommendation to reword criterion 1 is already posted and awaits the operator, so I added nothing. finalize_drafts is off, so the draft stays. Thread left open.
+- Items: S-0081, TH-0115
+- Seconds: 7
+- Cost: 0.1515 USD, estimated
+
+### 2026-12-09T18:29:50Z
+
+- Summary: I took no new action on S-0081 or TH-0115. The only open item is criterion 1, and it needs your decision.
+- Items: none
+- Seconds: 11
+- Cost: 0.0529 USD, estimated
+
+### 2026-12-09T18:38:56Z
+
+- Summary: Reason review:S-0081: no action. accept_reviews is off, so I cannot verify or accept it. TH-0115 (criterion 1's rewording, a change of scope) stays open on my recommendation for the operator; criterion 1 still carries the stock text, ticked by the story's agent.
+- Items: S-0081, TH-0115
+- Seconds: 19
+- Cost: 0.1522 USD, estimated
+
+### 2026-12-09T18:39:09Z
+
+- Summary: I took no action on S-0081, which is in review, because `accept_reviews` is off in `system-flow.yaml`. I can't verify or accept it, so acceptance is the operator's.
+- Items: none
+- Seconds: 13
+- Cost: 0.0501 USD, estimated
+
+### 2026-12-09T18:47:19Z
+
+- Summary: S-0082 is in review and I did not accept it, because orchestration.permissions.accept_reviews is off in system-flow.yaml (only plan_backlog_stories, promote_to_ready, and order_ready are on). Its last verify passed at 3c92bd9d8647, which is the head of story/S-0082. No thread opened, since there is no reason against accepting it. The operator accepts it.
+- Items: S-0082
+- Seconds: 6
+- Cost: 0.1592 USD, estimated
+
+### 2026-12-09T18:47:32Z
+
+- Summary: I did not accept S-0082. `accept_reviews` is off in `system-flow.yaml`; only `plan_backlog_stories`, `promote_to_ready`, and `order_ready` are on. I also did not enqueue it. The story stays in review for the operator to accept.
+- Items: none
+- Seconds: 13
+- Cost: 0.0580 USD, estimated
 
 ## Refusals
 

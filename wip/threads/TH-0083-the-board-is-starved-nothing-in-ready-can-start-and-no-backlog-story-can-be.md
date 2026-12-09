@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-08T03:28:33Z
-updated: 2026-12-09T18:22:06Z
+updated: 2026-12-09T18:37:18Z
 ---
 
 # TH-0083 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -216,3 +216,10 @@ Each backlog story, in the pull order, and the decision it waits on:
 
 - S-0081 flai serve's kluster deploy of a story that needs none fails at the up step when the docker daemon is not running: a draft; finalize it.
 - S-0082 Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase: a draft; finalize it.
+
+### 2026-12-09T18:37:18Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 2 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+The backlog holds no story that is not in ready: write or plan one to start work again.
