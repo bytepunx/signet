@@ -6,7 +6,7 @@ status: open
 count: 4
 first_reported: 2026-12-09T16:37:23Z
 last_reported: 2026-12-09T17:23:44Z
-updated: 2026-12-09T17:23:44Z
+updated: 2026-12-09T18:06:23Z
 ---
 
 # I-0060 Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
@@ -33,3 +33,5 @@ Story: S-0079.
 2026-12-09: a seventh send-back (TH-0113), same cause. Each round costs a rebase, a close-out and a move to review.
 
 ## Remediation
+
+Story S-0082 remediates this issue, created from it at 2026-12-09T18:06:23Z.
