@@ -6,7 +6,7 @@ title: "The Go, Python, Rust, C#, and Elixir clients keep using a connection aft
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T01:10:31Z
+updated: 2026-12-09T01:13:10Z
 transitions: []
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 topics: [spiffe, security, client-go, client-python, client-rust, client-csharp, client-elixir]
@@ -22,6 +22,16 @@ usage:
   seconds: 0
   models: []
   strategic:
+    - kind: planner
+      seconds: 1353
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 73
+          output: 13761
+          cache_read: 5884622
+          cache_write: 60370
+          cost: 0.9677
     - kind: orchestrator
       seconds: 2
       estimated: true
@@ -32,7 +42,6 @@ usage:
           cache_read: 40362
           cache_write: 6318
           cost: 0.0302
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -47,6 +56,9 @@ forecast:
   basis: "Its own forecast of 2h; 6th in the pull order with an in-progress limit of 4, behind S-0068, S-0069, S-0070, S-0071 and S-0072."
   by: flai
   at: 2026-12-09T01:10:31Z
+finalized:
+  by: alex
+  at: 2026-12-09T01:13:10Z
 ---
 # S-0073 The Go, Python, Rust, C#, and Elixir clients keep using a connection after the server's certificate on it has expired
 
