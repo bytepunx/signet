@@ -13,7 +13,14 @@ defmodule Signet.Restart.Watcher do
   `EVENT_TYPE_CURRENT` that opens a stream counts as a change only when its
   revision differs from the remembered one, so the first stream's never does. A
   server that predates the revision sends neither. A new watcher remembers
-  nothing.
+  nothing, unless it is started with the `:revision` option.
+
+  The option closes the gap between a fetch and the first open of the watch. A
+  caller that fetched the bundle passes that response's `revision` as
+  `revision: bundle.revision`; the watcher then remembers it from the start, so
+  the first stream's `EVENT_TYPE_CURRENT` signals a change made after the
+  fetch, when its revision differs. An absent or empty `:revision`, as from a
+  server that predates the field, behaves as no option.
 
   Go hands the owner a channel of capacity one, so rapid changes coalesce into
   a single pending signal. Here the owner gets one `{:bundle_changed, watcher}`
@@ -39,11 +46,14 @@ defmodule Signet.Restart.Watcher do
     * `:streams` - the `Signet.Restart.Streams` implementation, default the gRPC one
     * `:owner` - the process to notify, default the caller
     * `:sleep` - replaces `Process.sleep/1` between reopen attempts, for tests
+    * `:revision` - the `revision` of a bundle the caller fetched, which the
+      watcher starts from; default none, and an empty one is none
   """
   @type option ::
           {:streams, module()}
           | {:owner, pid()}
           | {:sleep, (non_neg_integer() -> :ok)}
+          | {:revision, String.t() | nil}
 
   @doc "The reopen backoff bounds, in milliseconds: `{1_000, 30_000}`."
   @spec backoff_ms() :: {pos_integer(), pos_integer()}
@@ -103,7 +113,7 @@ defmodule Signet.Restart.Watcher do
     state = %{
       owner: Keyword.fetch!(opts, :owner),
       outstanding: false,
-      reader: spawn_link(fn -> watch_loop(reader, @backoff_min_ms, "") end)
+      reader: spawn_link(fn -> watch_loop(reader, @backoff_min_ms, seed(opts)) end)
     }
 
     {:ok, state}
@@ -135,9 +145,17 @@ defmodule Signet.Restart.Watcher do
 
   def terminate(_reason, _state), do: :ok
 
+  defp seed(opts) do
+    case Keyword.get(opts, :revision) do
+      revision when is_binary(revision) -> revision
+      _none -> ""
+    end
+  end
+
   # The Go watchLoop: open, forward every change, and on any end sleep the
   # backoff and reopen. Any event received resets the backoff. `seen` is the
-  # last non-empty revision received, "" before any, and outlives each stream.
+  # last non-empty revision received, or the `:revision` option, "" before any,
+  # and outlives each stream.
   defp watch_loop(reader, backoff, seen) do
     {backoff, seen} =
       case reader.streams.watch(reader.channel, reader.request) do

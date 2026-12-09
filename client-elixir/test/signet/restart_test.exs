@@ -51,6 +51,27 @@ defmodule Signet.RestartTest do
     assert %DateTime{} = Restart.expires_at(lock)
   end
 
+  test "wait_for_restart hands its revision option to the watcher" do
+    {channel, task, reader} = wait(0, revision: "r1")
+
+    send(reader, {:item, {:ok, Fake.current("r1")}})
+    refute_receive {:lock_opened, _, _}, 100
+
+    send(reader, {:item, {:ok, Fake.current("r2")}})
+    assert_receive {:lock_opened, ^channel, stream}
+    Fake.push(stream, {:ok, Fake.acquired("tok", expires())})
+    assert {:ok, _lock} = Task.await(task)
+  end
+
+  test "watch_bundle hands its revision option to the watcher" do
+    channel = Fake.start([watch: [{:ok, feedable(self())}]], self())
+    {:ok, watcher} = Restart.watch_bundle(channel, "ns", "svc", streams: Fake, revision: "r1")
+    assert_receive {:reader, reader}
+
+    send(reader, {:item, {:ok, Fake.current("r2")}})
+    assert_receive {:bundle_changed, ^watcher}
+  end
+
   test "wait_for_restart debounces changes that keep arriving" do
     # The gaps together outlast the window, so a window that did not restart on
     # each change would be caught; each gap leaves 500 ms for a loaded host.

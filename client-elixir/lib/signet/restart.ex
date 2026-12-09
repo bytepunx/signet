@@ -99,7 +99,9 @@ defmodule Signet.Restart do
 
   The watcher is stopped before the lock is acquired, whatever the outcome.
   `opts` are those of `watch_bundle/4` and `acquire_lock/5`; `:owner` applies
-  to the lock only, the watcher reports to the caller.
+  to the lock only, the watcher reports to the caller. `revision:
+  bundle.revision`, the revision of a bundle fetched just before, is handed to
+  the watcher so that a change made since the fetch is reported at once.
   """
   @spec wait_for_restart(
           GRPC.Channel.t() | term(),
@@ -122,7 +124,7 @@ defmodule Signet.Restart do
   end
 
   def wait_for_restart(channel, namespace, service, ttl_ms, debounce_ms, opts) do
-    watch_opts = Keyword.take(opts, [:streams, :sleep])
+    watch_opts = Keyword.take(opts, [:streams, :sleep, :revision])
 
     with {:ok, watcher} <- watch_bundle(channel, namespace, service, watch_opts) do
       :ok = next_change(watcher)

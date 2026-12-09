@@ -52,6 +52,14 @@ defmodule Signet.Restart.WatcherTest do
     {watcher, reader}
   end
 
+  # A watcher started with the `:revision` option, on a stream the test feeds.
+  defp start_seeded(revision) do
+    channel = Fake.start([watch: [{:ok, feedable(self())}]], self())
+    {:ok, watcher} = Watcher.start_link(channel, "ns", "svc", streams: Fake, revision: revision)
+    assert_receive {:reader, reader}
+    {watcher, reader}
+  end
+
   # Ends the stream the reader is on and waits until it reads the next one.
   defp reopen(reader) do
     feed(reader, {:error, :dropped})
@@ -192,6 +200,31 @@ defmodule Signet.Restart.WatcherTest do
 
     assert_receive {:bundle_changed, ^watcher}
     assert slept() == [1_000, 1_000, 2_000]
+  end
+
+  test "a seeded revision makes a first current of another revision a change" do
+    {watcher, reader} = start_seeded("r1")
+    feed(reader, current("r2"))
+
+    assert_receive {:bundle_changed, ^watcher}
+    :ok = Watcher.acknowledge(watcher)
+    refute_receive {:bundle_changed, _}, 100
+  end
+
+  test "a seeded revision makes a first current of the same revision nothing" do
+    {_watcher, reader} = start_seeded("r1")
+    feed(reader, current("r1"))
+
+    refute_receive {:bundle_changed, _}, 100
+  end
+
+  test "an empty or nil seeded revision behaves as none" do
+    for revision <- ["", nil] do
+      {_watcher, reader} = start_seeded(revision)
+      feed(reader, current("r1"))
+
+      refute_receive {:bundle_changed, _}, 100
+    end
   end
 
   test "stop ends the watcher and its reader" do

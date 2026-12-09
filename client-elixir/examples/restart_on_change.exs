@@ -55,19 +55,29 @@ end
   end
 
 # 1. Fetch once at startup; configure the app in memory. Never write this to
-# the environment or disk.
+# the environment or disk. The bundle's revision goes to wait_for_restart below,
+# so a change made between this fetch and the watch opening is reported.
 request = %Signet.V1.GetServiceBundleRequest{namespace: namespace, service: service}
 
-case Signet.V1.SecretsService.Stub.get_service_bundle(channel, request, timeout: 10_000) do
-  {:ok, bundle} -> IO.puts("configured config_version=#{bundle.config_version}")
-  {:error, reason} -> fail.("GetServiceBundle", reason)
-end
+revision =
+  case Signet.V1.SecretsService.Stub.get_service_bundle(channel, request, timeout: 10_000) do
+    {:ok, bundle} ->
+      IO.puts("configured config_version=#{bundle.config_version}")
+      bundle.revision
+
+    {:error, reason} ->
+      fail.("GetServiceBundle", reason)
+  end
 
 # 2. Serve traffic normally (omitted; this is a minimal example).
 
-# 3. Block until a change is reported and this replica holds the lock.
+# 3. Block until a change is reported and this replica holds the lock. The
+# revision starts the watch from the fetched bundle; a signet that predates it
+# returns "", which is no revision.
 lock =
-  case Signet.Restart.wait_for_restart(channel, namespace, service, lock_ttl, debounce) do
+  case Signet.Restart.wait_for_restart(channel, namespace, service, lock_ttl, debounce,
+         revision: revision
+       ) do
     {:ok, lock} -> lock
     {:error, reason} -> fail.("wait_for_restart", reason)
   end

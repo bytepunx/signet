@@ -195,12 +195,16 @@ written to the OS environment.
     "unix:///run/spire/sockets/agent.sock", "example.org")
 
 # Fetch once at startup, configure the app in memory ... serve traffic ...
+# (`revision` is the fetched bundle's `revision`; see below.)
 
 # Block until signet reports a change AND this replica holds the restart lock
 # (at most one replica restarts at a time, fleet-wide).
 # Lock TTL 30s: must cover your graceful shutdown. Debounce 10s: absorbs rapid
 # successive changes.
-{:ok, lock} = Signet.Restart.wait_for_restart(channel, "default", "example", 30_000, 10_000)
+{:ok, lock} =
+  Signet.Restart.wait_for_restart(channel, "default", "example", 30_000, 10_000,
+    revision: revision
+  )
 
 # Do your own graceful shutdown: drain in-flight requests, close resources.
 
@@ -220,8 +224,12 @@ The three operations map one to one onto the Go client's:
   acknowledge, like `<-changes`) or `Signet.Restart.acknowledge/1` from a `GenServer`'s
   `handle_info/2`. The message says at least one change happened, never how many. A change
   made while the stream was closed is reported when it reopens: signet sends the bundle's
-  revision then, and the watcher compares it with the last it saw. A signet older than that
-  sends no revision, so such a change is missed. A watcher you start again, as on a new
+  revision then, and the watcher compares it with the last it saw. A change made between
+  your fetch of the bundle and the first open of the watch is found the same way if you hand
+  the watcher the fetched bundle's revision: `revision: bundle.revision` in the options of
+  `watch_bundle/4` or `wait_for_restart/6`, as `examples/restart_on_change.exs` does. A signet
+  older than that returns no revision, from the fetch or the watch, so the option is empty
+  and such a change is missed. A watcher you start again without the option, as on a new
   connection, has nothing to compare.
 - `Signet.Restart.acquire_lock/5` is `AcquireLock`: it opens the bidirectional
   `AcquireRestartLock` stream, enters the queue, and blocks until `ACQUIRED`. The lock is a
