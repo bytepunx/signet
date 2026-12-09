@@ -9,7 +9,7 @@ date: 2026-12-09
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0081, T-0302, TH-0115]
 ---
 
 # D-0075 flai serve could not deploy S-0080 into its kluster namespace: tear down

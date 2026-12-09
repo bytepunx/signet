@@ -2,14 +2,14 @@
 id: D-0063
 title: A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
 kind: decision
-sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076, S-0062, I-0034, S-0058, I-0026, TH-0075, S-0065, I-0049, TH-0087, S-0070, I-0042, S-0079, I-0056]
+sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076, S-0062, I-0034, S-0058, I-0026, TH-0075, S-0065, I-0049, TH-0087, S-0070, I-0042, S-0079, I-0056, S-0081, I-0059, TH-0115]
 topics: [flai, issues]
-paths: [design/conventions, docs/operators/kluster.md, design/conventions/delegation.md, design/conventions/work-management.md]
+paths: [design/conventions, docs/operators/kluster.md, design/conventions/delegation.md, design/conventions/work-management.md, scripts/kluster-ready.sh]
 date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: [TH-0087]
-cited: [S-0052, S-0053, S-0058, S-0065, S-0068, S-0070, S-0079, T-0229, T-0251, T-0262, T-0286, TH-0075, TH-0076, TH-0085, TH-0087, TH-0090, TH-0092, TH-0099]
+cited: [S-0052, S-0053, S-0058, S-0065, S-0068, S-0070, S-0079, S-0081, T-0229, T-0251, T-0262, T-0286, TH-0075, TH-0076, TH-0085, TH-0087, TH-0090, TH-0092, TH-0099]
 ---
 
 # D-0063 A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
@@ -36,6 +36,8 @@ S-0070 did the same for `flai guard` refusing a task sub-agent the read-only `gi
 
 S-0079 did the same for `wait_for_events` ending a story's agent while its close-out and kluster deploy were held for a flai serve upgrade (I-0056). It wrote a project rule in `design/conventions/work-management.md`: settle what awaits another story before holding for a held job, and write the narrative's state naming each pending job when ended. It closed I-0056 naming what stays flai's, which is `wait_for_events` counting a pending close-out or deploy job as a reason to wait, and a settled reply starting an ended agent again. The plan was kept as the planner drafted it (TH-0099). The operator accepted the story.
 
+S-0081 did the same for flai serve's review deploy failing at its `up` step when the Docker daemon is stopped, for a story that needs no deploy (I-0059). It wrote `scripts/kluster-ready.sh` with its test, a rule in `design/conventions/work-management.md`, and a runbook section in `docs/operators/kluster.md`: a story's agent runs the script before review and asks on a thread when the daemon or cluster does not answer. alex finalized the story with the reword of criterion 1 on TH-0115 unanswered, so its agent ticked criterion 1 with its limit written in Notes: the cause is flai's `up` step, which runs `kluster status` before any script here. It closed I-0059 naming what stays flai's: skipping the review deploy of a story that needs none, and telling a stopped daemon from a failed deploy. The plan was kept as the planner drafted it. The operator accepted the story.
+
 When a later flai release has already fixed the defect, D-0045 applies instead.
 
-Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076, S-0062 (`wip/archive/agents/S-0062.md`, Decisions), I-0034, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), I-0026, TH-0075, S-0065 (`wip/archive/agents/S-0065.md`, Decisions), I-0049, TH-0087, S-0070 (`wip/archive/agents/S-0070.md`, Decisions), I-0042, S-0079 (`wip/archive/agents/S-0079.md`, Decisions), I-0056.
+Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076, S-0062 (`wip/archive/agents/S-0062.md`, Decisions), I-0034, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), I-0026, TH-0075, S-0065 (`wip/archive/agents/S-0065.md`, Decisions), I-0049, TH-0087, S-0070 (`wip/archive/agents/S-0070.md`, Decisions), I-0042, S-0079 (`wip/archive/agents/S-0079.md`, Decisions), I-0056, S-0081 (`wip/archive/agents/S-0081.md`, Decisions), I-0059.

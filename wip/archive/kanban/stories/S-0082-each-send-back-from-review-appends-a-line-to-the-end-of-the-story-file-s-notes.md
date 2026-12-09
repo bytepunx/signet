@@ -3,10 +3,10 @@ id: S-0082
 type: story
 nature: remediation
 title: Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
-status: review
+status: done
 owner: alex
 created: 2026-12-09T18:06:23Z
-updated: 2026-12-09T18:46:39Z
+updated: 2026-12-09T19:03:12Z
 transitions:
   - to: ready
     at: 2026-12-09T18:35:40Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T18:46:39Z
     by: agent-S-0082
+  - to: done
+    at: 2026-12-09T19:03:12Z
+    by: alex
 tags: []
 touches: [scripts/test-story-file-merge.sh, scripts/check-story-tail.sh, system-flow.yaml, scripts/test.sh, scripts/README.md, ".github/workflows/system-flow-check.yml", docs/contributors/index.md, design/conventions/work-management.md, design/issues/I-0060-each-send-back-from-review-appends-a-line-to-the-end-of-the-story-file-s-notes.md, design/issues/summary.md]
 agent:

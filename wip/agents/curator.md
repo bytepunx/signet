@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 27.1853
-accrued_seconds: 3366
-tasks_completed: 72
-last_run: 2026-12-09T18:24:43Z
+accrued_cost: 27.4726
+accrued_seconds: 3400
+tasks_completed: 73
+last_run: 2026-12-09T18:50:38Z
 ---
 
 # Curator activity
@@ -587,3 +587,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0075, D-0076
 - Seconds: 31
 - Cost: 0.2240 USD, estimated
+
+### 2026-12-09T18:50:38Z
+
+- Summary: Merged S-0081 and I-0059 into D-0063, and the S-0081 and TH-0115 case into D-0065. I wrote no new entries, absorbed none, and compacted none: the S-0081 plan and "no deploy asked" decisions were left out as progress, and no design document states any active entry's fact.
+- Trigger: accepted S-0081
+- Items: D-0063, D-0064, D-0065, D-0075
+- Seconds: 34
+- Cost: 0.2873 USD, estimated
