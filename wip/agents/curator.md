@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 26.3849
-accrued_seconds: 3274
-tasks_completed: 69
-last_run: 2026-12-09T15:21:15Z
+accrued_cost: 26.6434
+accrued_seconds: 3306
+tasks_completed: 70
+last_run: 2026-12-09T15:42:34Z
 ---
 
 # Curator activity
@@ -563,3 +563,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0063
 - Seconds: 34
 - Cost: 0.3351 USD, estimated
+
+### 2026-12-09T15:42:34Z
+
+- Summary: I wrote D-0074 and found nothing to merge, absorb, or compact. D-0074 records that the Python client still ends a call cut at its SVID's expiry with `CANCELLED`, although ADR-0009 says `UNAVAILABLE`.
+- Trigger: accepted S-0073
+- Items: D-0074
+- Seconds: 32
+- Cost: 0.2585 USD, estimated

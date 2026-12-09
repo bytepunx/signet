@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 71.1382
-accrued_seconds: 164906
-tasks_completed: 561
-last_run: 2026-12-09T15:21:40Z
+accrued_cost: 71.4890
+accrued_seconds: 164953
+tasks_completed: 565
+last_run: 2026-12-09T16:07:00Z
 ---
 
 # Orchestrator activity
@@ -3938,6 +3938,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 14
 - Cost: 0.0616 USD, estimated
+
+### 2026-12-09T15:42:35Z
+
+- Summary: release-due S-0073: no release published, because orchestration.permissions.publish is off in system-flow.yaml (only plan_backlog_stories, promote_to_ready, and order_ready are on). The pack's evaluation shows policy judgement, not met, 3 accepted stories pending (S-0073, S-0076, S-0077), 100 USD/week. The release is the operator's call.
+- Items: S-0073
+- Seconds: 3
+- Cost: 0.0904 USD, estimated
+
+### 2026-12-09T15:42:50Z
+
+- Summary: I did not publish a release for S-0073. `orchestration.permissions.publish` is off in `system-flow.yaml`, so only the operator can release it. The permissions that are on are `plan_backlog_stories`, `promote_to_ready` and `order_ready`.
+- Items: none
+- Seconds: 15
+- Cost: 0.0394 USD, estimated
+
+### 2026-12-09T16:06:37Z
+
+- Summary: S-0079 is in review; its close-out passed at head 7447a6e8ab09, the branch head. I did not accept it because orchestration.permissions.accept_reviews is off. It stays for the operator, and I opened no thread.
+- Items: S-0079
+- Seconds: 6
+- Cost: 0.1085 USD, estimated
+
+### 2026-12-09T16:07:00Z
+
+- Summary: S-0079 stays in review, because `accept_reviews` is off in `system-flow.yaml`, so only the operator can accept it.
+- Items: none
+- Seconds: 23
+- Cost: 0.1125 USD, estimated
 
 ## Refusals
 
