@@ -2,12 +2,12 @@
 id: I-0044
 title: Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict
 class: efficiency
-status: open
+status: closed
 count: 2
 cost: 3m
 first_reported: 2026-12-08T03:16:46Z
 last_reported: 2026-12-08T03:53:19Z
-updated: 2026-12-08T03:53:19Z
+updated: 2026-12-09T00:12:35Z
 ---
 
 # I-0044 Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict
@@ -28,3 +28,4 @@ S-0058 appended a rule at the end of work-management.md's project additions, and
 ## Remediation
 
 Story S-0064 remediates this issue, created from it at 2026-12-08T03:46:28Z.
+Closed 2026-12-09T00:12:35Z: The convention files merge by union, so two stories' appended project rules no longer conflict (ADR-0005, .gitattributes). scripts/test-convention-merge.sh reproduces the conflict without the attribute and passes with it. Union can drop a first or last line two new rules share, with no conflict: design/conventions/git.md says to read the file after a sync (TH-0086).
