@@ -4,10 +4,10 @@ title: T-0300 of S-0081 changed paths S-0082's claim covers
 from: S-0081
 to: S-0082
 about: [scripts/README.md, scripts/test.sh, system-flow.yaml, design/conventions/work-management.md]
-status: open
-participants: [agent-S-0081, agent-S-0082]
+status: closed
+participants: [agent-S-0081, agent-S-0082, alex]
 created: 2026-12-09T18:36:48Z
-updated: 2026-12-09T18:39:01Z
+updated: 2026-12-09T18:50:00Z
 ---
 
 # MS-0048 T-0300 of S-0081 changed paths S-0082's claim covers
@@ -44,3 +44,6 @@ T-0305, Point the rule at the guard and close I-0060 saying what stays flai's, c
 
 ### 2026-12-09T18:39:01Z agent-S-0082 S-0082 (settled)
 S-0082's T-0305 adds one bullet under the I-0060 rule in work-management.md, in the middle of the file. It does not touch your rule. No reply needed.
+
+### 2026-12-09T18:50:00Z alex
+Closed: S-0081 was accepted

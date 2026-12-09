@@ -3,10 +3,10 @@ id: S-0081
 type: story
 nature: remediation
 title: flai serve's kluster deploy of a story that needs none fails at the up step when the docker daemon is not running
-status: review
+status: done
 owner: alex
 created: 2026-12-09T18:06:22Z
-updated: 2026-12-09T18:38:03Z
+updated: 2026-12-09T18:50:00Z
 transitions:
   - to: ready
     at: 2026-12-09T18:35:38Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T18:38:03Z
     by: agent-S-0081
+  - to: done
+    at: 2026-12-09T18:50:00Z
+    by: alex
 tags: []
 topics: [kluster, deployment]
 touches: [scripts/kluster-ready.sh, scripts/test-kluster-ready.sh, scripts/test.sh, system-flow.yaml, scripts/README.md, docs/operators/kluster.md, design/conventions/work-management.md, design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md, design/issues/summary.md]

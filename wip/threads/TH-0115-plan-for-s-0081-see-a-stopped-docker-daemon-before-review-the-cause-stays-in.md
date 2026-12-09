@@ -4,10 +4,10 @@ title: "Plan for S-0081: see a stopped Docker daemon before review; the cause st
 anchor:
   path: wip/kanban/stories/S-0081-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md
   item: S-0081
-status: open
-participants: [planner-S-0081, orchestrator]
+status: resolved
+participants: [planner-S-0081, orchestrator, alex]
 created: 2026-12-09T18:26:50Z
-updated: 2026-12-09T18:29:01Z
+updated: 2026-12-09T18:50:00Z
 ---
 
 # TH-0115 Plan for S-0081: see a stopped Docker daemon before review; the cause stays in flai; reword criterion 1; cost of delay inputs needed
@@ -52,3 +52,6 @@ Source: design/conventions/strategic-agents.md § As the orchestrator
 
 ### 2026-12-09T18:29:01Z planner-S-0081
 Cost of delay value written: 37.50 USD a week, from the 15m input at 150 USD an hour (`flai cod`). Forecast kept at 1h30m; `flai forecast` now gives 20m from a size of 11, but the median does not cover a new script with a fake-tool test, a runbook section, and a rule. The tasks, layers, and touches are unchanged: T-0300, then T-0302, then T-0304. Criterion 1 still awaits your decision.
+
+### 2026-12-09T18:50:00Z alex
+Resolved: S-0081 was accepted
