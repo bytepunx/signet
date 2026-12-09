@@ -51,7 +51,7 @@ These changes are still not reported:
 - One made between your first fetch of the bundle and the first open of your watch
   ([I-0052](../../design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md)).
 - One made between two watches. A watch you start yourself has nothing to compare with.
-  That includes the watch you start on a new channel in Python and Elixir.
+  That includes a watch you start on a new channel.
 - One made while a watch was closed, if the client library or signet predates the revision.
 
 If your service must not miss these, also fetch the bundle on a timer and compare it with
