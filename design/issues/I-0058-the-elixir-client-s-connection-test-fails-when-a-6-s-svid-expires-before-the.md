@@ -2,12 +2,12 @@
 id: I-0058
 title: The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host
 class: defect
-status: open
+status: closed
 count: 1
 cost: 5m
 first_reported: 2026-12-09T05:32:56Z
 last_reported: 2026-12-09T05:32:56Z
-updated: 2026-12-09T06:12:07Z
+updated: 2026-12-09T09:34:25Z
 ---
 
 # I-0058 The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host
@@ -24,3 +24,4 @@ S-0077's close-out stopped at the client-elixir tier: connection_test.exs:119 ('
 ## Remediation
 
 Story S-0080 remediates this issue, created from it at 2026-12-09T06:12:07Z.
+Closed 2026-12-09T09:34:25Z: S-0080: the connection test's short SVIDs lived 6 s, 5 s of them usable before the client's connection closes a second ahead of expiry, so a host stalled past 5 s failed the test. T-0297 gave them 12 s and widened the waits after a close to 25 s; client-elixir/lib is unchanged. The test file passed alone and 3 of 3 runs under a load average above 60.
