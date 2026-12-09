@@ -109,6 +109,24 @@ schedule verified working in a real downstream consumer that hit this race
 identical retry loop before this was moved into the library) — see
 [bytepunx/signet-clients#33](https://github.com/bytepunx/signet-clients/issues/33).
 
+**A connection ends before either end's certificate expires.** Each connection
+`dial_workload` makes carries nothing after one second before the earliest expiry of the
+client's SVID and of the server's certificate chain, the trust anchor (taken from the trust
+bundle) included, as [ADR-0009](../design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md)
+sets for every workload client. A timer wakes the connection, and each read and write also
+checks the wall clock, so a host that was suspended, or whose clock was set forward, ends it
+too. A later call reconnects through the same `Channel`, with the SVID and the server's
+certificate current then. No handshake is made with an expired SVID, nor with a server whose
+certificate has expired, and the call that needed the connection fails with `UNAVAILABLE`.
+A call or stream cut in flight surfaces as `UNKNOWN` (`h2 protocol error: error reading a
+body from connection`): tonic gives an `h2` error with no HTTP/2 reason that code, and
+`dial_workload` returns a plain `Channel`, so it cannot be mapped to `UNAVAILABLE`. A call
+made before the end may have been carried out when its answer is cut, and one made just
+after it, before the channel has noticed, can fail the same way once before it reconnects.
+The connector does not resume TLS sessions, since a resumed handshake presents no
+certificate to read the expiry from. A caller that builds a channel from the SVID itself gets
+none of this.
+
 **Status of the SPIFFE integration and a known gap.** Unlike the Erlang client (which has
 no maintained protobuf/gRPC toolchain at all for its ecosystem — see `../erlang/README.md`
 for that gap), Rust *does* have an actively-maintained SPIFFE Workload API client:
@@ -124,13 +142,11 @@ blocking (the restart-coordination logic — the more novel/valuable half of thi
 works against any caller-supplied `tonic::transport::Channel`, SPIFFE or not):
 
 - **No live end-to-end verification.** Nothing in this crate is tested against a live
-  signet server or SPIRE agent (see "Testing" below), by design —
-  but that means `dial_workload`'s actual TLS handshake plumbing (the custom
-  `tower::Service<Uri>` connector bridging `tokio-rustls` into tonic's `Channel`) has only
-  been verified to *compile* and type-check against the real `spiffe`/`spiffe-rustls`/
-  `tonic` APIs, not exercised against a real SPIRE agent and signet server. The Go client's
-  own test suite has the same gap for its `DialWorkload` (no test exists for it, only for
-  `DialAdmin`'s pure functions) — this isn't a regression, just worth stating plainly.
+  signet server or SPIRE agent (see "Testing" below), by design. The connector, the custom
+  `tower::Service<Uri>` bridging `tokio-rustls` into tonic's `Channel`, is tested against a
+  real TLS handshake with an in-process tonic server, but with fixed credentials in place of
+  a SPIRE agent's `X509Source`. The Go client's own test suite has no test for its
+  `DialWorkload` either, only for `DialAdmin`'s pure functions.
 - **No "closer" handle, unlike Go's `DialWorkload`.** Go's version returns
   `(conn, closer, err)` so the caller can explicitly close the `X509Source` (stop its
   background SVID-rotation goroutine) alongside the connection. `spiffe-rustls`'s
@@ -276,6 +292,12 @@ real `tonic`-backed streams implement), mirroring the fake-based pattern in
 signet, answers nothing until it has read the first lock request and, like an older signet,
 nothing to a watch until the first bundle change. The tests cover:
 
+- the workload connector's expiry, in `src/expiry.rs` and the tests of `dial_workload`'s
+  connector: with a real mTLS handshake to a tonic health server whose certificate expires
+  within seconds, a held `Watch` fails before the expiry and nothing is delivered after, and
+  the same channel then reaches a server presenting a new certificate; the same for an SVID
+  that expires, after which a call is refused with `UNAVAILABLE`, as it is for an SVID or a
+  server certificate that has expired already.
 - `acquire_lock` rejects `ttl <= 0` with a specific `RestartError::InvalidTtl`, before ever
   opening a stream (and `validate_ttl`'s whole-second truncation/flooring is tested
   directly).

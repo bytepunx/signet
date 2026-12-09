@@ -28,6 +28,8 @@ spiffe-workload = [
     "dep:rustls",
     "dep:tokio-rustls",
     "dep:hyper-util",
+    "dep:hyper",
+    "dep:x509-parser",
 ]
 
 [dependencies]
@@ -60,6 +62,9 @@ spiffe-rustls = { version = "0.7", optional = true }
 rustls = { version = "0.23", optional = true }
 tokio-rustls = { version = "0.26", optional = true }
 hyper-util = { version = "0.1", features = ["client", "client-legacy", "tokio"], optional = true }
+hyper = { version = "1", optional = true }
+# The version `spiffe` already uses. Reads each certificate's notAfter, subject, and key ids.
+x509-parser = { version = "0.18", optional = true }
 
 [[example]]
 name = "getsecret"
@@ -84,3 +89,8 @@ tokio = { version = "1", features = ["full", "test-util"] }
 # harness's log-based verification. (`base64` itself now lives in
 # [dependencies], used directly by sops_encrypt.)
 serde_json = "1"
+# Used only by the tests of `dial_workload`'s expiry: a tonic server with mTLS and
+# certificates that expire within seconds.
+tonic-health = "0.14"
+rcgen = "0.13"
+time = "0.3"

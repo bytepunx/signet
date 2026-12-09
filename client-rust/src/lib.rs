@@ -29,6 +29,8 @@
 //! content already be real SOPS ciphertext). Mirrors `go/sops_encrypt.go`.
 
 pub mod client;
+#[cfg(feature = "spiffe-workload")]
+mod expiry;
 pub mod restart;
 pub mod sops_encrypt;
 

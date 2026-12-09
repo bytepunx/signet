@@ -400,8 +400,9 @@ mod workload {
     use std::pin::Pin;
     use std::sync::Arc;
     use std::task::{Context, Poll};
-    use std::time::Duration;
+    use std::time::{Duration, SystemTime};
 
+    use crate::expiry::{server_end, svid_end, ExpiringStream, ExpiryError};
     use tokio::net::TcpStream;
     use tonic::codegen::http::Uri;
     use tonic::codegen::Service;
@@ -555,6 +556,11 @@ mod workload {
     /// dropped) — there is no separate "closer" to call, unlike the Go
     /// client's `DialWorkload`, because the underlying `spiffe-rustls`
     /// crate takes ownership of the source once building the TLS config.
+    ///
+    /// Each connection ends one second before the earlier expiry of the SVID and of the
+    /// server's certificate chain (ADR-0009), and the next call reconnects. A call cut
+    /// in flight fails with `UNKNOWN`; one that cannot connect, because a certificate has
+    /// expired, with `UNAVAILABLE`.
     pub async fn dial_workload(
         addr: impl AsRef<str>,
         socket_path: impl AsRef<str>,
@@ -581,6 +587,11 @@ mod workload {
         let authorizer = spiffe_rustls::authorizer::trust_domains([td.clone()])
             .map_err(|e| ClientError::SpiffeTls(e.to_string()))?;
 
+        let credentials = Arc::new(SourceCredentials {
+            source: source.clone(),
+            trust_domain: td.clone(),
+        });
+
         let tls_config = spiffe_rustls::mtls_client(source)
             .authorize(authorizer)
             .trust_domain_policy(spiffe_rustls::TrustDomainPolicy::LocalOnly(td))
@@ -596,11 +607,7 @@ mod workload {
         let server_name = rustls::pki_types::ServerName::try_from(host.clone())
             .map_err(|_| ClientError::InvalidWorkloadAddress(addr.clone()))?;
 
-        let connector = SpiffeConnector {
-            target_addr: addr.clone(),
-            tls_config: Arc::new(tls_config),
-            server_name,
-        };
+        let connector = SpiffeConnector::new(addr.clone(), tls_config, server_name, credentials);
 
         // "http://", not "https://": SpiffeConnector performs the TLS
         // handshake itself (see its Service::call impl above) and hands
@@ -623,15 +630,73 @@ mod workload {
             .map_err(|source| ClientError::Connect { addr, source })
     }
 
+    /// The SVID and trust bundle current when a connection is made.
+    trait Credentials: Send + Sync {
+        /// The DER certificates of the current SVID, leaf first.
+        fn svid_chain(&self) -> Result<Vec<Vec<u8>>, ExpiryError>;
+
+        /// The DER certificates of the server's trust domain's bundle.
+        fn authorities(&self) -> Result<Vec<Vec<u8>>, ExpiryError>;
+    }
+
+    /// The credentials of a live `X509Source`.
+    struct SourceCredentials {
+        source: spiffe::X509Source,
+        trust_domain: spiffe::TrustDomain,
+    }
+
+    impl Credentials for SourceCredentials {
+        fn svid_chain(&self) -> Result<Vec<Vec<u8>>, ExpiryError> {
+            let svid = self
+                .source
+                .svid()
+                .map_err(|e| ExpiryError::Unreadable(e.to_string()))?;
+            Ok(svid.cert_chain().iter().map(|c| c.as_bytes().to_vec()).collect())
+        }
+
+        fn authorities(&self) -> Result<Vec<Vec<u8>>, ExpiryError> {
+            let bundles = self
+                .source
+                .bundle_set()
+                .map_err(|e| ExpiryError::Unreadable(e.to_string()))?;
+            let bundle = bundles.get(&self.trust_domain).ok_or(ExpiryError::NoIssuer)?;
+            Ok(bundle.authorities().iter().map(|c| c.as_bytes().to_vec()).collect())
+        }
+    }
+
+    /// Makes each connection `dial_workload` carries calls on, and ends it before either
+    /// end's certificate expires (see `crate::expiry`).
     #[derive(Clone)]
     struct SpiffeConnector {
         target_addr: String,
         tls_config: Arc<rustls::ClientConfig>,
         server_name: rustls::pki_types::ServerName<'static>,
+        credentials: Arc<dyn Credentials>,
+    }
+
+    impl SpiffeConnector {
+        /// A connector that dials `target_addr` with `tls_config`, which it stops from
+        /// resuming sessions: a resumed handshake presents no certificate, so the chain
+        /// the connection's end is read from would be the one remembered from before, and
+        /// a server that has since been given a new certificate could not be reached.
+        fn new(
+            target_addr: String,
+            mut tls_config: rustls::ClientConfig,
+            server_name: rustls::pki_types::ServerName<'static>,
+            credentials: Arc<dyn Credentials>,
+        ) -> Self {
+            tls_config.resumption = rustls::client::Resumption::disabled();
+            Self {
+                target_addr,
+                tls_config: Arc::new(tls_config),
+                server_name,
+                credentials,
+            }
+        }
     }
 
     impl Service<Uri> for SpiffeConnector {
-        type Response = hyper_util::rt::TokioIo<tokio_rustls::client::TlsStream<TcpStream>>;
+        type Response = ExpiringStream<hyper_util::rt::TokioIo<tokio_rustls::client::TlsStream<TcpStream>>>;
         type Error = ClientError;
         type Future = Pin<Box<dyn Future<Output = Result<Self::Response, Self::Error>> + Send>>;
 
@@ -643,8 +708,19 @@ mod workload {
             let target_addr = self.target_addr.clone();
             let tls_config = self.tls_config.clone();
             let server_name = self.server_name.clone();
+            let credentials = self.credentials.clone();
 
             Box::pin(async move {
+                let refused = |e: ExpiryError| ClientError::WorkloadConnect {
+                    addr: target_addr.clone(),
+                    source: std::io::Error::other(e),
+                };
+
+                // Read before the handshake: a rotation in between leaves this the older
+                // SVID, which ends no later than the one the handshake sends.
+                let svid_limit = svid_end(&credentials.svid_chain().map_err(refused)?, SystemTime::now())
+                    .map_err(refused)?;
+
                 let socket_addr = target_addr
                     .to_socket_addrs()
                     .map_err(|source| ClientError::WorkloadConnect {
@@ -667,11 +743,26 @@ mod workload {
                     .connect(server_name, tcp)
                     .await
                     .map_err(|source| ClientError::WorkloadConnect {
-                        addr: target_addr,
+                        addr: target_addr.clone(),
                         source,
                     })?;
 
-                Ok(hyper_util::rt::TokioIo::new(tls_stream))
+                let presented = tls_stream
+                    .get_ref()
+                    .1
+                    .peer_certificates()
+                    .ok_or_else(|| refused(ExpiryError::NoServerCertificate))?;
+                let server_limit = server_end(
+                    presented,
+                    &credentials.authorities().map_err(refused)?,
+                    SystemTime::now(),
+                )
+                .map_err(refused)?;
+
+                Ok(ExpiringStream::new(
+                    hyper_util::rt::TokioIo::new(tls_stream),
+                    svid_limit.min(server_limit),
+                ))
             })
         }
     }
@@ -840,6 +931,347 @@ mod workload {
                 }
                 other => panic!("expected ClientError::WorkloadNoIdentityIssued, got {other:?}"),
             }
+        }
+    }
+
+    /// `SpiffeConnector` against a real TLS handshake with a tonic server whose certificate
+    /// expires within seconds (ADR-0009).
+    #[cfg(test)]
+    mod expiry_tests {
+        use super::*;
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::{Mutex, RwLock};
+        use std::time::{Duration, UNIX_EPOCH};
+
+        use rcgen::{BasicConstraints, CertificateParams, DnType, IsCa, KeyPair, SanType};
+        use rustls::crypto::ring::sign::any_supported_type;
+        use rustls::pki_types::{CertificateDer, PrivateKeyDer};
+        use rustls::server::{ClientHello, ResolvesServerCert, WebPkiClientVerifier};
+        use rustls::sign::CertifiedKey;
+        use tokio::net::TcpListener;
+        use tokio_stream::wrappers::ReceiverStream;
+        use tonic::transport::Server;
+        use tonic::Code;
+        use tonic_health::pb::health_client::HealthClient;
+        use tonic_health::pb::HealthCheckRequest;
+        use tonic_health::ServingStatus;
+
+        const NAME: &str = "signet.internal";
+
+        fn unix_now() -> i64 {
+            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() as i64
+        }
+
+        /// The `ring` provider, which `tonic`'s `tls-ring` feature builds.
+        #[allow(deprecated)]
+        fn provider() -> Arc<rustls::crypto::CryptoProvider> {
+            Arc::new(rustls::crypto::ring::default_provider())
+        }
+
+        /// A certificate for `NAME` valid until the Unix second `expires`, signed by `ca`.
+        fn leaf(expires: i64, ca: &rcgen::Certificate, ca_key: &KeyPair) -> (rcgen::Certificate, KeyPair) {
+            let key = KeyPair::generate().unwrap();
+            let mut p = CertificateParams::default();
+            p.distinguished_name.push(DnType::CommonName, NAME);
+            p.subject_alt_names = vec![SanType::DnsName(NAME.try_into().unwrap())];
+            p.not_before = time::OffsetDateTime::from_unix_timestamp(unix_now() - 60).unwrap();
+            p.not_after = time::OffsetDateTime::from_unix_timestamp(expires).unwrap();
+            (p.signed_by(&key, ca, ca_key).unwrap(), key)
+        }
+
+        /// The server's certificate, replaceable, and which one each handshake got.
+        #[derive(Debug)]
+        struct Presenting {
+            current: RwLock<(char, Arc<CertifiedKey>)>,
+            handshakes: Mutex<Vec<char>>,
+        }
+
+        impl Presenting {
+            fn certified(cert: &rcgen::Certificate, key: &KeyPair) -> Arc<CertifiedKey> {
+                let signer = any_supported_type(&PrivateKeyDer::try_from(key.serialize_der()).unwrap())
+                    .unwrap();
+                Arc::new(CertifiedKey::new(vec![cert.der().clone()], signer))
+            }
+
+            fn present(&self, label: char, cert: &rcgen::Certificate, key: &KeyPair) {
+                *self.current.write().unwrap() = (label, Self::certified(cert, key));
+            }
+        }
+
+        impl ResolvesServerCert for Presenting {
+            fn resolve(&self, _: ClientHello<'_>) -> Option<Arc<CertifiedKey>> {
+                let (label, key) = self.current.read().unwrap().clone();
+                self.handshakes.lock().unwrap().push(label);
+                Some(key)
+            }
+        }
+
+        /// A `Credentials` that never changes.
+        struct Fixed {
+            svid: Vec<Vec<u8>>,
+            authorities: Vec<Vec<u8>>,
+        }
+
+        impl Credentials for Fixed {
+            fn svid_chain(&self) -> Result<Vec<Vec<u8>>, ExpiryError> {
+                Ok(self.svid.clone())
+            }
+
+            fn authorities(&self) -> Result<Vec<Vec<u8>>, ExpiryError> {
+                Ok(self.authorities.clone())
+            }
+        }
+
+        struct Harness {
+            ca: rcgen::Certificate,
+            ca_key: KeyPair,
+            presenting: Arc<Presenting>,
+            addr: std::net::SocketAddr,
+            reporter: tonic_health::server::HealthReporter,
+        }
+
+        impl Harness {
+            /// A mTLS tonic health server presenting a certificate that expires at the
+            /// Unix second `server_expires`.
+            async fn start(server_expires: i64) -> Self {
+                let ca_key = KeyPair::generate().unwrap();
+                let mut p = CertificateParams::default();
+                p.distinguished_name.push(DnType::CommonName, "root");
+                p.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+                let ca = p.self_signed(&ca_key).unwrap();
+
+                let (cert, key) = leaf(server_expires, &ca, &ca_key);
+                let presenting = Arc::new(Presenting {
+                    current: RwLock::new(('A', Presenting::certified(&cert, &key))),
+                    handshakes: Mutex::new(Vec::new()),
+                });
+
+                let provider = provider();
+                let mut roots = rustls::RootCertStore::empty();
+                roots.add(ca.der().clone()).unwrap();
+                let verifier =
+                    WebPkiClientVerifier::builder_with_provider(Arc::new(roots), provider.clone())
+                        .build()
+                        .unwrap();
+                let mut config = rustls::ServerConfig::builder_with_provider(provider)
+                    .with_safe_default_protocol_versions()
+                    .unwrap()
+                    .with_client_cert_verifier(verifier)
+                    .with_cert_resolver(presenting.clone());
+                config.alpn_protocols = vec![b"h2".to_vec()];
+                let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(config));
+
+                let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+                let addr = listener.local_addr().unwrap();
+                let (tx, rx) = tokio::sync::mpsc::channel(8);
+                tokio::spawn(async move {
+                    while let Ok((tcp, _)) = listener.accept().await {
+                        let (acceptor, tx) = (acceptor.clone(), tx.clone());
+                        tokio::spawn(async move {
+                            if let Ok(tls) = acceptor.accept(tcp).await {
+                                let _ = tx.send(Ok::<_, std::io::Error>(tls)).await;
+                            }
+                        });
+                    }
+                });
+
+                let (reporter, service) = tonic_health::server::health_reporter();
+                tokio::spawn(
+                    Server::builder()
+                        .add_service(service)
+                        .serve_with_incoming(ReceiverStream::new(rx)),
+                );
+                Self { ca, ca_key, presenting, addr, reporter }
+            }
+
+            /// A client certificate valid until the Unix second `expires`, as the
+            /// credentials of a connector that dials this server.
+            fn connector(&self, svid_expires: i64) -> SpiffeConnector {
+                let (cert, key) = leaf(svid_expires, &self.ca, &self.ca_key);
+                let provider = provider();
+                let mut roots = rustls::RootCertStore::empty();
+                roots.add(self.ca.der().clone()).unwrap();
+                let mut config = rustls::ClientConfig::builder_with_provider(provider)
+                    .with_safe_default_protocol_versions()
+                    .unwrap()
+                    .with_root_certificates(roots)
+                    .with_client_auth_cert(
+                        vec![CertificateDer::from(cert.der().to_vec())],
+                        PrivateKeyDer::try_from(key.serialize_der()).unwrap(),
+                    )
+                    .unwrap();
+                config.alpn_protocols = vec![b"h2".to_vec()];
+                SpiffeConnector::new(
+                    self.addr.to_string(),
+                    config,
+                    rustls::pki_types::ServerName::try_from(NAME).unwrap(),
+                    Arc::new(Fixed {
+                        svid: vec![cert.der().to_vec()],
+                        authorities: vec![self.ca.der().to_vec()],
+                    }),
+                )
+            }
+
+            fn endpoint() -> Endpoint {
+                Endpoint::from_static("http://signet.internal:8443")
+            }
+
+            /// Flips the service's status every 50ms, so a watch has a message to deliver
+            /// all the time. Returns the flag that stops it.
+            fn flip(&self) -> Arc<AtomicBool> {
+                let stop = Arc::new(AtomicBool::new(false));
+                let (flag, reporter) = (stop.clone(), self.reporter.clone());
+                tokio::spawn(async move {
+                    let mut serving = false;
+                    while !flag.load(Ordering::Relaxed) {
+                        serving = !serving;
+                        reporter
+                            .set_service_status(
+                                "",
+                                if serving { ServingStatus::Serving } else { ServingStatus::NotServing },
+                            )
+                            .await;
+                        tokio::time::sleep(Duration::from_millis(50)).await;
+                    }
+                });
+                stop
+            }
+        }
+
+        /// What a held watch saw: the messages delivered, the latest time one was, and how
+        /// and when it ended.
+        struct Watched {
+            delivered: usize,
+            last: SystemTime,
+            ended: SystemTime,
+            status: tonic::Status,
+        }
+
+        /// Holds a watch on `channel` until it fails, failing the test if it outlives
+        /// `limit`.
+        async fn hold_watch(channel: Channel, limit: Duration) -> Watched {
+            let mut watch = HealthClient::new(channel)
+                .watch(HealthCheckRequest { service: String::new() })
+                .await
+                .unwrap()
+                .into_inner();
+            let (mut delivered, mut last) = (0, SystemTime::now());
+            let held = tokio::time::timeout(limit, async {
+                loop {
+                    match watch.message().await {
+                        Ok(Some(_)) => {
+                            delivered += 1;
+                            last = SystemTime::now();
+                        }
+                        Ok(None) => panic!("the stream ended without an error"),
+                        Err(status) => return status,
+                    }
+                }
+            })
+            .await
+            .expect("the watch was still open after a certificate expired");
+            Watched { delivered, last, ended: SystemTime::now(), status: held }
+        }
+
+        fn unix(seconds: i64) -> SystemTime {
+            UNIX_EPOCH + Duration::from_secs(seconds as u64)
+        }
+
+        async fn check(channel: Channel) -> Result<(), tonic::Status> {
+            HealthClient::new(channel)
+                .check(HealthCheckRequest { service: String::new() })
+                .await
+                .map(|_| ())
+        }
+
+        /// Calls until one answers as `done` accepts. A call made just after a cut, before
+        /// the channel has noticed it, fails on the dead connection, as in flight.
+        async fn call_until(channel: Channel, done: impl Fn(&Result<(), tonic::Status>) -> bool) -> Result<(), tonic::Status> {
+            for _ in 0..40 {
+                let answer = check(channel.clone()).await;
+                if done(&answer) {
+                    return answer;
+                }
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+            panic!("no call was answered as expected");
+        }
+
+        #[tokio::test]
+        async fn a_connection_ends_before_the_server_certificate_expires_and_the_next_call_reconnects() {
+            let expires = unix_now() + 5;
+            let harness = Harness::start(expires).await;
+            let channel = Harness::endpoint()
+                .connect_with_connector(harness.connector(unix_now() + 3600))
+                .await
+                .unwrap();
+            check(channel.clone()).await.unwrap();
+
+            // The server now presents a new certificate, which only a new connection gets.
+            let (cert, key) = leaf(unix_now() + 3600, &harness.ca, &harness.ca_key);
+            harness.presenting.present('B', &cert, &key);
+            let stop = harness.flip();
+
+            let watched = hold_watch(channel.clone(), Duration::from_secs(15)).await;
+            stop.store(true, Ordering::Relaxed);
+
+            // Cut one second before the server's certificate expired, and nothing was
+            // delivered after: the connection carried nothing the certificate no longer
+            // covers.
+            let end = unix(expires) - Duration::from_secs(1);
+            assert!(watched.delivered >= 3, "delivered {}", watched.delivered);
+            assert!(watched.last <= end + Duration::from_millis(150), "a message came after the end");
+            assert!(watched.ended >= end - Duration::from_millis(50), "cut early");
+            assert!(watched.ended < unix(expires), "cut after the certificate expired");
+            // tonic maps an h2 error with no HTTP/2 reason to UNKNOWN.
+            assert_eq!(watched.status.code(), Code::Unknown, "{}", watched.status);
+
+            // The same channel connects again, and reaches the new certificate.
+            call_until(channel, |answer| answer.is_ok()).await.unwrap();
+            let handshakes = harness.presenting.handshakes.lock().unwrap().clone();
+            assert_eq!(handshakes.first(), Some(&'A'));
+            assert!(handshakes.len() >= 2 && handshakes[1..].iter().all(|&label| label == 'B'));
+        }
+
+        #[tokio::test]
+        async fn a_connection_ends_before_the_svid_expires_and_no_connection_is_made_after() {
+            let expires = unix_now() + 5;
+            let harness = Harness::start(unix_now() + 3600).await;
+            let channel = Harness::endpoint()
+                .connect_with_connector(harness.connector(expires))
+                .await
+                .unwrap();
+            let stop = harness.flip();
+
+            let watched = hold_watch(channel.clone(), Duration::from_secs(15)).await;
+            stop.store(true, Ordering::Relaxed);
+
+            let end = unix(expires) - Duration::from_secs(1);
+            assert!(watched.last <= end + Duration::from_millis(150), "a message came after the end");
+            assert!(watched.ended < unix(expires), "cut after the certificate expired");
+
+            // A reconnect is refused: the SVID has expired, so no handshake is made.
+            let refused =
+                call_until(channel, |answer| matches!(answer, Err(s) if s.code() == Code::Unavailable)).await;
+            assert!(refused.is_err());
+            assert_eq!(harness.presenting.handshakes.lock().unwrap().len(), 1);
+        }
+
+        #[tokio::test]
+        async fn no_handshake_is_made_with_an_expired_svid() {
+            let harness = Harness::start(unix_now() + 3600).await;
+            let channel = Harness::endpoint().connect_with_connector_lazy(harness.connector(unix_now() - 10));
+            let status = check(channel).await.unwrap_err();
+            assert_eq!(status.code(), Code::Unavailable, "{status}");
+            assert!(harness.presenting.handshakes.lock().unwrap().is_empty());
+        }
+
+        #[tokio::test]
+        async fn a_server_with_an_expired_certificate_is_refused() {
+            let harness = Harness::start(unix_now() - 10).await;
+            let channel = Harness::endpoint().connect_with_connector_lazy(harness.connector(unix_now() + 3600));
+            let status = check(channel).await.unwrap_err();
+            assert_eq!(status.code(), Code::Unavailable, "{status}");
         }
     }
 }
