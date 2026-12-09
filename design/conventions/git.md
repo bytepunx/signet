@@ -1,6 +1,6 @@
 ---
 title: Git
-updated: 2026-12-06
+updated: 2026-12-08
 audience: agent
 order: 70
 status: active
@@ -61,3 +61,8 @@ How history is made in this repository.
 - Workflows live at the repository root under `.github/workflows/`: `ci.yml` runs a path-filtered job per component on pull requests; `release-<component>.yml` runs on `push` of `<component>/v*` tags and publishes that component; `publish-<component>-main.yml` is the name for a main-branch publish step a component needs between releases. Nothing under a component folder's own `.github/` runs.
 - No commit bumps a version file or a `CHANGELOG.md`. Release workflows derive the version from the tag, and a component's changelog is its GitHub Release.
 - Publishing starts with `scripts/fetch.sh` in place of `git fetch`: it fetches, then `scripts/check-release-head.sh` refuses unless `main` is checked out, contains `origin/main`, and holds every component's `release-<name>.yml` (I-0011). See [docs/operators/release.md](../../docs/operators/release.md).
+- The convention files, `design/conventions/*.md`, merge by union, so a merge keeps both sides and reports no conflict ([ADR-0005](../adrs/0005-the-convention-files-merge-by-union-so-two-stories-project-rules-never-conflict.md)). After a sync that brings `main`'s changes to a convention file the story also changed, read the file, repair it, and commit the repair:
+  - each rule from `main` (`git show main:<path>`) and each rule of the story is whole
+  - when two rules shared a first or last line, it is there only once: put it back in the rule that lost it
+  - when both reworded one rule, both wordings are there: keep one
+  - the front matter holds one `updated` line

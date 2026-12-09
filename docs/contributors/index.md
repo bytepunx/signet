@@ -89,6 +89,19 @@ Set `BUF_TOKEN` in the environment of whatever runs the tests: your shell, and `
 
 From `server/`, `make install-hooks` points git at `server/githooks`. Its pre-commit hook runs `gofmt` and `golangci-lint` on `server/` before each commit, the same checks as CI's Lint job. Skip it once with `git commit --no-verify`.
 
+## Convention files
+
+The files in `design/conventions/` merge by union ([ADR-0005](../../design/adrs/0005-the-convention-files-merge-by-union-so-two-stories-project-rules-never-conflict.md)). Two branches that each add a project rule merge with no conflict. Two edits of the same lines do not conflict either. After a merge or rebase that brings `main`'s changes to a convention file you also changed, read the file:
+
+- Each rule from `main` (`git show main:<path>`) and each of your own is whole.
+- A first or last line that two rules shared is there only once. Put it back in the rule that lost it.
+- A rule that both sides reworded is there in both wordings. Keep one.
+- The front matter holds one `updated` line.
+
+Accepting a story merges its branch, and union applies there too. When `main` changed one of the story's convention files after the branch's last sync, read that file after you accept.
+
+`.gitattributes` comes from the template. When `flai upgrade` reports it as a conflict, keep the project's file, or carry the `design/conventions/*.md merge=union` line over.
+
 ## Design and work
 
 The design is in [`design/system/`](../../design/system/overview.md). Work items, the board, and agent narratives are under `wip/`; `make check` validates the whole repository and `make lint-md` lints the markdown.
