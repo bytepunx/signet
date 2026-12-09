@@ -118,8 +118,13 @@ stays the same and holds one connection per SVID under it.
 
 - When SPIRE rotates the SVID, the channel opens a connection with the new one and sends
   new calls and streams there.
-- A connection is closed one second before its SVID expires. A call or stream still on it
-  then fails with `UNAVAILABLE`.
+- A connection is closed one second before the earlier of its SVID's expiry and the
+  expiry of the server's certificate chain, the trust anchor from your bundle included.
+  A call or stream still on it then fails with `UNAVAILABLE`, and nothing is delivered
+  after. The next call opens a connection with the SVID and the server certificate
+  current then. A server certificate that has expired, or that expires within a second,
+  fails the connection: the call fails with `UNAVAILABLE` and nothing is sent, until the
+  server presents a new one.
 - No expired SVID is used. `Signet.Spiffe.X509Source.current/1` returns `nil` once the one
   held has expired and no new one has arrived. Calls then fail with `UNAVAILABLE` and
   nothing is dialed, until a new SVID arrives.

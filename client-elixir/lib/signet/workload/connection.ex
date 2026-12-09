@@ -48,7 +48,7 @@ defmodule Signet.Workload.Connection do
   def send_data(%{payload: %{route: route}} = stream, message, opts) do
     if past?(route) do
       expire(stream.channel)
-      raise unavailable("the SVID of the stream's connection has expired")
+      raise unavailable("a certificate of the stream's connection has expired")
     end
 
     carried(stream, &Gun.send_data(&1, message, opts))

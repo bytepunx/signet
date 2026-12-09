@@ -48,6 +48,19 @@ tests in `client-elixir/test/signet/workload/connection_test.exs` use real hands
 | A dial is a single attempt with `retry: 0`: the handshake runs after the connection process starts, and `connect/2` waits for it outside `GRPC.Client.Supervisor`, so a slow host does not delay other connects | `Gun.ConnectionProcess` |
 | The client connection process is restarted if it crashes, and calls the adapter's `connect/2` again | `GRPC.Client.Connection` |
 
+The server's certificate is bounded as well (ADR-0009). `Signet.Workload.Rotation` wraps the
+`verify_fun` of each dial so that it sends every accepted certificate to the dialer. This
+relies on Erlang `ssl` (OTP 28), probed and tested:
+
+| Relied on | In |
+|-----------|----|
+| `verify_fun` is called on every handshake with each intermediate as `:valid` and the leaf as `:valid_peer`, never the trust anchor, so the anchor is the bundle certificate that issued a presented one (`:public_key.pkix_is_issuer/2`) | `ssl` |
+| `:ssl.peercert/1` gives the leaf only and `connection_information/2` no chain, so the `verify_fun` is the only route to the chain | `ssl` |
+| `reuse_sessions: false` stops a handshake from being resumed, which would skip the `verify_fun` | `ssl` |
+| The `verify_fun`'s messages are in the dialer's mailbox when `Gun.connect/2` returns, since the connection is up only after the handshake | `Gun.ConnectionProcess` |
+| An expired certificate is found when the wall clock passes the second after its `notAfter` begins, and fails the handshake with `{:tls_alert, {:certificate_expired, _}}` | `ssl` |
+| A trust anchor's expiry is not checked by `ssl` | `ssl` |
+
 The test server speaks HTTP/2 with `cowlib`, already present through `gun`, rather than
 adding `grpc_server`: it closes and counts connections directly.
 

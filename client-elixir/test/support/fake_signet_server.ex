@@ -3,6 +3,9 @@ defmodule Signet.FakeSignetServer do
   A stand-in for signet's workload listener on loopback: gRPC over HTTP/2 over
   mutual TLS, closing each connection when the client certificate on it expires,
   as signet does (ADR-0004). A handshake with an expired certificate is refused.
+  Its own certificate may expire (`:expires_in`) and be replaced (`renew/2`), and
+  it never closes a connection for that: a client that carries on past the
+  expiry is the client's fault.
   It speaks just enough HTTP/2, framed with cowlib, to serve `GetSecret`,
   `WatchServiceBundle`, and `AcquireRestartLock`, which it grants at once.
 
@@ -34,9 +37,20 @@ defmodule Signet.FakeSignetServer do
 
   @doc """
   Starts a server whose certificate `ca` signs and that trusts only `ca`'s
-  clients, reporting to `test`. Start it with `start_supervised!/1`.
+  clients, reporting to `test`. With `:expires_in`, the certificate's validity
+  ends that many seconds from now. Start it with `start_supervised!/1`.
   """
-  def start_link({ca, test}), do: GenServer.start_link(__MODULE__, {ca, test})
+  def start_link({ca, test}), do: start_link({ca, test, []})
+  def start_link({ca, test, opts}), do: GenServer.start_link(__MODULE__, {ca, test, opts})
+
+  @doc "The DER of the certificate presented now."
+  def certificate(server), do: GenServer.call(server, :identity).cert
+
+  @doc """
+  Presents a new certificate, valid for `:expires_in` seconds if given, on every
+  handshake from now on.
+  """
+  def renew(server, opts \\ []), do: GenServer.call(server, {:renew, opts})
 
   @doc "The address to connect to."
   def address(server), do: GenServer.call(server, :address)
@@ -48,8 +62,8 @@ defmodule Signet.FakeSignetServer do
   def drop(server), do: GenServer.cast(server, :drop)
 
   @impl true
-  def init({ca, test}) do
-    identity = TestCerts.issue(ca, [{:uniformResourceIdentifier, @server_id}])
+  def init({ca, test, opts}) do
+    identity = issue(ca, opts)
 
     {:ok, listener} =
       :ssl.listen(0,
@@ -67,11 +81,18 @@ defmodule Signet.FakeSignetServer do
     {:ok, {_ip, port}} = :ssl.sockname(listener)
     server = self()
     spawn_link(fn -> accept(listener, server, test) end)
-    {:ok, %{address: "127.0.0.1:#{port}", connections: [], watchers: []}}
+    {:ok, %{address: "127.0.0.1:#{port}", ca: ca, identity: identity, connections: [], watchers: []}}
   end
+
+  defp issue(ca, opts),
+    do: TestCerts.issue(ca, [{:uniformResourceIdentifier, @server_id}], opts)
 
   @impl true
   def handle_call(:address, _from, state), do: {:reply, state.address, state}
+  def handle_call(:identity, _from, state), do: {:reply, state.identity, state}
+
+  def handle_call({:renew, opts}, _from, state),
+    do: {:reply, :ok, %{state | identity: issue(state.ca, opts)}}
 
   @impl true
   def handle_cast({:serving, connection}, state),
@@ -104,7 +125,10 @@ defmodule Signet.FakeSignetServer do
   end
 
   defp handshake(transport, server, test) do
-    case :ssl.handshake(transport, 5_000) do
+    # The certificate current when the connection arrives, not when listening began.
+    identity = GenServer.call(server, :identity)
+
+    case :ssl.handshake(transport, [cert: identity.cert, key: identity.key], 5_000) do
       {:ok, socket} -> serve(socket, server, test)
       {:error, reason} -> send(test, {:signet_refused, reason})
     end

@@ -25,7 +25,8 @@ defmodule Signet.Workload do
   The channel follows the rotation: there is no need to connect again for a new
   SVID. Under it, `Signet.Workload.Rotation` holds one connection per SVID and
   sends new calls and streams on the newest. A connection is closed a second
-  before its SVID expires, and a call or stream still on it then fails with
+  before the earlier of its SVID's expiry and that of the server's certificate
+  chain, the trust anchor from the bundle included, and a call or stream still on it then fails with
   `UNAVAILABLE`: open the stream again on the same channel (a bundle watcher
   does so itself, and a restart lock sends `lock_lost`). A call that failed so
   may have been carried out. With no unexpired SVID, as when the Workload API

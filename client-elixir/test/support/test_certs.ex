@@ -23,12 +23,21 @@ defmodule Signet.TestCerts do
     {:Extension, @subject_alt_name, false, names}
   end
 
-  @doc "A certificate authority: its self-signed root DER as `:cert` and its `:key`."
-  def ca do
-    :public_key.pkix_test_root_cert(~c"signet test root",
-      key: {:namedCurve, @p256},
-      digest: :sha256
-    )
+  @doc """
+  A certificate authority: its self-signed root DER as `:cert` and its `:key`.
+  With `:expires_in`, the root's validity ends that many whole seconds from now.
+  """
+  def ca(opts \\ []) do
+    root =
+      :public_key.pkix_test_root_cert(~c"signet test root",
+        key: {:namedCurve, @p256},
+        digest: :sha256
+      )
+
+    case Keyword.fetch(opts, :expires_in) do
+      {:ok, seconds} -> %{root | cert: expiring(root.cert, root.key, seconds)}
+      :error -> root
+    end
   end
 
   @doc """
@@ -90,7 +99,7 @@ defmodule Signet.TestCerts do
   end
 
   # `:public_key`'s test data takes whole dates only, so a short validity is
-  # written into the leaf afterwards and the leaf signed again by its root.
+  # written into the certificate afterwards and it is signed again by its issuer.
   defp expiring(der, ca_key, seconds) do
     {:OTPCertificate, certificate, _, _} = decode(der)
     now = DateTime.utc_now(:second)

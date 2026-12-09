@@ -98,6 +98,82 @@ defmodule Signet.Workload.ConnectionTest do
     assert status == GRPC.Status.unavailable()
   end
 
+  # A server that never closes a connection for its own certificate's expiry, in
+  # `ca`'s trust domain, and a channel to it with an SVID that outlasts the test.
+  defp connect_server(ca, server_opts) do
+    server = start_supervised!({Server, {ca, self(), server_opts}}, id: :expiring)
+    svid = svid(ca, 120)
+    {channel, source, _workload} = connect(Server.address(server), svid)
+    {server, channel, source, svid}
+  end
+
+  # A bundle watch, read in a task that returns what it was given.
+  defp watch(channel) do
+    test = self()
+
+    Task.async(fn ->
+      request = %WatchServiceBundleRequest{namespace: "default", service: "app"}
+      {:ok, responses} = Stub.watch_service_bundle(channel, request)
+
+      Enum.map(responses, fn response ->
+        with {:ok, _changed} <- response, do: send(test, :watched)
+        response
+      end)
+    end)
+  end
+
+  # Holds a watch across the expiry of the server's certificate, or of its trust
+  # anchor, with the SVID valid throughout: the watch ends UNAVAILABLE after the
+  # one change it was given, and no later change reaches it.
+  defp assert_watch_ends(server, channel, svid) do
+    served_with(channel, svid.cert)
+    task = watch(channel)
+    assert_receive {:signet_watching, _}
+    Server.change_bundle(server)
+    assert_receive :watched
+
+    assert [{:ok, _changed}, error] = Task.await(task, 10_000)
+    assert_unavailable(error)
+    Server.change_bundle(server)
+    refute_receive :watched, 300
+  end
+
+  test "a watch held across the server certificate's expiry ends UNAVAILABLE and a later call reaches a new certificate",
+       %{ca: ca} do
+    {server, channel, source, svid} = connect_server(ca, expires_in: 4)
+    expiring = Server.certificate(server)
+
+    assert_watch_ends(server, channel, svid)
+    # Ended ahead of the expiry, with the SVID's own connection still valid.
+    assert DateTime.compare(DateTime.utc_now(), TestCerts.not_after(expiring)) == :lt
+
+    # The certificate has expired, which TLS finds once the second after its
+    # notAfter begins: the new handshake fails and no call crosses.
+    sleep_past(%{cert: expiring})
+    Process.sleep(1_000)
+    assert_unavailable(get_secret(channel))
+    assert_receive {:signet_refused, _}
+    refute_received {:signet_call, "GetSecret", _}
+
+    :ok = Server.renew(server)
+    served_with(channel, svid.cert)
+    :ok = Workload.disconnect(channel, source)
+  end
+
+  test "a watch held across the expiry of the server's trust anchor ends UNAVAILABLE",
+       _context do
+    ca = TestCerts.ca(expires_in: 4)
+    {server, channel, source, svid} = connect_server(ca, [])
+
+    assert_watch_ends(server, channel, svid)
+
+    # A connection made now would end at once: none is made, and no call crosses.
+    sleep_past(ca)
+    assert_unavailable(get_secret(channel))
+    refute_received {:signet_call, "GetSecret", _}
+    :ok = Workload.disconnect(channel, source)
+  end
+
   test "a channel serves past its first SVID's expiry, with the next one",
        %{ca: ca, address: address} do
     first = svid(ca, @short)
