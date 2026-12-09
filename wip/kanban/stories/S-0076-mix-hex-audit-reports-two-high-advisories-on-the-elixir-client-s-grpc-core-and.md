@@ -6,7 +6,7 @@ title: mix hex.audit reports two HIGH advisories on the Elixir client's grpc_cor
 status: backlog
 owner: alex
 created: 2026-12-09T04:27:00Z
-updated: 2026-12-09T05:13:53Z
+updated: 2026-12-09T05:16:15Z
 transitions: []
 tags: [client-elixir]
 topics: [client-elixir, grpc]
@@ -41,7 +41,6 @@ usage:
           cache_read: 674112
           cache_write: 110244
           cost: 0.5136
-draft: true
 cost_of_delay:
   inputs:
     penalty_per_week: 25
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 4, behind S-0073, S-0068 and S-0070."
   by: flai
   at: 2026-12-09T05:13:53Z
+finalized:
+  by: alex
+  at: 2026-12-09T05:16:15Z
 ---
 # S-0076 mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record
 
