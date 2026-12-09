@@ -292,11 +292,12 @@ identity.
 
 | Package | Why |
 |---------|-----|
-| `grpc` 1.0 | gRPC client: unary and streaming calls, interceptors, TLS, Unix sockets |
-| `gun` 2.4 | The HTTP/2 transport `grpc` drives by default, and the adapter whose Unix-socket support the Workload API dial needs |
+| `grpc` 1.1 | gRPC client: unary and streaming calls, interceptors, TLS, Unix sockets |
+| `gun` 2.7 | The HTTP/2 transport `grpc` drives by default, and the adapter whose Unix-socket support the Workload API dial needs |
 | `protobuf` 0.17 | Runtime for the generated stubs and the Google well-known types signet-proto imports; also the source of `protoc-gen-elixir` |
 
-`mix hex.audit` reports an advisory on `gun` and `cowlib` (CVE-2026-43966, HTTP response
-splitting when structured header values are built from attacker-controlled bytes). This
-client sends fixed ASCII header values only, and `grpc` pins `gun ~> 2.4.0`; the entry in
-[`../design/tech/grpc-elixir.md`](../design/tech/grpc-elixir.md) tracks it.
+`mix hex.audit` reports no advisory against the locked `grpc_core` 1.1, `gun` 2.7 and
+`cowlib` 2.23. `mix.exs` floors `cowlib` at 2.22, the release that fixed the HTTP response
+splitting and HPACK advisories, so a later `mix deps.update` cannot resolve below it. The
+entry in [`../design/tech/grpc-elixir.md`](../design/tech/grpc-elixir.md) lists the
+advisories and what fixed them.

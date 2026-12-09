@@ -9,7 +9,7 @@ topics: [client-elixir, grpc]
 
 | | |
 |---|---|
-| Version | `grpc` 1.0.5 (with `grpc_core` 1.0.5), `gun` 2.4.1, `cowlib` 2.21.0 |
+| Version | `grpc` 1.1.0 (with `grpc_core` 1.1.0), `gun` 2.7.0, `cowlib` 2.23.0 |
 | Used in | `client-elixir/`: every connection to signet and to the SPIRE Workload API |
 | Pinned in | `client-elixir/mix.exs` and `mix.lock` |
 
@@ -24,7 +24,7 @@ resolver accepts `unix:///path` targets, which the Workload API dial needs.
 
 `gun` is the HTTP/2 transport `grpc` drives by default and is declared optional there;
 it is pinned here because its adapter is the one that opens Unix domain sockets
-(`:gun.open_unix/2`). `grpc` constrains it to `~> 2.4.0`.
+(`:gun.open_unix/2`). `grpc` 1.1 constrains it to `~> 2.7.0`. `cowlib` comes in through `gun`; `mix.exs` also floors it at 2.22.0, so a later `mix deps.update` cannot resolve below the release that fixed the advisories under Known advisory.
 
 ## What the workload channel relies on
 
@@ -43,9 +43,9 @@ tests in `client-elixir/test/signet/workload/connection_test.exs` use real hands
 | The connection process keeps its Gun process as `gun_pid` in its state, read with `:sys.get_state/1` | `Gun.ConnectionProcess` |
 | Killing the connection process fails the streams on it; `Gun.disconnect/1` and `:gun.close/1` alone leave them waiting | `Gun.StreamResponseProcess` |
 | gun whose owner dies holds the socket for open streams, so `:gun.close/1` is called too | `gun` |
-| A lost connection surfaces as `INTERNAL` or `UNKNOWN` with a message starting `:connection_error:` or `:stream_error:`, which the adapter turns into `UNAVAILABLE` | `Gun` adapter |
+| A lost connection surfaces as `UNAVAILABLE` with a message starting `connection_error:`; a stream whose connection went away as `INTERNAL` with a message starting `stream_error:`, which the adapter turns into `UNAVAILABLE` | `Gun` adapter |
 | With `retry: 0` a failed dial returns at once and a dropped connection ends the Gun process | `gun` |
-| A dial runs inside `GRPC.Client.Supervisor`, so one that waits delays every other connect in the VM | `Gun.ConnectionProcess` |
+| A dial is a single attempt with `retry: 0`: the handshake runs after the connection process starts, and `connect/2` waits for it outside `GRPC.Client.Supervisor`, so a slow host does not delay other connects | `Gun.ConnectionProcess` |
 | The client connection process is restarted if it crashes, and calls the adapter's `connect/2` again | `GRPC.Client.Connection` |
 
 The test server speaks HTTP/2 with `cowlib`, already present through `gun`, rather than
@@ -53,13 +53,34 @@ adding `grpc_server`: it closes and counts connections directly.
 
 ## Known advisory
 
-`mix hex.audit` reports CVE-2026-43966 (GHSA-w4f7-4cxr-rv3c) on `gun` and `cowlib`: HTTP
-response splitting when structured header values are built from bytes outside the visible
-ASCII range. This client builds every header it sends from fixed ASCII (`authorization:
-Bearer` with a trimmed token, `workload.spiffe.io: true`) and never from untrusted input,
-so the affected path is not reachable here. No `gun` release inside `grpc`'s constraint
-carries a fix as of 2026-10-27; revisit when `grpc` lifts the constraint or `cowlib`
-publishes one.
+`mix hex.audit` reports nothing against these versions: "No retired or security advisory
+packages found" (2026-12-09). Three advisories applied to the earlier pins (`grpc_core`
+1.0.5, `gun` 2.4.1, `cowlib` 2.21.0), and the upgrade to the releases above fixed all three:
+
+| Advisory | In | Fixed in |
+|----------|----|----------|
+| CVE-2026-43966 (GHSA-w4f7-4cxr-rv3c, EEF-CVE-2026-43966): HTTP response splitting when structured header values are built from bytes outside the visible ASCII range | `gun`, `cowlib` | `cowlib` 2.22.0 |
+| EEF-CVE-2026-113431: `cowlib` HPACK | `cowlib` | `cowlib` 2.22.0 |
+| EEF-CVE-2026-121808: the Erlpack codec | `grpc_core` | `grpc_core` 1.1.0, which only `grpc` 1.1.0 requires |
+
+The client never reached any of them: it builds every header it sends from fixed ASCII and
+uses the Protobuf codec, never Erlpack. The audit flags the package either way, so the
+fix is the upgrade. `grpc` 1.1.0 asks for `gun ~> 2.7.0`, which is why the three move
+together.
+
+`client-elixir/mix.exs` declares `{:cowlib, ">= 2.22.0"}`. It is the regression guard: the
+advisory data changes daily and needs the network, so no test checks it, and the floor
+keeps `mix deps.update` from resolving below the fix.
+
+## Moving to grpc 1.1 and cowlib 2.23
+
+The upgrade changed two things the client rests on, both recorded above (S-0076):
+
+- grpc 1.1 words a lost connection and a lost stream differently, so `Signet.Workload.Connection`
+  matches `stream_error:` and no longer `:connection_error:` or `:stream_error:`.
+- cowlib 2.22 and later return a data frame from `:cow_http2.parse/1` as
+  `{:data, id, fin, data, length}`, so the test server in
+  `client-elixir/test/support/fake_signet_server.ex` matches five elements.
 
 ## Alternatives considered
 

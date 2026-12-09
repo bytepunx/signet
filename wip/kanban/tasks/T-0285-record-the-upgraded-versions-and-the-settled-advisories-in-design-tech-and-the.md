@@ -48,3 +48,5 @@ Waits for T-0279, which fixes the resolved versions, and for T-0282, whose Notes
 - `flai check --strict` and the markdown lint pass.
 
 ## Notes
+
+Ran `mix hex.audit` after T-0282: `No retired or security advisory packages found`. Verdicts from T-0282 copied into the reliance table (rows 7 and 9 changed). Added a short section on what the move changed.
