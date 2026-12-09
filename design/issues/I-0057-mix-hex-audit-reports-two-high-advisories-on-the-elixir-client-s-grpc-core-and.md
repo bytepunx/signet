@@ -2,11 +2,11 @@
 id: I-0057
 title: mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record
 class: defect
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-09T01:50:29Z
 last_reported: 2026-12-09T01:50:29Z
-updated: 2026-12-09T04:27:00Z
+updated: 2026-12-09T05:29:37Z
 ---
 
 # I-0057 mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record
@@ -23,3 +23,4 @@ Seen while working S-0072 (scripts/test-client-elixir.sh mix hex.audit): grpc_co
 ## Remediation
 
 Story S-0076 remediates this issue, created from it at 2026-12-09T04:27:00Z.
+Closed 2026-12-09T05:29:37Z: Fixed by S-0076: grpc 1.1.0 (grpc_core 1.1.0), gun 2.7.0 and cowlib 2.23.0 are locked, with cowlib floored at 2.22.0 in client-elixir/mix.exs. mix hex.audit reports no advisory. design/tech/grpc-elixir.md records the three advisories and what fixed them.
