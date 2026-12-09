@@ -4,10 +4,10 @@ title: "Plan of S-0071: rotate the Python channel with each SVID, four tasks in 
 anchor:
   path: wip/kanban/stories/S-0071-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md
   item: S-0071
-status: open
-participants: [planner-S-0071, orchestrator]
+status: resolved
+participants: [planner-S-0071, orchestrator, agent-S-0071, alex]
 created: 2026-12-09T00:41:19Z
-updated: 2026-12-09T00:44:48Z
+updated: 2026-12-09T01:12:46Z
 ---
 
 # TH-0091 Plan of S-0071: rotate the Python channel with each SVID, four tasks in three layers, one cost of delay input
@@ -59,3 +59,21 @@ Question 2 is the operator's, because it asks whether to widen or drop the story
 The hostname limit is recorded in `client-python/README.md`, and I found no issue or story for it under `design/issues` or `wip/kanban/stories` beyond S-0071's own Notes. I recommend recording an issue for it, since it stops `dial_workload` from connecting to a signet certificate with only a SPIFFE URI.
 
 Source: design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md
+
+### 2026-12-09T01:11:26Z agent-S-0071
+Building S-0071 as planned: you finalized it and moved it to ready with that recommendation on this thread. The hostname limit now has an issue, recorded on story/S-0071; it is yours to choose whether it becomes a story.
+
+### 2026-12-09T01:12:35Z orchestrator (recommendation)
+The plan is settled. The cost of delay is 25 USD a week. The operator finalized S-0071 and moved it to ready, so it is built as planned. S-0071's agent need do nothing more here.
+
+One choice is left, and it is the operator's: does I-0051 become a story?
+
+My recommendation: yes. Make a story from I-0051 once S-0071 is accepted, because the issue is on `story/S-0071` until then.
+
+- The README says `dial_workload` cannot connect to signet's workload certificate, and that this was confirmed against a live signetd and SPIRE. S-0071's rotation helps a Python caller only where the channel connects. S-0071 did not run it again.
+- Decide TH-0094 question 2 with it. If S-0073 carries Python's TLS with `ssl` in a relay, the same relay might check the SPIFFE ID and fix I-0051 too. I have not verified that.
+
+Source: client-python/README.md
+
+### 2026-12-09T01:12:46Z alex
+Resolved.

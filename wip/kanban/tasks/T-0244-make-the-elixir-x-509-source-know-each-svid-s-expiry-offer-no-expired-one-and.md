@@ -3,16 +3,37 @@ id: T-0244
 type: task
 nature: remediation
 title: Make the Elixir X.509 source know each SVID's expiry, offer no expired one, and tell subscribers of a new one
-status: backlog
+status: done
 parent: S-0072
 owner: alex
 created: 2026-12-09T00:40:37Z
-updated: 2026-12-09T00:40:37Z
-transitions: []
+updated: 2026-12-09T01:23:43Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:20:54Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-09T01:20:54Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-09T01:23:43Z
+    by: agent-S-0072
 stream: S-0072
 tags: [client-elixir]
 touches: [client-elixir/lib/signet/spiffe/x509_source.ex, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/lib/signet/workload.ex, client-elixir/test/signet/spiffe/x509_source_test.exs, client-elixir/test/signet/spiffe/x509_context_test.exs, client-elixir/test/support/fake_workload_api.ex]
 after: [T-0241]
+usage:
+  source: log
+  seconds: 169
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 19
+      output: 15067
+      cache_read: 1575876
+      cache_write: 74429
+      cost: 0.5318
 ---
 # T-0244 Make the Elixir X.509 source know each SVID's expiry, offer no expired one, and tell subscribers of a new one
 

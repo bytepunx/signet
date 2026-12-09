@@ -3,16 +3,37 @@ id: T-0258
 type: task
 nature: remediation
 title: Dial Python workload channels through the rotating channel, with a test that holds one across the SVID's expiry
-status: backlog
+status: done
 parent: S-0071
 owner: alex
 created: 2026-12-09T00:40:54Z
-updated: 2026-12-09T00:40:54Z
-transitions: []
+updated: 2026-12-09T01:38:36Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:21:34Z
+    by: agent-S-0071
+  - to: in-progress
+    at: 2026-12-09T01:21:34Z
+    by: agent-S-0071
+  - to: done
+    at: 2026-12-09T01:38:36Z
+    by: agent-S-0071
 stream: S-0071
 tags: [client-python]
 touches: [client-python/src/signet_client/workload.py, client-python/tests/test_workload.py, client-python/tests/test_workload_expiry.py]
 after: [T-0253]
+usage:
+  source: log
+  seconds: 1022
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 39
+      output: 23437
+      cache_read: 2894978
+      cache_write: 91201
+      cost: 0.8435
 ---
 # T-0258 Dial Python workload channels through the rotating channel, with a test that holds one across the SVID's expiry
 

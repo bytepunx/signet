@@ -3,23 +3,43 @@ id: S-0074
 type: story
 nature: remediation
 title: A bundle change made while a watch stream is reconnecting is never reported, and signet now ends every watch at the client SVID's expiry
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T01:11:01Z
-transitions: []
+updated: 2026-12-09T01:44:57Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:11:04Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T01:11:11Z
+    by: agent-S-0074
+  - to: review
+    at: 2026-12-09T01:44:57Z
+    by: agent-S-0074
 tags: [server]
 topics: [bundle, restart-lock]
-touches: [proto/proto/signet/v1/secrets.proto, server/gen/signet/v1/secrets.pb.go, server/gen/signet/v1/secrets_grpc.pb.go, server/internal/api/secrets.go, server/internal/api/revision.go, server/internal/api/revision_test.go, server/internal/api/secrets_test.go, server/internal/server/expiry_test.go, client-go/restart.go, client-go/restart_test.go, client-go/gen/signet/v1/secrets.pb.go, client-go/gen/signet/v1/secrets_grpc.pb.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/src/gen/signet/v1/secrets.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/fakes.py, client-python/tests/test_grpc_adapters.py, client-python/README.md, client-rust/src/restart.rs, client-rust/README.md, client-csharp/Watch.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/SignetClient.Tests/Fakes/FakeWatchStream.cs, client-csharp/README.md, client-elixir/lib/signet/restart/watcher.ex, client-elixir/lib/signet/restart/streams.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/support/fake_restart_streams.ex, client-elixir/README.md, docs/users/index.md, server/docs/configuration.md, design/adrs/README.md, design/issues/I-0048-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md, design/issues/summary.md]
+touches: [proto/proto/signet/v1/secrets.proto, server/gen/signet/v1/secrets.pb.go, server/gen/signet/v1/secrets_grpc.pb.go, server/internal/api/secrets.go, server/internal/api/revision.go, server/internal/api/revision_test.go, server/internal/api/secrets_test.go, server/internal/server/expiry_test.go, client-go/restart.go, client-go/restart_test.go, client-go/gen/signet/v1/secrets.pb.go, client-go/gen/signet/v1/secrets_grpc.pb.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/src/gen/signet/v1/secrets.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/fakes.py, client-python/tests/test_grpc_adapters.py, client-python/README.md, client-rust/src/restart.rs, client-rust/README.md, client-csharp/Watch.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/SignetClient.Tests/Fakes/FakeWatchStream.cs, client-csharp/README.md, client-elixir/lib/signet/restart/watcher.ex, client-elixir/lib/signet/restart/streams.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/support/fake_restart_streams.ex, client-elixir/README.md, docs/users/index.md, server/docs/configuration.md, design/adrs/README.md, design/issues/I-0048-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md, design/issues/summary.md, design/adrs/0006-signet-sends-a-bundle-s-revision-when-a-watch-opens-and-with-each-change-and-a.md, design/system/overview.md, design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md, design/issues/I-0054-the-elixir-client-s-pinned-cowlib-and-grpc-core-carry-two-high-advisories-that.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1378
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 4
+      work: 67
+  models:
+    - model: claude-sonnet-5-5
+      input: 268
+      output: 99492
+      cache_read: 28521311
+      cache_write: 468582
+      cost: 5.4954
   strategic:
     - kind: planner
       seconds: 66
@@ -32,15 +52,15 @@ usage:
           cache_write: 39000
           cost: 0.7426
     - kind: orchestrator
-      seconds: 80
+      seconds: 96
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 20
-          output: 196
-          cache_read: 843873
-          cache_write: 131392
-          cost: 0.6303
+          input: 28
+          output: 253
+          cache_read: 1028712
+          cache_write: 193858
+          cost: 0.791
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h
@@ -66,8 +86,8 @@ finalized:
 This story remediates [I-0048](../../../design/issues/I-0048-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md), "A bundle change made while a watch stream is reconnecting is never reported, and signet now ends every watch at the client SVID's expiry". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0048 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0048 is closed with `flai issue close I-0048 --reason` saying what fixed it
+- [x] The cause I-0048 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0048 is closed with `flai issue close I-0048 --reason` saying what fixed it
 
 ## Tasks
 - T-0263 Add the bundle watch's opening event and revision to the schema, and record the decision

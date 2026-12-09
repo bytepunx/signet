@@ -9,7 +9,7 @@ date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: [TH-0087]
-cited: [S-0052, S-0053, S-0058, S-0065, T-0229, TH-0075, TH-0076, TH-0085, TH-0087]
+cited: [S-0052, S-0053, S-0058, S-0065, S-0068, S-0070, T-0229, T-0251, T-0262, TH-0075, TH-0076, TH-0085, TH-0087, TH-0090, TH-0092]
 ---
 
 # D-0063 A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes

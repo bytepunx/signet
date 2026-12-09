@@ -3,34 +3,69 @@ id: S-0069
 type: story
 nature: remediation
 title: Cancelling the Rust client's wait_for_restart has no effect while it waits for the restart lock
-status: backlog
+status: done
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T01:10:41Z
-transitions: []
+updated: 2026-12-09T03:49:11Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:10:43Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T01:10:48Z
+    by: agent-S-0069
+  - to: review
+    at: 2026-12-09T01:19:38Z
+    by: agent-S-0069
+  - to: in-progress
+    at: 2026-12-09T01:27:04Z
+    by: agent-S-0069
+  - to: review
+    at: 2026-12-09T01:38:49Z
+    by: agent-S-0069
+  - to: in-progress
+    at: 2026-12-09T01:38:56Z
+    by: agent-S-0069
+  - to: review
+    at: 2026-12-09T01:39:34Z
+    by: agent-S-0069
+  - to: done
+    at: 2026-12-09T03:49:11Z
+    by: alex
 tags: [client-rust]
 topics: [restart-lock]
-touches: [client-rust/src/restart.rs, client-rust/README.md, client-rust/examples/restart_on_change.rs, design/issues/I-0040-cancelling-the-rust-client-s-wait-for-restart-has-no-effect-while-it-waits-for.md, design/issues/summary.md]
+touches: [client-rust/src/restart.rs, client-rust/README.md, client-rust/examples/restart_on_change.rs, design/issues/I-0040-cancelling-the-rust-client-s-wait-for-restart-has-no-effect-while-it-waits-for.md, design/issues/summary.md, design/issues/I-0053-the-rust-client-s-wait-for-restart-leaves-its-bundle-watch-running-after-it.md, design/issues/I-0055-a-commit-on-a-story-s-branch-after-its-move-to-review-leaves-the-review-s-state.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1734
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 2
+      work: 80
+  models:
+    - model: claude-sonnet-5-5
+      input: 186
+      output: 37434
+      cache_read: 14160629
+      cache_write: 238120
+      cost: 2.6726
   strategic:
     - kind: orchestrator
-      seconds: 103
+      seconds: 156
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 19
-          output: 203
-          cache_read: 745525
-          cache_write: 123039
-          cost: 0.562
+          input: 45
+          output: 432
+          cache_read: 1384084
+          cache_write: 308592
+          cost: 1.0954
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -56,8 +91,8 @@ finalized:
 This story remediates [I-0040](../../../design/issues/I-0040-cancelling-the-rust-client-s-wait-for-restart-has-no-effect-while-it-waits-for.md), "Cancelling the Rust client's wait_for_restart has no effect while it waits for the restart lock". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0040 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0040 is closed with `flai issue close I-0040 --reason` saying what fixed it
+- [x] The cause I-0040 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0040 is closed with `flai issue close I-0040 --reason` saying what fixed it
 
 ## Tasks
 - T-0238 End the Rust client's wait_for_restart on cancel while it waits for the restart lock
@@ -98,3 +133,5 @@ Forecast: 8m. flai gave 13m from 106 s per unit of size over 10 done remediation
 Cost of delay: 12.50 USD a week, as `flai cod` gives it: 5m of time lost per 168h cycle at 150 USD an hour. Not adjusted. The orchestrator set the 5m input on 2026-12-09, the figure TH-0089 recommends.
 
 Not covered: Python's and Elixir's clients take no cancel token for this wait, found by reading. TH-0089 says so. The fix reaches a Rust service only once `signet-client` is published and the service upgrades.
+- 2026-12-09T01:27:04Z: moved to in-progress: agent-S-0069 reopens it: I committed I-0053 after the move to review, and the review's state job waits for a deploy at the earlier head
+- 2026-12-09T01:38:56Z: moved to in-progress: agent-S-0069 reopens it to correct a false sentence in I-0055 before review

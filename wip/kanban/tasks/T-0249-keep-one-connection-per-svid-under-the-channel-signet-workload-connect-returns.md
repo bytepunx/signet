@@ -3,16 +3,37 @@ id: T-0249
 type: task
 nature: remediation
 title: Keep one connection per SVID under the channel Signet.Workload.connect returns, and record the decision
-status: backlog
+status: done
 parent: S-0072
 owner: alex
 created: 2026-12-09T00:40:44Z
-updated: 2026-12-09T00:40:44Z
-transitions: []
+updated: 2026-12-09T01:50:08Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:23:44Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-09T01:23:44Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-09T01:50:08Z
+    by: agent-S-0072
 stream: S-0072
 tags: [client-elixir]
-touches: [client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/signet/workload_test.exs, client-elixir/test/support/fake_signet_server.ex, design/tech/grpc-elixir.md, design/adrs/README.md, design/system/overview.md]
+touches: [client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/support/fake_signet_server.ex, design/tech/grpc-elixir.md, design/adrs/README.md, design/system/overview.md, client-elixir/lib/signet/workload/rotation.ex, design/adrs/0008-a-dialed-elixir-workload-channel-holds-one-connection-per-svid-under-a-grpc.md]
 after: [T-0244]
+usage:
+  source: log
+  seconds: 1584
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 68
+      output: 53978
+      cache_read: 5645584
+      cache_write: 266641
+      cost: 1.9051
 ---
 # T-0249 Keep one connection per SVID under the channel Signet.Workload.connect returns, and record the decision
 

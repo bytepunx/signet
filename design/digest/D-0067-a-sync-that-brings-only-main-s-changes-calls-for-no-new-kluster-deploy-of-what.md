@@ -2,7 +2,7 @@
 id: D-0067
 title: A sync that brings only main's changes calls for no new kluster deploy of what the branch already deployed
 kind: decision
-sources: [S-0053, S-0066]
+sources: [S-0053, S-0066, S-0067]
 topics: [kluster, deployment, testing]
 paths: [scripts/kluster-needed.sh, design/conventions/work-management.md]
 date: 2026-12-09
@@ -26,4 +26,10 @@ S-0066 had deployed and checked its head, torn the namespace down, and changed n
 
 alex accepted that story too.
 
-Sources: S-0053 (`wip/archive/agents/S-0053.md`, Decisions), S-0066 (`wip/archive/agents/S-0066.md`, Decisions).
+S-0067 had deployed and checked its change, then committed the close of I-0043, and did not deploy again. The commit was the branch's own, not from `main`:
+
+> No further deploy for the commit that closes I-0043: it changes only design/issues, which the deploy does not read.
+
+alex accepted that story too.
+
+Sources: S-0053 (`wip/archive/agents/S-0053.md`, Decisions), S-0066 (`wip/archive/agents/S-0066.md`, Decisions), S-0067 (`wip/archive/agents/S-0067.md`, Decisions).

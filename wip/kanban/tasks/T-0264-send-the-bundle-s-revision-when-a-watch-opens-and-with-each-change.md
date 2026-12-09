@@ -3,16 +3,37 @@ id: T-0264
 type: task
 nature: remediation
 title: Send the bundle's revision when a watch opens and with each change
-status: backlog
+status: done
 parent: S-0074
 owner: alex
 created: 2026-12-09T00:43:04Z
-updated: 2026-12-09T00:43:04Z
-transitions: []
+updated: 2026-12-09T01:19:08Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:13:16Z
+    by: agent-S-0074
+  - to: in-progress
+    at: 2026-12-09T01:13:17Z
+    by: agent-S-0074
+  - to: done
+    at: 2026-12-09T01:19:08Z
+    by: agent-S-0074
 stream: S-0074
 tags: [server]
 touches: [server/gen/signet/v1/secrets.pb.go, server/gen/signet/v1/secrets_grpc.pb.go, server/internal/api/secrets.go, server/internal/api/revision.go, server/internal/api/revision_test.go, server/internal/api/secrets_test.go, server/internal/server/expiry_test.go]
 after: [T-0263]
+usage:
+  source: log
+  seconds: 351
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 13
+      output: 4654
+      cache_read: 1334083
+      cache_write: 21918
+      cost: 0.257
 ---
 # T-0264 Send the bundle's revision when a watch opens and with each change
 

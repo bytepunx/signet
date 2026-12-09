@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 62.1770
-accrued_seconds: 163513
-tasks_completed: 471
-last_run: 2026-12-09T00:57:47Z
+accrued_cost: 64.3444
+accrued_seconds: 163978
+tasks_completed: 490
+last_run: 2026-12-09T01:55:28Z
 ---
 
 # Orchestrator activity
@@ -3308,6 +3308,139 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 20
 - Cost: 0.0493 USD, estimated
+
+### 2026-12-09T01:12:35Z
+
+- Summary: Recommended an answer on TH-0091, citing client-python/README.md
+- Items: S-0071
+- Seconds: 35
+- Cost: 0.2078 USD, estimated
+
+### 2026-12-09T01:13:06Z
+
+- Summary: TH-0091: S-0071's plan is settled (value 25 USD/week, forecast 35m; alex finalized it); recommended to the operator a story from I-0051 after S-0071 is accepted, and left the thread open for that choice.
+- Items: S-0071
+- Seconds: 31
+- Cost: 0.0553 USD, estimated
+
+### 2026-12-09T01:13:38Z
+
+- Summary: TH-0091 is handled, apart from one choice for you: does I-0051 become its own story? I-0051 records that Python's `dial_workload` cannot connect to signet's workload certificate.
+- Items: none
+- Seconds: 32
+- Cost: 0.0653 USD, estimated
+
+### 2026-12-09T01:14:36Z
+
+- Summary: S-0073 plan (T-0240 to T-0257) needs no further action: tasks approved on TH-0094, value 75 USD/week from the 30m input, operator finalized it and moved it to ready, held after S-0071 and S-0072; ready ordered by fifo (S-0073 only, rank 1); Python-route recommendation on TH-0094 still awaits the operator
+- Items: S-0073
+- Seconds: 24
+- Cost: 0.2158 USD, estimated
+
+### 2026-12-09T01:15:44Z
+
+- Summary: The plan for S-0073 needed no further action and I've logged that; `wait_for_events` says my reasons are done, so I'm ending the run.
+- Items: none
+- Seconds: 68
+- Cost: 0.0672 USD, estimated
+
+### 2026-12-09T01:20:42Z
+
+- Summary: Left S-0069 in review for the operator (accept_reviews off, so not verified or accepted); its last verify passed at caec3e5, but the head is 83b101d (records I-0053), so run flai verify S-0069 before accepting.
+- Items: S-0069
+- Seconds: 20
+- Cost: 0.2220 USD, estimated
+
+### 2026-12-09T01:21:12Z
+
+- Summary: Promoted nothing: no candidates by fifo and nothing to plan, because S-0068 and S-0070 are complete drafts and finalize_drafts is off; applied the fifo order to ready (only S-0073, held until S-0071 and S-0072 are done); left TH-0083 alone (flai serve's notice, answer_threads off).
+- Items: S-0068, S-0070, S-0073
+- Seconds: 30
+- Cost: 0.0597 USD, estimated
+
+### 2026-12-09T01:21:35Z
+
+- Summary: All three reasons are handled. Nothing could be promoted or accepted under the current permissions.
+- Items: none
+- Seconds: 23
+- Cost: 0.0630 USD, estimated
+
+### 2026-12-09T01:39:44Z
+
+- Summary: Left S-0069 in review for the operator: orchestration.permissions.accept_reviews is not set, so I neither reviewed nor accepted it; its last flai verify passed at the branch head 423b8ef7f7c6; cost of delay 12.50 USD a week.
+- Items: S-0069
+- Seconds: 11
+- Cost: 0.1552 USD, estimated
+
+### 2026-12-09T01:40:15Z
+
+- Summary: **S-0069 is still in review and is yours to accept.** `orchestration.permissions.accept_reviews` is not set in `system-flow.yaml`, so I did not accept it. I logged that decision and changed nothing else.
+- Items: none
+- Seconds: 31
+- Cost: 0.0786 USD, estimated
+
+### 2026-12-09T01:40:57Z
+
+- Summary: Left S-0069 in review for the operator: accept_reviews is off. flai's last verify passed at the branch head 423b8ef; I did not check the diff against its criteria.
+- Items: S-0069
+- Seconds: 22
+- Cost: 0.1562 USD, estimated
+
+### 2026-12-09T01:41:13Z
+
+- Summary: Ready-empty: nothing promoted or planned. flai lists no promote candidates (fifo) and no plan candidates; S-0068 and S-0070 are complete drafts and finalize_drafts is off; S-0073 is held on S-0071 and S-0072. TH-0083 already asks the operator to finalize them.
+- Items: S-0068, S-0070, S-0073
+- Seconds: 16
+- Cost: 0.0000 USD
+
+### 2026-12-09T01:41:33Z
+
+- Summary: I checked both reasons and logged them: S-0069 stays in review because `accept_reviews` is off, and nothing could be promoted or planned. flai says my reasons are done, so I'm ending with a short report.
+- Items: none
+- Seconds: 20
+- Cost: 0.1355 USD, estimated
+
+### 2026-12-09T01:44:13Z
+
+- Summary: Left S-0071 in review for the operator: accept_reviews is not set in orchestration.permissions, so it is off; the last flai verify passed at the branch head 4522217d (cost of delay value 25 USD a week); I did not check the diff against the criteria.
+- Items: S-0071
+- Seconds: 13
+- Cost: 0.1516 USD, estimated
+
+### 2026-12-09T01:44:28Z
+
+- Summary: **S-0071 is still in review and waits for you to accept it or send it back.** `accept_reviews` is not set in `system-flow.yaml`, so it is off. I did not accept it.
+- Items: none
+- Seconds: 15
+- Cost: 0.0726 USD, estimated
+
+### 2026-12-09T01:45:48Z
+
+- Summary: Left S-0074 (value 150 USD a week) in review for the operator: accept_reviews is off; its last verify passed at the branch head 737815f9ee79; TH-0095 is still open on it with my recommendation unconfirmed, and review is 3 of 2.
+- Items: S-0074
+- Seconds: 16
+- Cost: 0.1607 USD, estimated
+
+### 2026-12-09T01:46:12Z
+
+- Summary: **S-0074 is still in review and waits for you to accept it.** I did not accept it because `accept_reviews` is off.
+- Items: none
+- Seconds: 24
+- Cost: 0.0842 USD, estimated
+
+### 2026-12-09T01:55:09Z
+
+- Summary: Left S-0072 in review for the operator: accept_reviews is off, so nothing was verified further, accepted, or enqueued; its last verify passed at the branch head 471bc2183ba6, value 75/week; S-0073 stays held on S-0071 and S-0072, and review is at 4 of 2.
+- Items: S-0072
+- Seconds: 15
+- Cost: 0.1235 USD, estimated
+
+### 2026-12-09T01:55:28Z
+
+- Summary: ## Outcome
+- Items: none
+- Seconds: 19
+- Cost: 0.0932 USD, estimated
 
 ## Refusals
 

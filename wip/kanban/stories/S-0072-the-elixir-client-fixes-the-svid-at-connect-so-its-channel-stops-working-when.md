@@ -3,23 +3,43 @@ id: S-0072
 type: story
 nature: remediation
 title: The Elixir client fixes the SVID at connect, so its channel stops working when signet closes the connection at that SVID's expiry
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T00:36:53Z
-updated: 2026-12-09T01:10:52Z
-transitions: []
+updated: 2026-12-09T01:54:21Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:10:54Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T01:11:03Z
+    by: agent-S-0072
+  - to: review
+    at: 2026-12-09T01:54:21Z
+    by: agent-S-0072
 tags: [client-elixir]
 topics: [client-elixir, spiffe, security]
-touches: [client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/lib/signet/spiffe/x509_source.ex, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/test/signet/workload_test.exs, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/signet/spiffe/x509_source_test.exs, client-elixir/test/signet/spiffe/x509_context_test.exs, client-elixir/test/support/test_certs.ex, client-elixir/test/support/fake_workload_api.ex, client-elixir/test/support/fake_signet_server.ex, client-elixir/mix.exs, client-elixir/mix.lock, client-elixir/README.md, docs/users/elixir-client.md, docs/users/index.md, design/tech/grpc-elixir.md, design/adrs/README.md, design/system/overview.md, design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md, design/issues/summary.md]
+touches: [client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/lib/signet/spiffe/x509_source.ex, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/signet/spiffe/x509_source_test.exs, client-elixir/test/signet/spiffe/x509_context_test.exs, client-elixir/test/support/test_certs.ex, client-elixir/test/support/fake_workload_api.ex, client-elixir/test/support/fake_signet_server.ex, client-elixir/README.md, docs/users/elixir-client.md, docs/users/index.md, design/tech/grpc-elixir.md, design/adrs/README.md, design/system/overview.md, design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md, design/issues/summary.md, client-elixir/lib/signet/workload/rotation.ex, design/adrs/0008-a-dialed-elixir-workload-channel-holds-one-connection-per-svid-under-a-grpc.md, design/issues/I-0057-mix-hex-audit-reports-two-high-advisories-on-the-elixir-client-s-grpc-core-and.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 2605
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      work: 34
+  models:
+    - model: claude-sonnet-5-5
+      input: 180
+      output: 142892
+      cache_read: 14945033
+      cache_write: 705855
+      cost: 5.0432
   strategic:
     - kind: planner
       seconds: 45
@@ -32,15 +52,15 @@ usage:
           cache_write: 41041
           cost: 0.9777
     - kind: orchestrator
-      seconds: 8
+      seconds: 23
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 1
-          output: 9
-          cache_read: 74578
-          cache_write: 9744
-          cost: 0.0546
+          input: 7
+          output: 42
+          cache_read: 203897
+          cache_write: 70233
+          cost: 0.1781
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -66,8 +86,8 @@ finalized:
 This story remediates [I-0046](../../../design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md), "The Elixir client fixes the SVID at connect, so its channel stops working when signet closes the connection at that SVID's expiry". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0046 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0046 is closed with `flai issue close I-0046 --reason` saying what fixed it
+- [x] The cause I-0046 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0046 is closed with `flai issue close I-0046 --reason` saying what fixed it
 
 ## Tasks
 - T-0241 Reproduce the dead Elixir channel with short-lived SVIDs and a test server that closes at their expiry

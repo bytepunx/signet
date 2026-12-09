@@ -3,15 +3,36 @@ id: T-0241
 type: task
 nature: remediation
 title: Reproduce the dead Elixir channel with short-lived SVIDs and a test server that closes at their expiry
-status: backlog
+status: done
 parent: S-0072
 owner: alex
 created: 2026-12-09T00:40:31Z
-updated: 2026-12-09T00:40:31Z
-transitions: []
+updated: 2026-12-09T01:20:52Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:11:25Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-09T01:11:25Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-09T01:20:52Z
+    by: agent-S-0072
 stream: S-0072
 tags: [client-elixir]
-touches: [client-elixir/test/support/test_certs.ex, client-elixir/test/support/fake_signet_server.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/mix.exs, client-elixir/mix.lock]
+touches: [client-elixir/test/support/test_certs.ex, client-elixir/test/support/fake_signet_server.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/support/fake_workload_api.ex]
+usage:
+  source: log
+  seconds: 567
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 36
+      output: 28286
+      cache_read: 2958433
+      cache_write: 139727
+      cost: 0.9983
 ---
 # T-0241 Reproduce the dead Elixir channel with short-lived SVIDs and a test server that closes at their expiry
 

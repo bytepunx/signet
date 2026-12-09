@@ -3,15 +3,36 @@ id: T-0238
 type: task
 nature: remediation
 title: End the Rust client's wait_for_restart on cancel while it waits for the restart lock
-status: backlog
+status: done
 parent: S-0069
 owner: alex
 created: 2026-12-09T00:39:54Z
-updated: 2026-12-09T00:39:54Z
-transitions: []
+updated: 2026-12-09T01:17:33Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:11:01Z
+    by: agent-S-0069
+  - to: in-progress
+    at: 2026-12-09T01:11:01Z
+    by: agent-S-0069
+  - to: done
+    at: 2026-12-09T01:17:33Z
+    by: agent-S-0069
 stream: S-0069
 tags: [client-rust]
 touches: [client-rust/src/restart.rs, client-rust/README.md, client-rust/examples/restart_on_change.rs]
+usage:
+  source: log
+  seconds: 392
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 16
+      output: 3288
+      cache_read: 1243740
+      cache_write: 20914
+      cost: 0.2347
 ---
 # T-0238 End the Rust client's wait_for_restart on cancel while it waits for the restart lock
 

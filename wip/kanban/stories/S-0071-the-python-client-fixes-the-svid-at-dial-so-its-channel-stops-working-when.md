@@ -3,23 +3,43 @@ id: S-0071
 type: story
 nature: remediation
 title: The Python client fixes the SVID at dial, so its channel stops working when signet closes the connection at that SVID's expiry
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T01:10:46Z
-transitions: []
+updated: 2026-12-09T01:43:26Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:10:48Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T01:10:54Z
+    by: agent-S-0071
+  - to: review
+    at: 2026-12-09T01:43:26Z
+    by: agent-S-0071
 tags: [client-python]
 topics: [spiffe, security]
-touches: [client-python/src/signet_client/_rotation.py, client-python/src/signet_client/workload.py, client-python/tests/test_rotation.py, client-python/tests/test_workload.py, client-python/tests/test_workload_expiry.py, client-python/README.md, docs/users/index.md, design/adrs/README.md, design/issues/I-0045-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md, design/issues/summary.md]
+touches: [client-python/src/signet_client/_rotation.py, client-python/src/signet_client/workload.py, client-python/tests/test_rotation.py, client-python/tests/test_workload.py, client-python/tests/test_workload_expiry.py, client-python/README.md, docs/users/index.md, design/adrs/README.md, design/issues/I-0045-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md, design/issues/summary.md, design/issues/I-0051-python-s-dial-workload-cannot-connect-to-signet-whose-certificate-has-only-a.md, design/adrs/0007-a-dialed-python-workload-channel-holds-one-connection-per-svid-and-makes-no.md, design/system/overview.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1958
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      work: 33
+  models:
+    - model: claude-sonnet-5-5
+      input: 130
+      output: 78046
+      cache_read: 9640341
+      cache_write: 303702
+      cost: 2.809
   strategic:
     - kind: planner
       seconds: 210
@@ -32,15 +52,15 @@ usage:
           cache_write: 66033
           cost: 2.0106
     - kind: orchestrator
-      seconds: 7
+      seconds: 86
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 4
-          output: 37
-          cache_read: 139898
-          cache_write: 31255
-          cost: 0.1106
+          input: 24
+          output: 245
+          cache_read: 665002
+          cache_write: 147251
+          cost: 0.5253
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -66,8 +86,8 @@ finalized:
 This story remediates [I-0045](../../../design/issues/I-0045-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md), "The Python client fixes the SVID at dial, so its channel stops working when signet closes the connection at that SVID's expiry". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0045 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0045 is closed with `flai issue close I-0045 --reason` saying what fixed it
+- [x] The cause I-0045 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0045 is closed with `flai issue close I-0045 --reason` saying what fixed it
 
 ## Tasks
 - T-0253 Add a Python channel that opens a connection per SVID and makes no call on an expired one

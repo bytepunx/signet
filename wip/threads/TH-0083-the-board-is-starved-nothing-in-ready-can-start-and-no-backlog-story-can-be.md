@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-08T03:28:33Z
-updated: 2026-12-09T00:56:37Z
+updated: 2026-12-09T01:19:49Z
 ---
 
 # TH-0083 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -107,3 +107,13 @@ Each backlog story, in the pull order, and the decision it waits on:
 - S-0072 The Elixir client fixes the SVID at connect, so its channel stops working when signet closes the connection at that SVID's expiry: a draft; finalize it.
 - S-0073 The Go, Python, Rust, C#, and Elixir clients keep using a connection after the server's certificate on it has expired: a draft; finalize it. It waits on TH-0094 Plan of S-0073: eight tasks after S-0071 and S-0072; a cost of delay input and a route for Python needed.
 - S-0074 A bundle change made while a watch stream is reconnecting is never reported, and signet now ends every watch at the client SVID's expiry: a draft; finalize it. It waits on TH-0095 Plan of S-0074: send a bundle revision when a watch opens; ten tasks in four layers; one cost of delay input.
+
+### 2026-12-09T01:19:49Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 1 in-progress lane stands idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0068 A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root: a draft; finalize it.
+- S-0070 flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore: a draft; finalize it.

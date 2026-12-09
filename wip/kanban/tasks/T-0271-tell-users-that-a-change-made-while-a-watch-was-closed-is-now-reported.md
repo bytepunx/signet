@@ -3,16 +3,37 @@ id: T-0271
 type: task
 nature: remediation
 title: Tell users that a change made while a watch was closed is now reported
-status: backlog
+status: done
 parent: S-0074
 owner: alex
 created: 2026-12-09T00:43:24Z
-updated: 2026-12-09T00:43:24Z
-transitions: []
+updated: 2026-12-09T01:26:46Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:22:50Z
+    by: agent-S-0074
+  - to: in-progress
+    at: 2026-12-09T01:22:50Z
+    by: agent-S-0074
+  - to: done
+    at: 2026-12-09T01:26:46Z
+    by: agent-S-0074
 stream: S-0074
 tags: [server]
-touches: [docs/users/index.md, server/docs/configuration.md]
+touches: [docs/users/index.md, server/docs/configuration.md, client-typescript/README.md]
 after: [T-0264, T-0265, T-0266, T-0267, T-0268, T-0269, T-0270]
+usage:
+  source: log
+  seconds: 236
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 8
+      output: 2841
+      cache_read: 814561
+      cache_write: 13383
+      cost: 0.1569
 ---
 # T-0271 Tell users that a change made while a watch was closed is now reported
 

@@ -9,7 +9,7 @@ date: 2026-12-08
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0068]
 ---
 
 # D-0062 A `flai test` probe goes in a folder outside every checkout, because in a scratch folder under a worktree flai takes the worktree as its root and runs the real suite

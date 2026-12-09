@@ -3,16 +3,37 @@ id: T-0267
 type: task
 nature: remediation
 title: Report a change made while the Python client's watch was closed
-status: backlog
+status: done
 parent: S-0074
 owner: alex
 created: 2026-12-09T00:43:12Z
-updated: 2026-12-09T00:43:12Z
-transitions: []
+updated: 2026-12-09T01:19:10Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:13:19Z
+    by: agent-S-0074
+  - to: in-progress
+    at: 2026-12-09T01:13:19Z
+    by: agent-S-0074
+  - to: done
+    at: 2026-12-09T01:19:10Z
+    by: agent-S-0074
 stream: S-0074
 tags: [client-python]
 touches: [client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/fakes.py, client-python/tests/test_grpc_adapters.py, client-python/README.md]
 after: [T-0263]
+usage:
+  source: log
+  seconds: 351
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 15
+      output: 5425
+      cache_read: 1555211
+      cache_write: 25551
+      cost: 0.2997
 ---
 # T-0267 Report a change made while the Python client's watch was closed
 

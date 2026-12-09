@@ -3,15 +3,36 @@ id: T-0253
 type: task
 nature: remediation
 title: Add a Python channel that opens a connection per SVID and makes no call on an expired one
-status: backlog
+status: done
 parent: S-0071
 owner: alex
 created: 2026-12-09T00:40:49Z
-updated: 2026-12-09T00:40:49Z
-transitions: []
+updated: 2026-12-09T01:19:35Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:11:26Z
+    by: agent-S-0071
+  - to: in-progress
+    at: 2026-12-09T01:11:27Z
+    by: agent-S-0071
+  - to: done
+    at: 2026-12-09T01:19:35Z
+    by: agent-S-0071
 stream: S-0071
 tags: [client-python]
-touches: [client-python/src/signet_client/_rotation.py, client-python/tests/test_rotation.py, design/adrs/README.md]
+touches: [client-python/src/signet_client/_rotation.py, client-python/tests/test_rotation.py, design/adrs/README.md, design/adrs/0007-a-dialed-python-workload-channel-holds-one-connection-per-svid-and-makes-no.md, design/system/overview.md]
+usage:
+  source: log
+  seconds: 488
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 27
+      output: 15926
+      cache_read: 1967179
+      cache_write: 61973
+      cost: 0.5732
 ---
 # T-0253 Add a Python channel that opens a connection per SVID and makes no call on an expired one
 

@@ -3,16 +3,37 @@ id: T-0252
 type: task
 nature: remediation
 title: Document that the Elixir workload channel follows SVID rotation, and what the caller still does
-status: backlog
+status: done
 parent: S-0072
 owner: alex
 created: 2026-12-09T00:40:49Z
-updated: 2026-12-09T00:40:49Z
-transitions: []
+updated: 2026-12-09T01:52:50Z
+transitions:
+  - to: ready
+    at: 2026-12-09T01:50:14Z
+    by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-09T01:50:14Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-09T01:52:50Z
+    by: agent-S-0072
 stream: S-0072
 tags: [client-elixir]
 touches: [client-elixir/README.md, docs/users/elixir-client.md, docs/users/index.md]
 after: [T-0249]
+usage:
+  source: log
+  seconds: 156
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 18
+      output: 13903
+      cache_read: 1454093
+      cache_write: 68677
+      cost: 0.4907
 ---
 # T-0252 Document that the Elixir workload channel follows SVID rotation, and what the caller still does
 
