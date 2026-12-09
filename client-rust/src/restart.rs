@@ -472,6 +472,10 @@ impl WatchStream for RealWatchStream {
 /// reconnecting with exponential backoff (1s, doubling, capped at 30s, reset
 /// to 1s on any successful receive) if the stream breaks.
 ///
+/// A change made while the stream was broken is signalled when it reopens:
+/// signet sends the bundle's revision on each open, and this watch compares it
+/// with the last one it saw. The first open signals nothing.
+///
 /// Rapid successive changes are coalesced: the returned receiver only ever
 /// signals "at least one change happened since you last received," never a
 /// count — it's a bounded (capacity 1) channel filled with a non-blocking
@@ -521,15 +525,17 @@ where
     Fut: Future<Output = Result<S, RestartError>> + Send,
 {
     let mut backoff = WATCH_BACKOFF_MIN;
+    // The last revision seen, kept across reconnects.
+    let mut revision = String::new();
 
     loop {
         if cancel.is_cancelled() {
             return;
         }
 
-        // signetd sends nothing, response headers included, until the first
-        // change, so opening stays pending until then. Dropping the pending
-        // future abandons the call.
+        // A signetd older than the opening event sends nothing, response
+        // headers included, until the first change, so opening stays pending
+        // until then. Dropping the pending future abandons the call.
         let opened = tokio::select! {
             () = cancel.cancelled() => return,
             opened = open() => opened,
@@ -552,7 +558,7 @@ where
                     match recv_result {
                         Ok(Some(resp)) => {
                             backoff = WATCH_BACKOFF_MIN;
-                            if resp.event_type == EventType::Changed as i32 {
+                            if is_change(&mut revision, resp) {
                                 let _ = changes.try_send(());
                             }
                         }
@@ -570,6 +576,19 @@ where
         }
         backoff = next_backoff(backoff);
     }
+}
+
+/// Reports whether `resp` is a change, and remembers its revision in `last`.
+/// `CHANGED` always is one. `CURRENT`, sent when a stream opens, is one only
+/// when its revision differs from one seen before.
+fn is_change(last: &mut String, resp: WatchServiceBundleResponse) -> bool {
+    let differs = !last.is_empty() && !resp.revision.is_empty() && *last != resp.revision;
+    let change = resp.event_type == EventType::Changed as i32
+        || (resp.event_type == EventType::Current as i32 && differs);
+    if !resp.revision.is_empty() {
+        *last = resp.revision;
+    }
+    change
 }
 
 fn next_backoff(current: Duration) -> Duration {
@@ -1006,7 +1025,8 @@ mod tests {
 
     /// `acquire_lock` and `watch_bundle` against an in-process gRPC server
     /// that, like signetd, sends nothing (response headers included) until it
-    /// has read the first lock request, or until the first bundle change. A
+    /// has read the first lock request, and, like a signetd older than the
+    /// opening event, nothing to a watch until the first bundle change. A
     /// fake [`LockStream`] or [`WatchStream`] has no headers to wait for.
     mod grpc_server {
         use super::*;
@@ -1425,7 +1445,123 @@ mod tests {
             event_type: EventType::Changed as i32,
             namespace: "ns".to_string(),
             service: "svc".to_string(),
+            revision: String::new(),
         }
+    }
+
+    fn current_resp(revision: &str) -> WatchServiceBundleResponse {
+        WatchServiceBundleResponse {
+            event_type: EventType::Current as i32,
+            revision: revision.to_string(),
+            ..changed_resp()
+        }
+    }
+
+    fn changed_to(revision: &str) -> WatchServiceBundleResponse {
+        WatchServiceBundleResponse {
+            revision: revision.to_string(),
+            ..changed_resp()
+        }
+    }
+
+    /// Runs `watch_loop` over one fake stream per list, each breaking after its
+    /// messages. Returns how many change signals it sent, over a channel wide
+    /// enough to coalesce none, and the wait before each reconnect.
+    async fn run_watch(streams: Vec<Vec<WatchServiceBundleResponse>>) -> (usize, Vec<Duration>) {
+        let mut fakes: VecDeque<FakeWatchStream> = streams
+            .into_iter()
+            .map(|messages| {
+                let (tx, rx) = mpsc::unbounded_channel();
+                for message in messages {
+                    tx.send(Ok(message)).unwrap();
+                }
+                FakeWatchStream {
+                    rx,
+                    recv_count: Arc::default(),
+                }
+            })
+            .collect();
+
+        let (changes_tx, mut changes_rx) = mpsc::channel(16);
+        let (opened_tx, mut opened_rx) = mpsc::unbounded_channel();
+        let cancel = CancellationToken::new();
+        let opens = fakes.len() + 1;
+        let handle = tokio::spawn(watch_loop(changes_tx, cancel.clone(), move || {
+            opened_tx.send(tokio::time::Instant::now()).unwrap();
+            let next = fakes.pop_front();
+            async move {
+                match next {
+                    Some(stream) => Ok::<_, RestartError>(stream),
+                    None => std::future::pending().await,
+                }
+            }
+        }));
+
+        // The open after the last stream shows every message has been read.
+        let mut at = Vec::new();
+        for _ in 0..opens {
+            at.push(opened_rx.recv().await.expect("watch_loop stopped"));
+        }
+        cancel.cancel();
+        handle.await.unwrap();
+
+        let mut signals = 0;
+        while changes_rx.try_recv().is_ok() {
+            signals += 1;
+        }
+        (signals, at.windows(2).map(|w| w[1] - w[0]).collect())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn watch_loop_compares_the_revision_across_reconnects() {
+        let cases = [
+            (
+                "another revision on reopening",
+                vec![vec![current_resp("a")], vec![current_resp("b")]],
+                1,
+            ),
+            ("the first CURRENT", vec![vec![current_resp("a")]], 0),
+            (
+                "the same revision on reopening",
+                vec![vec![current_resp("a")], vec![current_resp("a")]],
+                0,
+            ),
+            (
+                "a revision a CHANGED already carried",
+                vec![
+                    vec![current_resp("a"), changed_to("b")],
+                    vec![current_resp("b")],
+                ],
+                1,
+            ),
+            (
+                "a CHANGED without a revision keeps the last one",
+                vec![
+                    vec![current_resp("a"), changed_to("")],
+                    vec![current_resp("b")],
+                ],
+                2,
+            ),
+            (
+                "a stream with no CURRENT keeps the last one",
+                vec![vec![current_resp("a")], vec![], vec![current_resp("b")]],
+                1,
+            ),
+        ];
+
+        for (name, streams, want) in cases {
+            assert_eq!(run_watch(streams).await.0, want, "{name}");
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn watch_loop_resets_the_backoff_on_current() {
+        let (_, waits) = run_watch(vec![vec![current_resp("a")]; 3]).await;
+
+        assert!(
+            waits.iter().all(|wait| *wait < WATCH_BACKOFF_MIN * 2),
+            "expected every reconnect after the minimum wait, got {waits:?}"
+        );
     }
 
     #[tokio::test]
