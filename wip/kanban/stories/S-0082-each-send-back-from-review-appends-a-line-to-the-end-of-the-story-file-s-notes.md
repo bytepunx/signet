@@ -96,6 +96,10 @@ This story remediates [I-0060](../../../design/issues/I-0060-each-send-back-from
 
 ## Notes
 
+### Limit of criterion 1
+
+Criterion 1 is ticked with its limit: this project cannot stop flai writing the send-back line at the end of Notes. What it adds is a guard, `scripts/check-story-tail.sh` in the `story-file-tail` tier of the close-out, that stops a branch from also changing the end of its story file, and `scripts/test-story-file-merge.sh`, which reproduces the conflict. flai's own write and its commit after the acceptance's stay with system-flow's S-0922. The rule in `design/conventions/work-management.md` stays until S-0922 ships.
+
 ### Planning
 
 The proposal, from the issue's four instances (S-0079, seven send-backs): the conflict needs two writes at the end of one file, flai's `moved to in-progress` line in the main checkout and the agent's own Notes text on its branch. flai's write is system-flow's to change, and system-flow's S-0922 is ready for it. S-0079 already added the rule that the agent writes above `### Planning`, but only as prose, which an agent can miss. This story adds what this project can: a script test that reproduces the conflict and the clean case, and a guard in the story's close-out that stops a branch whose diff reaches the last line of its own story file, so the agent hears of it before review rather than at the next acceptance. It does not make flai stop writing the line: the issue is closed saying so, and the rule stays until S-0922 ships and the project upgrades flai.
