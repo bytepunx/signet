@@ -46,13 +46,28 @@ libraries compare it across their own reconnects
 A secret that expired meanwhile is reported too, because a fetch would now return a
 different bundle. You do nothing.
 
+A change made between your first fetch of the bundle and the first open of your watch is
+reported when you hand the fetch's revision to the watch
+([ADR-0011](../../design/adrs/0011-getservicebundle-returns-the-bundle-s-revision-and-a-caller-hands-it-to-the.md)).
+`GetServiceBundle` returns the revision, and the watch starts from it. Pass it to the watch,
+or to the restart wait, which hands it on:
+
+| Client | How to pass the fetch's revision |
+|--------|----------------------------------|
+| Go | `signet.WithRevision(bundle.GetRevision())` after the other arguments of `WatchBundle` or `WaitForRestart` |
+| TypeScript | `{ revision: bundle.revision }` in the options of `watchBundle` or `waitForRestart` |
+| Python | `revision=bundle.revision`, a keyword argument of `watch_bundle` or `wait_for_restart` |
+| Rust | `watch_bundle_from` or `wait_for_restart_from`, which take `bundle.revision` after the service name |
+| C# | `revision: bundle.Revision`, the last argument of `WatchBundleAsync` or `WaitForRestartAsync` |
+| Elixir | `revision: bundle.revision` in the options of `watch_bundle` or `wait_for_restart` |
+
 These changes are still not reported:
 
-- One made between your first fetch of the bundle and the first open of your watch
-  ([I-0052](../../design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md)).
-- One made between two watches. A watch you start yourself has nothing to compare with.
-  That includes a watch you start on a new channel.
+- One made between two watches. A watch you start yourself has nothing to compare with,
+  unless you hand it a revision. That includes a watch you start on a new channel.
 - One made while a watch was closed, if the client library or signet predates the revision.
+  A signet that predates it returns no revision from the fetch, and a watch started with an
+  empty one signals nothing on its first open.
 
 If your service must not miss these, also fetch the bundle on a timer and compare it with
 the one you started with.

@@ -241,8 +241,12 @@ the next startup via `GetServiceBundle`.
 
 `revision` is opaque: only compare it for equality. `CURRENT` is not a change by
 itself, so a workload should still call `GetServiceBundle` on startup before it
-opens the watch. A change between that fetch and the first `CURRENT` is not reported
-([I-0052](../../design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md)).
+opens the watch. `GetServiceBundle` returns the bundle's `revision`, computed with the
+same function from the config document and the secret rows that call read, so it equals
+the revision of a `CURRENT` sent at that moment when nothing changed between. Compare it
+with the first `CURRENT`, as with any earlier revision, to find a change made after the
+fetch ([ADR-0011](../../design/adrs/0011-getservicebundle-returns-the-bundle-s-revision-and-a-caller-hands-it-to-the.md)).
+It is empty from a signet that predates it.
 If signet cannot read the revision when a watch opens, the call fails with
 `UNAVAILABLE`; open it again.
 
@@ -254,7 +258,7 @@ one you received
 [When your SVID expires](../../docs/users/index.md#when-your-svid-expires).
 
 ```go
-seen := "" // the last revision received, kept across streams
+seen := bundle.Revision // the fetch's revision, then the last one received, kept across streams
 for ctx.Err() == nil {
     stream, err := client.WatchServiceBundle(ctx, &signetv1.WatchServiceBundleRequest{
         Namespace: "payments",
