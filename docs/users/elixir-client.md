@@ -33,7 +33,8 @@ SPIFFE ID in that trust domain. Keep `source` for as long as the channel is open
 pass both to `Signet.Workload.disconnect/2` afterwards.
 
 You do not connect again when SPIRE rotates the SVID: the channel follows it. A call or
-stream still on the old connection when its SVID expires fails with `UNAVAILABLE`. What
+stream still on the old connection when its SVID, or the server's certificate chain, expires
+fails with `UNAVAILABLE`. What
 you do then is in [SVID rotation](../../client-elixir/README.md#svid-rotation), and
 [When your SVID expires](index.md#when-your-svid-expires) covers what signet does.
 

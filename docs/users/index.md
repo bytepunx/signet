@@ -34,8 +34,18 @@ halfway through its life, and every client below does this itself.
 | Go, Python, Rust, C#, TypeScript | Nothing. A channel the client dialed connects again with the current SVID. |
 | Elixir | Nothing. A channel from `Signet.Workload.connect` opens a connection for each new SVID ([SVID rotation](../../client-elixir/README.md#svid-rotation)). |
 
-The Go, Python, Rust, C#, and Elixir clients do not yet close a connection when the
-server's certificate expires ([I-0047](../../design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md)).
+Every client also ends its own connection when the server's certificate expires, as it does
+for the SVID ([ADR-0009](../../design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md)).
+The Go, Python, Rust, C#, and Elixir clients close the connection one second before the first
+certificate of the server's chain expires, the trust anchor included, and make no handshake
+with an SVID that is that close to expiry.
+
+- A call or stream still on the connection ends with `UNAVAILABLE`. The Rust client gives
+  `UNKNOWN` for a call cut in flight, and the Python client `CANCELLED` for a cut at its SVID's
+  expiry.
+- Nothing arrives on the connection after that time.
+- The next call connects again with the server's current certificate. If that has expired
+  too, the call fails with `UNAVAILABLE`.
 
 ### Changes made while a watch is closed
 
