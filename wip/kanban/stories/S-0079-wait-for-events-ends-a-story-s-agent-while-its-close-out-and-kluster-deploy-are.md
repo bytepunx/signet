@@ -151,6 +151,10 @@ This story remediates [I-0056](../../../design/issues/I-0056-wait-for-events-end
 
 ## Notes
 
+### Limit of criterion 1
+
+As D-0063 settles for a flai defect signet cannot fix: flai still ends the agent in the same case. `wait_for_events` does not count a pending close-out or deploy job as a reason to wait, and a settled reply of the other story's agent is not shown to start an ended agent again. The project rule in `design/conventions/work-management.md` keeps the case from arising where it can (reply `settled` on each conversation awaiting the other story before the wait) and says what to write when it does (the narrative state naming each pending job). That a settled reply keeps the agent waiting is read from the tool's description and ADR-0154, not shown by a held run, which only a `flai serve` upgrade causes. The flai change is the operator's to record in system-flow. T-0278's Notes hold the reading of the record.
+
 ### Planning
 
 Written by `planner-S-0079`.
