@@ -6,7 +6,7 @@ title: wait_for_events ends a story's agent while its close-out and kluster depl
 status: backlog
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T05:13:53Z
+updated: 2026-12-09T06:12:07Z
 transitions: []
 tags: [flai, wait-for-events]
 topics: [flai, issues, wait-for-events]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T04:42:43Z
 forecast:
   duration: 5m
-  delivery: 2026-12-09T07:07:00Z
-  basis: "Its own forecast of 5m; 6th in the pull order with an in-progress limit of 4, behind S-0073, S-0068, S-0070, S-0076, S-0077 and S-0078."
+  delivery: 2026-12-09T07:05:00Z
+  basis: "Its own forecast of 5m; 3rd in the pull order with an in-progress limit of 4, behind S-0073, S-0078, S-0068 and S-0070."
   by: flai
-  at: 2026-12-09T05:13:53Z
+  at: 2026-12-09T06:12:07Z
 ---
 # S-0079 wait_for_events ends a story's agent while its close-out and kluster deploy are held for a flai serve upgrade
 
