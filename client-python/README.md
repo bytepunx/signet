@@ -85,9 +85,8 @@ bearer-token authentication is unaffected either way. `plaintext` is mutually ex
 with `force_tls` and with a non-empty `ca_pem` — `dial_admin` raises `ValueError` for
 either combination. See issue #32 of the retired clients repository.
 
-This fix applies to `dial_admin` only. Python's `dial_workload` (SPIFFE mTLS) remains
-separately broken per issue #14 of the retired clients repository — see
-[SPIFFE support](#spiffe-support) below — and is unaffected by this change.
+This fix applies to `dial_admin` only. `dial_workload` (SPIFFE mTLS) is unaffected by it;
+see [SPIFFE support](#spiffe-support) below.
 
 Implementation note: the bearer token is injected via a `grpc` client interceptor
 rather than `grpc.CallCredentials`. grpc-python's call-credentials machinery refuses to
@@ -134,11 +133,6 @@ SVID ([ADR-0007](../design/adrs/0007-a-dialed-python-workload-channel-holds-one-
 
 ### SPIFFE support
 
-**Status: `dial_workload` does not work against a real signet server.** This is a hard
-upstream limitation, confirmed live, not a bug in this client's code — see
-issue #14 of the retired clients repository for
-the full writeup and tracking.
-
 SVID/trust-bundle fetching uses [`spiffe`](https://pypi.org/project/spiffe/) (source:
 [HewlettPackard/py-spiffe](https://github.com/HewlettPackard/py-spiffe)) — the
 actively-maintained Python SPIFFE Workload API client. This was verified, not assumed,
@@ -146,32 +140,30 @@ while building this module: the package everyone calls "pyspiffe" in conversatio
 actually published on PyPI as `spiffe` (`pyspiffe` itself is unclaimed/404), release
 history runs through v0.3.0, and the GitHub repo had commits within the week this
 client was built. It's a companion, not a fork, of `go-spiffe` — same SPIFFE org
-ecosystem, HPE-maintained. That part works fine.
+ecosystem, HPE-maintained.
 
-The problem is downstream of that, at the TLS layer: signet's workload listener
-presents an X.509 certificate with **only a SPIFFE URI SAN** — no DNS or IP SAN, which
-is normal and expected for a SPIFFE X.509-SVID. `grpc-python`'s public API
-(`grpc.secure_channel` / `grpc.ssl_channel_credentials`) performs a default hostname
-verification check that only ever examines DNS/IP SAN entries, so it rejects *every*
-such certificate outright with `UNAUTHENTICATED: Hostname Verification Check failed`,
-regardless of whether the chain validates. This was confirmed empirically against a
-live signetd + SPIRE cluster: `grpc.ssl_target_name_override` — the usual escape hatch
-for a mismatched hostname — has **zero effect** here, because there's no DNS/IP SAN of
-any kind for an override to match against. `grpc-python` has never shipped a public
-certificate-verifier hook that would let a caller substitute SPIFFE-ID-based
-verification for the default check; this is a long-standing, unresolved gap in
-`grpc-python` itself, tracked upstream at
-[grpc/grpc#10701](https://github.com/grpc/grpc/issues/10701) (opened 2017, closed
-stale, never resolved).
+signet's workload listener presents an X.509 certificate with **only a SPIFFE URI SAN**,
+which is normal for a SPIFFE X.509-SVID. `grpc-python`'s hostname check examines DNS and IP
+SANs only, so it refuses such a certificate with `Hostname Verification Check failed`,
+`grpc.ssl_target_name_override` changes nothing, and it offers no hook to check a SPIFFE ID
+in its place. So `dial_workload` makes the TLS connection itself, in a bridge in your
+process, and `grpc-python` talks to the bridge in plaintext
+([ADR-0010](../design/adrs/0010-the-python-workload-client-makes-its-tls-connection-to-signet-in-a-bridge-that.md)).
+ADR-0007's rules for rotation and expiry above still hold.
 
-This supersedes what used to be documented here as a narrower gap ("no post-handshake
-SPIFFE-ID check beyond trust-domain-scoped CA validation, matters only under
-federation") — that description assumed the connection succeeds at all, which it does
-not. `dial_admin` (bearer-token access) is unaffected, since it doesn't use SPIFFE mTLS.
+- The bridge presents the SVID and trusts the trust bundle of `trust_domain`. In place of
+  the hostname check it requires that the server's certificate has exactly one URI SAN, a
+  SPIFFE ID that is a member of `trust_domain`, as the Go client's `AuthorizeMemberOf`
+  does. signet's certificate needs no DNS name, and nothing changes in signet or SPIRE.
+- A server that fails this, or that cannot be reached, fails the call with `UNAVAILABLE`.
+  `__call__` and `with_call` give the reason in the error's details. Every refusal is also
+  logged as a warning by the `signet_client._tls_bridge` logger.
+- The bridge costs one more copy of each byte inside the process, a unix socket in a
+  temporary directory of mode 0700 that holds nothing else, and a thread for each open
+  connection. Closing the channel removes them.
+- It needs a platform with unix sockets, as the Workload API's own socket does.
 
-See issue #14 of the retired clients repository for what's being
-explored (including whether this is worth contributing upstream to `grpc-python`,
-which is Apache-2.0 OSS) and to track resolution.
+`dial_admin` (bearer-token access) does not use SPIFFE mTLS and is unaffected.
 
 ### Coordinated restarts (no process host, no environment injection)
 
@@ -308,10 +300,6 @@ narrow `LockStream`/`WatchStream` protocols the state machines depend on (see
 
 ## Known deviations from the Go client
 
-- **SPIFFE post-handshake ID authorization**: see [SPIFFE support](#spiffe-support)
-  above — chain validation against a trust-domain-scoped CA bundle is implemented;
-  Go's additional post-handshake SPIFFE-ID-SAN check is not, because `grpc-python` has
-  no public hook for it.
 - **Admin bearer-token transport**: implemented via a `grpc` client interceptor instead
   of `grpc.CallCredentials`, for the reason described above — functionally equivalent
   (the token is injected into every RPC's metadata either way), just a different
