@@ -6,7 +6,7 @@ title: mix hex.audit reports two HIGH advisories on the Elixir client's grpc_cor
 status: backlog
 owner: alex
 created: 2026-12-09T04:27:00Z
-updated: 2026-12-09T04:56:02Z
+updated: 2026-12-09T05:13:53Z
 transitions: []
 tags: [client-elixir]
 topics: [client-elixir, grpc]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T04:56:02Z
 forecast:
   duration: 1h30m
-  delivery: 2026-12-09T08:00:00Z
-  basis: "flai forecast now gives 17m (125 s per unit of size 8, from 11 done remediation stories); I keep 1h30m because the Elixir Docker suite runs at least three times, the S-0074 close-out took 7m, and gun 2.7 may change Signet.Workload.Connection"
-  by: planner-S-0076
-  at: 2026-12-09T04:56:02Z
+  delivery: 2026-12-09T08:03:00Z
+  basis: "Its own forecast of 1h30m; 3rd in the pull order with an in-progress limit of 4, behind S-0073, S-0068 and S-0070."
+  by: flai
+  at: 2026-12-09T05:13:53Z
 ---
 # S-0076 mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record
 

@@ -6,7 +6,7 @@ title: A bundle change made between a service's first fetch and the first open o
 status: backlog
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T04:44:00Z
+updated: 2026-12-09T05:13:53Z
 transitions: []
 tags: [server]
 topics: [bundle, restart-lock]
@@ -49,10 +49,10 @@ cost_of_delay:
     at: 2026-12-09T04:44:00Z
 forecast:
   duration: 1h
-  delivery: 2026-12-09T10:05:00Z
-  basis: "flai forecast gives 1h2m for 46 touches; S-0074, the same shape across the same components, took about 33m to review plus a 7m close-out. Rounded to 1h."
-  by: planner-S-0077
-  at: 2026-12-09T04:42:35Z
+  delivery: 2026-12-09T09:40:00Z
+  basis: "Its own forecast of 1h; 4th in the pull order with an in-progress limit of 4, behind S-0073, S-0068, S-0070 and S-0076."
+  by: flai
+  at: 2026-12-09T05:13:53Z
 ---
 # S-0077 A bundle change made between a service's first fetch and the first open of its watch is never reported
 

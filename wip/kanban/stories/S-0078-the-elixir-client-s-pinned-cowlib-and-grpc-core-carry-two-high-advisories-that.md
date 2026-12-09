@@ -6,7 +6,7 @@ title: The Elixir client's pinned cowlib and grpc_core carry two high advisories
 status: backlog
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T04:41:41Z
+updated: 2026-12-09T05:13:53Z
 transitions: []
 tags: [client-elixir]
 topics: [client-elixir, grpc, security]
@@ -44,10 +44,10 @@ usage:
 draft: true
 forecast:
   duration: 2h
-  delivery: 2026-12-09T09:00:00Z
-  basis: "Adjusted from flai's 2m, which rested on a story with no touches: an upgrade of three locked packages, a rerun of the Elixir suite in Docker, a recheck of the relied-on table, and three documents."
-  by: planner-S-0078
-  at: 2026-12-09T04:41:09Z
+  delivery: 2026-12-09T09:04:00Z
+  basis: "Its own forecast of 2h; 5th in the pull order with an in-progress limit of 4, behind S-0073, S-0068, S-0070, S-0076 and S-0077."
+  by: flai
+  at: 2026-12-09T05:13:53Z
 ---
 # S-0078 The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record
 
