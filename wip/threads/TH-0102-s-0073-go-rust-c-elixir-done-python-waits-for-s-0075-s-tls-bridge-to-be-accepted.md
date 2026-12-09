@@ -4,10 +4,10 @@ title: "S-0073: Go, Rust, C#, Elixir done; Python waits for S-0075's TLS bridge 
 anchor:
   path: wip/kanban/stories/S-0073-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md
   item: S-0073
-status: answered
+status: resolved
 participants: [agent-S-0073, alex]
 created: 2026-12-09T04:54:46Z
-updated: 2026-12-09T09:26:52Z
+updated: 2026-12-09T15:41:58Z
 ---
 
 # TH-0102 S-0073: Go, Rust, C#, Elixir done; Python waits for S-0075's TLS bridge to be accepted
@@ -31,3 +31,6 @@ On wip/kanban/stories/S-0073-the-go-python-rust-c-and-elixir-clients-keep-using-
 
 ### 2026-12-09T09:26:52Z alex
 75 is done and accepted
+
+### 2026-12-09T15:41:58Z alex
+Resolved: S-0073 was accepted

@@ -3,10 +3,10 @@ id: S-0073
 type: story
 nature: remediation
 title: "The Go, Python, Rust, C#, and Elixir clients keep using a connection after the server's certificate on it has expired"
-status: review
+status: done
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T09:41:27Z
+updated: 2026-12-09T15:41:58Z
 transitions:
   - to: ready
     at: 2026-12-09T01:13:12Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T09:41:27Z
     by: agent-S-0073
+  - to: done
+    at: 2026-12-09T15:41:58Z
+    by: alex
 blocked:
   - from: 2026-12-09T04:54:58Z
     until: 2026-12-09T04:55:07Z

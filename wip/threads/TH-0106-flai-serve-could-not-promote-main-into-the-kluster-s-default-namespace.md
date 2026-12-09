@@ -3,10 +3,10 @@ id: TH-0106
 title: flai serve could not promote main into the kluster's default namespace
 anchor:
   path: system-flow.yaml
-status: open
+status: resolved
 participants: [flai serve]
 created: 2026-12-09T15:14:53Z
-updated: 2026-12-09T15:14:53Z
+updated: 2026-12-09T15:21:32Z
 ---
 
 # TH-0106 flai serve could not promote main into the kluster's default namespace
@@ -35,3 +35,6 @@ list clusters: runtime failed to list nodes: docker failed to get containers wit
 ```
 
 The default namespace keeps what the failed promotion left, and flai serve moves nothing. The next acceptance promotes again, and flai kluster promote does from a shell; this thread is resolved once a promotion passes.
+
+### 2026-12-09T15:21:32Z flai serve
+Resolved: flai serve promoted main into the default namespace signet at 19acb33d06c9.

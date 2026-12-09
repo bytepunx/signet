@@ -2,9 +2,9 @@
 id: D-0063
 title: A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
 kind: decision
-sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076, S-0062, I-0034, S-0058, I-0026, TH-0075, S-0065, I-0049, TH-0087]
+sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076, S-0062, I-0034, S-0058, I-0026, TH-0075, S-0065, I-0049, TH-0087, S-0070, I-0042]
 topics: [flai, issues]
-paths: [design/conventions, docs/operators/kluster.md]
+paths: [design/conventions, docs/operators/kluster.md, design/conventions/delegation.md]
 date: 2026-12-08
 status: active
 absorbed_by: ""
@@ -32,6 +32,8 @@ S-0058 did the same for flai writing `touches` on an epic that `flai edit` then 
 
 S-0065 did the same for flai answering a kluster teardown with the story's running deploy job and queuing nothing (I-0049). Its planner asked which solution to take (TH-0087), and the orchestrator approved the rule, citing this entry. The agent showed the defect against a running deploy job, wrote the rule, and added no repository test because the behaviour is flai's. alex accepted the story.
 
+S-0070 did the same for `flai guard` refusing a task sub-agent the read-only `git for-each-ref` and `git check-ignore` (I-0042). It reproduced the refusal on flai 1.115.32, wrote the rule in `design/conventions/delegation.md` naming the forms the guard passes, and ticked criterion 1 with its limit in the story's Notes: the rule only keeps a sub-agent from needing the commands, and the guard change stays system-flow's. The operator accepted it.
+
 When a later flai release has already fixed the defect, D-0045 applies instead.
 
-Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076, S-0062 (`wip/archive/agents/S-0062.md`, Decisions), I-0034, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), I-0026, TH-0075, S-0065 (`wip/archive/agents/S-0065.md`, Decisions), I-0049, TH-0087.
+Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076, S-0062 (`wip/archive/agents/S-0062.md`, Decisions), I-0034, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), I-0026, TH-0075, S-0065 (`wip/archive/agents/S-0065.md`, Decisions), I-0049, TH-0087, S-0070 (`wip/archive/agents/S-0070.md`, Decisions), I-0042.
