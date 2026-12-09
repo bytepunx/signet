@@ -6,7 +6,7 @@ title: The Python client fixes the SVID at dial, so its channel stops working wh
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T00:43:07Z
+updated: 2026-12-09T01:10:31Z
 transitions: []
 tags: [client-python]
 topics: [spiffe, security]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T00:43:07Z
 forecast:
   duration: 35m
-  delivery: 2026-12-09T01:36:00Z
-  basis: "flai's 22m raised to 35m for a new grpc.Channel wrapper and a real-TLS test across an expiry; S-0063, a smaller fix of the same kind, took 23m."
-  by: planner-S-0071
-  at: 2026-12-09T00:41:14Z
+  delivery: 2026-12-09T02:12:00Z
+  basis: "Its own forecast of 35m; 4th in the pull order with an in-progress limit of 4, behind S-0068, S-0069 and S-0070."
+  by: flai
+  at: 2026-12-09T01:10:31Z
 ---
 # S-0071 The Python client fixes the SVID at dial, so its channel stops working when signet closes the connection at that SVID's expiry
 

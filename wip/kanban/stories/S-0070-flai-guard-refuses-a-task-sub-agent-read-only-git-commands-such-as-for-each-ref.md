@@ -6,7 +6,7 @@ title: flai guard refuses a task sub-agent read-only git commands such as for-ea
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T00:43:07Z
+updated: 2026-12-09T01:10:31Z
 transitions: []
 tags: []
 topics: [flai, issues, guard]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T00:43:07Z
 forecast:
   duration: 4m
-  delivery: 2026-12-09T01:11:00Z
-  basis: "flai forecast's 3m from criteria and touches, plus 1m for the guard probe it does not count; S-0061, of the same shape, took 260 s."
-  by: planner-S-0070
-  at: 2026-12-09T00:41:03Z
+  delivery: 2026-12-09T01:50:00Z
+  basis: "Its own forecast of 4m; 3rd in the pull order with an in-progress limit of 4, behind S-0068 and S-0069."
+  by: flai
+  at: 2026-12-09T01:10:31Z
 ---
 # S-0070 flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore
 

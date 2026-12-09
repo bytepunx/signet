@@ -6,7 +6,7 @@ title: A bundle change made while a watch stream is reconnecting is never report
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T00:48:28Z
+updated: 2026-12-09T01:10:31Z
 transitions: []
 tags: [server]
 topics: [bundle, restart-lock]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-09T00:48:28Z
 forecast:
   duration: 1h
-  delivery: 2026-12-09T02:41:00Z
-  basis: "flai forecast's 51m (76 s per unit of size over 11 done remediation stories, size 40), raised by 9m because six client languages each build and test in their own toolchain; delivery moves with it and assumes every story ahead is pulled at once."
-  by: planner-S-0074
-  at: 2026-12-09T00:48:28Z
+  delivery: 2026-12-09T03:11:00Z
+  basis: "Its own forecast of 1h; 7th in the pull order with an in-progress limit of 4, behind S-0068, S-0069, S-0070, S-0071, S-0072 and S-0073."
+  by: flai
+  at: 2026-12-09T01:10:31Z
 ---
 # S-0074 A bundle change made while a watch stream is reconnecting is never reported, and signet now ends every watch at the client SVID's expiry
 

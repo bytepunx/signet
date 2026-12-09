@@ -6,7 +6,7 @@ title: A flai test probe in a scratch folder under a worktree runs the real suit
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T00:41:14Z
+updated: 2026-12-09T01:10:31Z
 transitions: []
 tags: []
 topics: [flai, testing, issues]
@@ -58,10 +58,10 @@ cost_of_delay:
   at: 2026-12-09T00:41:14Z
 forecast:
   duration: 5m
-  delivery: 2026-12-09T01:12:00Z
-  basis: "flai forecast's 3m raised to 5m: S-0058, S-0061, S-0062, and S-0065, flai defects answered with a rule, took 171 to 352 s of agent time, and T-0256 builds fixtures. Delivery is flai's 01:10Z, behind S-0067, plus those 2m."
-  by: planner-S-0068
-  at: 2026-12-09T00:41:14Z
+  delivery: 2026-12-09T02:00:00Z
+  basis: "Its own forecast of 5m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
+  by: flai
+  at: 2026-12-09T01:10:31Z
 ---
 # S-0068 A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root
 
