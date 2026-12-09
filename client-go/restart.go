@@ -40,7 +40,10 @@ type watchStream interface {
 // capped at 30s, reset to 1s on any successful receive) if the stream
 // breaks. Rapid successive changes are coalesced: the returned channel only
 // signals "at least one change happened since you last received," never a
-// count. The channel is closed when ctx is done.
+// count. A change made while the stream was closed is signalled when it
+// reopens, from the bundle revision signet sends then; an older signetd sends
+// none, and such a change goes unreported. The channel is closed when ctx is
+// done.
 func WatchBundle(ctx context.Context, client signetv1.SecretsServiceClient, namespace, service string) <-chan struct{} {
 	changes := make(chan struct{}, 1)
 	go watchLoop(ctx, changes, func() (watchStream, error) {
@@ -56,6 +59,9 @@ func watchLoop(ctx context.Context, changes chan<- struct{}, open func() (watchS
 	defer close(changes)
 
 	backoff := watchBackoffMin
+	// revision is the last non-empty bundle revision received. It outlives
+	// each stream, so that a change made while none was open is seen.
+	revision := ""
 	for {
 		if ctx.Err() != nil {
 			return
@@ -76,12 +82,15 @@ func watchLoop(ctx context.Context, changes chan<- struct{}, open func() (watchS
 				break
 			}
 			backoff = watchBackoffMin
-			if resp.GetEventType() == signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED {
+			if isChange(resp, revision) {
 				select {
 				case changes <- struct{}{}:
 				default:
 					// already have a pending unread change signal; coalesce
 				}
+			}
+			if r := resp.GetRevision(); r != "" {
+				revision = r
 			}
 		}
 
@@ -92,6 +101,21 @@ func watchLoop(ctx context.Context, changes chan<- struct{}, open func() (watchS
 			return
 		}
 		backoff = nextBackoff(backoff)
+	}
+}
+
+// isChange reports whether resp tells of a bundle change to a watcher whose
+// last known revision is seen, "" when it knows none.
+func isChange(resp *signetv1.WatchServiceBundleResponse, seen string) bool {
+	switch resp.GetEventType() {
+	case signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED:
+		return true
+	case signetv1.WatchServiceBundleResponse_EVENT_TYPE_CURRENT:
+		// Sent when a stream opens: news only if the bundle differs from
+		// what an earlier stream reported.
+		return seen != "" && resp.GetRevision() != "" && resp.GetRevision() != seen
+	default:
+		return false
 	}
 }
 

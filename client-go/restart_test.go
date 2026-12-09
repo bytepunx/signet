@@ -386,8 +386,13 @@ func newFakeWatchStream(buf int) *fakeWatchStream {
 }
 
 func (f *fakeWatchStream) pushChanged() {
+	f.push(signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED, "")
+}
+
+func (f *fakeWatchStream) push(event signetv1.WatchServiceBundleResponse_EventType, revision string) {
 	f.responses <- lockRecvResult2{resp: &signetv1.WatchServiceBundleResponse{
-		EventType: signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED,
+		EventType: event,
+		Revision:  revision,
 	}}
 }
 
@@ -483,5 +488,75 @@ func TestWatchLoop_ReconnectsAfterStreamError(t *testing.T) {
 	case <-changes:
 	case <-time.After(4 * time.Second):
 		t.Fatal("expected watchLoop to reconnect and eventually deliver a change")
+	}
+}
+
+// A watch is dropped and reopened. What signet reports on each stream decides
+// how many signals the reader gets.
+func TestWatchLoop_RevisionAcrossReconnect(t *testing.T) {
+	const (
+		current = signetv1.WatchServiceBundleResponse_EVENT_TYPE_CURRENT
+		changed = signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED
+	)
+	type event struct {
+		kind     signetv1.WatchServiceBundleResponse_EventType
+		revision string
+	}
+	tests := []struct {
+		name          string
+		first, second []event
+		want          int
+	}{
+		{"changed while closed", []event{{current, "a"}}, []event{{current, "b"}}, 1},
+		{"first open", []event{{current, "a"}}, nil, 0},
+		{"same revision on reopen", []event{{current, "a"}}, []event{{current, "a"}}, 0},
+		{"change already reported", []event{{current, "a"}, {changed, "b"}}, []event{{current, "b"}}, 1},
+		{"change without a revision keeps the last", []event{{current, "a"}, {changed, ""}}, []event{{current, "a"}}, 1},
+		{"older server on reopen", []event{{current, "a"}}, []event{{changed, ""}}, 1},
+		{"older server first", []event{{changed, ""}}, []event{{current, "a"}}, 1},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			first := newFakeWatchStream(4)
+			for _, e := range tc.first {
+				first.push(e.kind, e.revision)
+			}
+			first.pushErr(errors.New("dropped"))
+			// second stays open once its events are read.
+			second := newFakeWatchStream(4)
+			for _, e := range tc.second {
+				second.push(e.kind, e.revision)
+			}
+
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+
+			// Room for every signal, so that none is coalesced away.
+			changes := make(chan struct{}, 8)
+			attempt := 0
+			go watchLoop(ctx, changes, func() (watchStream, error) {
+				attempt++
+				if attempt == 1 {
+					return first, nil
+				}
+				return second, nil
+			})
+
+			// The Recv after the last event of second is the one that blocks.
+			deadline := time.After(5 * time.Second)
+			for second.recvCalls() < len(tc.second)+1 {
+				select {
+				case <-deadline:
+					t.Fatal("watchLoop did not reopen the watch and read it")
+				case <-time.After(5 * time.Millisecond):
+				}
+			}
+
+			if got := len(changes); got != tc.want {
+				t.Fatalf("got %d change signals, want %d", got, tc.want)
+			}
+		})
 	}
 }

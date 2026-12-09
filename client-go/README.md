@@ -129,6 +129,14 @@ lock.Release() // release the lock for the next waiting replica
 os.Exit(0)      // Kubernetes restarts the pod; the new process fetches fresh config
 ```
 
+The watch reconnects on its own when its stream breaks, as it does at each SVID expiry.
+signet sends a revision of the bundle when a watch opens and with each change, so a change
+made while the watch was closed is signalled when it reopens. Two cases are not covered:
+
+- a change between your `GetServiceBundle` and the first open of the watch;
+- an older signetd, which sends no revision: a change made while the watch was closed is
+  then never signalled.
+
 `Release` half-closes the lock stream and waits up to 1s for the server to end it. A server
 that does not end the stream (older signetd) has the call cancelled after that grace, which
 frees the lock server-side, so `Release` always returns within about a second and reports no

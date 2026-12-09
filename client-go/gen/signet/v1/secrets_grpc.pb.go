@@ -43,7 +43,11 @@ type SecretsServiceClient interface {
 	GetServiceBundle(ctx context.Context, in *GetServiceBundleRequest, opts ...grpc.CallOption) (*GetServiceBundleResponse, error)
 	// WatchServiceBundle sends a notification when any secret or config for the service
 	// changes. No values are sent — clients should respond by restarting and calling
-	// GetServiceBundle fresh. Does not send an initial event on connection.
+	// GetServiceBundle fresh. When the stream opens, the server first sends
+	// EVENT_TYPE_CURRENT with the bundle's revision, which is not itself a change.
+	// A change made while no stream was open is not replayed: a client finds it by
+	// comparing that revision with the last one it saw. See
+	// WatchServiceBundleResponse.revision.
 	WatchServiceBundle(ctx context.Context, in *WatchServiceBundleRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchServiceBundleResponse], error)
 	// AcquireRestartLock is a bidirectional streaming RPC for coordinating rolling
 	// restarts. The client sends an initial message to enter the queue; the server
@@ -187,7 +191,11 @@ type SecretsServiceServer interface {
 	GetServiceBundle(context.Context, *GetServiceBundleRequest) (*GetServiceBundleResponse, error)
 	// WatchServiceBundle sends a notification when any secret or config for the service
 	// changes. No values are sent — clients should respond by restarting and calling
-	// GetServiceBundle fresh. Does not send an initial event on connection.
+	// GetServiceBundle fresh. When the stream opens, the server first sends
+	// EVENT_TYPE_CURRENT with the bundle's revision, which is not itself a change.
+	// A change made while no stream was open is not replayed: a client finds it by
+	// comparing that revision with the last one it saw. See
+	// WatchServiceBundleResponse.revision.
 	WatchServiceBundle(*WatchServiceBundleRequest, grpc.ServerStreamingServer[WatchServiceBundleResponse]) error
 	// AcquireRestartLock is a bidirectional streaming RPC for coordinating rolling
 	// restarts. The client sends an initial message to enter the queue; the server
