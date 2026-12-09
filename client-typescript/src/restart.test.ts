@@ -99,14 +99,17 @@ class FakeWatchStream implements WatchStream {
   private readonly queue: QueueItem<WatchServiceBundleResponse>[] = [];
   private readonly waiters: Array<(item: QueueItem<WatchServiceBundleResponse>) => void> = [];
 
-  pushChanged(): void {
-    this.push({
-      resp: {
-        eventType: WatchServiceBundleResponse_EventType.EVENT_TYPE_CHANGED,
-        namespace: "",
-        service: "",
-      },
-    });
+  /** revision "" models a server that sends none. */
+  pushChanged(revision = ""): void {
+    this.pushEvent(WatchServiceBundleResponse_EventType.EVENT_TYPE_CHANGED, revision);
+  }
+
+  pushCurrent(revision: string): void {
+    this.pushEvent(WatchServiceBundleResponse_EventType.EVENT_TYPE_CURRENT, revision);
+  }
+
+  private pushEvent(eventType: WatchServiceBundleResponse_EventType, revision: string): void {
+    this.push({ resp: { eventType, namespace: "", service: "", revision } });
   }
 
   pushErr(err: Error): void {
@@ -387,6 +390,101 @@ test("watch loop reconnects with backoff after a stream error and eventually del
 
   const result = await raceTimeout(watch.next(), 2000, TIMEOUT);
   assert.equal(result, true, "expected watch loop to reconnect and eventually deliver a change");
+});
+
+/** Starts a watch loop that opens each of the streams in turn, one per reconnect. */
+function watchAcross(streams: FakeWatchStream[]): { watch: BundleWatch; stop: () => void } {
+  let opened = 0;
+  const watch = new BundleWatch();
+  const controller = new AbortController();
+  void runWatchLoop(() => streams[Math.min(opened++, streams.length - 1)]!, watch, {
+    signal: controller.signal,
+    backoffMinMs: 1,
+    backoffMaxMs: 5,
+  });
+  return { watch, stop: () => controller.abort() };
+}
+
+/** Waits until the loop has handled `count` messages from the stream and is reading again. */
+async function handled(stream: FakeWatchStream, count: number): Promise<void> {
+  await waitUntil(() => stream.recvCalls > count, 2000, `watch loop did not handle ${count} message(s)`);
+}
+
+async function assertNoSignal(watch: BundleWatch, message: string): Promise<void> {
+  const TIMEOUT = Symbol("timeout");
+  assert.equal(await raceTimeout(watch.next(), 50, TIMEOUT), TIMEOUT, message);
+}
+
+test("watch loop signals once when a reopened watch reports another revision", async () => {
+  const first = new FakeWatchStream();
+  first.pushCurrent("rev-1");
+  first.pushErr(new Error("connection reset"));
+  const second = new FakeWatchStream();
+  second.pushCurrent("rev-2");
+
+  const { watch, stop } = watchAcross([first, second]);
+  await handled(second, 1);
+
+  assert.equal(await watch.next(), true, "a change made while the watch was closed was not signalled");
+  await assertNoSignal(watch, "one change was signalled twice");
+  stop();
+});
+
+test("watch loop does not signal the first revision it is told", async () => {
+  const stream = new FakeWatchStream();
+  stream.pushCurrent("rev-1");
+
+  const { watch, stop } = watchAcross([stream]);
+  await handled(stream, 1);
+
+  await assertNoSignal(watch, "opening a watch was signalled as a change");
+  stop();
+});
+
+test("watch loop does not signal a reopen with the same revision", async () => {
+  const first = new FakeWatchStream();
+  first.pushCurrent("rev-1");
+  first.pushErr(new Error("connection reset"));
+  const second = new FakeWatchStream();
+  second.pushCurrent("rev-1");
+
+  const { watch, stop } = watchAcross([first, second]);
+  await handled(second, 1);
+
+  await assertNoSignal(watch, "an unchanged bundle was signalled on reopening");
+  stop();
+});
+
+test("watch loop does not signal again on reconnecting after a change it already reported", async () => {
+  const first = new FakeWatchStream();
+  first.pushCurrent("rev-1");
+  first.pushChanged("rev-2");
+  const second = new FakeWatchStream();
+  second.pushCurrent("rev-2");
+
+  const { watch, stop } = watchAcross([first, second]);
+  assert.equal(await watch.next(), true);
+  first.pushErr(new Error("connection reset"));
+  await handled(second, 1);
+
+  await assertNoSignal(watch, "a change already signalled was signalled again on reopening");
+  stop();
+});
+
+test("watch loop keeps the revision it knows when a change carries none", async () => {
+  const first = new FakeWatchStream();
+  first.pushCurrent("rev-1");
+  first.pushChanged();
+  const second = new FakeWatchStream();
+  second.pushCurrent("rev-2");
+
+  const { watch, stop } = watchAcross([first, second]);
+  assert.equal(await watch.next(), true);
+  first.pushErr(new Error("connection reset"));
+  await handled(second, 1);
+
+  assert.equal(await watch.next(), true, "the revision was forgotten, so the change was not signalled");
+  stop();
 });
 
 test("watch loop treats a failing open() the same as a stream error (backs off and retries)", async () => {

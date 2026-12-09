@@ -152,19 +152,36 @@ export interface WatchServiceBundleRequest {
 
 /**
  * WatchServiceBundleResponse is a change notification — no values are included.
- * Clients should respond by initiating a coordinated shutdown and calling
- * GetServiceBundle on the next startup to pick up the updated values.
+ * Clients should respond to a change by initiating a coordinated shutdown and
+ * calling GetServiceBundle on the next startup to pick up the updated values.
  */
 export interface WatchServiceBundleResponse {
   eventType: WatchServiceBundleResponse_EventType;
   namespace: string;
   service: string;
+  /**
+   * revision identifies the content of the service's bundle. It is opaque: only
+   * equality with an earlier revision means anything. It is set on
+   * EVENT_TYPE_CURRENT and on EVENT_TYPE_CHANGED, and is empty on a change whose
+   * revision the server could not read, and from a server that predates it.
+   *
+   * A client remembers the last non-empty revision it received, across streams.
+   * On EVENT_TYPE_CURRENT it acts as for a change only when it remembers a
+   * revision and this one differs. On EVENT_TYPE_CHANGED it always acts.
+   */
+  revision: string;
 }
 
 export enum WatchServiceBundleResponse_EventType {
   EVENT_TYPE_UNSPECIFIED = 0,
   /** EVENT_TYPE_CHANGED - EVENT_TYPE_CHANGED fires when any secret or config for this service changes. */
   EVENT_TYPE_CHANGED = 1,
+  /**
+   * EVENT_TYPE_CURRENT - EVENT_TYPE_CURRENT is sent once, first, when a stream opens. It reports the
+   * bundle as it is now. It is a change only when its revision differs from
+   * one the client saw on an earlier stream.
+   */
+  EVENT_TYPE_CURRENT = 2,
   UNRECOGNIZED = -1,
 }
 
@@ -176,6 +193,9 @@ export function watchServiceBundleResponse_EventTypeFromJSON(object: any): Watch
     case 1:
     case "EVENT_TYPE_CHANGED":
       return WatchServiceBundleResponse_EventType.EVENT_TYPE_CHANGED;
+    case 2:
+    case "EVENT_TYPE_CURRENT":
+      return WatchServiceBundleResponse_EventType.EVENT_TYPE_CURRENT;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -189,6 +209,8 @@ export function watchServiceBundleResponse_EventTypeToJSON(object: WatchServiceB
       return "EVENT_TYPE_UNSPECIFIED";
     case WatchServiceBundleResponse_EventType.EVENT_TYPE_CHANGED:
       return "EVENT_TYPE_CHANGED";
+    case WatchServiceBundleResponse_EventType.EVENT_TYPE_CURRENT:
+      return "EVENT_TYPE_CURRENT";
     case WatchServiceBundleResponse_EventType.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";
@@ -1473,7 +1495,7 @@ export const WatchServiceBundleRequest: MessageFns<WatchServiceBundleRequest> = 
 };
 
 function createBaseWatchServiceBundleResponse(): WatchServiceBundleResponse {
-  return { eventType: 0, namespace: "", service: "" };
+  return { eventType: 0, namespace: "", service: "", revision: "" };
 }
 
 export const WatchServiceBundleResponse: MessageFns<WatchServiceBundleResponse> = {
@@ -1486,6 +1508,9 @@ export const WatchServiceBundleResponse: MessageFns<WatchServiceBundleResponse> 
     }
     if (message.service !== "") {
       writer.uint32(26).string(message.service);
+    }
+    if (message.revision !== "") {
+      writer.uint32(34).string(message.revision);
     }
     return writer;
   },
@@ -1527,6 +1552,14 @@ export const WatchServiceBundleResponse: MessageFns<WatchServiceBundleResponse> 
             message.service = reader.string();
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.revision = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1548,6 +1581,7 @@ export const WatchServiceBundleResponse: MessageFns<WatchServiceBundleResponse> 
         : 0,
       namespace: isSet(object.namespace) ? globalThis.String(object.namespace) : "",
       service: isSet(object.service) ? globalThis.String(object.service) : "",
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
     };
   },
 
@@ -1562,6 +1596,9 @@ export const WatchServiceBundleResponse: MessageFns<WatchServiceBundleResponse> 
     if (message.service !== "") {
       obj.service = message.service;
     }
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
     return obj;
   },
 
@@ -1573,6 +1610,7 @@ export const WatchServiceBundleResponse: MessageFns<WatchServiceBundleResponse> 
     message.eventType = object.eventType ?? 0;
     message.namespace = object.namespace ?? "";
     message.service = object.service ?? "";
+    message.revision = object.revision ?? "";
     return message;
   },
 };
@@ -2029,7 +2067,11 @@ export const SecretsServiceService = {
   /**
    * WatchServiceBundle sends a notification when any secret or config for the service
    * changes. No values are sent — clients should respond by restarting and calling
-   * GetServiceBundle fresh. Does not send an initial event on connection.
+   * GetServiceBundle fresh. When the stream opens, the server first sends
+   * EVENT_TYPE_CURRENT with the bundle's revision, which is not itself a change.
+   * A change made while no stream was open is not replayed: a client finds it by
+   * comparing that revision with the last one it saw. See
+   * WatchServiceBundleResponse.revision.
    */
   watchServiceBundle: {
     path: "/signet.v1.SecretsService/WatchServiceBundle" as const,
@@ -2078,7 +2120,11 @@ export interface SecretsServiceServer extends UntypedServiceImplementation {
   /**
    * WatchServiceBundle sends a notification when any secret or config for the service
    * changes. No values are sent — clients should respond by restarting and calling
-   * GetServiceBundle fresh. Does not send an initial event on connection.
+   * GetServiceBundle fresh. When the stream opens, the server first sends
+   * EVENT_TYPE_CURRENT with the bundle's revision, which is not itself a change.
+   * A change made while no stream was open is not replayed: a client finds it by
+   * comparing that revision with the last one it saw. See
+   * WatchServiceBundleResponse.revision.
    */
   watchServiceBundle: handleServerStreamingCall<WatchServiceBundleRequest, WatchServiceBundleResponse>;
   /**
@@ -2176,7 +2222,11 @@ export interface SecretsServiceClient extends Client {
   /**
    * WatchServiceBundle sends a notification when any secret or config for the service
    * changes. No values are sent — clients should respond by restarting and calling
-   * GetServiceBundle fresh. Does not send an initial event on connection.
+   * GetServiceBundle fresh. When the stream opens, the server first sends
+   * EVENT_TYPE_CURRENT with the bundle's revision, which is not itself a change.
+   * A change made while no stream was open is not replayed: a client finds it by
+   * comparing that revision with the last one it saw. See
+   * WatchServiceBundleResponse.revision.
    */
   watchServiceBundle(
     request: WatchServiceBundleRequest,

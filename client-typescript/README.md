@@ -219,7 +219,8 @@ halfway through its life, so a stream opened just before a rotation has about ha
 lifetime left.
 
 - `watchBundle` opens a new stream by itself, after its backoff. A change made in that gap is
-  not signalled.
+  signalled when the new stream opens (see
+  [Coordinated restarts](#coordinated-restarts-no-process-host-no-environment-injection)).
 - A restart lock is lost: `lock.lost` resolves.
 - A stream you open yourself ends with an error. Open it again.
 
@@ -351,6 +352,13 @@ await lock.release(); // release the lock for the next waiting replica
 process.exit(0); // Kubernetes restarts the pod; the new process fetches fresh config
 ```
 
+A change made while the watch was closed is not lost. signet sends the bundle's revision when
+a watch opens and with each change, and `watchBundle` signals a change when the revision on
+reopening differs from the last one it saw. The first open signals nothing, so a change made
+between your first `getServiceBundle` and that open is not signalled. Nor can a new
+`watchBundle` compare with an earlier one. A signet server older than the revision sends none,
+and a change made while the watch was closed is then not signalled.
+
 `release()` half-closes the lock stream and waits up to one second for signet to end it, then
 cancels the call, so it resolves even against an older signet server that never ends the
 stream on a half-close (the lock is freed server-side once the call is cancelled). A cancel
@@ -407,8 +415,10 @@ sockets, TLS handshakes on localhost, and the fake Workload API and certificate 
   distinct from an intentional `release()` (via both the `lost` Promise and the `'lost'`
   event); `release()` is idempotent; `watchBundle` coalesces rapid successive changes into
   one pending signal; `watchBundle` reconnects with backoff after a stream error and
-  eventually delivers a change. Plus cases beyond the Go set: a failing (rejecting) `open()`
-  is treated the same as a mid-stream error; `AbortSignal` cancellation while waiting to
+  eventually delivers a change; a reopened watch with another bundle revision signals once, and
+  the first revision, an unchanged one, and one already reported signal nothing. Plus cases
+  beyond the Go set: a failing (rejecting) `open()` is treated the same as a mid-stream error;
+  `AbortSignal` cancellation while waiting to
   acquire a lock, and while watching for changes, is honored promptly rather than hanging.
 - **`src/client.test.ts`** — every case in `go/client_test.go`, ported:
   `isLoopbackHost` table; loopback-defaults-to-plaintext / non-loopback-requires-TLS /

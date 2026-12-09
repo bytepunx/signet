@@ -182,7 +182,8 @@ export class BundleWatch {
  * WatchStream fake instead of a real connection (mirrors the Go client's
  * watchLoop). open() may fail (reject) to simulate a dial error without ever
  * producing a stream, which — like a stream recv error — triggers backoff
- * and a retry.
+ * and a retry. The last bundle revision is kept across streams, so that a
+ * change made while no stream was open is signalled when one reopens.
  */
 export async function runWatchLoop(
   open: () => WatchStream | Promise<WatchStream>,
@@ -193,6 +194,8 @@ export async function runWatchLoop(
   const backoffMax = opts.backoffMaxMs ?? DEFAULT_BACKOFF_MAX_MS;
   const signal = opts.signal;
   let backoff = backoffMin;
+  // The last non-empty bundle revision signet reported, on this or an earlier stream.
+  let revision = "";
 
   try {
     for (;;) {
@@ -227,8 +230,17 @@ export async function runWatchLoop(
           break;
         }
         backoff = backoffMin;
-        if (resp.eventType === WatchServiceBundleResponse_EventType.EVENT_TYPE_CHANGED) {
-          watch._signalChange();
+        switch (resp.eventType) {
+          case WatchServiceBundleResponse_EventType.EVENT_TYPE_CURRENT:
+            // Sent when a stream opens: a change only if the bundle differs
+            // from the one seen before.
+            if (revision && resp.revision && resp.revision !== revision) watch._signalChange();
+            revision = resp.revision || revision;
+            break;
+          case WatchServiceBundleResponse_EventType.EVENT_TYPE_CHANGED:
+            revision = resp.revision || revision;
+            watch._signalChange();
+            break;
         }
       }
 
@@ -266,7 +278,8 @@ function sleepOrAborted(ms: number, signal?: AbortSignal): Promise<boolean> {
  * watchBundle watches for signet bundle-change notifications for
  * namespace/service, reconnecting with exponential backoff (1s, doubling,
  * capped at 30s by default, reset to 1s on any successful receive) if the
- * stream breaks.
+ * stream breaks. A change made while the stream was down is signalled when it
+ * reopens; a signet server that sends no bundle revision cannot report one.
  */
 export function watchBundle(
   client: SecretsServiceClient,
