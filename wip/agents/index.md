@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-09T01:10:52Z
+updated: 2026-12-09T01:11:01Z
 ---
 
 # Active streams
@@ -8,6 +8,7 @@ updated: 2026-12-09T01:10:52Z
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
 | [S-0069](S-0069.md) | Cancelling the Rust client's wait_for_restart has no effect while it waits for the restart lock | in-progress | agent-S-0069 | 2026-12-09T01:10:48Z |
+| [S-0071](S-0071.md) | The Python client fixes the SVID at dial, so its channel stops working when signet closes the connection at that SVID's expiry | in-progress | agent-S-0071 | 2026-12-09T01:10:54Z |
 
 ## Strategic agents
 
