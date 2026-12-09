@@ -1,12 +1,13 @@
 ---
 title: Active streams
-updated: 2026-12-09T01:10:46Z
+updated: 2026-12-09T01:10:52Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
+| [S-0069](S-0069.md) | Cancelling the Rust client's wait_for_restart has no effect while it waits for the restart lock | in-progress | agent-S-0069 | 2026-12-09T01:10:48Z |
 
 ## Strategic agents
 

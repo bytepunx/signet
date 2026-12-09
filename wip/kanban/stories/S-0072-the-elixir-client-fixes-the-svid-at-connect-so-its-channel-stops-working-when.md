@@ -6,7 +6,7 @@ title: The Elixir client fixes the SVID at connect, so its channel stops working
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:53Z
-updated: 2026-12-09T01:10:31Z
+updated: 2026-12-09T01:10:52Z
 transitions: []
 tags: [client-elixir]
 topics: [client-elixir, spiffe, security]
@@ -41,7 +41,6 @@ usage:
           cache_read: 74578
           cache_write: 9744
           cost: 0.0546
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -56,6 +55,9 @@ forecast:
   basis: "Its own forecast of 45m; 5th in the pull order with an in-progress limit of 4, behind S-0068, S-0069, S-0070 and S-0071."
   by: flai
   at: 2026-12-09T01:10:31Z
+finalized:
+  by: alex
+  at: 2026-12-09T01:10:52Z
 ---
 # S-0072 The Elixir client fixes the SVID at connect, so its channel stops working when signet closes the connection at that SVID's expiry
 
