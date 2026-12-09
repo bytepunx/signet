@@ -172,7 +172,7 @@ This library deliberately does **not**:
 
 ```rust
 use std::time::Duration;
-use signet_client::{wait_for_restart, signet::v1::GetServiceBundleRequest};
+use signet_client::{wait_for_restart_from, signet::v1::GetServiceBundleRequest};
 use tokio_util::sync::CancellationToken;
 
 // Fetch once at startup, configure the app in memory.
@@ -183,9 +183,11 @@ let bundle = client.get_service_bundle(GetServiceBundleRequest {
 // ... serve traffic ...
 
 // Block until signet reports a change AND this replica holds the restart
-// lock (at most one replica restarts at a time, fleet-wide).
-let lock = wait_for_restart(
+// lock (at most one replica restarts at a time, fleet-wide). Handing over the
+// bundle's revision makes a change made after the fetch count too.
+let lock = wait_for_restart_from(
     client, "default", "example",
+    bundle.revision,
     Duration::from_secs(30), // lock TTL — must cover your graceful shutdown
     Duration::from_secs(10), // debounce — absorb rapid successive changes
     CancellationToken::new(),
@@ -209,9 +211,15 @@ A change made while the watch was closed, as when signet ends it at the SVID's e
 signalled when the watch reopens: signet sends the bundle's revision as each watch opens and
 with each change, and `watch_bundle` compares it with the last one it saw. The first open
 signals nothing. One watch remembers the revision for as long as it runs, so a change made
-before it first opened, or before you started it again, is not signalled. A signet that
-predates the revision sends none, and the watch then reports only changes made while it is
-open.
+before it first opened is not signalled unless you hand it the revision of your fetch.
+`GetServiceBundleResponse.revision` is that revision: pass it to
+`watch_bundle_from(client, namespace, service, revision, cancel)` or
+`wait_for_restart_from(client, namespace, service, revision, ttl, debounce, cancel)`, and the
+watch treats it as the last one it saw, so its first open signals a change made after your
+fetch. `watch_bundle` and `wait_for_restart` are those calls with an empty revision, which
+signals nothing on the first open, so a change made between the fetch and the first open is
+not seen. A signet that predates the revision returns none; the watch then behaves as
+`watch_bundle` does and reports only changes made while it is open.
 
 Cancelling the token given to `watch_bundle` stops the watch and closes the receiver, also
 before signet has answered the call: a signet that predates the revision sends nothing on
@@ -291,6 +299,9 @@ nothing to a watch until the first bundle change. The tests cover:
   signal (bounded `mpsc` channel of capacity 1, filled via non-blocking `try_send`).
 - `watch_bundle` reconnects with backoff (1s doubling to a 30s cap) after a stream error and
   eventually delivers a change.
+- A watch started from a revision signals once when its first `CURRENT` carries another one,
+  and not when it carries the same one, none, or when the watch started from an empty
+  revision, as `watch_bundle` does.
 - Across reconnects, another revision on reopening is one signal. The first revision, an
   unchanged one, and one a change already carried are none. A received revision returns the
   backoff to its minimum.

@@ -7,8 +7,9 @@
 //! The pattern:
 //!  1. Fetch the bundle once at startup and configure the app in memory.
 //!  2. Serve traffic normally.
-//!  3. Block on `wait_for_restart`, which only returns once signet reports a
-//!     change AND this replica has acquired the distributed restart lock —
+//!  3. Block on `wait_for_restart_from`, given the fetch's revision, which
+//!     only returns once signet reports a change (one made after the fetch
+//!     included) AND this replica has acquired the distributed restart lock —
 //!     guaranteeing at most one replica restarts at a time fleet-wide.
 //!  4. Do your own graceful shutdown (drain in-flight requests, close
 //!     resources).
@@ -31,7 +32,7 @@ use std::time::Duration;
 use signet_client::dial_workload;
 use signet_client::signet::v1::secrets_service_client::SecretsServiceClient;
 use signet_client::signet::v1::GetServiceBundleRequest;
-use signet_client::wait_for_restart;
+use signet_client::wait_for_restart_from;
 use tokio_util::sync::CancellationToken;
 
 struct Args {
@@ -106,15 +107,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         })
         .await?
         .into_inner();
-    eprintln!("configured: config_version={}", bundle.config_version);
+    eprintln!(
+        "configured: config_version={} revision={}",
+        bundle.config_version, bundle.revision
+    );
 
     // 2. Serve traffic normally (omitted — this is a minimal example).
 
     // 3. Block until a change is reported and this replica holds the lock.
-    let lock = match wait_for_restart(
+    // Handing over the fetch's revision makes a change made after the fetch,
+    // before the watch first opens, count too.
+    let lock = match wait_for_restart_from(
         client,
         args.namespace,
         args.service,
+        bundle.revision,
         Duration::from_secs(args.lock_ttl_secs),
         Duration::from_secs(args.debounce_secs),
         cancel.clone(),

@@ -474,7 +474,9 @@ impl WatchStream for RealWatchStream {
 ///
 /// A change made while the stream was broken is signalled when it reopens:
 /// signet sends the bundle's revision on each open, and this watch compares it
-/// with the last one it saw. The first open signals nothing.
+/// with the last one it saw. The first open signals nothing, as this watch has
+/// seen no revision; to learn of a change made after you fetched the bundle,
+/// start it with [`watch_bundle_from`] instead.
 ///
 /// Rapid successive changes are coalesced: the returned receiver only ever
 /// signals "at least one change happened since you last received," never a
@@ -490,12 +492,30 @@ pub fn watch_bundle(
     service: impl Into<String>,
     cancel: CancellationToken,
 ) -> mpsc::Receiver<()> {
+    watch_bundle_from(client, namespace, service, "", cancel)
+}
+
+/// Like [`watch_bundle`], starting from `revision`, the revision of the bundle
+/// you fetched (`GetServiceBundleResponse.revision`). The watch treats it as
+/// the last revision it saw, so its first open signals a change made after
+/// that fetch, when the revision signet sends then differs from it.
+///
+/// An empty `revision`, as a signet that predates the revision returns, makes
+/// this exactly [`watch_bundle`]: the first open signals nothing.
+pub fn watch_bundle_from(
+    client: SecretsServiceClient<Channel>,
+    namespace: impl Into<String>,
+    service: impl Into<String>,
+    revision: impl Into<String>,
+    cancel: CancellationToken,
+) -> mpsc::Receiver<()> {
     let (changes_tx, changes_rx) = mpsc::channel(1);
     let namespace = namespace.into();
     let service = service.into();
+    let revision = revision.into();
 
     tokio::spawn(async move {
-        watch_loop(changes_tx, cancel, move || {
+        watch_loop(changes_tx, cancel, revision, move || {
             let mut client = client.clone();
             let namespace = namespace.clone();
             let service = service.clone();
@@ -515,18 +535,22 @@ pub fn watch_bundle(
     changes_rx
 }
 
-/// The generic core of [`watch_bundle`], tested directly against
+/// The generic core of [`watch_bundle_from`], tested directly against
 /// hand-written [`WatchStream`] fakes (via `open`, mirroring Go's
-/// `open func() (watchStream, error)`).
-async fn watch_loop<S, F, Fut>(changes: mpsc::Sender<()>, cancel: CancellationToken, mut open: F)
-where
+/// `open func() (watchStream, error)`). `revision` is the last revision seen
+/// before the first open; empty means none.
+async fn watch_loop<S, F, Fut>(
+    changes: mpsc::Sender<()>,
+    cancel: CancellationToken,
+    mut revision: String,
+    mut open: F,
+) where
     S: WatchStream + Send + 'static,
     F: FnMut() -> Fut + Send,
     Fut: Future<Output = Result<S, RestartError>> + Send,
 {
     let mut backoff = WATCH_BACKOFF_MIN;
-    // The last revision seen, kept across reconnects.
-    let mut revision = String::new();
+    // `revision` is the last one seen, kept across reconnects.
 
     loop {
         if cancel.is_cancelled() {
@@ -657,10 +681,57 @@ pub async fn wait_for_restart(
     debounce: Duration,
     cancel: CancellationToken,
 ) -> Result<Lock, RestartError> {
+    wait_for_restart_from(client, namespace, service, "", ttl, debounce, cancel).await
+}
+
+/// Like [`wait_for_restart`], with its watch started from `revision`, the
+/// revision of the bundle you fetched (`GetServiceBundleResponse.revision`),
+/// as [`watch_bundle_from`] does: a change made after that fetch, before the
+/// watch first opened, ends the wait. An empty `revision` makes this exactly
+/// [`wait_for_restart`].
+///
+/// ```no_run
+/// # use std::time::Duration;
+/// # use tokio_util::sync::CancellationToken;
+/// # use signet_client::{wait_for_restart_from, signet::v1::{secrets_service_client::SecretsServiceClient, GetServiceBundleRequest}};
+/// # async fn example(mut client: SecretsServiceClient<tonic::transport::Channel>) -> Result<(), Box<dyn std::error::Error>> {
+/// let bundle = client
+///     .get_service_bundle(GetServiceBundleRequest {
+///         namespace: "default".into(),
+///         service: "example".into(),
+///     })
+///     .await?
+///     .into_inner();
+/// let lock = wait_for_restart_from(
+///     client, "default", "example",
+///     bundle.revision,
+///     Duration::from_secs(30),
+///     Duration::from_secs(10),
+///     CancellationToken::new(),
+/// ).await?;
+/// # drop(lock);
+/// # Ok(())
+/// # }
+/// ```
+pub async fn wait_for_restart_from(
+    client: SecretsServiceClient<Channel>,
+    namespace: impl Into<String>,
+    service: impl Into<String>,
+    revision: impl Into<String>,
+    ttl: Duration,
+    debounce: Duration,
+    cancel: CancellationToken,
+) -> Result<Lock, RestartError> {
     let namespace = namespace.into();
     let service = service.into();
 
-    let mut changes = watch_bundle(client.clone(), namespace.clone(), service.clone(), cancel.clone());
+    let mut changes = watch_bundle_from(
+        client.clone(),
+        namespace.clone(),
+        service.clone(),
+        revision,
+        cancel.clone(),
+    );
 
     if changes.recv().await.is_none() {
         return Err(RestartError::WatchStopped);
@@ -1468,6 +1539,14 @@ mod tests {
     /// messages. Returns how many change signals it sent, over a channel wide
     /// enough to coalesce none, and the wait before each reconnect.
     async fn run_watch(streams: Vec<Vec<WatchServiceBundleResponse>>) -> (usize, Vec<Duration>) {
+        run_watch_from("", streams).await
+    }
+
+    /// [`run_watch`] with the watch started from `revision`.
+    async fn run_watch_from(
+        revision: &str,
+        streams: Vec<Vec<WatchServiceBundleResponse>>,
+    ) -> (usize, Vec<Duration>) {
         let mut fakes: VecDeque<FakeWatchStream> = streams
             .into_iter()
             .map(|messages| {
@@ -1486,7 +1565,7 @@ mod tests {
         let (opened_tx, mut opened_rx) = mpsc::unbounded_channel();
         let cancel = CancellationToken::new();
         let opens = fakes.len() + 1;
-        let handle = tokio::spawn(watch_loop(changes_tx, cancel.clone(), move || {
+        let handle = tokio::spawn(watch_loop(changes_tx, cancel.clone(), revision.to_string(), move || {
             opened_tx.send(tokio::time::Instant::now()).unwrap();
             let next = fakes.pop_front();
             async move {
@@ -1555,6 +1634,46 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
+    async fn watch_loop_starts_from_the_revision_it_is_given() {
+        let cases = [
+            (
+                "a first CURRENT of another revision",
+                "a",
+                vec![vec![current_resp("b")]],
+                1,
+            ),
+            (
+                "a first CURRENT of the same revision",
+                "a",
+                vec![vec![current_resp("a")]],
+                0,
+            ),
+            (
+                "an empty revision, as watch_bundle starts",
+                "",
+                vec![vec![current_resp("b")]],
+                0,
+            ),
+            (
+                "a first CURRENT without a revision",
+                "a",
+                vec![vec![current_resp("")]],
+                0,
+            ),
+            (
+                "a first CURRENT of another revision, then the same one",
+                "a",
+                vec![vec![current_resp("b")], vec![current_resp("b")]],
+                1,
+            ),
+        ];
+
+        for (name, seed, streams, want) in cases {
+            assert_eq!(run_watch_from(seed, streams).await.0, want, "{name}");
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
     async fn watch_loop_resets_the_backoff_on_current() {
         let (_, waits) = run_watch(vec![vec![current_resp("a")]; 3]).await;
 
@@ -1582,7 +1701,7 @@ mod tests {
 
         let streams = Arc::new(tokio::sync::Mutex::new(VecDeque::from(vec![stream])));
         let handle = tokio::spawn(async move {
-            watch_loop(changes_tx, cancel_for_loop, move || {
+            watch_loop(changes_tx, cancel_for_loop, String::new(), move || {
                 let streams = streams.clone();
                 async move {
                     streams
@@ -1646,7 +1765,7 @@ mod tests {
 
         let streams = Arc::new(tokio::sync::Mutex::new(VecDeque::from(vec![first, second])));
         let handle = tokio::spawn(async move {
-            watch_loop(changes_tx, cancel_for_loop, move || {
+            watch_loop(changes_tx, cancel_for_loop, String::new(), move || {
                 let streams = streams.clone();
                 async move {
                     streams

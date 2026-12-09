@@ -17,7 +17,10 @@
 //! coordinated-restart protocol: a service can watch for its own bundle
 //! changes and safely serialize a fleet-wide restart via signet's distributed
 //! restart lock, without a process host and without ever writing secrets to
-//! the environment or disk. See `README.md`'s "Coordinated restarts" section
+//! the environment or disk. [`watch_bundle_from`](restart::watch_bundle_from)
+//! and [`wait_for_restart_from`](restart::wait_for_restart_from) start from the
+//! revision of the bundle you fetched, so a change made after that fetch is
+//! reported when the watch first opens. See `README.md`'s "Coordinated restarts" section
 //! for the full design rationale, mirrored from the Go client.
 //!
 //! [`encrypt_for_secret`](sops_encrypt::encrypt_for_secret) produces
@@ -51,5 +54,8 @@ pub use client::{
 };
 #[cfg(feature = "spiffe-workload")]
 pub use client::dial_workload;
-pub use restart::{acquire_lock, wait_for_restart, watch_bundle, Lock, RestartError};
+pub use restart::{
+    acquire_lock, wait_for_restart, wait_for_restart_from, watch_bundle, watch_bundle_from, Lock,
+    RestartError,
+};
 pub use sops_encrypt::{encrypt_for_secret, SopsEncryptError};

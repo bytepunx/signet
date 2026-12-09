@@ -43,7 +43,7 @@
 //!
 //! Sequence: print the test-only banner; dial signet over SPIFFE mTLS; fetch
 //! the service bundle and print it (secrets base64-decoded) as a single
-//! `ECHO_BUNDLE: <json>` line; block in `wait_for_restart` until this
+//! `ECHO_BUNDLE: <json>` line; block in `wait_for_restart_from` until this
 //! replica acquires the restart lock; print `ECHO_RESTART: <...>`; release
 //! the lock; exit 0. Kubernetes (`restartPolicy: Always`) restarts the pod,
 //! and the new instance repeats from the top against whatever changed —
@@ -56,7 +56,7 @@ use base64::Engine;
 use signet_client::dial_workload;
 use signet_client::signet::v1::secrets_service_client::SecretsServiceClient;
 use signet_client::signet::v1::GetServiceBundleRequest;
-use signet_client::wait_for_restart;
+use signet_client::wait_for_restart_from;
 use tokio_util::sync::CancellationToken;
 
 /// The exact banner required by the smoke-test harness's log-based
@@ -211,7 +211,7 @@ fn bundle_to_echo_json(bundle: &prost_types::Struct) -> Result<serde_json::Value
 }
 
 /// Installs a Ctrl-C/SIGTERM handler that cancels `cancel` on either signal,
-/// so every blocking point in `main` (dial, RPCs, `wait_for_restart`) can
+/// so every blocking point in `main` (dial, RPCs, `wait_for_restart_from`) can
 /// race it via `tokio::select!` and exit 0 promptly instead of hanging.
 fn install_signal_handler(cancel: CancellationToken) {
     tokio::spawn(async move {
@@ -312,10 +312,12 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     // Blocks, potentially indefinitely — expected steady-state until the
     // harness changes this service's bundle and this replica wins the
     // restart lock.
-    let lock = match wait_for_restart(
+    // `bundle_resp.revision` makes a change made after the fetch above count.
+    let lock = match wait_for_restart_from(
         client,
         config.namespace,
         config.service,
+        bundle_resp.revision,
         config.lock_ttl,
         config.debounce,
         cancel.clone(),
