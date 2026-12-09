@@ -6,7 +6,7 @@ title: Cancelling the Rust client's wait_for_restart has no effect while it wait
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T01:10:31Z
+updated: 2026-12-09T01:10:41Z
 transitions: []
 tags: [client-rust]
 topics: [restart-lock]
@@ -31,7 +31,6 @@ usage:
           cache_read: 745525
           cache_write: 123039
           cost: 0.562
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -46,6 +45,9 @@ forecast:
   basis: "Its own forecast of 8m; 2nd in the pull order with an in-progress limit of 4, behind S-0068."
   by: flai
   at: 2026-12-09T01:10:31Z
+finalized:
+  by: alex
+  at: 2026-12-09T01:10:41Z
 ---
 # S-0069 Cancelling the Rust client's wait_for_restart has no effect while it waits for the restart lock
 
