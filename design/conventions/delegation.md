@@ -1,6 +1,6 @@
 ---
 title: Delegation
-updated: 2026-10-31
+updated: 2026-12-09
 audience: agent
 order: 130
 status: active
@@ -98,3 +98,11 @@ When and how the agent working a story hands work to a sub-agent and what it may
 <!-- system-flow:end-of-baseline -->
 
 ## Project additions
+
+- `flai guard` refuses a sub-agent `git for-each-ref` and `git check-ignore`, although both only read ([I-0042](../issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md)). It exits 2 with "a sub-agent cannot run ...: git commands that change the worktree, the index, branches, or history are the story's agent's". Use these forms, which it passes:
+  - to list refs: `git branch --list [pattern]`, `git branch -r`, or `git tag --list [pattern]`, each with `--format='%(refname:short)'` where you need the names alone; they cover `refs/heads`, `refs/remotes`, and `refs/tags`, and no other ref
+  - to learn whether a file is ignored: `git ls-files --others --ignored --exclude-standard -- <path>`, which prints the path when it is ignored and untracked, and nothing when it is not or does not exist
+  - for a folder, `git status --porcelain --ignored -- <path>` prints `!!` for it, but names the whole ignored folder, not a file inside it
+  - no passing form names the pattern that ignores a path or lists a ref outside those three: read `.gitignore`, or say in your final message what you need, and the story's agent runs it, since its own calls the guard passes
+  - do not hide the command from the guard to get it through: a refusal is the operator's answer, as `safety.md` says
+  - this rule goes once the installed flai's guard passes both commands
