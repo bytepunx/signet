@@ -13,9 +13,10 @@ defmodule Signet.Workload.ConnectionTest do
   @moduletag :capture_log
 
   @client_id "spiffe://example.org/ns/default/sa/app"
-  # A short-lived SVID: long enough to be used and rotated before its connection
-  # is closed, a second ahead of its expiry.
-  @short 6
+  # A short-lived SVID: its life must outlast a connect on a loaded host. The
+  # client closes its connection a second ahead of the expiry, so a test has 11 s
+  # from issuing the SVID to the close.
+  @short 12
 
   setup do
     ca = TestCerts.ca()
@@ -197,7 +198,7 @@ defmodule Signet.Workload.ConnectionTest do
     {channel, source, _workload} = connect(address, first)
 
     cert = first.cert
-    assert_receive {:signet_closed, ^cert}, 15_000
+    assert_receive {:signet_closed, ^cert}, 25_000
     refute_received {:signet_expired, ^cert}
     :ok = Workload.disconnect(channel, source)
   end
@@ -213,7 +214,7 @@ defmodule Signet.Workload.ConnectionTest do
 
     rotate(workload, second)
     new = second.cert
-    assert_receive {:signet_watching, ^new}, 15_000
+    assert_receive {:signet_watching, ^new}, 25_000
     Server.change_bundle(server)
 
     assert :ok = Restart.next_change(watcher, 5_000)
@@ -229,7 +230,7 @@ defmodule Signet.Workload.ConnectionTest do
     {:ok, lock} = Restart.acquire_lock(channel, "default", "app", 60_000)
     rotate(workload, second)
 
-    assert_receive {:lock_lost, ^lock, %GRPC.RPCError{status: status}}, 15_000
+    assert_receive {:lock_lost, ^lock, %GRPC.RPCError{status: status}}, 25_000
     assert status == GRPC.Status.unavailable()
 
     assert {:ok, again} = Restart.acquire_lock(channel, "default", "app", 60_000)

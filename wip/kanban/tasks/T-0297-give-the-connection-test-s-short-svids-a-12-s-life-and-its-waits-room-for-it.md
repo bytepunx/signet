@@ -53,3 +53,7 @@ Then run the file alone with `mix test test/signet/workload/connection_test.exs`
 - `flai check --strict` is clean.
 
 ## Notes
+
+- Changed `@short` 6 to 12, its comment, and the three `assert_receive` waits 15_000 to 25_000 in `client-elixir/test/signet/workload/connection_test.exs`; `lib/` is untouched.
+- Alone: the file passed (`flai test`, 1m43s, 1 run).
+- Under load: `scripts/elixir-lock.sh` serializes Elixir runs in one worktree, so several `mix test` runs could not start at once. Instead 48 busy loops ran on the 24-CPU host (load average above 60) while the file ran 3 times: 3 of 3 passed (1m11s, 1m11s, 1m13s). The loops were stopped afterwards.
