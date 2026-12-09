@@ -1,6 +1,6 @@
 ---
 title: Users guide
-updated: 2026-12-08
+updated: 2026-12-09
 status: active
 ---
 
@@ -23,17 +23,18 @@ that one is earlier.
   write.
 - A restart lock held on the connection is released. Take it again if you still need it. A
   replica still waiting for the lock gets an error, and must ask again.
+- The Python client closes the connection itself one second before the expiry, so there
+  calls and streams end with `CANCELLED`.
 
 To go on, connect again with a new SVID. SPIRE replaces an SVID about halfway through its
 life.
 
 | Client | What you do |
 |--------|-------------|
-| Go, Rust, C#, TypeScript | Nothing. A channel the client dialed connects again with the current SVID. |
-| Python | Dial again with `dial_workload` before the SVID expires ([I-0045](../../design/issues/I-0045-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md)). |
+| Go, Python, Rust, C#, TypeScript | Nothing. A channel the client dialed connects again with the current SVID. |
 | Elixir | Connect again with `Signet.Workload.connect` before the SVID expires ([I-0046](../../design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md)). |
 
-In Python and Elixir, replace the channel more often than every half SVID lifetime, and
+In Elixir, replace the channel more often than every half SVID lifetime, and
 start watches again on the new one. Until you do, calls on the old channel fail or wait,
 and its watch reports nothing.
 

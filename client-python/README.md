@@ -116,6 +116,22 @@ finally:
 
 See `examples/getsecret` for a complete runnable example.
 
+Dial once. The channel follows the SVID as SPIRE rotates it, and holds one connection per
+SVID ([ADR-0007](../design/adrs/0007-a-dialed-python-workload-channel-holds-one-connection-per-svid-and-makes-no.md)):
+
+- A new SVID takes the next call, also on a stub you made earlier. A rotation cuts no call,
+  stream, or restart lock.
+- One second before an SVID expires, its connection closes. Calls and streams still open on
+  it end with `CANCELLED`. A call cut off this way may or may not have been carried out.
+  - A watch from `watch_bundle` reopens by itself on the current SVID.
+  - A held restart lock sets `lost_event`. Take it again if you still need it.
+  - A replica still waiting in `acquire_lock` gets `SignetError`, and must ask again.
+- With no unexpired SVID, a call raises a `grpc.RpcError` with `UNAVAILABLE`, and
+  `dial_workload` raises `SignetError`.
+- If the source stops after a Workload API error, calls fail with `UNAVAILABLE`. Close the
+  channel and the source, and dial again.
+- The server certificate's expiry is not watched.
+
 ### SPIFFE support
 
 **Status: `dial_workload` does not work against a real signet server.** This is a hard
@@ -230,13 +246,13 @@ pip install -e ".[dev,workload]"
 pytest
 ```
 
-(`[workload]` is only needed to also exercise `tests/test_workload.py`'s
-credential-building path; the rest of the suite has no dependency on it.)
+(`[workload]` is only needed for `tests/test_workload.py` and
+`tests/test_workload_expiry.py`; the rest of the suite has no dependency on it.)
 
-67 test cases, all synchronous and driven against hand-written fakes implementing the
-same narrow `LockStream`/`WatchStream` protocols the state machines depend on (see
-`tests/fakes.py`) — no live network connection or signet instance anywhere in the
-suite. Coverage includes:
+The tests are synchronous. Most are driven against hand-written fakes, such as those of the
+narrow `LockStream`/`WatchStream` protocols the state machines depend on (see
+`tests/fakes.py`). None needs a signet or SPIRE instance;
+`tests/test_workload_expiry.py` makes real TLS handshakes over loopback. Coverage includes:
 
 - `acquire_lock` rejects `ttl_seconds <= 0` with a clear message, before any stream is
   opened.
@@ -273,8 +289,13 @@ suite. Coverage includes:
 - `dial_workload`: a clear, actionable error when the optional `spiffe` extra isn't
   installed; invalid trust domain; Workload API connection failure; no bundle available
   for the requested trust domain (and that the X509Source is still closed on that
-  failure path); a full successful dial against a fake SPIFFE source built from a real
-  self-signed certificate.
+  failure path); an expired SVID; a full successful dial against a fake SPIFFE source
+  built from a real self-signed certificate.
+- Rotation and expiry (`tests/test_rotation.py` with fakes,
+  `tests/test_workload_expiry.py` with real handshakes): a stub made before a rotation
+  answers after the first SVID has expired; a rotation cuts no call; calls, streams, and a
+  restart lock on the expiring connection end; a watch reopens on the new SVID; no call is
+  made, and no handshake, with an expired certificate.
 
 ## Known deviations from the Go client
 
