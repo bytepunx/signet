@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 28
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 6
-      output: 17
-      cache_read: 651101
-      cache_write: 14622
-      cost: 0.1891
+      input: 7
+      output: 2809
+      cache_read: 661845
+      cache_write: 11789
+      cost: 0.1399
 ---
 # T-0232 Document what the kluster checks run and how to run them by hand
 

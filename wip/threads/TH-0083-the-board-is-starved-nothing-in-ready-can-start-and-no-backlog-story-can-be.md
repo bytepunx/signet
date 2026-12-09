@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-08T03:28:33Z
-updated: 2026-12-09T00:10:44Z
+updated: 2026-12-09T00:26:04Z
 ---
 
 # TH-0083 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -69,3 +69,10 @@ This host has no reminder channel, so without one nothing reminds you of this th
 Each backlog story, in the pull order, and the decision it waits on:
 
 - S-0066 Nothing checks a story's kluster namespace before acceptance, because signet's manifest names no checks: held (no-touches): declares no touches, so it may change what S-0053 (in progress) and S-0064 (in progress) change; starts when it declares touches that overlap no story's in progress, or when S-0053 and S-0064 move to review, are cancelled, or are sent back; no forecast duration; no cost of delay value.
+
+### 2026-12-09T00:26:04Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 3 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+The backlog holds no story that is not in ready: write or plan one to start work again.

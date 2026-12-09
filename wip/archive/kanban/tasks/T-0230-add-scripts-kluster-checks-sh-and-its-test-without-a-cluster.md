@@ -25,14 +25,14 @@ usage:
   source: log
   seconds: 140
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 22
-      output: 131
-      cache_read: 1657210
-      cache_write: 37467
-      cost: 0.4815
+      input: 17
+      output: 7150
+      cache_read: 1684811
+      cache_write: 30011
+      cost: 0.3562
 ---
 # T-0230 Add scripts/kluster-checks.sh and its test without a cluster
 

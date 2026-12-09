@@ -26,14 +26,14 @@ usage:
   source: log
   seconds: 12
   estimated: true
-  priced_by: estimate
+  priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 8
-      output: 10
-      cache_read: 599689
-      cache_write: 14688
-      cost: 0.1745
+      input: 6
+      output: 2592
+      cache_read: 610800
+      cache_write: 10880
+      cost: 0.1291
 ---
 # T-0231 Name the checks in system-flow.yaml and give their test a tier
 

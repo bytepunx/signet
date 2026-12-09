@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 58.7786
-accrued_seconds: 162775
-tasks_completed: 440
-last_run: 2026-12-09T00:14:22Z
+accrued_cost: 59.1863
+accrued_seconds: 162830
+tasks_completed: 444
+last_run: 2026-12-09T00:34:06Z
 ---
 
 # Orchestrator activity
@@ -3091,6 +3091,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 22
 - Cost: 0.0657 USD, estimated
+
+### 2026-12-09T00:26:44Z
+
+- Summary: TH-0083 (board starved): took no action; flai plan --candidates and promote_candidates (policy fifo) both list nothing and ready is empty, so new work must come from the operator; no reply posted, since the last entry is a flai serve notice and answer_threads is off.
+- Items: none
+- Seconds: 8
+- Cost: 0.1426 USD, estimated
+
+### 2026-12-09T00:26:57Z
+
+- Summary: **I had nothing to do for TH-0083: there is no story I can plan or promote.** Starting work again needs a new story or epic from you.
+- Items: none
+- Seconds: 13
+- Cost: 0.0493 USD, estimated
+
+### 2026-12-09T00:33:44Z
+
+- Summary: Left S-0066 in review for the operator, because orchestration.permissions.accept_reviews is off; its last flai verify passed at the branch head 2ae2a13, and I did not check the diff against its criteria.
+- Items: S-0066
+- Seconds: 12
+- Cost: 0.1503 USD, estimated
+
+### 2026-12-09T00:34:06Z
+
+- Summary: **S-0066 is still in review and waits for you to accept it.** `orchestration.permissions.accept_reviews` is off, so I did not accept it or check its diff against its criteria. I logged that decision.
+- Items: none
+- Seconds: 22
+- Cost: 0.0655 USD, estimated
 
 ## Refusals
 
