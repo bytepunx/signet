@@ -32,6 +32,39 @@ defmodule Signet.FakeWorkloadAPI do
     end)
   end
 
+  @doc """
+  A stream that yields `first`, reports the process reading it to `test` as
+  `{:workload_stream, pid}`, and then yields each response sent to that process
+  as `{:rotate, response}`, so a test chooses when the SVID rotates.
+  """
+  def rotating(first, test) do
+    Stream.resource(
+      fn ->
+        send(test, {:workload_stream, self()})
+        first
+      end,
+      fn
+        nil -> receive do: ({:rotate, response} -> {[{:ok, response}], nil})
+        response -> {[{:ok, response}], nil}
+      end,
+      fn _ -> :ok end
+    )
+  end
+
+  @doc "The response carrying `svid`, from `Signet.TestCerts.issue/3`, as `spiffe_id`."
+  def response(spiffe_id, %{cert: cert, key: key, cacerts: [root]}) do
+    %Spiffe.Workload.X509SVIDResponse{
+      svids: [
+        %Spiffe.Workload.X509SVID{
+          spiffe_id: spiffe_id,
+          x509_svid: cert,
+          x509_svid_key: Signet.TestCerts.pkcs8(key),
+          bundle: root
+        }
+      ]
+    }
+  end
+
   def no_identity_issued do
     GRPC.RPCError.exception(GRPC.Status.permission_denied(), "no identity issued")
   end
