@@ -221,7 +221,11 @@ flai runs them only while the `checks` host action is on, which the operator tur
 - after each deploy of a story that passes: of a story in review, or one its agent asked for
 - when a story's agent asks for them alone, with `flai checks run S-nnnn --job` or the MCP tool `kluster_checks`
 
-flai takes the `checks:` list from the main checkout, and runs it in the story's worktree. So a branch's change to the script is checked, and its change to the list is not until the story is accepted. A branch cut before the script was added fails the check until `flai stream sync S-nnnn` brings it in. A host's own list, set with `flai serve checks`, replaces the manifest's. One run may take 15 minutes unless the manifest or the host says otherwise.
+flai takes the `checks:` list from the main checkout, and runs it in the story's worktree. So a branch's change to the script is checked, and its change to the list is not until the story is accepted. A branch cut before the script was added fails the check until `flai stream sync S-nnnn` brings it in. One run may take 15 minutes unless the manifest or the host says otherwise.
+
+A host can name its own list, with `flai serve checks set`. It belongs to one project, and runs in place of that project's manifest list, never merged with it. No other project's checks change. `flai serve checks show`, run in the main checkout, says which list applies.
+
+A host-wide list, set with an older flai, reaches no project. While the host's configuration holds one, flai refuses every checks run on the host, for every project. `flai serve checks move --to <root>` moves it into the own checks of each project named, then removes it. `flai serve checks clear --host-wide` only removes it. These rules are from `flai serve checks --help`, read on 2026-12-09.
 
 ### Run the checks by hand
 
