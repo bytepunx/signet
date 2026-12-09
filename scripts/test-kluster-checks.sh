@@ -19,11 +19,14 @@ token="fake-token-6f1c2b"
 cat >"${work}/bin/helm" <<'EOF'
 #!/usr/bin/env sh
 echo "helm $*" >>"${FAKE_LOG}"
+phase=Succeeded
+[ -z "${FAKE_HELM_FAILS:-}" ] || phase=Failed
+# helm prints the release's state, then the chart's install notes.
+printf 'TEST SUITE: %s-test-connection\nPhase: %s\nNOTES:\nfake install notes\n' "$2" "${phase}"
 if [ -n "${FAKE_HELM_FAILS:-}" ]; then
   echo "Error: 1 error occurred: * pod $2-test-connection failed" >&2
   exit 1
 fi
-echo "Phase: Succeeded"
 EOF
 cat >"${work}/bin/kubectl" <<'EOF'
 #!/usr/bin/env sh
@@ -172,6 +175,8 @@ expect_log "the forward is to the release's admin port" "^kubectl port-forward -
 expect_log "the admin call uses the forwarded port" "^signet repo list --server localhost:54321 --token-file "
 expect_log "the container is removed" "^docker rm fakecontainer$"
 expect_out "a passing run says so" "kluster-checks.sh: passed"
+expect_out "the Helm test's result is shown" "Phase: Succeeded"
+if grep -q "fake install notes" "${work}/out"; then fail "the chart's install notes are in the log"; else ok "the chart's install notes are left out"; fi
 [ "$(cat "${work}/token.seen" 2>/dev/null)" = "${token}" ] && ok "the CLI reads the token from the file" || fail "the CLI did not get the token"
 [ "$(cat "${work}/token.mode" 2>/dev/null)" = "-rw-------" ] && ok "the token file is its owner's alone" || fail "token file mode $(cat "${work}/token.mode" 2>/dev/null)"
 if grep -q "${token}" "${work}/out" "${work}/log"; then fail "the token appears in the output or a command line"; else ok "the token is in no output or command line"; fi
@@ -187,6 +192,7 @@ run s-0035 FAKE_HELM_FAILS=1
 expect_code "failing helm test" 1
 expect_out "helm test: names step and cause" "FAILED at \[1/5\] helm test: Error: 1 error occurred: \* pod signet-s-0035-test-connection failed"
 expect_out "helm test: shows the test pod's log" "fake pod log"
+expect_out "helm test: shows the test's phase" "Phase: Failed"
 expect_log "helm test: reads the test pod" "^kubectl logs signet-s-0035-test-connection --namespace s-0035$"
 expect_no_log "helm test: builds nothing after it" "^docker "
 

@@ -106,13 +106,18 @@ cause() {
 step "helm test" "release ${signet_release} in namespace ${signet_namespace}"
 # No --logs: the chart deletes a test pod that succeeded, and helm then fails
 # reading its log. A failed pod is kept, so its log is read here.
-if ! helm test "${signet_release}" --namespace "${signet_namespace}" --timeout 5m >"${tmp}/helm" 2>&1; then
-  show "${tmp}/helm"
+status=0
+helm test "${signet_release}" --namespace "${signet_namespace}" --timeout 5m \
+  >"${tmp}/helm" 2>"${tmp}/helm.err" || status=$?
+# helm ends its report with the chart's install notes, which would bury the
+# cause in the log, so they are left out.
+sed '/^NOTES:/,$d' "${tmp}/helm"
+if [ "${status}" -ne 0 ]; then
+  show "${tmp}/helm.err"
   echo "kluster-checks.sh: the test pod's log:" >&2
   kubectl logs "${signet_release}-test-connection" --namespace "${signet_namespace}" >&2 || true
-  fail "$(cause "${tmp}/helm")"
+  fail "$(cause "${tmp}/helm.err")"
 fi
-cat "${tmp}/helm"
 
 step "build of the signet CLI" "the signet target of server/Dockerfile"
 if ! image="$(docker build --quiet --target signet server 2>"${tmp}/build")"; then
