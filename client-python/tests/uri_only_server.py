@@ -101,6 +101,18 @@ class Ca:
             .not_valid_before(now() - datetime.timedelta(seconds=5))
             .not_valid_after(now() + lifetime)
             .add_extension(basic, critical=True)
+            # Python 3.13 verifies strictly, and wants the key identifiers a
+            # SPIRE-issued certificate has.
+            .add_extension(
+                x509.SubjectKeyIdentifier.from_public_key(key.public_key()),
+                critical=False,
+            )
+            .add_extension(
+                x509.AuthorityKeyIdentifier.from_issuer_public_key(
+                    self._key.public_key()
+                ),
+                critical=False,
+            )
         )
         if sans is not None:
             builder = builder.add_extension(sans, critical=False)
@@ -136,8 +148,9 @@ class Server:
     """A signet look-alike on ``127.0.0.1:port``.
 
     ``ca`` is the authority the server trusts for client certificates.
-    ``server_sans`` are the SANs of the server certificate, which is signed by
-    ``server_ca`` when given, and by ``ca`` otherwise. ``handshakes`` counts the
+    ``server_sans`` are the SANs of the server certificate, which lasts
+    ``server_lifetime`` and is signed by ``server_ca`` when given, and by ``ca``
+    otherwise. ``handshakes`` counts the
     TLS handshakes that completed, and ``refused`` holds the reason each client
     certificate was refused.
     """
@@ -147,9 +160,10 @@ class Server:
         ca: Ca,
         server_sans: Optional[x509.SubjectAlternativeName] = None,
         server_ca: Optional[Ca] = None,
+        server_lifetime: datetime.timedelta = LIFETIME,
     ) -> None:
         sans = uri_sans(SERVER_ID) if server_sans is None else server_sans
-        key, cert = (server_ca or ca).issue(sans)
+        key, cert = (server_ca or ca).issue(sans, server_lifetime)
         self.cert = cert
         self._context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self._load_chain(cert, key)

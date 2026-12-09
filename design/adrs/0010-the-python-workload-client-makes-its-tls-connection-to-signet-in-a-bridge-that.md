@@ -49,8 +49,9 @@ bridge, so ADR-0007's rules for rotation and expiry stand unchanged.
   closes. `ssl` reads a certificate and key from files only, so they are written inside that
   directory and removed as soon as `ssl` has loaded them.
 - A target that cannot be reached, a failed handshake, and a refused peer close the grpc side
-  of the connection at once, so a call fails with `UNAVAILABLE` and not a hang. The reason
-  is kept, and the call's error carries it.
+  of the connection before its HTTP/2 handshake, so a call fails with `UNAVAILABLE` at once
+  and not with a hang. grpc reports a closed socket and nothing more, so the bridge keeps the
+  reason and logs it, and the channel adds it to the error of a call it can.
 - The bridge holds the peer certificate of its connection. The server certificate's expiry
   is not watched here. That is I-0047, and the bridge is where its watch can read the
   certificate.
@@ -59,8 +60,8 @@ bridge, so ADR-0007's rules for rotation and expiry stand unchanged.
 
 - `dial_workload` reaches every deployed signet with no change to signet or SPIRE, and the
   server's SPIFFE ID is checked, not only its chain.
-- Each byte is copied once more inside the process, and each open connection has two
-  threads that copy bytes in either direction.
+- Each byte is copied once more inside the process, and each open connection has a thread
+  that copies bytes in either direction, with a clock check at least once a second.
 - The client needs unix sockets, as it already does for the Workload API's socket.
 - Another process of the same user can connect to the socket and call signet as the
   workload. It could read the SVID's source as well, so nothing is exposed that it did not
