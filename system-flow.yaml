@@ -53,6 +53,9 @@ kluster:
   build: [scripts/kluster-build.sh]
   deploy: [scripts/kluster-deploy.sh]
   teardown: [scripts/kluster-teardown.sh]
+checks:
+  - name: kluster
+    command: [scripts/kluster-checks.sh]
 planning:
   hour_rate: 150
 orchestration:
@@ -92,6 +95,10 @@ tests:
   - name: kluster-teardown
     command: [scripts/test-kluster-teardown.sh]
     paths: [scripts/test-kluster-teardown.sh, scripts/kluster-teardown.sh, scripts/kluster-env.sh]
+    format: plain
+  - name: kluster-checks
+    command: [scripts/test-kluster-checks.sh]
+    paths: [scripts/test-kluster-checks.sh, scripts/kluster-checks.sh, scripts/kluster-env.sh]
     format: plain
   - name: kluster-needed
     command: [scripts/test-kluster-needed.sh]
