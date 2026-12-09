@@ -6,7 +6,7 @@ title: "The Go, Python, Rust, C#, and Elixir clients keep using a connection aft
 status: ready
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T01:13:12Z
+updated: 2026-12-09T03:49:11Z
 transitions:
   - to: ready
     at: 2026-12-09T01:13:12Z
@@ -55,10 +55,10 @@ cost_of_delay:
   at: 2026-12-09T00:43:09Z
 forecast:
   duration: 2h
-  delivery: 2026-12-09T06:24:00Z
-  basis: "Its own forecast of 2h; 6th in the pull order with an in-progress limit of 4, behind S-0068, S-0069, S-0070, S-0071 and S-0072."
+  delivery: 2026-12-09T07:34:00Z
+  basis: "Its own forecast of 2h; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
   by: flai
-  at: 2026-12-09T01:10:31Z
+  at: 2026-12-09T03:49:11Z
 finalized:
   by: alex
   at: 2026-12-09T01:13:10Z
