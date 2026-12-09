@@ -12,8 +12,7 @@ defmodule Signet.Workload.Rotation do
   gone, nothing is dialed and every call is refused.
 
   Gun's own reconnection is off (`retry: 0`), so a dial is one attempt: when
-  the server drops a connection, the next call opens another. Retrying inside
-  a dial would also hold the supervisor every gRPC connection starts under.
+  the server drops a connection, the next call opens another.
 
   It stops, closing every connection, when the channel is disconnected or the
   process that opened it exits.

@@ -48,3 +48,18 @@ Waits for T-0279, which writes the new `mix.lock`. `design/tech/grpc-elixir.md` 
 - `client-elixir/lib/signet/workload/connection.ex` is unchanged when every row held.
 
 ## Notes
+
+Verdicts on the reliance table, with grpc 1.1.0, grpc_core 1.1.0, gun 2.7.0, cowlib 2.23.0. Suite: 121 tests, 0 failures (`scripts/test-client-elixir.sh`).
+
+1. Calls and stream operations go through `stream.channel.adapter`: unchanged (the connection tests with real handshakes pass).
+2. `adapter_payload.conn_pid` must be a live pid, else the call falls back to the caller's channel: unchanged (`GRPC.Stub` still has `fallback_channel/1`).
+3. `ref: nil` is not shared, a `ref` is: unchanged (`ConnectionProcess.start_link/2` names the process only when `channel.ref` is set).
+4. The connection process keeps `gun_pid` in its state, read with `:sys.get_state/1`: unchanged.
+5. Killing the connection process fails the streams on it: unchanged (the response processes are still linked to it; the expiry and disconnect tests pass).
+6. gun whose owner dies holds the socket, so `:gun.close/1` is called too: unchanged (the tests that wait for the server to see the close pass).
+7. How a lost connection surfaces: CHANGED. grpc 1.1 reports a lost connection as UNAVAILABLE `connection_error: ...` itself, and a stream whose connection went away as INTERNAL `stream_error: ...`, both without the leading colon the old messages had. `Connection.lost?/2` matched `:stream_error: ` and so left a dropped stream INTERNAL (the test "a stream whose connection the server drops ends UNAVAILABLE" failed). Fixed in `connection.ex`: it matches `stream_error: ` with INTERNAL only, and the `:connection_error: ` clause is gone.
+8. With `retry: 0` a failed dial returns at once and a dropped connection ends the Gun process: unchanged.
+9. A dial runs inside `GRPC.Client.Supervisor`, so one that waits delays every other connect: CHANGED. grpc 1.1 runs the handshake after `init/1` and `connect/2` waits for it outside the supervisor, so a slow host no longer holds up other connects. The comment in `rotation.ex` that gave the supervisor as a reason for `retry: 0` is removed; a dial still makes one attempt.
+10. The client connection process is restarted if it crashes and calls the adapter's `connect/2` again: unchanged (`assert_restarted` passes).
+
+Not a row, but the first failures: cowlib 2.22 and later return a data frame from `:cow_http2.parse/1` as a 5-tuple, `{:data, id, fin, data, length}`. `client-elixir/test/support/fake_signet_server.ex` matched the 4-tuple, so the fake never answered a call (7 of the 8 failures). Fixed there.

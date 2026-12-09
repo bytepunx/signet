@@ -179,7 +179,8 @@ defmodule Signet.FakeSignetServer do
     %{state | decode: decode, streams: Map.put(state.streams, id, stream)}
   end
 
-  defp frame({:data, id, fin, data}, state) do
+  # The fifth element is the frame's length for flow control, padding included.
+  defp frame({:data, id, fin, data, _length}, state) do
     case state.streams do
       %{^id => stream} ->
         state = messages(state, id, %{stream | body: stream.body <> data})

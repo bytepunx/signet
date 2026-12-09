@@ -14,7 +14,7 @@ defmodule Signet.Workload.Connection do
   alias GRPC.Client.Adapters.Gun
   alias Signet.Workload.Rotation
 
-  @transport_statuses [GRPC.Status.internal(), GRPC.Status.unknown()]
+  @internal GRPC.Status.internal()
   # How Gun names a stream whose connection went away, rather than a stream the
   # server reset.
   @lost_stream ["{:closed", ":closed", "{:badstate", ":closing"]
@@ -137,13 +137,10 @@ defmodule Signet.Workload.Connection do
 
   defp translate(result, _route), do: result
 
-  # Gun reports a lost connection as INTERNAL or UNKNOWN with these messages.
-  defp lost?(%{status: status, message: ":connection_error: " <> _}, _route)
-       when status in @transport_statuses,
-       do: true
-
-  defp lost?(%{status: status, message: ":stream_error: " <> reason}, route)
-       when status in @transport_statuses,
+  # grpc reports a connection it lost as UNAVAILABLE itself. A stream whose
+  # connection went away it reports as INTERNAL, with the reason Gun gave.
+  defp lost?(%{status: status, message: "stream_error: " <> reason}, route)
+       when status == @internal,
        do: String.starts_with?(reason, @lost_stream) or past?(route)
 
   defp lost?(_error, _route), do: false
