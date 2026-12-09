@@ -6,7 +6,7 @@ title: Python's dial_workload cannot connect to signet, whose certificate has on
 status: backlog
 owner: alex
 created: 2026-12-09T04:24:13Z
-updated: 2026-12-09T04:27:06Z
+updated: 2026-12-09T04:40:01Z
 transitions: []
 tags: [client-python]
 topics: [client-python, python, spiffe, security]
@@ -44,10 +44,10 @@ usage:
 draft: true
 forecast:
   duration: 4h
-  delivery: 2026-12-09T14:00:00Z
-  basis: "Sum of the five tasks (about 45m characterisation and ADR, 1h30 bridge, 1h wiring, 30m docs, 15m close); flai's 2m figure rests on a story with no touches."
-  by: planner-S-0075
-  at: 2026-12-09T04:27:06Z
+  delivery: 2026-12-10T01:15:00Z
+  basis: "Its own forecast of 4h; 3rd in the pull order with an in-progress limit of 4, behind S-0073, S-0068 and S-0070."
+  by: flai
+  at: 2026-12-09T04:40:01Z
 ---
 # S-0075 Python's dial_workload cannot connect to signet, whose certificate has only a SPIFFE URI
 
