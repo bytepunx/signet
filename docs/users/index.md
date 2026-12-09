@@ -26,17 +26,13 @@ that one is earlier.
 - The Python client closes the connection itself one second before the expiry, so there
   calls and streams end with `CANCELLED`.
 
-To go on, connect again with a new SVID. SPIRE replaces an SVID about halfway through its
-life.
+To go on, a client needs a connection made with a new SVID. SPIRE replaces an SVID about
+halfway through its life, and every client below does this itself.
 
 | Client | What you do |
 |--------|-------------|
 | Go, Python, Rust, C#, TypeScript | Nothing. A channel the client dialed connects again with the current SVID. |
-| Elixir | Connect again with `Signet.Workload.connect` before the SVID expires ([I-0046](../../design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md)). |
-
-In Elixir, replace the channel more often than every half SVID lifetime, and
-start watches again on the new one. Until you do, calls on the old channel fail or wait,
-and its watch reports nothing.
+| Elixir | Nothing. A channel from `Signet.Workload.connect` opens a connection for each new SVID ([SVID rotation](../../client-elixir/README.md#svid-rotation)). |
 
 The Go, Python, Rust, C#, and Elixir clients do not yet close a connection when the
 server's certificate expires ([I-0047](../../design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md)).

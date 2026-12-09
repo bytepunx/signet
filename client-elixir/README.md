@@ -99,15 +99,43 @@ anything else is returned at once) it makes five attempts in all, sleeping 1s, 2
 
 The returned `source` is a `Signet.Spiffe.X509Source`: a process that holds the SVID and
 trust bundles and keeps following the Workload API stream as SPIRE rotates them,
-reopening it with backoff if it ends. A connection presents the SVID current when it was
-opened, as a Go `tls.Config` does; a new connection picks up the latest. Stop the source
-with the channel.
+reopening it with backoff if it ends. The channel follows it too
+([SVID rotation](#svid-rotation)). Stop the source with the channel.
+
+`connect/4` makes one attempt to reach signet and returns the error if it fails, so retry
+it yourself if signet may not be up yet. The `:retry` adapter option is ignored.
 
 The channel also serves the subset of `GitOpsService` signet accepts from a workload's
 own identity (`SyncBundle`, `PatchServiceConfig`, `GetSOPSPublicKey`) through
 `Admin.V1.GitOpsService.Stub`, without an admin token.
 
 See `examples/getsecret.exs` for a complete runnable example.
+
+### SVID rotation
+
+You do not connect again for a new SVID. The channel `Signet.Workload.connect/4` returns
+stays the same and holds one connection per SVID under it.
+
+- When SPIRE rotates the SVID, the channel opens a connection with the new one and sends
+  new calls and streams there.
+- A connection is closed one second before its SVID expires. A call or stream still on it
+  then fails with `UNAVAILABLE`.
+- No expired SVID is used. `Signet.Spiffe.X509Source.current/1` returns `nil` once the one
+  held has expired and no new one has arrived. Calls then fail with `UNAVAILABLE` and
+  nothing is dialed, until a new SVID arrives.
+- When signet drops a connection, what was on it fails with `UNAVAILABLE`, and the next
+  call opens another.
+- A call that finds no connection up waits while one is opened, for up to about five
+  seconds, even when its own `:timeout` is shorter.
+
+What you still do:
+
+- Check whether a call that failed this way was carried out before you repeat a write.
+- Take a restart lock again after `{:lock_lost, lock, reason}`. A replica still waiting for
+  the lock gets an error and must ask again.
+- Open again a stream you opened yourself. A `Signet.Restart.Watcher` reopens its own. For
+  what a watch may miss while it is closed, see
+  [Changes made while a watch is closed](https://github.com/bytepunx/signet/blob/main/docs/users/index.md#changes-made-while-a-watch-is-closed).
 
 ### SPIFFE support
 

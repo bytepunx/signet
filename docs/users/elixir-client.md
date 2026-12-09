@@ -1,6 +1,6 @@
 ---
 title: Elixir client
-updated: 2026-12-08
+updated: 2026-12-09
 status: active
 topics: [client-elixir]
 ---
@@ -32,9 +32,10 @@ identity can take to be registered, and verifies that the server it reaches pres
 SPIFFE ID in that trust domain. Keep `source` for as long as the channel is open and
 pass both to `Signet.Workload.disconnect/2` afterwards.
 
-signet closes the connection when that SVID expires, and the channel does not take a new
-one. Connect again before then: see
-[When your SVID expires](index.md#when-your-svid-expires).
+You do not connect again when SPIRE rotates the SVID: the channel follows it. A call or
+stream still on the old connection when its SVID expires fails with `UNAVAILABLE`. What
+you do then is in [SVID rotation](../../client-elixir/README.md#svid-rotation), and
+[When your SVID expires](index.md#when-your-svid-expires) covers what signet does.
 
 ## Operator access
 
