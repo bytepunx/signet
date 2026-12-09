@@ -208,8 +208,8 @@ const { client, close } = await dialWorkload({
 });
 ```
 
-These rules are the client's own. signet's server does not close a connection when the
-client certificate on it expires.
+These rules are the client's own. signet's server also closes a connection when the client
+certificate on it expires.
 
 ##### Calls and streams that outlive a certificate
 

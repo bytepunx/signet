@@ -39,7 +39,20 @@ server's certificate expires ([I-0047](../../design/issues/I-0047-the-go-python-
 
 ### Changes made while a watch is closed
 
-A bundle watch is not told of a change made while it was closed
-([I-0048](../../design/issues/I-0048-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md)). The client libraries reopen the watch by themselves and do not say that
-they did. If your service must not miss a change, also fetch the bundle on a timer and
-compare it with the one you started with.
+A change made while a bundle watch was closed is reported when the watch reopens. signet
+sends the bundle's revision when a watch opens and with each change, and the client
+libraries compare it across their own reconnects
+([ADR-0006](../../design/adrs/0006-signet-sends-a-bundle-s-revision-when-a-watch-opens-and-with-each-change-and-a.md)).
+A secret that expired meanwhile is reported too, because a fetch would now return a
+different bundle. You do nothing.
+
+These changes are still not reported:
+
+- One made between your first fetch of the bundle and the first open of your watch
+  ([I-0052](../../design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md)).
+- One made between two watches. A watch you start yourself has nothing to compare with.
+  That includes the watch you start on a new channel in Python and Elixir.
+- One made while a watch was closed, if the client library or signet predates the revision.
+
+If your service must not miss these, also fetch the bundle on a timer and compare it with
+the one you started with.

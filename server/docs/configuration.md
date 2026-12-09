@@ -229,33 +229,58 @@ this collision is detected during a sync.
 
 ### Watching for any change
 
-`WatchServiceBundle` is a notification-only stream — no values are included in
-change events. The intended pattern is coordinated shutdown: when a notification
-arrives, the workload finishes its current requests, shuts down cleanly, and
-re-fetches configuration on the next startup via `GetServiceBundle`.
+`WatchServiceBundle` is a notification-only stream — no values are included. The
+intended pattern is coordinated shutdown: when a change is reported, the workload
+finishes its current requests, shuts down cleanly, and re-fetches configuration on
+the next startup via `GetServiceBundle`.
 
-No event is sent on initial connection; a workload should always call
-`GetServiceBundle` on startup before opening the watch stream.
+| Event | When it is sent | `revision` |
+|---|---|---|
+| `EVENT_TYPE_CURRENT` | once, first, when the stream opens | the bundle as it is now |
+| `EVENT_TYPE_CHANGED` | when a secret or config value changes | the bundle after the change; empty if signet could not read it |
+
+`revision` is opaque: only compare it for equality. `CURRENT` is not a change by
+itself, so a workload should still call `GetServiceBundle` on startup before it
+opens the watch. A change between that fetch and the first `CURRENT` is not reported
+([I-0052](../../design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md)).
+If signet cannot read the revision when a watch opens, the call fails with
+`UNAVAILABLE`; open it again.
 
 This stream also ends with `UNAVAILABLE` when the client certificate expires
 ([ADR-0004](../../design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md)). Open it again on a connection with a new SVID. A change made while it
-was closed is not sent. Fetch the bundle again after reopening, and compare. See
+was closed is not replayed. Find it by comparing the `CURRENT` revision with the last
+one you received
+([ADR-0006](../../design/adrs/0006-signet-sends-a-bundle-s-revision-when-a-watch-opens-and-with-each-change-and-a.md)). The client libraries do this for you; see
 [When your SVID expires](../../docs/users/index.md#when-your-svid-expires).
 
 ```go
-stream, _ := client.WatchServiceBundle(ctx, &signetv1.WatchServiceBundleRequest{
-    Namespace: "payments",
-    Service:   "api",
-})
-for {
-    resp, err := stream.Recv()
-    if err != nil { break }
-    switch resp.EventType {
-    case signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED:
-        // A secret or config value has changed.
-        // Initiate a coordinated shutdown and let the process restart fresh.
-        initiateGracefulShutdown()
+seen := "" // the last revision received, kept across streams
+for ctx.Err() == nil {
+    stream, err := client.WatchServiceBundle(ctx, &signetv1.WatchServiceBundleRequest{
+        Namespace: "payments",
+        Service:   "api",
+    })
+    for err == nil {
+        var resp *signetv1.WatchServiceBundleResponse
+        if resp, err = stream.Recv(); err != nil {
+            break
+        }
+        changed := false
+        switch resp.EventType {
+        case signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED:
+            changed = true
+        case signetv1.WatchServiceBundleResponse_EVENT_TYPE_CURRENT:
+            changed = seen != "" && resp.Revision != "" && resp.Revision != seen
+        }
+        if resp.Revision != "" {
+            seen = resp.Revision
+        }
+        if changed {
+            // Initiate a coordinated shutdown and let the process restart fresh.
+            initiateGracefulShutdown()
+        }
     }
+    time.Sleep(time.Second) // back off before opening again
 }
 ```
 
