@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 14
-      output: 7519
-      cache_read: 618760
-      cache_write: 25909
-      cost: 0.2121
+      input: 12
+      output: 6129
+      cache_read: 614189
+      cache_write: 26727
+      cost: 0.2062
 ---
 # T-0242 End a Go client's workload connection when either end's certificate expires
 

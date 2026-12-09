@@ -3,11 +3,11 @@ id: T-0297
 type: task
 nature: remediation
 title: Give the connection test's short SVIDs a 12 s life and its waits room for it
-status: in-progress
+status: done
 parent: S-0080
 owner: alex
 created: 2026-12-09T06:13:55Z
-updated: 2026-12-09T09:28:36Z
+updated: 2026-12-09T09:34:22Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:36Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-09T09:28:36Z
     by: agent-S-0080
+  - to: done
+    at: 2026-12-09T09:34:22Z
+    by: agent-S-0080
 stream: S-0080
 tags: [client-elixir]
 touches: [client-elixir/test/signet/workload/connection_test.exs]
+usage:
+  source: log
+  seconds: 346
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 20
+      output: 2334
+      cache_read: 1108624
+      cache_write: 60111
+      cost: 0.3747
 ---
 # T-0297 Give the connection test's short SVIDs a 12 s life and its waits room for it
 

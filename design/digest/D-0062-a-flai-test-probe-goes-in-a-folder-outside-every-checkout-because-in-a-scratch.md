@@ -6,8 +6,8 @@ sources: [S-0055, I-0041, S-0061]
 topics: [testing, scripts, flai]
 paths: [scripts/test-tiers.sh]
 date: 2026-12-08
-status: active
-absorbed_by: ""
+status: absorbed
+absorbed_by: "design/conventions/tooling.md#project-additions"
 asked_again: []
 cited: [S-0068]
 ---

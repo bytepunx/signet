@@ -6,7 +6,7 @@ title: The Elixir client's connection test fails when a 6 s SVID expires before 
 status: in-progress
 owner: alex
 created: 2026-12-09T06:12:07Z
-updated: 2026-12-09T09:28:25Z
+updated: 2026-12-09T15:17:02Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:21Z
@@ -14,6 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-09T09:28:25Z
     by: agent-S-0080
+  - to: review
+    at: 2026-12-09T09:35:54Z
+    by: agent-S-0080
+  - to: in-progress
+    at: 2026-12-09T15:14:53Z
+    by: flai
+blocked:
+  - from: 2026-12-09T15:17:02Z
+    reason: awaiting the operator on TH-0105
 tags: [client-elixir]
 touches: [client-elixir/test/signet/workload/connection_test.exs, design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md, design/issues/summary.md]
 agent:
@@ -22,9 +31,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 576
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      hand_edits: 1
+      work: 38
+  models:
+    - model: claude-sonnet-5-5
+      input: 88
+      output: 10102
+      cache_read: 4798243
+      cache_write: 260165
+      cost: 1.6217
   strategic:
     - kind: planner
       seconds: 83
@@ -37,15 +57,15 @@ usage:
           cache_write: 75421
           cost: 0.527
     - kind: orchestrator
-      seconds: 20
+      seconds: 30
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 11
-          output: 55
-          cache_read: 249308
-          cache_write: 67952
-          cost: 0.2082
+          input: 25
+          output: 135
+          cache_read: 548101
+          cache_write: 153310
+          cost: 0.4614
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -71,8 +91,8 @@ finalized:
 This story remediates [I-0058](../../../design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md), "The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0058 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0058 is closed with `flai issue close I-0058 --reason` saying what fixed it
+- [x] The cause I-0058 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0058 is closed with `flai issue close I-0058 --reason` saying what fixed it
 
 ## Tasks
 - T-0297 Give the connection test's short SVIDs a 12 s life and its waits room for it
@@ -96,3 +116,4 @@ Proposal (the issue recommends none): widen the test's window and leave the clie
 Touches: `client-elixir/test/signet/workload/connection_test.exs` is from the code (the failing test's file). `flai touches suggest` on it listed `client-elixir/test/support/fake_signet_server.ex` at 100% co-change, but the change needs no edit there, so it is left out. The issue file and `design/issues/summary.md` are from layout: `flai issue close` rewrites them. No folder touch is kept.
 
 Forecast and cost of delay: `flai forecast` gave 2m (median 59 s per unit of size over 7 done remediation stories, size 2). One task edits constants and timeouts in one file, but the stress runs take minutes of wall time, so the forecast is raised to 15m. `flai cod` gave 12.50 USD a week from the operator's input of 5m time lost per cycle; it stands.
+- 2026-12-09T15:14:53Z: moved to in-progress: flai serve's kluster deploy of S-0080 failed at the up step, at commit 62b12c978fe1

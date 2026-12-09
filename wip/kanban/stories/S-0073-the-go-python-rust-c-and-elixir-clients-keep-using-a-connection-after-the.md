@@ -3,16 +3,19 @@ id: S-0073
 type: story
 nature: remediation
 title: "The Go, Python, Rust, C#, and Elixir clients keep using a connection after the server's certificate on it has expired"
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T09:26:52Z
+updated: 2026-12-09T09:41:27Z
 transitions:
   - to: ready
     at: 2026-12-09T01:13:12Z
     by: alex
   - to: in-progress
     at: 2026-12-09T04:27:04Z
+    by: agent-S-0073
+  - to: review
+    at: 2026-12-09T09:41:27Z
     by: agent-S-0073
 blocked:
   - from: 2026-12-09T04:54:58Z
@@ -26,7 +29,7 @@ blocked:
     reason: awaiting the operator on TH-0102
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 topics: [spiffe, security, client-go, client-python, client-rust, client-csharp, client-elixir]
-touches: [design/adrs/README.md, client-go/client.go, client-go/expiry.go, client-go/expiry_test.go, client-go/README.md, client-rust/src/client.rs, client-rust/src/expiry.rs, client-rust/src/lib.rs, client-rust/Cargo.toml, client-rust/README.md, client-csharp/WorkloadConnection.cs, client-csharp/ConnectionExpiry.cs, client-csharp/SignetClient.Tests/ConnectionExpiryTests.cs, client-csharp/SignetClient.Tests/SignetClient.Tests.csproj, client-csharp/README.md, client-python/src/signet_client/workload.py, client-python/src/signet_client/_rotation.py, client-python/src/signet_client/expiry.py, client-python/tests/test_rotation.py, client-python/tests/test_workload_expiry.py, client-python/pyproject.toml, client-python/README.md, client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/support/fake_signet_server.ex, client-elixir/test/support/test_certs.ex, client-elixir/README.md, design/tech/grpc-elixir.md, docs/users/index.md, docs/users/elixir-client.md, design/system/overview.md, design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md, design/issues/summary.md, design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/lib/signet/workload/rotation.ex]
+touches: [design/adrs/README.md, client-go/client.go, client-go/expiry.go, client-go/expiry_test.go, client-go/README.md, client-rust/src/client.rs, client-rust/src/expiry.rs, client-rust/src/lib.rs, client-rust/Cargo.toml, client-rust/README.md, client-csharp/WorkloadConnection.cs, client-csharp/ConnectionExpiry.cs, client-csharp/SignetClient.Tests/ConnectionExpiryTests.cs, client-csharp/SignetClient.Tests/SignetClient.Tests.csproj, client-csharp/README.md, client-python/src/signet_client/workload.py, client-python/src/signet_client/_rotation.py, client-python/tests/test_workload_expiry.py, client-python/README.md, client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/support/fake_signet_server.ex, client-elixir/test/support/test_certs.ex, client-elixir/README.md, design/tech/grpc-elixir.md, docs/users/index.md, docs/users/elixir-client.md, design/system/overview.md, design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md, design/issues/summary.md, design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/lib/signet/workload/rotation.ex, client-python/src/signet_client/_tls_bridge.py, client-python/tests/test_tls_bridge.py, client-python/tests/uri_only_server.py]
 after: [S-0071, S-0072]
 agent:
   harness: claude-code
@@ -35,19 +38,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1685
+  seconds: 2559
   priced_by: harness
   turns:
     - day: 2026-12-09
-      ceremony: 1
-      work: 30
+      ceremony: 2
+      work: 54
   models:
     - model: claude-sonnet-5-5
-      input: 400
-      output: 216441
-      cache_read: 17811008
-      cache_write: 745781
-      cost: 6.1061
+      input: 484
+      output: 247976
+      cache_read: 24850521
+      cache_write: 1081374
+      cost: 8.3414
   strategic:
     - kind: planner
       seconds: 1353
@@ -60,15 +63,15 @@ usage:
           cache_write: 60370
           cost: 0.9677
     - kind: orchestrator
-      seconds: 56
+      seconds: 61
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 27
-          output: 245
-          cache_read: 727153
-          cache_write: 134434
-          cost: 0.5611
+          input: 35
+          output: 348
+          cache_read: 916510
+          cache_write: 184756
+          cost: 0.7189
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -94,8 +97,8 @@ finalized:
 This story remediates [I-0047](../../../design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md), "The Go, Python, Rust, C#, and Elixir clients keep using a connection after the server's certificate on it has expired". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0047 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0047 is closed with `flai issue close I-0047 --reason` saying what fixed it
+- [x] The cause I-0047 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0047 is closed with `flai issue close I-0047 --reason` saying what fixed it
 
 ## Tasks
 - T-0240 Record in an ADR when a client's workload connection ends, and how each of the five clients enforces it

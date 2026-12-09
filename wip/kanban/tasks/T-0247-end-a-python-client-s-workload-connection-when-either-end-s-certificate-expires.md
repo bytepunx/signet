@@ -3,11 +3,11 @@ id: T-0247
 type: task
 nature: remediation
 title: End a Python client's workload connection when either end's certificate expires
-status: in-progress
+status: done
 parent: S-0073
 owner: alex
 created: 2026-12-09T00:40:42Z
-updated: 2026-12-09T09:27:27Z
+updated: 2026-12-09T09:36:05Z
 transitions:
   - to: ready
     at: 2026-12-09T09:27:27Z
@@ -15,10 +15,25 @@ transitions:
   - to: in-progress
     at: 2026-12-09T09:27:27Z
     by: agent-S-0073
+  - to: done
+    at: 2026-12-09T09:36:05Z
+    by: agent-S-0073
 stream: S-0073
 tags: [client-python]
-touches: [client-python/src/signet_client/workload.py, client-python/src/signet_client/_rotation.py, client-python/src/signet_client/expiry.py, client-python/tests/test_rotation.py, client-python/tests/test_workload_expiry.py, client-python/pyproject.toml, client-python/README.md]
+touches: [client-python/src/signet_client/workload.py, client-python/src/signet_client/_rotation.py, client-python/tests/test_workload_expiry.py, client-python/README.md, client-python/src/signet_client/_tls_bridge.py, client-python/tests/test_tls_bridge.py, client-python/tests/uri_only_server.py]
 after: [T-0240]
+usage:
+  source: log
+  seconds: 518
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 34
+      output: 17639
+      cache_read: 1767652
+      cache_write: 76920
+      cost: 0.5933
 ---
 # T-0247 End a Python client's workload connection when either end's certificate expires
 

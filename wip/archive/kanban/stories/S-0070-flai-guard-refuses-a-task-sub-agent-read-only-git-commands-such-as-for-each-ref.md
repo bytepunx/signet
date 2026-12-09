@@ -3,10 +3,10 @@ id: S-0070
 type: story
 nature: improvement
 title: flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore
-status: review
+status: done
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T09:29:59Z
+updated: 2026-12-09T15:20:38Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:33Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T09:29:59Z
     by: agent-S-0070
+  - to: done
+    at: 2026-12-09T15:20:38Z
+    by: alex
 tags: []
 topics: [flai, issues, guard]
 touches: [design/conventions/delegation.md, design/issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md, design/issues/summary.md]

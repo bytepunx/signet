@@ -3,16 +3,31 @@ id: T-0298
 type: task
 nature: remediation
 title: Close I-0058 with what fixed it
-status: backlog
+status: done
 parent: S-0080
 owner: alex
 created: 2026-12-09T06:13:59Z
-updated: 2026-12-09T06:13:59Z
-transitions: []
+updated: 2026-12-09T09:34:27Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:34:25Z
+    by: agent-S-0080
+  - to: in-progress
+    at: 2026-12-09T09:34:25Z
+    by: agent-S-0080
+  - to: done
+    at: 2026-12-09T09:34:27Z
+    by: agent-S-0080
 stream: S-0080
 tags: [client-elixir]
 touches: [design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md, design/issues/summary.md]
 after: [T-0297]
+usage:
+  source: log
+  seconds: 2
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0298 Close I-0058 with what fixed it
 

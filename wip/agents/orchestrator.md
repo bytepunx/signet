@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 69.9358
-accrued_seconds: 164746
-tasks_completed: 549
-last_run: 2026-12-09T09:33:26Z
+accrued_cost: 70.9135
+accrued_seconds: 164885
+tasks_completed: 559
+last_run: 2026-12-09T15:17:52Z
 ---
 
 # Orchestrator activity
@@ -3854,6 +3854,76 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 40
 - Cost: 0.0492 USD, estimated
+
+### 2026-12-09T09:36:33Z
+
+- Summary: S-0080 in review at 62b12c978fe1 (close-out passed, head matches branch). Not accepted: orchestration.permissions.accept_reviews is off, so acceptance is the operator's. No other permission applies; nothing promoted (ready empty, review full 3 of 2).
+- Items: S-0080
+- Seconds: 5
+- Cost: 0.1537 USD, estimated
+
+### 2026-12-09T09:36:50Z
+
+- Summary: I did not accept S-0080. `accept_reviews` is off in `system-flow.yaml` (only `plan_backlog_stories`, `promote_to_ready` and `order_ready` are on), so acceptance is yours.
+- Items: none
+- Seconds: 17
+- Cost: 0.0539 USD, estimated
+
+### 2026-12-09T09:42:05Z
+
+- Summary: S-0073 in review: not accepted, because orchestration.permissions.accept_reviews is off in system-flow.yaml. Its last verify passed at 8896eeab66c6, which is the head of story/S-0073. The operator accepts it.
+- Items: S-0073
+- Seconds: 5
+- Cost: 0.1578 USD, estimated
+
+### 2026-12-09T09:42:17Z
+
+- Summary: I did not accept S-0073. `accept_reviews` is off in `system-flow.yaml`, so accepting it is the operator's.
+- Items: none
+- Seconds: 12
+- Cost: 0.0577 USD, estimated
+
+### 2026-12-09T15:15:40Z
+
+- Summary: Took no action on TH-0104, TH-0105, TH-0106. answer_threads is off in system-flow.yaml, so threads are the operator's. All three report the Docker daemon unreachable during flai serve's kluster deploy and promotion (a host matter, not a story's change). Docker answers now, so the next deploy or promotion should pass. No policy figure applies.
+- Items: TH-0104, TH-0105, TH-0106
+- Seconds: 10
+- Cost: 0.1443 USD, estimated
+
+### 2026-12-09T15:15:59Z
+
+- Summary: I took no action on TH-0104, TH-0105 or TH-0106. `answer_threads` is off in `system-flow.yaml`, so the threads stay with the operator.
+- Items: none
+- Seconds: 19
+- Cost: 0.0692 USD, estimated
+
+### 2026-12-09T15:16:34Z
+
+- Summary: No action on TH-0104 or S-0079: answer_threads and accept_reviews are off in system-flow.yaml (only plan_backlog_stories, promote_to_ready, order_ready are on). TH-0104's cause is outside S-0079 (Docker daemon down at deploy time); S-0079's close-out passed at 8fe52dae, and it stays in review for the operator.
+- Items: TH-0104, S-0079
+- Seconds: 25
+- Cost: 0.1106 USD, estimated
+
+### 2026-12-09T15:16:58Z
+
+- Summary: I took no action on TH-0104 or S-0079, because `system-flow.yaml` has `answer_threads` and `accept_reviews` off. Only `plan_backlog_stories`, `promote_to_ready` and `order_ready` are on.
+- Items: none
+- Seconds: 24
+- Cost: 0.0764 USD, estimated
+
+### 2026-12-09T15:17:35Z
+
+- Summary: TH-0105 (S-0080 kluster deploy stuck on a pending Helm release): no action. answer_threads is not set in system-flow.yaml, so the thread is the operator's. It awaits the operator's choice: tear down the s-0080 namespace and redeploy, or clear the release by hand.
+- Items: TH-0105, S-0080
+- Seconds: 5
+- Cost: 0.0995 USD, estimated
+
+### 2026-12-09T15:17:52Z
+
+- Summary: I took no action on TH-0105, because `answer_threads` is off in `system-flow.yaml`, so the thread is the operator's.
+- Items: none
+- Seconds: 17
+- Cost: 0.0546 USD, estimated
 
 ## Refusals
 

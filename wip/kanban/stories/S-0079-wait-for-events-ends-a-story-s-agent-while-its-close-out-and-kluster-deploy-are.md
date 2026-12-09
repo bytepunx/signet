@@ -6,7 +6,7 @@ title: wait_for_events ends a story's agent while its close-out and kluster depl
 status: review
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T09:31:35Z
+updated: 2026-12-09T15:16:01Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:37Z
@@ -17,9 +17,15 @@ transitions:
   - to: review
     at: 2026-12-09T09:31:35Z
     by: agent-S-0079
+  - to: in-progress
+    at: 2026-12-09T15:14:53Z
+    by: flai
+  - to: review
+    at: 2026-12-09T15:16:01Z
+    by: agent-S-0079
 tags: [flai, wait-for-events]
 topics: [flai, issues, wait-for-events]
-touches: [design/conventions/work-management.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, design/issues/summary.md]
+touches: [design/conventions/work-management.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, design/issues/summary.md, design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -27,19 +33,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 107
+  seconds: 172
   priced_by: harness
   turns:
     - day: 2026-12-09
       hand_edits: 2
-      work: 24
+      work: 35
   models:
     - model: claude-sonnet-5-5
-      input: 58
-      output: 8535
-      cache_read: 1949455
-      cache_write: 73051
-      cost: 0.5726
+      input: 82
+      output: 11289
+      cache_read: 3025427
+      cache_write: 163960
+      cost: 1.0714
   strategic:
     - kind: planner
       seconds: 33
@@ -52,15 +58,15 @@ usage:
           cache_write: 46331
           cost: 0.4365
     - kind: orchestrator
-      seconds: 51
+      seconds: 76
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 34
-          output: 290
-          cache_read: 1050429
-          cache_write: 179300
-          cost: 0.8072
+          input: 40
+          output: 346
+          cache_read: 1166201
+          cache_write: 231105
+          cost: 0.9178
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -127,3 +133,4 @@ Figures:
 - Cost of delay 25.00 USD a week: `flai cod` on the 10m input at 150 USD an hour. The orchestrator set the input on 2026-12-09, as TH-0099 recommended. Not adjusted: one occurrence gives no better rate.
 
 No `after`: the story reads no other story's output.
+- 2026-12-09T15:14:53Z: moved to in-progress: flai serve's kluster deploy of S-0079 failed at the up step, at commit 266b9cdb0b22

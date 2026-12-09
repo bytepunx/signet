@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 25.7691
-accrued_seconds: 3219
-tasks_completed: 67
-last_run: 2026-12-09T06:22:21Z
+accrued_cost: 26.0498
+accrued_seconds: 3240
+tasks_completed: 68
+last_run: 2026-12-09T09:34:42Z
 ---
 
 # Curator activity
@@ -547,3 +547,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.2138 USD, estimated
+
+### 2026-12-09T09:34:42Z
+
+- Summary: Wrote none and merged none: the two candidates since 2026-12-09T06:22:21Z, TH-0102 and the I-0041 cause and fix, were already held by D-0073 and D-0062. I absorbed D-0062 by `design/conventions/tooling.md#project-additions`, which now states its rule. `flai digest compact` compacted none.
+- Trigger: accepted S-0068
+- Items: D-0062
+- Seconds: 21
+- Cost: 0.2807 USD, estimated
