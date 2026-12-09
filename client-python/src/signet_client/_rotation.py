@@ -4,8 +4,9 @@
 grpc-python fixes a channel's client certificate when the channel is made, so
 this one holds an underlying channel, and so a connection, per SVID. Each call
 reads the source's current SVID and runs on its channel. A channel closes just
-before its SVID expires, and no call is made on an expired one. The server
-certificate's expiry is not watched.
+before its SVID expires, and no call is made on an expired one. Its bridge also
+closes it one second before the first certificate of the server's chain, trust
+anchor included, expires (ADR-0009).
 
 Each connection's TLS runs in a :class:`~signet_client._tls_bridge.TlsBridge`,
 because grpc-python refuses signet's certificate, which has only a SPIFFE URI
@@ -86,10 +87,11 @@ def _open_channel(
         svid,
         authorities,
         trust_domain,
-        min(c.not_valid_after_utc for c in svid.cert_chain),
-        # Half of the channel's own margin, so that the channel closes first and
-        # ends its calls with CANCELLED, and the bridge is the backstop.
-        expiry_margin=_EXPIRY_MARGIN / 2,
+        # The bridge's cut at the SVID is half a margin before it, the 0.5 s
+        # backstop to the channel's own, which closes first at a full margin and
+        # ends its calls with CANCELLED. The server's expiry gets the full margin.
+        min(c.not_valid_after_utc for c in svid.cert_chain) + _EXPIRY_MARGIN / 2,
+        expiry_margin=_EXPIRY_MARGIN,
     )
     try:
         # Its own subchannel pool: closing this channel closes its connection.
@@ -172,7 +174,8 @@ class RotatingChannel(grpc.Channel):
     ``source`` is a ``spiffe.X509Source``, which stays the caller's to close.
     A rotation moves new calls to a new connection and cuts none: the earlier
     connection closes when its own SVID expires, ending the calls still on it
-    with ``CANCELLED``. With no unexpired SVID, a call raises a
+    with ``CANCELLED``, or ``UNAVAILABLE`` when the server's certificate chain
+    expires first. With no unexpired SVID, a call raises a
     ``grpc.RpcError`` with ``UNAVAILABLE`` and opens no connection.
 
     Raises:

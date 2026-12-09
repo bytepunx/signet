@@ -129,7 +129,11 @@ SVID ([ADR-0007](../design/adrs/0007-a-dialed-python-workload-channel-holds-one-
   `dial_workload` raises `SignetError`.
 - If the source stops after a Workload API error, calls fail with `UNAVAILABLE`. Close the
   channel and the source, and dial again.
-- The server certificate's expiry is not watched.
+- One second before the first certificate of the server's chain expires, trust anchor
+  included ([ADR-0009](../design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md)),
+  the connection closes. Calls and streams still open on it end with `UNAVAILABLE`, while a
+  cut at the SVID's expiry still gives `CANCELLED`. A later call connects again with the
+  server's current certificate, and fails with `UNAVAILABLE` if that has expired.
 
 ### SPIFFE support
 

@@ -9,8 +9,9 @@ requires that the server's certificate has exactly one URI SAN, a SPIFFE ID that
 is a member of the trust domain, as go-spiffe's ``AuthorizeMemberOf`` does.
 
 A bridge serves one SVID and trust bundle, and ends each connection at its
-``deadline``, or one ``expiry_margin`` before the server's certificate expires,
-whichever is first.
+``deadline``, or one ``expiry_margin`` before the first certificate of the
+server's verified chain expires, trust anchor included, whichever is first
+(ADR-0009). A connection whose chain cannot be read is refused.
 """
 
 from __future__ import annotations
@@ -192,7 +193,9 @@ class TlsBridge:
 
     @property
     def peer_not_after(self) -> Optional[datetime]:
-        """When the newest verified server certificate expires, or ``None``."""
+        """When the first certificate of the newest verified server chain, trust
+        anchor included, expires, or ``None``.
+        """
         with self._mu:
             for connection in reversed(self._connections):
                 if connection.peer_not_after is not None:
@@ -332,14 +335,41 @@ class TlsBridge:
         try:
             leaf = x509.load_der_x509_certificate(tls.getpeercert(binary_form=True))
             connection.peer_spiffe_id = spiffe_id_of(leaf, self._trust_domain)
+            chain = [x509.load_der_x509_certificate(d) for d in self._verified_chain(tls)]
         except _Refused:
             raise
         except Exception as e:
             raise _Refused(f"read the server's certificate: {e}") from e
         if tls.selected_alpn_protocol() != "h2":
             raise _Refused("the server did not negotiate HTTP/2")
-        connection.peer_not_after = leaf.not_valid_after_utc
+        connection.peer_not_after = min(c.not_valid_after_utc for c in chain)
         self.refusal = None
+
+    @staticmethod
+    def _verified_chain(tls: ssl.SSLSocket) -> List[bytes]:
+        """Returns the DER of the chain ``ssl`` verified, the leaf first and the
+        trust anchor last.
+
+        Python 3.13 has this on ``SSLSocket``. Before it, only the private
+        ``_sslobj`` has it, with ``_ssl.Certificate`` items (probed in 3.10).
+
+        Raises:
+            _Refused: if this Python cannot give the chain, or it is empty.
+        """
+        public = getattr(tls, "get_verified_chain", None)
+        if public is not None:
+            chain = list(public())
+        else:
+            private = getattr(getattr(tls, "_sslobj", None), "get_verified_chain", None)
+            if private is None:
+                raise _Refused(
+                    "this Python cannot give the server's verified certificate "
+                    "chain, so its expiry cannot be watched"
+                )
+            chain = [c.public_bytes(ssl._ssl.ENCODING_DER) for c in private()]
+        if not chain:
+            raise _Refused("the server's verified certificate chain is empty")
+        return chain
 
     def _refuse(self, connection: _Connection, reason: str) -> None:
         """Closes grpc's connection before the HTTP/2 handshake, which grpc

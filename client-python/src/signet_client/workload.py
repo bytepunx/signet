@@ -58,9 +58,12 @@ def dial_workload(
     ``channel`` follows the SVID as the source rotates it, so it is dialed
     once. It holds one connection per SVID: new calls use the current one,
     and a connection closes one second before its SVID expires, ending the
-    calls, streams, and restart lock still on it with ``CANCELLED``. With no
+    calls, streams, and restart lock still on it with ``CANCELLED``. One
+    second before the server's certificate chain, trust anchor included,
+    expires, the connection closes too, and what is on it ends with
+    ``UNAVAILABLE``. A later call connects again, and gets the server's
+    current certificate, or ``UNAVAILABLE`` if that has expired. With no
     unexpired SVID a call raises a ``grpc.RpcError`` with ``UNAVAILABLE``.
-    The server certificate's expiry is not watched.
 
     ``channel`` is also usable with :func:`~signet_client.admin.gitops_client`
     for the subset of GitOpsService reachable this way (``SyncBundle``,

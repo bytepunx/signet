@@ -67,13 +67,13 @@ def _key_pem(key):
 
 
 class _Ca:
-    def __init__(self):
+    def __init__(self, lifetime=_LONG):
         self._key = ec.generate_private_key(ec.SECP256R1())
         self._name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "ca")])
         self.cert = self._sign(
             self._name,
             self._key,
-            _LONG,
+            lifetime,
             x509.BasicConstraints(ca=True, path_length=None),
         )
 
@@ -127,17 +127,10 @@ class _Front:
     """The TLS side of signet's workload listener."""
 
     def __init__(self, ca, backend_port, directory):
-        key, cert = ca.issue(
-            "signet",
-            _LONG,
-            x509.SubjectAlternativeName(
-                [x509.UniformResourceIdentifier("spiffe://example.org/ns/signet")]
-            ),
-        )
-        (directory / "server.key").write_bytes(_key_pem(key))
-        (directory / "server.crt").write_bytes(_pem(cert))
+        self._ca = ca
+        self._directory = directory
         self._context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        self._context.load_cert_chain(directory / "server.crt", directory / "server.key")
+        self.present(_LONG)
         self._context.load_verify_locations(cadata=_pem(ca.cert).decode())
         self._context.verify_mode = ssl.CERT_REQUIRED
         self._context.set_alpn_protocols(["h2"])
@@ -153,6 +146,24 @@ class _Front:
         self._listener = socket.create_server(("127.0.0.1", 0))
         self.port = self._listener.getsockname()[1]
         threading.Thread(target=self._accept, daemon=True).start()
+
+    def present(self, lifetime):
+        """Presents a new certificate to later handshakes, and returns when it
+        expires.
+        """
+        key, cert = self._ca.issue(
+            "signet",
+            lifetime,
+            x509.SubjectAlternativeName(
+                [x509.UniformResourceIdentifier("spiffe://example.org/ns/signet")]
+            ),
+        )
+        (self._directory / "server.key").write_bytes(_key_pem(key))
+        (self._directory / "server.crt").write_bytes(_pem(cert))
+        self._context.load_cert_chain(
+            self._directory / "server.crt", self._directory / "server.key"
+        )
+        return cert.not_valid_after_utc
 
     def close(self):
         for sock in [self._listener, *self._sockets]:
@@ -213,12 +224,14 @@ class _Signet(secrets_pb2_grpc.SecretsServiceServicer):
     def __init__(self):
         self.front = None
         self.watches = []  # (client name, queue of changes), one per stream
+        self.secrets_asked = []  # the name in each GetSecret that arrived
         self.stopped = threading.Event()
 
     def _client(self, context):
         return self.front.client_at[int(context.peer().rsplit(":", 1)[1])]
 
     def GetSecret(self, request, context):
+        self.secrets_asked.append(request.name)
         while request.name == "never" and context.is_active():
             if self.stopped.wait(0.05):
                 break
@@ -251,9 +264,17 @@ class _Signet(secrets_pb2_grpc.SecretsServiceServicer):
 
 
 @pytest.fixture
-def signet(tmp_path, monkeypatch):
-    """A running server, and dial() to reach it with a first, short SVID."""
-    ca = _Ca()
+def root_lifetime():
+    """How long the root certificate of the server and the client lasts."""
+    return _LONG
+
+
+@pytest.fixture
+def signet(tmp_path, monkeypatch, root_lifetime):
+    """A running server, and dial() to reach it with a first SVID, short unless
+    a test says how long.
+    """
+    ca = _Ca(root_lifetime)
     servicer = _Signet()
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=16))
     secrets_pb2_grpc.add_SecretsServiceServicer_to_server(servicer, server)
@@ -264,15 +285,17 @@ def signet(tmp_path, monkeypatch):
     monkeypatch.setattr(spiffe, "X509Source", lambda **kwargs: source)
     channels = []
 
-    def dial():
-        expires = source.rotate("first", _FIRST_LIFETIME)
+    def dial(svid_lifetime=_FIRST_LIFETIME):
+        expires = source.rotate("first", svid_lifetime)
         channel, _ = dial_workload(
             f"localhost:{front.port}", "unix:///tmp/agent.sock", "example.org"
         )
         channels.append(channel)
         return channel, expires
 
-    yield SimpleNamespace(dial=dial, source=source, front=front, servicer=servicer)
+    yield SimpleNamespace(
+        dial=dial, source=source, front=front, servicer=servicer, ca=ca
+    )
 
     for channel in channels:
         channel.close()
@@ -344,3 +367,85 @@ def test_streams_end_at_the_expiry_and_a_watch_reopens_on_the_new_svid(signet):
         held.release()
     finally:
         watch.close(timeout=3)
+
+
+def _succeeds(call):
+    try:
+        call()
+    except grpc.RpcError:
+        return False
+    return True
+
+
+def _watch_until_cut(signet, channel, expires):
+    """Holds a watch with changes arriving every 50 ms until it ends, and
+    returns when each change arrived, when the watch ended, and with what.
+    """
+    client = secrets_client(channel)
+    stream = client.WatchServiceBundle(pb.WatchServiceBundleRequest(), timeout=8)
+    publishing = threading.Event()
+
+    def publish():
+        while not publishing.wait(0.05):
+            signet.servicer.publish_change()
+
+    threading.Thread(target=publish, daemon=True).start()
+    delivered, error = [], None
+    try:
+        for _ in stream:
+            delivered.append(_now())
+    except grpc.RpcError as e:
+        error = e
+    finally:
+        publishing.set()
+    return delivered, _now(), error
+
+
+def test_a_connection_ends_before_the_server_certificate_expires_and_a_new_one_is_reached(
+    signet,
+):
+    server_expires = signet.front.present(datetime.timedelta(seconds=4))
+    channel, _ = signet.dial(_LONG)
+    client = secrets_client(channel)
+    assert _carried_by(client) == "first"
+
+    delivered, ended, error = _watch_until_cut(signet, channel, server_expires)
+
+    # Cut a second before, with the SVID valid for ten minutes, and nothing after.
+    assert error.code() == grpc.StatusCode.UNAVAILABLE
+    assert server_expires - datetime.timedelta(seconds=2) < ended
+    assert ended < server_expires - datetime.timedelta(seconds=0.75)
+    assert delivered and max(delivered) < ended
+
+    # A call after the expiry makes no handshake with the server and sends nothing.
+    _sleep_past(server_expires)
+    asked = list(signet.servicer.secrets_asked)
+    with pytest.raises(grpc.RpcError) as refused:
+        client.GetSecret(pb.GetSecretRequest(name="after"), timeout=3)
+    assert refused.value.code() == grpc.StatusCode.UNAVAILABLE
+    assert "expired" in refused.value.details()
+    assert signet.servicer.secrets_asked == asked
+    assert signet.front.handshakes == ["first"]
+
+    # The server presents a new certificate, and the same channel reaches it once
+    # grpc's reconnect backoff is over.
+    signet.front.present(_LONG)
+    _eventually(lambda: _succeeds(lambda: _carried_by(client)))
+    assert signet.front.handshakes == ["first", "first"]
+
+
+@pytest.mark.parametrize("root_lifetime", [datetime.timedelta(seconds=4)])
+def test_a_connection_ends_one_second_before_the_trust_anchor_expires(
+    signet, root_lifetime
+):
+    channel, _ = signet.dial(_LONG)
+    anchor_expires = signet.ca.cert.not_valid_after_utc
+    assert _carried_by(secrets_client(channel)) == "first"
+
+    delivered, ended, error = _watch_until_cut(signet, channel, anchor_expires)
+
+    # The server certificate is valid for ten minutes. Only the anchor ends it.
+    assert error.code() == grpc.StatusCode.UNAVAILABLE
+    assert anchor_expires - datetime.timedelta(seconds=2) < ended
+    assert ended < anchor_expires - datetime.timedelta(seconds=0.75)
+    assert delivered and max(delivered) < ended

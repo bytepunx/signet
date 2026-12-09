@@ -13,6 +13,7 @@ import socket
 import stat
 import threading
 import time
+from types import SimpleNamespace
 
 import grpc
 import pytest
@@ -90,7 +91,9 @@ def test_a_client_through_the_bridge_connects_to_a_uri_only_certificate(ca, brid
 
         assert server.handshakes == 1
         assert bridge.refusal is None
-        assert bridge.peer_not_after == server.cert.not_valid_after_utc
+        assert bridge.peer_not_after == min(
+            ca.cert.not_valid_after_utc, server.cert.not_valid_after_utc
+        )
 
 
 @pytest.mark.parametrize(
@@ -172,6 +175,31 @@ def test_a_connection_ends_one_margin_before_the_server_certificate_expires(ca, 
 
         assert uos.now() < server.cert.not_valid_after_utc
         sock.close()
+
+
+def test_a_connection_ends_one_margin_before_the_trust_anchor_expires(bridges):
+    root = uos.Ca(lifetime=datetime.timedelta(seconds=4))
+    with uos.Server(root) as server:
+        bridge = bridges(server, root)
+        sock = _raw(bridge)
+
+        _read_until_closed(sock)
+
+        # The server's certificate lasts ten minutes. The root's expiry ends it.
+        assert bridge.peer_not_after == root.cert.not_valid_after_utc
+        assert uos.now() < root.cert.not_valid_after_utc
+        sock.close()
+
+
+def test_a_chain_that_ssl_does_not_give_is_refused():
+    with pytest.raises(_Refused, match="cannot give the server's verified"):
+        TlsBridge._verified_chain(SimpleNamespace())
+
+
+def test_the_public_verified_chain_is_used_where_ssl_has_it():
+    tls = SimpleNamespace(get_verified_chain=lambda: [b"leaf", b"root"])
+
+    assert TlsBridge._verified_chain(tls) == [b"leaf", b"root"]
 
 
 def test_the_socket_is_in_a_private_directory_that_holds_no_key_and_is_gone_after_close(

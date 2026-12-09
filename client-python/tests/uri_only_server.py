@@ -63,13 +63,13 @@ def uri_sans(*spiffe_ids: str) -> x509.SubjectAlternativeName:
 class Ca:
     """A certificate authority that signs leaves with the SANs a test names."""
 
-    def __init__(self, name: str = "ca") -> None:
+    def __init__(self, name: str = "ca", lifetime: datetime.timedelta = LIFETIME) -> None:
         self._key = ec.generate_private_key(ec.SECP256R1())
         self._name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)])
         self.cert = self._sign(
             self._name,
             self._key,
-            LIFETIME,
+            lifetime,
             x509.BasicConstraints(ca=True, path_length=None),
         )
 
