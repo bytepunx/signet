@@ -16,17 +16,26 @@ defmodule Signet.Spiffe.X509Source do
   so a real misconfiguration is never masked as a transient blip.
 
   Once started, the source reads updates from the stream as SPIRE rotates the
-  SVID. If the stream ends or fails, the last identity stays current (it is
-  valid until its certificate expires) and the stream is reopened with
-  exponential backoff, 1s doubling to 30s and reset by the next update, as the
-  Go client's bundle watcher does. `current/1` returns the latest
-  `Signet.Spiffe.X509Context`. Stop the source with `stop/1` once the
-  connections built from it are closed.
+  SVID. If the stream ends or fails, the last identity stays current until its
+  certificate expires and the stream is reopened with exponential backoff, 1s
+  doubling to 30s and reset by the next update, as the Go client's bundle
+  watcher does.
+
+  The source offers no expired identity. `current/1` returns the latest
+  `Signet.Spiffe.X509Context`, or `nil` once it has expired and no later one
+  has arrived. An update that arrives already expired is refused and logged,
+  and the identity held stays; a first identity already expired fails the
+  start. `subscribe/1` tells a process of each identity that replaces the one
+  held.
+
+  Stop the source with `stop/1` once the connections built from it are closed.
   """
 
   use GenServer
 
   alias Signet.Spiffe.{WorkloadAPI, X509Context}
+
+  require Logger
 
   @backoff_ms [1_000, 2_000, 4_000, 8_000]
   @max_attempts length(@backoff_ms) + 1
@@ -68,9 +77,17 @@ defmodule Signet.Spiffe.X509Source do
     GenServer.start(__MODULE__, opts)
   end
 
-  @doc "The current identity and trust bundles."
-  @spec current(GenServer.server()) :: X509Context.t()
+  @doc "The current identity and trust bundles, or `nil` once they have expired."
+  @spec current(GenServer.server()) :: X509Context.t() | nil
   def current(source), do: GenServer.call(source, :current)
+
+  @doc """
+  Subscribes the caller: until it exits, it is sent
+  `{:x509_context, source_pid, context}` for each unexpired identity the source
+  takes from now on.
+  """
+  @spec subscribe(GenServer.server()) :: :ok
+  def subscribe(source), do: GenServer.call(source, :subscribe)
 
   @doc "Stops the source, closing its Workload API stream."
   @spec stop(GenServer.server()) :: :ok
@@ -89,6 +106,7 @@ defmodule Signet.Spiffe.X509Source do
       sleep: sleep,
       context: nil,
       reader: nil,
+      subscribers: MapSet.new(),
       reopen_backoff_ms: @reopen_backoff_min_ms
     }
 
@@ -99,17 +117,28 @@ defmodule Signet.Spiffe.X509Source do
   end
 
   @impl true
-  def handle_call(:current, _from, state), do: {:reply, state.context, state}
+  def handle_call(:current, _from, state) do
+    context = if X509Context.expired?(state.context), do: nil, else: state.context
+    {:reply, context, state}
+  end
+
+  def handle_call(:subscribe, {pid, _tag}, state) do
+    if not MapSet.member?(state.subscribers, pid), do: Process.monitor(pid)
+    {:reply, :ok, %{state | subscribers: MapSet.put(state.subscribers, pid)}}
+  end
 
   @impl true
   def handle_info({:x509, reader, response}, %{reader: reader} = state) do
     state = %{state | reopen_backoff_ms: @reopen_backoff_min_ms}
 
     case X509Context.from_response(response) do
-      {:ok, context} -> {:noreply, %{state | context: context}}
+      {:ok, context} -> {:noreply, take(state, context)}
       {:error, _reason} -> {:noreply, state}
     end
   end
+
+  def handle_info({:DOWN, _ref, :process, pid, _reason}, state),
+    do: {:noreply, %{state | subscribers: MapSet.delete(state.subscribers, pid)}}
 
   # The stream ended or failed after the identity was issued: keep the last
   # identity and reopen after the backoff, without blocking callers meanwhile.
@@ -135,6 +164,22 @@ defmodule Signet.Spiffe.X509Source do
 
   def terminate(_reason, _state), do: :ok
 
+  # Replaces the identity held and tells the subscribers, unless it has expired.
+  defp take(state, context) do
+    if X509Context.expired?(context) do
+      Logger.warning("refused an expired svid from the workload api",
+        component: "signet.spiffe.x509_source",
+        spiffe_id: context.spiffe_id,
+        expired_at: DateTime.to_iso8601(context.expires_at)
+      )
+
+      state
+    else
+      Enum.each(state.subscribers, &send(&1, {:x509_context, self(), context}))
+      %{state | context: context}
+    end
+  end
+
   # Opens the stream in a reader process and waits for its first message,
   # retrying per @backoff_ms while the Workload API says no identity is issued.
   defp open_until_identity_issued(_state, attempt, last_error) when attempt > @max_attempts do
@@ -146,7 +191,7 @@ defmodule Signet.Spiffe.X509Source do
 
     receive do
       {:x509, ^reader, response} ->
-        case X509Context.from_response(response) do
+        case first_identity(response) do
           {:ok, context} ->
             {:ok, %{state | context: context, reader: reader}}
 
@@ -167,6 +212,17 @@ defmodule Signet.Spiffe.X509Source do
           true ->
             open_until_identity_issued(state, attempt + 1, reason)
         end
+    end
+  end
+
+  defp first_identity(response) do
+    with {:ok, context} <- X509Context.from_response(response) do
+      if X509Context.expired?(context) do
+        {:error,
+         "the SVID of #{context.spiffe_id} expired at #{DateTime.to_iso8601(context.expires_at)}"}
+      else
+        {:ok, context}
+      end
     end
   end
 

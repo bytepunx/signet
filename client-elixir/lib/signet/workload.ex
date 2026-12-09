@@ -49,10 +49,15 @@ defmodule Signet.Workload do
           {:ok, GRPC.Channel.t(), pid()} | {:error, term()}
   def connect(addr, socket_path, trust_domain, opts \\ []) do
     with {:ok, trust_domain} <- TrustDomain.parse(trust_domain),
-         {:ok, source} <- start_source(socket_path, opts),
-         {:ok, ssl_opts} <- tls_opts(X509Source.current(source), trust_domain),
-         {:ok, channel} <- dial(addr, ssl_opts, opts, source) do
-      {:ok, channel, source}
+         {:ok, source} <- start_source(socket_path, opts) do
+      case open(addr, source, trust_domain, opts) do
+        {:ok, channel} ->
+          {:ok, channel, source}
+
+        {:error, reason} ->
+          X509Source.stop(source)
+          {:error, reason}
+      end
     end
   end
 
@@ -103,19 +108,26 @@ defmodule Signet.Workload do
     end
   end
 
-  defp dial(addr, ssl_opts, opts, source) do
+  defp open(addr, source, trust_domain, opts) do
+    with {:ok, context} <- identity(source),
+         {:ok, ssl_opts} <- tls_opts(context, trust_domain) do
+      dial(addr, ssl_opts, opts)
+    end
+  end
+
+  defp identity(source) do
+    case X509Source.current(source) do
+      nil -> {:error, "the SVID from the SPIFFE workload API has expired and no new one arrived"}
+      context -> {:ok, context}
+    end
+  end
+
+  defp dial(addr, ssl_opts, opts) do
     connect_opts = [
       cred: GRPC.Credential.new(ssl: ssl_opts),
       adapter_opts: Keyword.get(opts, :adapter_opts, [])
     ]
 
-    case GRPC.Stub.connect(addr, connect_opts) do
-      {:ok, channel} ->
-        {:ok, channel}
-
-      {:error, reason} ->
-        X509Source.stop(source)
-        {:error, reason}
-    end
+    GRPC.Stub.connect(addr, connect_opts)
   end
 end

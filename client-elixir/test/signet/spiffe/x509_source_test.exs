@@ -75,6 +75,68 @@ defmodule Signet.Spiffe.X509SourceTest do
     assert slept() == []
   end
 
+  @app_id "spiffe://example.org/app"
+
+  # A response whose SVID expires `seconds` from now.
+  defp expiring(seconds) do
+    names = [{:uniformResourceIdentifier, String.to_charlist(@app_id)}]
+    Fake.response(@app_id, TestCerts.issue(TestCerts.ca(), names, expires_in: seconds))
+  end
+
+  # A source holding `first`, and the process that pushes later responses.
+  defp start_rotating(first) do
+    {_socket, {:ok, source}} = start([{:ok, Fake.rotating(first, self())}])
+    assert_receive {:workload_stream, workload}
+    {source, workload}
+  end
+
+  test "offers no identity once it has expired" do
+    {source, _workload} = start_rotating(expiring(2))
+    assert %X509Context{} = X509Source.current(source)
+    assert eventually(fn -> X509Source.current(source) == nil end, 400)
+    X509Source.stop(source)
+  end
+
+  test "fails to start on a first identity that has expired" do
+    {_socket, result} = start([{:ok, [{:ok, expiring(-1)}]}])
+    assert {:error, reason} = result
+    assert reason =~ "the SVID of #{@app_id} expired at "
+  end
+
+  @tag :capture_log
+  test "refuses an expired update and tells subscribers of the next identity only" do
+    {source, workload} = start_rotating(expiring(60))
+    :ok = X509Source.subscribe(source)
+    :ok = X509Source.subscribe(source)
+    held = X509Source.current(source)
+
+    send(workload, {:rotate, expiring(-1)})
+    Process.sleep(50)
+    assert X509Source.current(source) == held
+    refute_received {:x509_context, _, _}
+
+    send(workload, {:rotate, expiring(120)})
+    assert_receive {:x509_context, ^source, context}
+    assert context == X509Source.current(source)
+    assert context.cert_chain != held.cert_chain
+    refute_received {:x509_context, _, _}
+    X509Source.stop(source)
+  end
+
+  test "connect opens no connection when the only SVID has expired" do
+    server = start_supervised!({Signet.FakeSignetServer, {TestCerts.ca(), self()}})
+    socket = "unix:///tmp/#{System.unique_integer([:positive])}.sock"
+    :ok = Fake.start(socket, [{:ok, [{:ok, expiring(-1)}]}], self())
+    address = Signet.FakeSignetServer.address(server)
+
+    assert {:error, reason} =
+             Signet.Workload.connect(address, socket, "example.org", api: Fake)
+
+    assert reason =~ "expired at "
+    refute_receive {:signet_connected, _}, 200
+    refute_received {:signet_refused, _}
+  end
+
   test "follows rotations delivered on the stream" do
     first = response("spiffe://example.org/v1")
     second = response("spiffe://example.org/v2")
