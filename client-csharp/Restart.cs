@@ -81,6 +81,10 @@ public static partial class Restart
     /// act on the first event immediately), then acquires the restart lock, returning once held.
     /// Does not fetch the updated bundle — since this call doesn't spawn a replacement process,
     /// the next process instance fetches it fresh during its own normal startup.
+    /// <para>
+    /// Pass the <c>Revision</c> of the bundle you fetched as <paramref name="revision"/> to have a
+    /// change made after that fetch end the wait; see <see cref="WatchBundleAsync"/>.
+    /// </para>
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="ttl"/> is zero or negative.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled first.</exception>
@@ -90,7 +94,8 @@ public static partial class Restart
         string service,
         TimeSpan ttl,
         TimeSpan debounce,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string revision = "")
     {
         if (ttl <= TimeSpan.Zero)
         {
@@ -99,7 +104,7 @@ public static partial class Restart
                 "signet: ttl must be > 0 — signet has no server-side default TTL for the restart lock");
         }
 
-        return WaitForRestartCoreAsync(client, @namespace, service, ttl, debounce, cancellationToken);
+        return WaitForRestartCoreAsync(client, @namespace, service, ttl, debounce, cancellationToken, revision);
     }
 
     private static async Task<Lock> WaitForRestartCoreAsync(
@@ -108,9 +113,10 @@ public static partial class Restart
         string service,
         TimeSpan ttl,
         TimeSpan debounce,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string revision)
     {
-        var changes = WatchBundleAsync(client, @namespace, service, cancellationToken);
+        var changes = WatchBundleAsync(client, @namespace, service, cancellationToken, revision);
 
         if (!await WaitAndDrainAsync(changes, cancellationToken).ConfigureAwait(false))
         {

@@ -142,6 +142,33 @@ public class WatchTests
         Assert.Equal(2, await CountSignalsAsync(first, second));
     }
 
+    [Fact]
+    public async Task WatchLoop_SignalsAFirstCurrentThatDiffersFromTheSeededRevision()
+    {
+        var stream = new FakeWatchStream();
+        stream.PushCurrent("B");
+
+        Assert.Equal(1, await CountSignalsSeededAsync("A", stream));
+    }
+
+    [Fact]
+    public async Task WatchLoop_DoesNotSignalAFirstCurrentThatMatchesTheSeededRevision()
+    {
+        var stream = new FakeWatchStream();
+        stream.PushCurrent("A");
+
+        Assert.Equal(0, await CountSignalsSeededAsync("A", stream));
+    }
+
+    [Fact]
+    public async Task WatchLoop_DoesNotSignalTheFirstCurrentWithAnEmptySeed()
+    {
+        var stream = new FakeWatchStream();
+        stream.PushCurrent("B");
+
+        Assert.Equal(0, await CountSignalsSeededAsync("", stream));
+    }
+
     /// <summary>A stream that delivers what <paramref name="script"/> pushes, then breaks.</summary>
     private static FakeWatchStream Dropped(Action<FakeWatchStream> script)
     {
@@ -155,7 +182,11 @@ public class WatchTests
     /// Runs the watch loop over <paramref name="streams"/>, one per open, until the last, which
     /// stays open, is drained. Returns the number of signals written, uncoalesced.
     /// </summary>
-    private static async Task<int> CountSignalsAsync(params FakeWatchStream[] streams)
+    private static Task<int> CountSignalsAsync(params FakeWatchStream[] streams) =>
+        CountSignalsSeededAsync("", streams);
+
+    /// <summary>As <see cref="CountSignalsAsync"/>, with the watch started from <paramref name="revision"/>.</summary>
+    private static async Task<int> CountSignalsSeededAsync(string revision, params FakeWatchStream[] streams)
     {
         var channel = Channel.CreateUnbounded<bool>();
         var opened = 0;
@@ -164,7 +195,8 @@ public class WatchTests
         var loop = Restart.WatchLoopAsync(
             channel.Writer,
             _ => Task.FromResult<IWatchStream>(streams[Math.Min(opened++, streams.Length - 1)]),
-            cts.Token);
+            cts.Token,
+            revision);
 
         while (!streams[^1].Drained && !cts.IsCancellationRequested)
         {

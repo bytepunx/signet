@@ -117,7 +117,10 @@ async Task RunAsync(CancellationToken cancellationToken)
 
     // Blocks, potentially indefinitely — that's expected steady-state while nothing has
     // changed in this namespace/service's bundle.
-    var restartLock = await Restart.WaitForRestartAsync(client, ns, service, lockTtl, debounce, cancellationToken)
+    // The fetched bundle's revision starts the watch from what was read, so a change made after
+    // the fetch ends the wait at once (empty from a signetd that predates it: no difference).
+    var restartLock = await Restart.WaitForRestartAsync(
+            client, ns, service, lockTtl, debounce, cancellationToken, bundle.Revision)
         .ConfigureAwait(false);
 
     Console.WriteLine($"ECHO_RESTART: token={restartLock.Token} expires_at={restartLock.ExpiresAt:O}");

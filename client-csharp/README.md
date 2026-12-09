@@ -147,7 +147,8 @@ var bundle = await client.GetServiceBundleAsync(new GetServiceBundleRequest
 var @lock = await Restart.WaitForRestartAsync(
     client, "default", "example",
     ttl: TimeSpan.FromSeconds(30),      // must cover your graceful shutdown
-    debounce: TimeSpan.FromSeconds(10)); // absorb rapid successive changes
+    debounce: TimeSpan.FromSeconds(10), // absorb rapid successive changes
+    revision: bundle.Revision);         // start the watch from the bundle you fetched
 
 // Do your own graceful shutdown: drain in-flight requests, close resources.
 
@@ -157,10 +158,16 @@ Environment.Exit(0);         // Kubernetes restarts the pod; the new process fet
 
 A change made while the watch stream was closed, such as between a drop and the reconnect, is
 signalled when the watch reopens. signet sends the bundle's revision at each open, and the watch
-compares it with the last one it saw. The first open signals nothing, so a change between your
-startup fetch and that open is not reported, and a new call to `WatchBundleAsync` or
-`WaitForRestartAsync` has nothing to compare. A signetd that predates the revision sends none: a
-change made while the watch was closed is then lost.
+compares it with the last one it saw.
+
+To report a change made between your startup fetch and the first open of the watch, hand over the
+revision of the fetch: `GetServiceBundleResponse.Revision` is the same opaque revision, and
+`WatchBundleAsync` and `WaitForRestartAsync` take it as an optional `revision` argument, after
+`cancellationToken`. The watch treats it as the last revision it saw, so its first open signals a
+change when it names another one. Without it, or with an empty one, the first open signals nothing
+and such a change is not reported. A signetd that predates the revision returns none, in the fetch
+and at each open: the argument is then empty, and a change made while the watch was closed is
+lost.
 
 `Lock.Lost` is a `Task<Exception>` that completes, at most once, if the lock is lost unexpectedly
 (stream error, missed heartbeats) before you call `ReleaseAsync` — treat completion as "another

@@ -41,16 +41,24 @@ public static partial class Restart
     /// reconnecting with exponential backoff (1s, doubling, capped at 30s, reset to 1s on any
     /// successful receive) if the stream breaks. A change made while the stream was closed is
     /// signalled when it reopens, from the bundle revision signet sends at each open; the first
-    /// open signals nothing. Rapid successive changes are coalesced: the
+    /// open signals nothing unless <paramref name="revision"/> is given. Rapid successive changes are coalesced: the
     /// returned reader only ever has at most one pending "at least one change happened since you
     /// last read" signal — never a backlog/count. The channel completes when
     /// <paramref name="cancellationToken"/> is canceled.
+    /// <para>
+    /// Pass the <c>Revision</c> of the <c>GetServiceBundleResponse</c> you configured from as
+    /// <paramref name="revision"/>: the watch treats it as the last revision it saw, so a change
+    /// made after that fetch is signalled at the watch's first open, when its first
+    /// <c>CURRENT</c> names another revision. An empty revision, which a signetd that predates
+    /// it returns, behaves as no argument: the first open signals nothing.
+    /// </para>
     /// </summary>
     public static ChannelReader<bool> WatchBundleAsync(
         Signet.V1.SecretsService.SecretsServiceClient client,
         string @namespace,
         string service,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string revision = "")
     {
         var channel = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
         {
@@ -68,7 +76,8 @@ public static partial class Restart
                     cancellationToken: ct);
                 return Task.FromResult<IWatchStream>(new GrpcWatchStream(call));
             },
-            cancellationToken);
+            cancellationToken,
+            revision);
 
         return channel.Reader;
     }
@@ -77,14 +86,16 @@ public static partial class Restart
     internal static async Task WatchLoopAsync(
         ChannelWriter<bool> writer,
         Func<CancellationToken, Task<IWatchStream>> open,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string revision = "")
     {
         try
         {
             var backoff = WatchBackoffMin;
-            // The last non-empty bundle revision received, kept across reconnects so that a
-            // change made while no stream was open shows as a different one (ADR-0006).
-            var revision = string.Empty;
+            // The last non-empty bundle revision received, or the one the caller fetched the
+            // bundle at, kept across reconnects so that a change made while no stream was open
+            // shows as a different one (ADR-0006, ADR-0011).
+            revision ??= string.Empty;
             while (!cancellationToken.IsCancellationRequested)
             {
                 IWatchStream stream;
