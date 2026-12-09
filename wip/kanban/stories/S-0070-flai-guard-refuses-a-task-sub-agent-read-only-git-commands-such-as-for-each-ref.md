@@ -131,3 +131,9 @@ Figures:
 - Cost of delay 5.00 USD a week: `flai cod` on the 2m input at 150 USD an hour. The orchestrator set the input on 2026-12-09, as TH-0090 recommended. Not adjusted: one occurrence gives no better rate.
 
 No `after`: the story reads no other story's output.
+
+### Limit of criterion 1
+
+Criterion 1 holds only while sub-agents follow the rule in `design/conventions/delegation.md`, as D-0063 and TH-0090 set out. The installed flai 1.115.32 (commit 1d374f768) still refuses a sub-agent `git for-each-ref` and `git check-ignore` with exit 2, which T-0246 reproduced with `flai guard` and a `PreToolUse` input carrying an `agent_id`. The rule names the forms the guard passes and keeps a sub-agent from needing the two commands. No repository test covers it, since the behaviour is flai's (D-0045).
+
+The change that stays flai's is to count the two commands among the git commands `flai guard` lets a sub-agent read with, `gitReads` in `flai/internal/guard/guard_tables.go` of the system-flow repository. This story edits no other repository, so recording it there is the operator's.
