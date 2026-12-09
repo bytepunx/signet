@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 72.2217
-accrued_seconds: 165042
-tasks_completed: 573
-last_run: 2026-12-09T17:20:45Z
+accrued_cost: 72.5897
+accrued_seconds: 165072
+tasks_completed: 576
+last_run: 2026-12-09T18:02:35Z
 ---
 
 # Orchestrator activity
@@ -4022,6 +4022,27 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 13
 - Cost: 0.0464 USD, estimated
+
+### 2026-12-09T17:24:37Z
+
+- Summary: S-0079 is in review. I did not accept it: orchestration.permissions.accept_reviews is off in system-flow.yaml. Its last verify passed at the branch head 90fea69. Acceptance is the operator's.
+- Items: S-0079
+- Seconds: 8
+- Cost: 0.1615 USD, estimated
+
+### 2026-12-09T17:24:50Z
+
+- Summary: I did not accept S-0079. `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`, so acceptance is the operator's.
+- Items: none
+- Seconds: 13
+- Cost: 0.0495 USD, estimated
+
+### 2026-12-09T18:02:35Z
+
+- Summary: S-0079 is in review. I did not verify, enqueue, or accept it: orchestration.permissions.accept_reviews is off in system-flow.yaml (only plan_backlog_stories, promote_to_ready, order_ready are on). Acceptance stays with the operator. Branch head is 1e2af48; last verify record passed at 77498de.
+- Items: S-0079
+- Seconds: 9
+- Cost: 0.1570 USD, estimated
 
 ## Refusals
 

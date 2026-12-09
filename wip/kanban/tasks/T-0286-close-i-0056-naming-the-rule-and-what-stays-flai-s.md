@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 8
-      output: 1041
-      cache_read: 399636
-      cache_write: 9233
-      cost: 0.0873
+      input: 7
+      output: 988
+      cache_read: 400740
+      cache_write: 8130
+      cost: 0.0825
 ---
 # T-0286 Close I-0056, naming the rule and what stays flai's
 

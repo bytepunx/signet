@@ -6,7 +6,7 @@ title: wait_for_events ends a story's agent while its close-out and kluster depl
 status: review
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T17:19:52Z
+updated: 2026-12-09T18:01:53Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:37Z
@@ -59,6 +59,18 @@ transitions:
   - to: review
     at: 2026-12-09T17:19:52Z
     by: agent-S-0079
+  - to: in-progress
+    at: 2026-12-09T17:23:30Z
+    by: flai
+  - to: review
+    at: 2026-12-09T17:23:55Z
+    by: agent-S-0079
+  - to: in-progress
+    at: 2026-12-09T18:01:44Z
+    by: alex
+  - to: review
+    at: 2026-12-09T18:01:53Z
+    by: agent-S-0079
 tags: [flai, wait-for-events]
 topics: [flai, issues, wait-for-events]
 touches: [design/conventions/work-management.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, design/issues/summary.md, design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md, design/issues/I-0060-each-send-back-from-review-appends-a-line-to-the-end-of-the-story-file-s-notes.md]
@@ -69,20 +81,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1846
+  seconds: 1875
   priced_by: harness
   turns:
     - day: 2026-12-09
-      ceremony: 8
+      ceremony: 9
       hand_edits: 3
-      work: 67
+      work: 75
   models:
     - model: claude-sonnet-5-5
-      input: 176
-      output: 23369
-      cache_read: 8975163
-      cache_write: 207358
-      cost: 1.961
+      input: 198
+      output: 26270
+      cache_read: 10652930
+      cache_write: 216110
+      cost: 2.1928
   strategic:
     - kind: planner
       seconds: 33
@@ -95,15 +107,15 @@ usage:
           cache_write: 46331
           cost: 0.4365
     - kind: orchestrator
-      seconds: 110
+      seconds: 127
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 82
-          output: 637
-          cache_read: 2125670
-          cache_write: 481067
-          cost: 1.7188
+          input: 98
+          output: 780
+          cache_read: 2527945
+          cache_write: 559568
+          cost: 2.0373
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -177,3 +189,5 @@ No `after`: the story reads no other story's output.
 - 2026-12-09T16:36:55Z: moved to in-progress: the rebase of story/S-0079 onto main stopped on conflicts in wip/kanban/stories/S-0079-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, which the acceptance of S-0079 by alex cannot settle, so it aborted the rebase; its agent settles it in the worktree and syncs it with flai stream sync S-0079
 - 2026-12-09T17:05:37Z: moved to in-progress: the rebase of story/S-0079 onto main stopped on conflicts in wip/kanban/stories/S-0079-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, which the acceptance of S-0079 by alex cannot settle, so it aborted the rebase; its agent settles it in the worktree and syncs it with flai stream sync S-0079
 - 2026-12-09T17:19:22Z: moved to in-progress: the rebase of story/S-0079 onto main stopped on conflicts in wip/kanban/stories/S-0079-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, which the acceptance of S-0079 by alex cannot settle, so it aborted the rebase; its agent settles it in the worktree and syncs it with flai stream sync S-0079
+- 2026-12-09T17:23:30Z: moved to in-progress: the rebase of story/S-0079 onto main stopped on conflicts in wip/kanban/stories/S-0079-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, which the acceptance of S-0079 by alex cannot settle, so it aborted the rebase; its agent settles it in the worktree and syncs it with flai stream sync S-0079
+- 2026-12-09T18:01:44Z: moved to in-progress: flai serve's review-entry job S-0079-20261209T172404Z waits for a deploy at 90fea69, a head the branch no longer has, while the pending upgrade holds that deploy; sent back only to end that job, nothing to change: move it to review again at 77498de

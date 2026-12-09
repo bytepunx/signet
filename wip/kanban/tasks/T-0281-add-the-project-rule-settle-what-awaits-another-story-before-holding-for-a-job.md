@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 2
-      output: 201
-      cache_read: 77227
-      cache_write: 1784
-      cost: 0.0169
+      input: 1
+      output: 191
+      cache_read: 77441
+      cache_write: 1571
+      cost: 0.0159
 ---
 # T-0281 Add the project rule: settle what awaits another story before holding for a job a flai serve upgrade holds
 
