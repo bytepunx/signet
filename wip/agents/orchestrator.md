@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 65.3664
-accrued_seconds: 164137
-tasks_completed: 501
-last_run: 2026-12-09T04:29:00Z
+accrued_cost: 67.6122
+accrued_seconds: 164417
+tasks_completed: 522
+last_run: 2026-12-09T04:59:23Z
 ---
 
 # Orchestrator activity
@@ -3518,6 +3518,153 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 16
 - Cost: 0.0779 USD, estimated
+
+### 2026-12-09T04:40:19Z
+
+- Summary: Started the planner for S-0079 (the only story flai plan --candidates listed; S-0076, S-0077, S-0078 already had planners running). TH-0083 (flai serve's starved-board notice) left alone: answer_threads is off, and S-0075 has since moved to ready. S-0074 release-due: not evaluated or published, publish is off. promote --candidates lists none: every backlog story is a draft or unplanned.
+- Items: S-0079, TH-0083, S-0074
+- Seconds: 10
+- Cost: 0.2034 USD, estimated
+
+### 2026-12-09T04:40:35Z
+
+- Summary: I started the planner for S-0079. That was the only story `flai plan --candidates` listed. S-0076, S-0077 and S-0078 already had planners running.
+- Items: none
+- Seconds: 16
+- Cost: 0.0736 USD, estimated
+
+### 2026-12-09T04:41:15Z
+
+- Summary: TH-0097: no action. The operator finalized S-0075 and the story's agent is building the TLS bridge I recommended. Its last entry asks nothing, and the cost of delay inputs stay the operator's.
+- Items: S-0075, TH-0097
+- Seconds: 5
+- Cost: 0.0995 USD, estimated
+
+### 2026-12-09T04:41:33Z
+
+- Summary: I took no action on TH-0097, because it no longer needs an answer.
+- Items: none
+- Seconds: 18
+- Cost: 0.0499 USD, estimated
+
+### 2026-12-09T04:41:50Z
+
+- Summary: Reviewed edited drafts S-0078 and S-0077: no action. finalize_drafts is off, so I neither finalize them nor open a thread on them. Their planners still run and have opened no thread yet; any planner thread will start me again. flai promote --drafts lists both incomplete (S-0077: no touches, forecast, or cost of delay value; S-0078: no cost of delay value).
+- Items: S-0077, S-0078
+- Seconds: 7
+- Cost: 0.1467 USD, estimated
+
+### 2026-12-09T04:42:04Z
+
+- Summary: I took no action on S-0078 or S-0077. `finalize_drafts` is off in `system-flow.yaml`, so I can't finalize either draft or open a thread about it.
+- Items: none
+- Seconds: 14
+- Cost: 0.0491 USD, estimated
+
+### 2026-12-09T04:42:35Z
+
+- Summary: Answered TH-0099, citing design/digest/D-0063-a-flai-defect-signet-cannot-fix-is-answered-with-a-project-rule-here-naming.md
+- Items: S-0079
+- Seconds: 20
+- Cost: 0.2947 USD, estimated
+
+### 2026-12-09T04:42:47Z
+
+- Summary: Recommended an answer on TH-0100, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0076
+- Seconds: 12
+- Cost: 0.0000 USD
+
+### 2026-12-09T04:43:00Z
+
+- Summary: Recommended an answer on TH-0098, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0078
+- Seconds: 13
+- Cost: 0.0000 USD
+
+### 2026-12-09T04:43:17Z
+
+- Summary: Settled planner threads. TH-0099: approved the S-0079 plan (project rule route, D-0063), set time_lost_per_cycle 10m on S-0079, resolved. TH-0100: set penalty_per_week 25 on S-0076 as the planner recommended, and recommended cancelling S-0078 as the duplicate, left open. TH-0098: recommended cancelling S-0078, no audit tier, and set no input on S-0078, left open. Drafts S-0076, S-0078, and S-0079 stay drafts, since finalize_drafts is off.
+- Items: S-0076, S-0078, S-0079, TH-0098, TH-0099, TH-0100
+- Seconds: 17
+- Cost: 0.0650 USD, estimated
+
+### 2026-12-09T04:43:37Z
+
+- Summary: I settled TH-0099 and left TH-0098 and TH-0100 open for you. They hold a scope decision that is yours. The drafts S-0076, S-0078, and S-0079 stay drafts, because finalize_drafts is off.
+- Items: none
+- Seconds: 20
+- Cost: 0.0648 USD, estimated
+
+### 2026-12-09T04:44:02Z
+
+- Summary: Answered TH-0101, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0077
+- Seconds: 10
+- Cost: 0.1308 USD, estimated
+
+### 2026-12-09T04:44:20Z
+
+- Summary: Settled planner thread TH-0101: approved S-0077's plan (10 tasks, 4 layers, 1h forecast), set time_lost_per_cycle 1h on S-0077 as the planner recommended (as for S-0074), and resolved it. TH-0099 (S-0079) was already resolved, and TH-0100 and TH-0098 (S-0076, S-0078) already carry my recommendations. Left the drafts S-0076, S-0077, S-0079 for the operator to finalize (finalize_drafts is off). promote --candidates lists none (all drafts), the ready column is empty, so no ordering was needed.
+- Items: S-0077, TH-0101, S-0076, S-0079
+- Seconds: 18
+- Cost: 0.2057 USD, estimated
+
+### 2026-12-09T04:44:40Z
+
+- Summary: I approved the plan for S-0077 on TH-0101 and set its cost of delay input to `time_lost_per_cycle: 1h`, the planner's recommendation. The planner works out the value on its next run. TH-0101 is resolved.
+- Items: none
+- Seconds: 20
+- Cost: 0.1255 USD, estimated
+
+### 2026-12-09T04:55:27Z
+
+- Summary: Started the planner for S-0076 (flai plan --candidates lists it: no cost of delay value after I set penalty_per_week 25). TH-0102 and TH-0083 left alone: answer_threads is off and finalize_drafts is off; S-0068, S-0070, S-0079 are drafts the operator finalizes.
+- Items: S-0076, TH-0102, TH-0083
+- Seconds: 7
+- Cost: 0.2126 USD, estimated
+
+### 2026-12-09T04:55:41Z
+
+- Summary: I started the planner for S-0076, and my reasons are done, so I'm ending the run.
+- Items: none
+- Seconds: 14
+- Cost: 0.0493 USD, estimated
+
+### 2026-12-09T04:56:45Z
+
+- Summary: Recommended an answer on TH-0100, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0076
+- Seconds: 10
+- Cost: 0.1587 USD, estimated
+
+### 2026-12-09T04:56:58Z
+
+- Summary: TH-0100/S-0076: approved the plan (3 tasks, touches, 1h30m forecast; cost of delay value 25 from penalty_per_week 25); re-posted the recommendation to cancel duplicate S-0078, thread left open for the operator. Draft S-0076 not finalized: finalize_drafts is off.
+- Items: S-0076, TH-0100
+- Seconds: 13
+- Cost: 0.0520 USD, estimated
+
+### 2026-12-09T04:57:13Z
+
+- Summary: I approved the S-0076 plan on TH-0100. The thread stays open, and I'm ending now because both reasons are handled.
+- Items: none
+- Seconds: 15
+- Cost: 0.0546 USD, estimated
+
+### 2026-12-09T04:59:09Z
+
+- Summary: S-0075 in review (close-out passed at 977b78a7f87f, markdown and client-python tiers green): left it for the operator, because orchestration.permissions.accept_reviews is off in system-flow.yaml. No verify, no accept, no thread opened. TH-0102 on S-0073 waits on S-0075's acceptance.
+- Items: S-0075, S-0073
+- Seconds: 7
+- Cost: 0.1504 USD, estimated
+
+### 2026-12-09T04:59:23Z
+
+- Summary: I did not accept S-0075. `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`, so acceptance is the operator's.
+- Items: none
+- Seconds: 14
+- Cost: 0.0595 USD, estimated
 
 ## Refusals
 

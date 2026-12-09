@@ -3,16 +3,37 @@ id: T-0276
 type: task
 nature: improvement
 title: Rewrite the Python SPIFFE documentation for a client that connects
-status: backlog
+status: done
 parent: S-0075
 owner: alex
 created: 2026-12-09T04:26:18Z
-updated: 2026-12-09T04:26:18Z
-transitions: []
+updated: 2026-12-09T04:56:38Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:54:50Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-09T04:54:50Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-09T04:56:38Z
+    by: agent-S-0075
 stream: S-0075
 tags: [client-python, docs]
-touches: [client-python/README.md, docs/users/index.md, design/system/overview.md]
+touches: [client-python/README.md, design/system/overview.md]
 after: [T-0275]
+usage:
+  source: log
+  seconds: 108
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 13
+      output: 5697
+      cache_read: 1032952
+      cache_write: 18498
+      cost: 0.2343
 ---
 # T-0276 Rewrite the Python SPIFFE documentation for a client that connects
 

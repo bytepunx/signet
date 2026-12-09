@@ -3,23 +3,48 @@ id: S-0075
 type: story
 nature: remediation
 title: Python's dial_workload cannot connect to signet, whose certificate has only a SPIFFE URI
-status: backlog
+status: done
 owner: alex
 created: 2026-12-09T04:24:13Z
-updated: 2026-12-09T04:40:06Z
-transitions: []
+updated: 2026-12-09T05:13:52Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:40:07Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T04:40:10Z
+    by: agent-S-0075
+  - to: review
+    at: 2026-12-09T04:58:28Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-09T05:13:52Z
+    by: alex
 tags: [client-python]
 topics: [client-python, python, spiffe, security]
-touches: [client-python/src/signet_client/_tls_bridge.py, client-python/src/signet_client/_rotation.py, client-python/src/signet_client/workload.py, client-python/tests/uri_only_server.py, client-python/tests/test_uri_only_server.py, client-python/tests/test_tls_bridge.py, client-python/tests/test_workload_spiffe_server.py, client-python/tests/test_rotation.py, client-python/tests/test_workload_expiry.py, client-python/README.md, design/adrs/README.md, design/system/overview.md, docs/users/index.md, design/issues/I-0051-python-s-dial-workload-cannot-connect-to-signet-whose-certificate-has-only-a.md, design/issues/summary.md]
+touches: [client-python/src/signet_client/_tls_bridge.py, client-python/src/signet_client/_rotation.py, client-python/src/signet_client/workload.py, client-python/tests/uri_only_server.py, client-python/tests/test_uri_only_server.py, client-python/tests/test_tls_bridge.py, client-python/tests/test_workload_spiffe_server.py, client-python/tests/test_workload_expiry.py, client-python/README.md, design/adrs/README.md, design/system/overview.md, design/issues/I-0051-python-s-dial-workload-cannot-connect-to-signet-whose-certificate-has-only-a.md, design/issues/summary.md, design/adrs/0010-the-python-workload-client-makes-its-tls-connection-to-signet-in-a-bridge-that.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1106
+  priced_by: harness
+  empty_wakes: 1
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      empty_wakes: 1
+      work: 70
+  models:
+    - model: claude-sonnet-5-5
+      input: 146
+      output: 65420
+      cache_read: 11861296
+      cache_write: 212406
+      cost: 2.6902
   strategic:
     - kind: planner
       seconds: 161
@@ -32,15 +57,15 @@ usage:
           cache_write: 118462
           cost: 0.8554
     - kind: orchestrator
-      seconds: 36
+      seconds: 45
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 19
-          output: 95
-          cache_read: 504826
-          cache_write: 111011
-          cost: 0.4033
+          input: 29
+          output: 157
+          cache_read: 710542
+          cache_write: 172016
+          cost: 0.578
 forecast:
   duration: 4h
   delivery: 2026-12-10T01:15:00Z
@@ -58,8 +83,8 @@ finalized:
 This story remediates [I-0051](../../../design/issues/I-0051-python-s-dial-workload-cannot-connect-to-signet-whose-certificate-has-only-a.md), "Python's dial_workload cannot connect to signet, whose certificate has only a SPIFFE URI". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0051 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0051 is closed with `flai issue close I-0051 --reason` saying what fixed it
+- [x] The cause I-0051 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0051 is closed with `flai issue close I-0051 --reason` saying what fixed it
 
 ## Tasks
 - T-0273 Reproduce the SPIFFE-only server certificate failure with a real TLS server and record the chosen fix as an ADR

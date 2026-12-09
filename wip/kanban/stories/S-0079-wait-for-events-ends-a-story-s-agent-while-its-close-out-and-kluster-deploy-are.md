@@ -6,15 +6,56 @@ title: wait_for_events ends a story's agent while its close-out and kluster depl
 status: backlog
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T04:40:01Z
+updated: 2026-12-09T04:42:43Z
 transitions: []
-tags: []
+tags: [flai, wait-for-events]
+topics: [flai, issues, wait-for-events]
+touches: [design/conventions/work-management.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 33
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 34
+          output: 5416
+          cache_read: 1828580
+          cache_write: 46331
+          cost: 0.4365
+    - kind: orchestrator
+      seconds: 36
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 19
+          output: 143
+          cache_read: 650194
+          cache_write: 92083
+          cost: 0.4867
 draft: true
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 10m
+    by: orchestrator
+    at: 2026-12-09T04:42:31Z
+  value: 25
+  by: planner-S-0079
+  at: 2026-12-09T04:42:43Z
+forecast:
+  duration: 5m
+  delivery: 2026-12-09T06:48:00Z
+  basis: "A research read, one project rule, and a close: 5m, not flai forecast's 3m, which counts criteria and touches only. Delivery is flai's 06:46 plus the 2m difference. S-0061, a probe, a rule, and a close, took 260 s."
+  by: planner-S-0079
+  at: 2026-12-09T04:42:43Z
 ---
 # S-0079 wait_for_events ends a story's agent while its close-out and kluster deploy are held for a flai serve upgrade
 
@@ -27,5 +68,40 @@ This story remediates [I-0056](../../../design/issues/I-0056-wait-for-events-end
 - [ ] I-0056 is closed with `flai issue close I-0056 --reason` saying what fixed it
 
 ## Tasks
+- T-0278 Find from S-0074's record what ended the agent while its jobs were held, and which replies keep it waiting
+- T-0281 Add the project rule: settle what awaits another story before holding for a job a flai serve upgrade holds
+- T-0286 Close I-0056, naming the rule and what stays flai's
 
 ## Notes
+
+### Planning
+
+Written by `planner-S-0079`.
+
+What I found:
+
+- The defect is in flai, whose code is in the system-flow repository. `wait_for_events` answers `end: true` for a story's agent when a conversation awaits the other story and no task is in progress. A pending close-out or deploy job is not among its conditions, and a settled reply from the other agent does not start an ended agent again.
+- I-0056's one instance, S-0074 on 2026-12-09, shows it: `verify` and `kluster_deploy` answered held while `flai serve` upgraded to 1.115.28, MS-0036 and MS-0040 awaited S-0072, and the session ended with both jobs pending. The installed flai is 1.115.32.
+- A held answer comes only during an upgrade, which a story's agent cannot cause, so no test here can reproduce it. T-0278 reproduces it from the record (D-0045). I did not run a held request.
+
+Proposed solution, since I-0056 recommends none, put to the operator on TH-0099:
+
+- In signet, as D-0063 does for a flai defect: a project rule in `design/conventions/work-management.md` that has the agent settle each conversation awaiting the other story before it holds for a held job, and write its narrative state when it is ended with a job pending. Then close I-0056 naming what stays flai's. Criterion 1 then holds only where the rule keeps the case from arising.
+- In system-flow, for the operator to record: count a pending close-out or deploy job as a reason to wait in `wait_for_events`, and start an ended agent again on a settled reply.
+
+Touches:
+
+| Touch | From |
+|-------|------|
+| `design/conventions/work-management.md` | design: it holds the project rules for pulling, close-out, and `wait_for_events` |
+| `design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md` | design: the goal and criterion 2 name it |
+| `design/issues/summary.md` | layout: `flai issue close` regenerates it |
+
+None was declared before. `flai touches suggest` listed nothing for want of a path, so I gave it none and took the three above from the design and the layout. No folder touch is kept.
+
+Figures:
+
+- Forecast 5m, not `flai forecast`'s 3m. Its size counts criteria and touches, not the reading of the record. Delivery 06:48 on 2026-12-09: flai's 06:46 plus that 2m.
+- Cost of delay 25.00 USD a week: `flai cod` on the 10m input at 150 USD an hour. The orchestrator set the input on 2026-12-09, as TH-0099 recommended. Not adjusted: one occurrence gives no better rate.
+
+No `after`: the story reads no other story's output.

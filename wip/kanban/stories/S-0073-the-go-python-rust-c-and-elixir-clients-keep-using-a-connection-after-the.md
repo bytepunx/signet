@@ -6,7 +6,7 @@ title: "The Go, Python, Rust, C#, and Elixir clients keep using a connection aft
 status: in-progress
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T04:27:04Z
+updated: 2026-12-09T04:55:14Z
 transitions:
   - to: ready
     at: 2026-12-09T01:13:12Z
@@ -14,9 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-09T04:27:04Z
     by: agent-S-0073
+blocked:
+  - from: 2026-12-09T04:54:58Z
+    until: 2026-12-09T04:55:07Z
+    reason: awaiting the operator on TH-0102
+  - from: 2026-12-09T04:55:14Z
+    reason: awaiting the operator on TH-0102
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 topics: [spiffe, security, client-go, client-python, client-rust, client-csharp, client-elixir]
-touches: [design/adrs/README.md, client-go/client.go, client-go/expiry.go, client-go/expiry_test.go, client-go/README.md, client-rust/src/client.rs, client-rust/src/expiry.rs, client-rust/src/lib.rs, client-rust/Cargo.toml, client-rust/README.md, client-csharp/WorkloadConnection.cs, client-csharp/ConnectionExpiry.cs, client-csharp/SignetClient.Tests/ConnectionExpiryTests.cs, client-csharp/SignetClient.Tests/SignetClient.Tests.csproj, client-csharp/README.md, client-python/src/signet_client/workload.py, client-python/src/signet_client/_rotation.py, client-python/src/signet_client/expiry.py, client-python/tests/test_rotation.py, client-python/tests/test_workload_expiry.py, client-python/pyproject.toml, client-python/README.md, client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/signet/workload_test.exs, client-elixir/test/support/fake_signet_server.ex, client-elixir/test/support/test_certs.ex, client-elixir/README.md, design/tech/grpc-elixir.md, docs/users/index.md, docs/users/elixir-client.md, design/system/overview.md, design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md, design/issues/summary.md]
+touches: [design/adrs/README.md, client-go/client.go, client-go/expiry.go, client-go/expiry_test.go, client-go/README.md, client-rust/src/client.rs, client-rust/src/expiry.rs, client-rust/src/lib.rs, client-rust/Cargo.toml, client-rust/README.md, client-csharp/WorkloadConnection.cs, client-csharp/ConnectionExpiry.cs, client-csharp/SignetClient.Tests/ConnectionExpiryTests.cs, client-csharp/SignetClient.Tests/SignetClient.Tests.csproj, client-csharp/README.md, client-python/src/signet_client/workload.py, client-python/src/signet_client/_rotation.py, client-python/src/signet_client/expiry.py, client-python/tests/test_rotation.py, client-python/tests/test_workload_expiry.py, client-python/pyproject.toml, client-python/README.md, client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/support/fake_signet_server.ex, client-elixir/test/support/test_certs.ex, client-elixir/README.md, design/tech/grpc-elixir.md, docs/users/index.md, docs/users/elixir-client.md, design/system/overview.md, design/issues/I-0047-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md, design/issues/summary.md, design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/lib/signet/workload/rotation.ex]
 after: [S-0071, S-0072]
 agent:
   harness: claude-code
@@ -24,9 +30,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1679
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      work: 28
+  models:
+    - model: claude-sonnet-5-5
+      input: 392
+      output: 215781
+      cache_read: 17183683
+      cache_write: 741571
+      cost: 6.0199
   strategic:
     - kind: planner
       seconds: 1353
@@ -39,15 +56,15 @@ usage:
           cache_write: 60370
           cost: 0.9677
     - kind: orchestrator
-      seconds: 36
+      seconds: 39
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 11
-          output: 123
-          cache_read: 342154
-          cache_write: 69204
-          cost: 0.2659
+          input: 15
+          output: 147
+          cache_read: 432099
+          cache_write: 94110
+          cost: 0.3411
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m

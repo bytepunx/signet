@@ -3,16 +3,37 @@ id: T-0243
 type: task
 nature: remediation
 title: End a Rust client's workload connection when either end's certificate expires
-status: backlog
+status: done
 parent: S-0073
 owner: alex
 created: 2026-12-09T00:40:37Z
-updated: 2026-12-09T00:40:37Z
-transitions: []
+updated: 2026-12-09T04:54:24Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:42:43Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-09T04:42:43Z
+    by: agent-S-0073
+  - to: done
+    at: 2026-12-09T04:54:24Z
+    by: agent-S-0073
 stream: S-0073
 tags: [client-rust]
 touches: [client-rust/src/client.rs, client-rust/src/expiry.rs, client-rust/src/lib.rs, client-rust/Cargo.toml, client-rust/README.md]
 after: [T-0240]
+usage:
+  source: log
+  seconds: 701
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 78
+      output: 43100
+      cache_read: 3432288
+      cache_write: 148122
+      cost: 1.2024
 ---
 # T-0243 End a Rust client's workload connection when either end's certificate expires
 

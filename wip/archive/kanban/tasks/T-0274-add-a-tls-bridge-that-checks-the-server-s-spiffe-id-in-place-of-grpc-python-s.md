@@ -3,16 +3,37 @@ id: T-0274
 type: task
 nature: remediation
 title: Add a TLS bridge that checks the server's SPIFFE ID in place of grpc-python's hostname check
-status: backlog
+status: done
 parent: S-0075
 owner: alex
 created: 2026-12-09T04:26:00Z
-updated: 2026-12-09T04:26:00Z
-transitions: []
+updated: 2026-12-09T04:51:40Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:44:08Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-09T04:44:08Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-09T04:51:40Z
+    by: agent-S-0075
 stream: S-0075
 tags: [client-python]
-touches: [client-python/src/signet_client/_tls_bridge.py, client-python/tests/test_tls_bridge.py]
+touches: [client-python/src/signet_client/_tls_bridge.py, client-python/tests/test_tls_bridge.py, client-python/tests/uri_only_server.py, design/adrs/0010-the-python-workload-client-makes-its-tls-connection-to-signet-in-a-bridge-that.md]
 after: [T-0273]
+usage:
+  source: log
+  seconds: 452
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 27
+      output: 12230
+      cache_read: 2217444
+      cache_write: 39709
+      cost: 0.5029
 ---
 # T-0274 Add a TLS bridge that checks the server's SPIFFE ID in place of grpc-python's hostname check
 

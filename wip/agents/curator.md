@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 24.8305
-accrued_seconds: 3135
-tasks_completed: 63
-last_run: 2026-12-09T04:27:24Z
+accrued_cost: 25.0372
+accrued_seconds: 3156
+tasks_completed: 64
+last_run: 2026-12-09T04:40:25Z
 ---
 
 # Curator activity
@@ -515,3 +515,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 21
 - Cost: 0.2190 USD, estimated
+
+### 2026-12-09T04:40:25Z
+
+- Summary: Merged S-0074's TH-0095 decision into D-0065 (now three instances, with S-0074 and TH-0095 added as sources); wrote none, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0074
+- Items: D-0065
+- Seconds: 21
+- Cost: 0.2067 USD, estimated

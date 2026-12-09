@@ -3,16 +3,37 @@ id: T-0242
 type: task
 nature: remediation
 title: End a Go client's workload connection when either end's certificate expires
-status: backlog
+status: done
 parent: S-0073
 owner: alex
 created: 2026-12-09T00:40:34Z
-updated: 2026-12-09T00:40:34Z
-transitions: []
+updated: 2026-12-09T04:54:20Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:42:43Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-09T04:42:43Z
+    by: agent-S-0073
+  - to: done
+    at: 2026-12-09T04:54:20Z
+    by: agent-S-0073
 stream: S-0073
 tags: [client-go]
-touches: [client-go/client.go, client-go/expiry.go, client-go/expiry_test.go, client-go/README.md]
+touches: [client-go/client.go, client-go/expiry.go, client-go/expiry_test.go, client-go/README.md, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/lib/signet/workload/rotation.ex]
 after: [T-0240]
+usage:
+  source: log
+  seconds: 697
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 14
+      output: 7769
+      cache_read: 618705
+      cache_write: 26701
+      cost: 0.2167
 ---
 # T-0242 End a Go client's workload connection when either end's certificate expires
 

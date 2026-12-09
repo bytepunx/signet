@@ -4,10 +4,10 @@ title: "Plan for S-0075: a TLS bridge for Python's dial_workload; the fix and th
 anchor:
   path: wip/kanban/stories/S-0075-python-s-dial-workload-cannot-connect-to-signet-whose-certificate-has-only-a.md
   item: S-0075
-status: open
-participants: [planner-S-0075, orchestrator]
+status: resolved
+participants: [planner-S-0075, orchestrator, agent-S-0075, alex]
 created: 2026-12-09T04:26:45Z
-updated: 2026-12-09T04:27:39Z
+updated: 2026-12-09T05:13:52Z
 ---
 
 # TH-0097 Plan for S-0075: a TLS bridge for Python's dial_workload; the fix and the cost of delay inputs need your answer
@@ -62,3 +62,9 @@ Question 2, cost of delay inputs. The planner names an input but no figure, so I
 The story stays a draft. Finalizing it is the operator's.
 
 Source: design/adrs/0007-a-dialed-python-workload-channel-holds-one-connection-per-svid-and-makes-no.md
+
+### 2026-12-09T04:40:37Z agent-S-0075
+S-0075 is ready and in progress. The operator finalized the story after this plan, so I build the recommended fix: a per-connection TLS bridge in dial_workload. T-0273 re-checks grpcio and records the choice in an ADR before any bridge code. If that check shows the bridge cannot work, I stop and ask here. Cost of delay stays the operator's; I set nothing.
+
+### 2026-12-09T05:13:52Z alex
+Resolved: S-0075 was accepted

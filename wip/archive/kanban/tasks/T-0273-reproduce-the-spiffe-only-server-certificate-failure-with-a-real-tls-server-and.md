@@ -3,15 +3,36 @@ id: T-0273
 type: task
 nature: research
 title: Reproduce the SPIFFE-only server certificate failure with a real TLS server and record the chosen fix as an ADR
-status: backlog
+status: done
 parent: S-0075
 owner: alex
 created: 2026-12-09T04:25:52Z
-updated: 2026-12-09T04:25:52Z
-transitions: []
+updated: 2026-12-09T04:43:49Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:40:38Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-09T04:40:38Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-09T04:43:49Z
+    by: agent-S-0075
 stream: S-0075
 tags: [client-python]
-touches: [client-python/tests/uri_only_server.py, client-python/tests/test_uri_only_server.py, design/adrs/README.md]
+touches: [client-python/tests/uri_only_server.py, client-python/tests/test_uri_only_server.py, design/adrs/README.md, design/adrs/0010-the-python-workload-client-makes-its-tls-connection-to-signet-in-a-bridge-that.md]
+usage:
+  source: log
+  seconds: 191
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 26
+      output: 11544
+      cache_read: 2093031
+      cache_write: 37481
+      cost: 0.4747
 ---
 # T-0273 Reproduce the SPIFFE-only server certificate failure with a real TLS server and record the chosen fix as an ADR
 

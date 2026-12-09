@@ -3,11 +3,11 @@ id: T-0240
 type: task
 nature: remediation
 title: Record in an ADR when a client's workload connection ends, and how each of the five clients enforces it
-status: in-progress
+status: done
 parent: S-0073
 owner: alex
 created: 2026-12-09T00:40:29Z
-updated: 2026-12-09T04:27:40Z
+updated: 2026-12-09T04:42:22Z
 transitions:
   - to: ready
     at: 2026-12-09T04:27:39Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-09T04:27:40Z
     by: agent-S-0073
+  - to: done
+    at: 2026-12-09T04:42:22Z
+    by: agent-S-0073
 stream: S-0073
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
-touches: [design/adrs/README.md]
+touches: [design/adrs/README.md, design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md]
+usage:
+  source: log
+  seconds: 882
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 144
+      output: 79177
+      cache_read: 6305237
+      cache_write: 272106
+      cost: 2.2089
 ---
 # T-0240 Record in an ADR when a client's workload connection ends, and how each of the five clients enforces it
 

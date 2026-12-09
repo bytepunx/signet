@@ -3,16 +3,37 @@ id: T-0275
 type: task
 nature: remediation
 title: Make each connection of the dialed channel go through the bridge, and prove dial_workload reaches a SPIFFE-only server
-status: backlog
+status: done
 parent: S-0075
 owner: alex
 created: 2026-12-09T04:26:07Z
-updated: 2026-12-09T04:26:13Z
-transitions: []
+updated: 2026-12-09T04:54:48Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:52:12Z
+    by: agent-S-0075
+  - to: in-progress
+    at: 2026-12-09T04:52:13Z
+    by: agent-S-0075
+  - to: done
+    at: 2026-12-09T04:54:48Z
+    by: agent-S-0075
 stream: S-0075
 tags: [client-python]
-touches: [client-python/src/signet_client/_rotation.py, client-python/src/signet_client/workload.py, client-python/tests/test_workload_spiffe_server.py, client-python/tests/test_rotation.py, client-python/tests/test_workload_expiry.py]
+touches: [client-python/src/signet_client/_rotation.py, client-python/src/signet_client/workload.py, client-python/tests/test_workload_spiffe_server.py, client-python/tests/test_workload_expiry.py, client-python/src/signet_client/_tls_bridge.py, client-python/tests/uri_only_server.py]
 after: [T-0274]
+usage:
+  source: log
+  seconds: 155
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 14
+      output: 6458
+      cache_read: 1170916
+      cache_write: 20968
+      cost: 0.2656
 ---
 # T-0275 Make each connection of the dialed channel go through the bridge, and prove dial_workload reaches a SPIFFE-only server
 

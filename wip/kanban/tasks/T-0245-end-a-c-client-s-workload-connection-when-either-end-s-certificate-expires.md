@@ -3,16 +3,37 @@ id: T-0245
 type: task
 nature: remediation
 title: "End a C# client's workload connection when either end's certificate expires"
-status: backlog
+status: done
 parent: S-0073
 owner: alex
 created: 2026-12-09T00:40:40Z
-updated: 2026-12-09T00:40:40Z
-transitions: []
+updated: 2026-12-09T04:54:26Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:42:44Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-09T04:42:44Z
+    by: agent-S-0073
+  - to: done
+    at: 2026-12-09T04:54:26Z
+    by: agent-S-0073
 stream: S-0073
 tags: [client-csharp]
 touches: [client-csharp/WorkloadConnection.cs, client-csharp/ConnectionExpiry.cs, client-csharp/SignetClient.Tests/ConnectionExpiryTests.cs, client-csharp/SignetClient.Tests/SignetClient.Tests.csproj, client-csharp/README.md]
 after: [T-0240]
+usage:
+  source: log
+  seconds: 702
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 33
+      output: 18031
+      cache_read: 1435913
+      cache_write: 61968
+      cost: 0.503
 ---
 # T-0245 End a C# client's workload connection when either end's certificate expires
 
