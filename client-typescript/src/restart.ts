@@ -119,6 +119,13 @@ export interface WatchBundleOptions {
   backoffMinMs?: number;
   /** Overrides the reconnect backoff cap (default 30000ms). */
   backoffMaxMs?: number;
+  /**
+   * The revision of the bundle you fetched (GetServiceBundleResponse.revision).
+   * The first CURRENT the watch receives signals a change when its revision
+   * differs from this one. Empty or absent (an older signet returns none) means
+   * the first CURRENT signals nothing.
+   */
+  revision?: string;
 }
 
 /**
@@ -194,8 +201,9 @@ export async function runWatchLoop(
   const backoffMax = opts.backoffMaxMs ?? DEFAULT_BACKOFF_MAX_MS;
   const signal = opts.signal;
   let backoff = backoffMin;
-  // The last non-empty bundle revision signet reported, on this or an earlier stream.
-  let revision = "";
+  // The last non-empty bundle revision signet reported, on this or an earlier
+  // stream; before any, the revision of the fetch the caller started from.
+  let revision = opts.revision ?? "";
 
   try {
     for (;;) {
@@ -280,6 +288,8 @@ function sleepOrAborted(ms: number, signal?: AbortSignal): Promise<boolean> {
  * capped at 30s by default, reset to 1s on any successful receive) if the
  * stream breaks. A change made while the stream was down is signalled when it
  * reopens; a signet server that sends no bundle revision cannot report one.
+ * Pass opts.revision, the revision of the bundle you fetched, and a change
+ * made between that fetch and the first open is signalled too.
  */
 export function watchBundle(
   client: SecretsServiceClient,
@@ -620,9 +630,9 @@ export async function waitForRestart(
   service: string,
   ttlSeconds: number,
   debounceMs: number,
-  opts: { signal?: AbortSignal } = {},
+  opts: { signal?: AbortSignal; revision?: string } = {},
 ): Promise<Lock> {
-  const watch = watchBundle(client, namespace, service, { signal: opts.signal });
+  const watch = watchBundle(client, namespace, service, { signal: opts.signal, revision: opts.revision });
 
   const first = await watch.next();
   if (!first) {

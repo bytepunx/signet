@@ -143,6 +143,15 @@ export interface GetServiceBundleResponse {
    * response; 0 if no config has been stored for this service.
    */
   configVersion: number;
+  /**
+   * revision is the bundle's revision, computed from the config document and the
+   * secret rows this call read. It is the same opaque value as
+   * WatchServiceBundleResponse.revision, so it equals the revision of the
+   * EVENT_TYPE_CURRENT message of a watch opened now when nothing changed between.
+   * A caller hands it to the watch it starts next, which then reports a change made
+   * after this call read the bundle. It is empty from a server that predates it.
+   */
+  revision: string;
 }
 
 export interface WatchServiceBundleRequest {
@@ -1321,7 +1330,7 @@ export const GetServiceBundleRequest: MessageFns<GetServiceBundleRequest> = {
 };
 
 function createBaseGetServiceBundleResponse(): GetServiceBundleResponse {
-  return { bundle: undefined, configVersion: 0 };
+  return { bundle: undefined, configVersion: 0, revision: "" };
 }
 
 export const GetServiceBundleResponse: MessageFns<GetServiceBundleResponse> = {
@@ -1331,6 +1340,9 @@ export const GetServiceBundleResponse: MessageFns<GetServiceBundleResponse> = {
     }
     if (message.configVersion !== 0) {
       writer.uint32(16).int32(message.configVersion);
+    }
+    if (message.revision !== "") {
+      writer.uint32(26).string(message.revision);
     }
     return writer;
   },
@@ -1364,6 +1376,14 @@ export const GetServiceBundleResponse: MessageFns<GetServiceBundleResponse> = {
             message.configVersion = reader.int32();
             continue;
           }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.revision = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -1384,6 +1404,7 @@ export const GetServiceBundleResponse: MessageFns<GetServiceBundleResponse> = {
         : isSet(object.config_version)
         ? globalThis.Number(object.config_version)
         : 0,
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
     };
   },
 
@@ -1395,6 +1416,9 @@ export const GetServiceBundleResponse: MessageFns<GetServiceBundleResponse> = {
     if (message.configVersion !== 0) {
       obj.configVersion = Math.round(message.configVersion);
     }
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
     return obj;
   },
 
@@ -1405,6 +1429,7 @@ export const GetServiceBundleResponse: MessageFns<GetServiceBundleResponse> = {
     const message = createBaseGetServiceBundleResponse();
     message.bundle = object.bundle ?? undefined;
     message.configVersion = object.configVersion ?? 0;
+    message.revision = object.revision ?? "";
     return message;
   },
 };

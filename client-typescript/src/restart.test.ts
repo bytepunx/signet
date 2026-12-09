@@ -393,7 +393,10 @@ test("watch loop reconnects with backoff after a stream error and eventually del
 });
 
 /** Starts a watch loop that opens each of the streams in turn, one per reconnect. */
-function watchAcross(streams: FakeWatchStream[]): { watch: BundleWatch; stop: () => void } {
+function watchAcross(
+  streams: FakeWatchStream[],
+  revision?: string,
+): { watch: BundleWatch; stop: () => void } {
   let opened = 0;
   const watch = new BundleWatch();
   const controller = new AbortController();
@@ -401,6 +404,7 @@ function watchAcross(streams: FakeWatchStream[]): { watch: BundleWatch; stop: ()
     signal: controller.signal,
     backoffMinMs: 1,
     backoffMaxMs: 5,
+    revision,
   });
   return { watch, stop: () => controller.abort() };
 }
@@ -438,6 +442,40 @@ test("watch loop does not signal the first revision it is told", async () => {
   await handled(stream, 1);
 
   await assertNoSignal(watch, "opening a watch was signalled as a change");
+  stop();
+});
+
+test("watch loop seeded with a revision signals once when the first CURRENT differs", async () => {
+  const stream = new FakeWatchStream();
+  stream.pushCurrent("rev-B");
+
+  const { watch, stop } = watchAcross([stream], "rev-A");
+  await handled(stream, 1);
+
+  assert.equal(await watch.next(), true, "a change made between the fetch and the first open was not signalled");
+  await assertNoSignal(watch, "one change was signalled twice");
+  stop();
+});
+
+test("watch loop seeded with a revision signals nothing when the first CURRENT matches", async () => {
+  const stream = new FakeWatchStream();
+  stream.pushCurrent("rev-A");
+
+  const { watch, stop } = watchAcross([stream], "rev-A");
+  await handled(stream, 1);
+
+  await assertNoSignal(watch, "an unchanged bundle was signalled on the first open");
+  stop();
+});
+
+test("watch loop seeded with an empty revision behaves as unseeded", async () => {
+  const stream = new FakeWatchStream();
+  stream.pushCurrent("rev-B");
+
+  const { watch, stop } = watchAcross([stream], "");
+  await handled(stream, 1);
+
+  await assertNoSignal(watch, "an empty seed signalled the first open");
   stop();
 });
 

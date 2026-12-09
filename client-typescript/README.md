@@ -344,6 +344,7 @@ const lock = await waitForRestart(
   "example",
   30 /* lock TTL in seconds — must cover your graceful shutdown */,
   10_000 /* debounce in ms — absorb rapid successive changes */,
+  { revision: bundle.revision } /* also signal a change made since the fetch above */,
 );
 
 // Do your own graceful shutdown: drain in-flight requests, close resources.
@@ -354,10 +355,12 @@ process.exit(0); // Kubernetes restarts the pod; the new process fetches fresh c
 
 A change made while the watch was closed is not lost. signet sends the bundle's revision when
 a watch opens and with each change, and `watchBundle` signals a change when the revision on
-reopening differs from the last one it saw. The first open signals nothing, so a change made
-between your first `getServiceBundle` and that open is not signalled. Nor can a new
-`watchBundle` compare with an earlier one. A signet server older than the revision sends none,
-and a change made while the watch was closed is then not signalled.
+reopening differs from the last one it saw. To also catch a change made between your
+`getServiceBundle` and the first open, pass the fetched `bundle.revision` as the `revision`
+option of `watchBundle` or `waitForRestart`: the first open then signals when its revision
+differs. Without it, the first open signals nothing. A signet server older than the revision
+returns none, so `bundle.revision` is empty and a change made while the watch was closed is then
+not signalled.
 
 `release()` half-closes the lock stream and waits up to one second for signet to end it, then
 cancels the call, so it resolves even against an older signet server that never ends the
@@ -416,7 +419,8 @@ sockets, TLS handshakes on localhost, and the fake Workload API and certificate 
   event); `release()` is idempotent; `watchBundle` coalesces rapid successive changes into
   one pending signal; `watchBundle` reconnects with backoff after a stream error and
   eventually delivers a change; a reopened watch with another bundle revision signals once, and
-  the first revision, an unchanged one, and one already reported signal nothing. Plus cases
+  the first revision, an unchanged one, and one already reported signal nothing; a watch
+  seeded with the fetched revision signals once when its first open differs, and not when it matches. Plus cases
   beyond the Go set: a failing (rejecting) `open()` is treated the same as a mid-stream error;
   `AbortSignal` cancellation while waiting to
   acquire a lock, and while watching for changes, is honored promptly rather than hanging.
