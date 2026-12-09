@@ -7,7 +7,7 @@ count: 1
 cost: 5m
 first_reported: 2026-12-08T02:59:31Z
 last_reported: 2026-12-08T02:59:31Z
-updated: 2026-12-08T02:59:31Z
+updated: 2026-12-09T00:36:51Z
 ---
 
 # I-0043 A kluster deploy of signet runs the host's golden-path check, whose script signet does not have, so the deploy job ends failed
@@ -32,3 +32,5 @@ Job `S-0054-deploy-20261208T025319Z` deployed `s-0054` at `86c45b68f8f6`, then f
 Possible fix, for the operator: `flai serve checks clear golden-path`, and name the command in the `checks:` of `authstar`'s manifest instead.
 
 ## Remediation
+
+Story S-0067 remediates this issue, created from it at 2026-12-09T00:36:51Z.
