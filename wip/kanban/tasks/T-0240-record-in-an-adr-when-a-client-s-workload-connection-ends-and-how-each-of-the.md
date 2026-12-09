@@ -3,12 +3,18 @@ id: T-0240
 type: task
 nature: remediation
 title: Record in an ADR when a client's workload connection ends, and how each of the five clients enforces it
-status: backlog
+status: in-progress
 parent: S-0073
 owner: alex
 created: 2026-12-09T00:40:29Z
-updated: 2026-12-09T00:41:23Z
-transitions: []
+updated: 2026-12-09T04:27:40Z
+transitions:
+  - to: ready
+    at: 2026-12-09T04:27:39Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-09T04:27:40Z
+    by: agent-S-0073
 stream: S-0073
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 touches: [design/adrs/README.md]

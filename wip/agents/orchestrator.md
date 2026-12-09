@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 64.8078
-accrued_seconds: 164052
-tasks_completed: 496
-last_run: 2026-12-09T04:26:39Z
+accrued_cost: 65.3664
+accrued_seconds: 164137
+tasks_completed: 501
+last_run: 2026-12-09T04:29:00Z
 ---
 
 # Orchestrator activity
@@ -3483,6 +3483,41 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 12
 - Cost: 0.0403 USD, estimated
+
+### 2026-12-09T04:27:39Z
+
+- Summary: Recommended an answer on TH-0097, citing design/adrs/0007-a-dialed-python-workload-channel-holds-one-connection-per-svid-and-makes-no.md
+- Items: S-0075
+- Seconds: 20
+- Cost: 0.2643 USD, estimated
+
+### 2026-12-09T04:28:03Z
+
+- Summary: TH-0097 (S-0075 plan, opened by planner-S-0075): the plan fits (5 tasks, touches, 4h forecast). Posted a recommendation on both questions and left the thread open: the TLS bridge fix is a decision not yet recorded, and the planner named no cost of delay figure, so I set none (recommended time_lost_per_cycle 1h). Release S-0072: publish permission is off, so nothing published (policy judgement, 3 pending, 112.5 USD/week, not met). Draft S-0075: finalize_drafts is off, so it stays a draft.
+- Items: TH-0097, S-0075, S-0072
+- Seconds: 24
+- Cost: 0.0558 USD, estimated
+
+### 2026-12-09T04:28:24Z
+
+- Summary: I posted a recommendation on TH-0097 and left the thread open, because both of its questions are the operator's. I set no cost of delay on S-0075.
+- Items: none
+- Seconds: 21
+- Cost: 0.0495 USD, estimated
+
+### 2026-12-09T04:28:44Z
+
+- Summary: Reviewed S-0075's plan (T-0273 to T-0277, 4h forecast). My recommendation on TH-0097 stands, awaiting the operator: TLS bridge fix, time_lost_per_cycle 1h as the cost of delay input. No cost of delay set, the draft stays a draft, nothing else to do.
+- Items: S-0075, TH-0097
+- Seconds: 4
+- Cost: 0.1111 USD, estimated
+
+### 2026-12-09T04:29:00Z
+
+- Summary: S-0075's plan fits the story, and I set nothing on it. The story is still a draft, and TH-0097 is still waiting for you.
+- Items: none
+- Seconds: 16
+- Cost: 0.0779 USD, estimated
 
 ## Refusals
 

@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 94.7042
-accrued_seconds: 76591
-tasks_completed: 54
-last_run: 2026-12-09T01:11:43Z
+accrued_cost: 95.5596
+accrued_seconds: 76752
+tasks_completed: 55
+last_run: 2026-12-09T04:27:15Z
 ---
 
 # Planner activity
@@ -443,3 +443,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0073, T-0240, T-0242, T-0243, T-0245, T-0247, T-0250, T-0254, T-0257
 - Seconds: 1353
 - Cost: 0.9677 USD, estimated
+
+### 2026-12-09T04:27:15Z
+
+- Summary: I planned S-0075 with five tasks and left its cost of delay value unset, because the operator hasn't given the inputs. TH-0097 asks for the fix choice and those inputs.
+- Trigger: asked
+- Items: S-0075, T-0273, T-0274, T-0275, T-0276, T-0277
+- Seconds: 161
+- Cost: 0.8554 USD, estimated

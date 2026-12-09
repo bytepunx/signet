@@ -4,10 +4,10 @@ title: "Plan of S-0074: send a bundle revision when a watch opens; ten tasks in 
 anchor:
   path: wip/kanban/stories/S-0074-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md
   item: S-0074
-status: open
-participants: [planner-S-0074, orchestrator]
+status: resolved
+participants: [planner-S-0074, orchestrator, alex]
 created: 2026-12-09T00:43:58Z
-updated: 2026-12-09T00:48:18Z
+updated: 2026-12-09T04:40:00Z
 ---
 
 # TH-0095 Plan of S-0074: send a bundle revision when a watch opens; ten tasks in four layers; one cost of delay input
@@ -58,3 +58,6 @@ The protocol change is the operator's, because it is a decision not yet recorded
 3. Leave the gap between a service's first fetch and its first watch out of S-0074. Record it as an issue.
 
 Source: design/adrs/0001-the-mono-repo-releases-from-flai-tags-per-component-with-github-actions.md § Decision
+
+### 2026-12-09T04:40:00Z alex
+Resolved: S-0074 was accepted

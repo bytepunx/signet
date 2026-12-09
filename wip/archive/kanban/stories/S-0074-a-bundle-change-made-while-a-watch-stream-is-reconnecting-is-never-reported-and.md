@@ -3,10 +3,10 @@ id: S-0074
 type: story
 nature: remediation
 title: A bundle change made while a watch stream is reconnecting is never reported, and signet now ends every watch at the client SVID's expiry
-status: review
+status: done
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T01:44:57Z
+updated: 2026-12-09T04:40:00Z
 transitions:
   - to: ready
     at: 2026-12-09T01:11:04Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T01:44:57Z
     by: agent-S-0074
+  - to: done
+    at: 2026-12-09T04:40:00Z
+    by: alex
 tags: [server]
 topics: [bundle, restart-lock]
 touches: [proto/proto/signet/v1/secrets.proto, server/gen/signet/v1/secrets.pb.go, server/gen/signet/v1/secrets_grpc.pb.go, server/internal/api/secrets.go, server/internal/api/revision.go, server/internal/api/revision_test.go, server/internal/api/secrets_test.go, server/internal/server/expiry_test.go, client-go/restart.go, client-go/restart_test.go, client-go/gen/signet/v1/secrets.pb.go, client-go/gen/signet/v1/secrets_grpc.pb.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/src/gen/signet/v1/secrets.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/fakes.py, client-python/tests/test_grpc_adapters.py, client-python/README.md, client-rust/src/restart.rs, client-rust/README.md, client-csharp/Watch.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/SignetClient.Tests/Fakes/FakeWatchStream.cs, client-csharp/README.md, client-elixir/lib/signet/restart/watcher.ex, client-elixir/lib/signet/restart/streams.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/support/fake_restart_streams.ex, client-elixir/README.md, docs/users/index.md, server/docs/configuration.md, design/adrs/README.md, design/issues/I-0048-a-bundle-change-made-while-a-watch-stream-is-reconnecting-is-never-reported-and.md, design/issues/summary.md, design/adrs/0006-signet-sends-a-bundle-s-revision-when-a-watch-opens-and-with-each-change-and-a.md, design/system/overview.md, design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md, design/issues/I-0054-the-elixir-client-s-pinned-cowlib-and-grpc-core-carry-two-high-advisories-that.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md]
