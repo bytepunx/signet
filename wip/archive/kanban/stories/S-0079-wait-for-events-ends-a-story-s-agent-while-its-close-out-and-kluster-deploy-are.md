@@ -3,10 +3,10 @@ id: S-0079
 type: story
 nature: improvement
 title: wait_for_events ends a story's agent while its close-out and kluster deploy are held for a flai serve upgrade
-status: review
+status: done
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T18:01:53Z
+updated: 2026-12-09T18:06:22Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:37Z
@@ -71,6 +71,9 @@ transitions:
   - to: review
     at: 2026-12-09T18:01:53Z
     by: agent-S-0079
+  - to: done
+    at: 2026-12-09T18:06:22Z
+    by: alex
 tags: [flai, wait-for-events]
 topics: [flai, issues, wait-for-events]
 touches: [design/conventions/work-management.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, design/issues/summary.md, design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md, design/issues/I-0060-each-send-back-from-review-appends-a-line-to-the-end-of-the-story-file-s-notes.md]
