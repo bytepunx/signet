@@ -89,6 +89,22 @@ Stories in progress share `kluster.agent_namespaces` namespaces, two while the m
 
 A teardown asked with `--job`, or with the MCP tool `kluster_teardown`, while a deploy or checks job of the story waits or runs is answered with that job, and queues nothing. The namespace then stays. So a story's agent asks only once those jobs have ended, and the [rule](../../design/conventions/work-management.md#project-additions) says how to read the answer. If `flai kluster deployments` still lists a story's namespace after its agent finished with it, run `flai kluster teardown S-nnnn`. A running deploy job was seen to do this with flai 1.115.17 on 2026-12-08; that a waiting job and a checks job do too is from reading flai's source. Queuing the teardown behind the other job is a change to flai, which belongs to system-flow.
 
+## When the Docker daemon is stopped
+
+`flai serve` deploys every story it moves to review, whatever the story changes (ADR-0292 in system-flow), and the `up` step of that deploy runs `flai kluster status` before any script the `kluster:` block names. With the Docker daemon stopped, that step fails and flai sends the story back to its agent on a thread. This happened to S-0079 and S-0080 ([I-0059](../../design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md)). No script in this repository runs before that step, so none can skip it, and asking for no deploy does not avoid it.
+
+What a story's agent can do is see the stopped daemon first. `scripts/kluster-ready.sh`, run before the move to review, reads `docker info` and `flai kluster status --json` and changes nothing.
+
+| Exit | Meaning |
+|------|---------|
+| `0` | The Docker daemon answers and the cluster runs. |
+| `1` | One does not. The output names it, quotes the daemon's own error, and says what the operator does. |
+| `2` | It could not tell: `docker` or `flai` is not on `PATH`, or it was given an argument. |
+
+On exit 1 the agent asks the operator on a thread on the story, and does not move the story to review until the operator has started the daemon (or run `flai kluster up` for a cluster that does not run) and the script exits 0. A story's agent cannot start either: `flai guard` refuses it `kluster up`. The [rule](../../design/conventions/work-management.md#project-additions) is under Project additions in `work-management.md`.
+
+The script cannot close the gap between its answer and the deploy: a daemon that stops after the script exits 0 still fails the deploy at its `up` step. Skipping the deploy of a story that needs none, or telling a stopped daemon from a failed deploy, is a change to flai, which belongs to system-flow.
+
 ## Prerequisites
 
 | Tool | Used by |
@@ -254,3 +270,5 @@ FLAI_KLUSTER_NAMESPACE=signet KUBECONFIG="$PWD/.flai-cache/kluster/kubeconfig" s
 `scripts/test-kluster-checks.sh` runs from `scripts/test.sh` too. With the same fakes and a fake `signet` CLI, it shows the checks passing, and failing at each step with the step and the cause named. It needs no cluster and no Docker.
 
 `scripts/test-kluster-needed.sh` runs from `scripts/test.sh` too. It tests `kluster-needed.sh` against throwaway git repositories.
+
+`scripts/test-kluster-ready.sh` runs from `scripts/test.sh` too. With a fake `docker` and a fake `flai`, it shows the script exiting 0, and exiting 1 for a stopped daemon, a cluster that does not run, and a failing status, and 2 when it cannot tell. It needs no Docker and no cluster.
