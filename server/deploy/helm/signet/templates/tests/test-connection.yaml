@@ -24,6 +24,7 @@ spec:
       command: [sh, -c]
       args:
         - |
+          set -e
           TARGET="{{ include "signet.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local"
           PORT="{{ .Values.service.port }}"
           echo "Checking signet gRPC port ${TARGET}:${PORT} ..."
