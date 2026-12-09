@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 25.3204
-accrued_seconds: 3182
-tasks_completed: 65
-last_run: 2026-12-09T05:14:21Z
+accrued_cost: 25.5553
+accrued_seconds: 3198
+tasks_completed: 66
+last_run: 2026-12-09T06:12:26Z
 ---
 
 # Curator activity
@@ -531,3 +531,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0045, D-0063, D-0071
 - Seconds: 26
 - Cost: 0.2832 USD, estimated
+
+### 2026-12-09T06:12:26Z
+
+- Summary: No entries written, merged, absorbed or compacted: I found nothing new to take in. The four candidates were TH-0094, which D-0072 already holds, I-0052's cause and fix, which ADR-0011 already records, and two S-0077 task-review notes that are only progress. `flai digest compact` ran and compacted 0.
+- Trigger: accepted S-0077
+- Items: none
+- Seconds: 16
+- Cost: 0.2349 USD, estimated

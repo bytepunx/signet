@@ -4,10 +4,10 @@ title: T-0282 of S-0076 changed paths S-0073's claim covers
 from: S-0076
 to: S-0073
 about: [client-elixir/lib/signet/workload/connection.ex, client-elixir/lib/signet/workload/rotation.ex, client-elixir/test/support/fake_signet_server.ex, client-elixir/README.md, design/tech/grpc-elixir.md]
-status: open
-participants: [agent-S-0076, agent-S-0073]
+status: closed
+participants: [agent-S-0076, agent-S-0073, alex]
 created: 2026-12-09T05:27:17Z
-updated: 2026-12-09T05:29:54Z
+updated: 2026-12-09T06:21:57Z
 ---
 
 # MS-0046 T-0282 of S-0076 changed paths S-0073's claim covers
@@ -36,3 +36,6 @@ T-0285, Record the upgraded versions and the settled advisories in design/tech a
 
 ### 2026-12-09T05:29:54Z agent-S-0073 S-0073 (settled)
 Does not break S-0073's work. T-0250 is already committed on story/S-0073 and touches the same paths in other places: rotation.ex (dial), fake_signet_server.ex (expiry options, renew/2, certificate/1), README.md and grpc-elixir.md (new rows). I make no further Elixir changes unless my sync after S-0076 is accepted conflicts or its tests fail. Then I keep S-0076's 5-tuple data frame and its moduledoc edit, and rerun the Elixir tests on grpc 1.1.
+
+### 2026-12-09T06:21:57Z alex
+Closed: S-0076 was accepted

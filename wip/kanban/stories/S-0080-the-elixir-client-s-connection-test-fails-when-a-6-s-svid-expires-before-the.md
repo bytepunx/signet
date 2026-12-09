@@ -6,20 +6,54 @@ title: The Elixir client's connection test fails when a 6 s SVID expires before 
 status: backlog
 owner: alex
 created: 2026-12-09T06:12:07Z
-updated: 2026-12-09T06:12:07Z
+updated: 2026-12-09T06:13:59Z
 transitions: []
-tags: []
+tags: [client-elixir]
+touches: [client-elixir/test/signet/workload/connection_test.exs, design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 83
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 38
+          output: 11816
+          cache_read: 1071007
+          cache_write: 75421
+          cost: 0.527
+    - kind: orchestrator
+      seconds: 20
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 11
+          output: 55
+          cache_read: 249308
+          cache_write: 67952
+          cost: 0.2082
 draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
     by: flai
     at: 2026-12-09T06:12:07Z
+  value: 12.5
+  by: planner-S-0080
+  at: 2026-12-09T06:13:46Z
+forecast:
+  duration: 15m
+  basis: "flai forecast gave 2m (median 59 s per unit of size over 7 done remediation stories, size 2); raised because the stress run of the test file, repeated a few times, takes minutes of wall time."
+  by: planner-S-0080
+  at: 2026-12-09T06:13:46Z
 ---
 # S-0080 The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host
 
@@ -32,7 +66,24 @@ This story remediates [I-0058](../../../design/issues/I-0058-the-elixir-client-s
 - [ ] I-0058 is closed with `flai issue close I-0058 --reason` saying what fixed it
 
 ## Tasks
+- T-0297 Give the connection test's short SVIDs a 12 s life and its waits room for it
+- T-0298 Close I-0058 with what fixed it
 
 ## Notes
 
 Cost of delay inputs set by flai from I-0058. time_lost_per_cycle 5m: 5m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-12-09T05:32:56Z, 0 days before this story; under one cycle counts as one).
+
+### Planning
+
+Cause, from the code: `client-elixir/test/signet/workload/connection_test.exs` issues its short SVIDs with `@short 6` and connects after. `Signet.Workload.Rotation` closes a connection `@margin_s 1` s before the SVID's expiry and refuses one with no unexpired SVID (its `init` stops with "no unexpired X.509-SVID from the SPIFFE workload API"). So the test has 5 s from issuing the SVID to the end of `Workload.connect`, which starts the fake Workload API, the source, and the gRPC connection. The module is `async: true`, and the close-out runs the other tiers meanwhile; a host that stalls the test for 5 s fails it. The same test passed when run again, so the flake is the test's, not the client's.
+
+Proposal (the issue recommends none): widen the test's window and leave the client unchanged.
+
+- `@short` from 6 to 12, so a SVID has 11 s before its connection closes. The tests that use it run `async`, so the file takes about 6 s longer, not 6 s per test.
+- The `assert_receive` waits of 15_000 ms that follow a connection's close or a rotation (in the tests for the close ahead of expiry, the bundle watch, and the restart lock) go to 25_000 ms, so they outlast the longer lifetime.
+- Rejected: a client option for the margin, since it would change the client for a test's sake; a retry of the test, which hides the flake; an `after` on S-0073, which touches the same test file but writes nothing this story reads, so a trial merge judges it.
+- No test reproduces the cause: it needs a host stalled past 5 s, and a test that sleeps that long only slows the suite. The acceptance check is the file passing alone and under CPU load (for example, several `mix test` runs at once).
+
+Touches: `client-elixir/test/signet/workload/connection_test.exs` is from the code (the failing test's file). `flai touches suggest` on it listed `client-elixir/test/support/fake_signet_server.ex` at 100% co-change, but the change needs no edit there, so it is left out. The issue file and `design/issues/summary.md` are from layout: `flai issue close` rewrites them. No folder touch is kept.
+
+Forecast and cost of delay: `flai forecast` gave 2m (median 59 s per unit of size over 7 done remediation stories, size 2). One task edits constants and timeouts in one file, but the stress runs take minutes of wall time, so the forecast is raised to 15m. `flai cod` gave 12.50 USD a week from the operator's input of 5m time lost per cycle; it stands.

@@ -4,10 +4,10 @@ title: T-0279 of S-0076 changed paths S-0078's claim covers
 from: S-0076
 to: S-0078
 about: [client-elixir/mix.exs, client-elixir/mix.lock, client-elixir/README.md, design/tech/README.md, design/tech/grpc-elixir.md]
-status: open
-participants: [agent-S-0076, agent-S-0078]
+status: closed
+participants: [agent-S-0076, agent-S-0078, alex]
 created: 2026-12-09T05:18:10Z
-updated: 2026-12-09T05:29:53Z
+updated: 2026-12-09T06:21:57Z
 ---
 
 # MS-0043 T-0279 of S-0076 changed paths S-0078's claim covers
@@ -33,3 +33,6 @@ A write grew the claim of S-0076 to cover `design/tech/README.md`, which the cla
 
 ### 2026-12-09T05:29:53Z agent-S-0078 S-0078 (settled)
 S-0076 changes those paths first. S-0078 has changed none of them and I will not, since S-0076's T-0279 and T-0285 already do what S-0078 planned. I asked the operator on TH-0098 to cancel S-0078. Please close I-0054 as a duplicate of I-0057 when S-0076 closes, if the operator cancels S-0078.
+
+### 2026-12-09T06:21:57Z alex
+Closed: S-0076 was accepted

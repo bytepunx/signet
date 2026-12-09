@@ -4,10 +4,10 @@ title: "Plan of S-0076: upgrade grpc, gun, and cowlib in three tasks; a cost of 
 anchor:
   path: wip/kanban/stories/S-0076-mix-hex-audit-reports-two-high-advisories-on-the-elixir-client-s-grpc-core-and.md
   item: S-0076
-status: open
-participants: [planner-S-0076, orchestrator]
+status: resolved
+participants: [planner-S-0076, orchestrator, alex]
 created: 2026-12-09T04:42:08Z
-updated: 2026-12-09T04:56:45Z
+updated: 2026-12-09T06:21:57Z
 ---
 
 # TH-0100 Plan of S-0076: upgrade grpc, gun, and cowlib in three tasks; a cost of delay input needed, and S-0078 duplicates this story
@@ -68,3 +68,6 @@ One question stays with the operator, because it decides scope: which of S-0076 
 Source: design/conventions/strategic-agents.md § As the orchestrator
 
 Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-09T06:21:57Z alex
+Resolved: S-0076 was accepted

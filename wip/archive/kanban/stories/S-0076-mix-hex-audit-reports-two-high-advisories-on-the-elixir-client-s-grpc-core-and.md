@@ -3,10 +3,10 @@ id: S-0076
 type: story
 nature: remediation
 title: mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record
-status: review
+status: done
 owner: alex
 created: 2026-12-09T04:27:00Z
-updated: 2026-12-09T05:30:38Z
+updated: 2026-12-09T06:21:57Z
 transitions:
   - to: ready
     at: 2026-12-09T05:16:26Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T05:30:38Z
     by: agent-S-0076
+  - to: done
+    at: 2026-12-09T06:21:57Z
+    by: alex
 tags: [client-elixir]
 topics: [client-elixir, grpc]
 touches: [client-elixir/mix.exs, client-elixir/mix.lock, client-elixir/lib/signet/workload/connection.ex, design/tech/grpc-elixir.md, client-elixir/README.md, client-elixir/lib/signet/workload/rotation.ex, client-elixir/test/support/fake_signet_server.ex, design/tech/README.md, design/issues/I-0057-mix-hex-audit-reports-two-high-advisories-on-the-elixir-client-s-grpc-core-and.md, design/issues/summary.md]
