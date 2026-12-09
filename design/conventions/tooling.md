@@ -1,6 +1,6 @@
 ---
 title: Tooling
-updated: 2026-10-07
+updated: 2026-12-09
 audience: agent
 order: 90
 status: active
@@ -40,3 +40,10 @@ Use the project's tools for the project's data. The tools keep the standard true
 <!-- system-flow:end-of-baseline -->
 
 ## Project additions
+
+- Probe `flai test` only in a folder outside every checkout, or in a scratch clone ([I-0041](../issues/I-0041-a-flai-test-probe-in-a-scratch-folder-under-a-worktree-runs-the-real-suite.md), [D-0062](../digest/D-0062-a-flai-test-probe-goes-in-a-folder-outside-every-checkout-because-in-a-scratch.md)). `flai test` takes git's top level of the working directory as its root, and a manifest nearer than that changes nothing. So a scratch folder under a checkout with no `.git` of its own runs that checkout's real tiers, the story worktree's too, whatever manifest it holds.
+  - Set the folder up as `scripts/test-tiers.sh` does: `mktemp -d`, `git init`, a manifest whose tiers only echo.
+  - Before running `flai test` there, check that `git -C <folder> rev-parse --show-toplevel` prints that folder. Run nothing if it prints another path.
+  - Where the session grants no folder outside the project, make the scratch clone under the worktree's git-ignored `bin/S-nnnn/`, with its own `git init`, and run the check.
+  - When `git init` is refused and no such folder is to be had, run no probe there and say so. A task sub-agent says so in its final message.
+  - Taking a scratch folder's own manifest as the root, or refusing to pass over it, is a flai change, which belongs to system-flow.
