@@ -1,6 +1,6 @@
 ---
 title: grpc and gun (Elixir gRPC client)
-updated: 2026-10-27
+updated: 2026-12-09
 status: active
 topics: [client-elixir, grpc]
 ---
@@ -25,6 +25,31 @@ resolver accepts `unix:///path` targets, which the Workload API dial needs.
 `gun` is the HTTP/2 transport `grpc` drives by default and is declared optional there;
 it is pinned here because its adapter is the one that opens Unix domain sockets
 (`:gun.open_unix/2`). `grpc` constrains it to `~> 2.4.0`.
+
+## What the workload channel relies on
+
+gun reconnects with the TLS options it was opened with, so a new SVID can only arrive on a
+new connection. The channel `Signet.Workload.connect/4` returns therefore uses signet's own
+client adapter, `Signet.Workload.Connection`, passed with `:adapter`, over one
+`GRPC.Client.Adapters.Gun` connection per SVID (`Signet.Workload.Rotation`). It rests on
+behaviour `grpc` does not promise. Check each item when `grpc` or `gun` is upgraded; the
+tests in `client-elixir/test/signet/workload/connection_test.exs` use real handshakes.
+
+| Relied on | In |
+|-----------|----|
+| Every call and stream operation goes through `stream.channel.adapter`, so a stream stays on the connection it was opened on | `GRPC.Stub`, `GRPC.Client.Stream` |
+| `adapter_payload.conn_pid` must be a live pid, else the call falls back to the channel the caller holds | `GRPC.Stub.call` |
+| A connection opened with `ref: nil` is not shared; with a `ref`, a second connect returns the first process | `Gun.ConnectionProcess` |
+| The connection process keeps its Gun process as `gun_pid` in its state, read with `:sys.get_state/1` | `Gun.ConnectionProcess` |
+| Killing the connection process fails the streams on it; `Gun.disconnect/1` and `:gun.close/1` alone leave them waiting | `Gun.StreamResponseProcess` |
+| gun whose owner dies holds the socket for open streams, so `:gun.close/1` is called too | `gun` |
+| A lost connection surfaces as `INTERNAL` or `UNKNOWN` with a message starting `:connection_error:` or `:stream_error:`, which the adapter turns into `UNAVAILABLE` | `Gun` adapter |
+| With `retry: 0` a failed dial returns at once and a dropped connection ends the Gun process | `gun` |
+| A dial runs inside `GRPC.Client.Supervisor`, so one that waits delays every other connect in the VM | `Gun.ConnectionProcess` |
+| The client connection process is restarted if it crashes, and calls the adapter's `connect/2` again | `GRPC.Client.Connection` |
+
+The test server speaks HTTP/2 with `cowlib`, already present through `gun`, rather than
+adding `grpc_server`: it closes and counts connections directly.
 
 ## Known advisory
 

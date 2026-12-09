@@ -16,11 +16,23 @@ defmodule Signet.Workload do
   The X.509-SVID and trust bundle come from the SPIRE Workload API at the
   socket path, through a `Signet.Spiffe.X509Source` that retries the
   identity-registration race automatically (see that module) and keeps
-  following rotations. The connection presents the SVID current when it is
+  following rotations. Each connection presents the SVID current when it is
   opened, and verifies the server's certificate against the trust bundle of
   `trust_domain`, then checks that the server's SPIFFE ID is a member of that
   trust domain (`Signet.Spiffe.Authorize`). No hostname verification takes
   place, and no server name is sent: an X.509-SVID carries only a SPIFFE URI.
+
+  The channel follows the rotation: there is no need to connect again for a new
+  SVID. Under it, `Signet.Workload.Rotation` holds one connection per SVID and
+  sends new calls and streams on the newest. A connection is closed a second
+  before its SVID expires, and a call or stream still on it then fails with
+  `UNAVAILABLE`: open the stream again on the same channel (a bundle watcher
+  does so itself, and a restart lock sends `lock_lost`). A call that failed so
+  may have been carried out. With no unexpired SVID, as when the Workload API
+  has been down past the expiry, calls fail with `UNAVAILABLE` and nothing is
+  dialed; the channel works again when a new SVID arrives. When the server
+  drops a connection, what was on it fails with `UNAVAILABLE` and the next call
+  opens another.
 
   The channel also serves the subset of `GitOpsService` signet accepts from a
   workload's own identity (`SyncBundle`, `PatchServiceConfig`,
@@ -34,7 +46,8 @@ defmodule Signet.Workload do
   Options for `connect/4`.
 
     * `:api` - the `Signet.Spiffe.WorkloadAPI` implementation, for tests
-    * `:adapter_opts` - passed through to the gRPC adapter
+    * `:adapter_opts` - passed through to the Gun adapter, for every
+      connection, save `:retry`: the channel reconnects itself
   """
   @type option :: {:api, module()} | {:adapter_opts, keyword()}
 
@@ -43,7 +56,8 @@ defmodule Signet.Workload do
   at `socket_path`, authorising the server as a member of `trust_domain`.
 
   Returns `{:ok, channel, source}`; pass both to `disconnect/2` when done, so
-  the source's Workload API stream is released with the channel.
+  the channel's connections are closed and the source's Workload API stream is
+  released.
   """
   @spec connect(String.t(), String.t(), String.t(), [option()]) ::
           {:ok, GRPC.Channel.t(), pid()} | {:error, term()}
@@ -61,7 +75,7 @@ defmodule Signet.Workload do
     end
   end
 
-  @doc "Closes the channel and stops the source."
+  @doc "Closes the channel, with every connection under it, and stops the source."
   @spec disconnect(GRPC.Channel.t(), pid()) :: :ok
   def disconnect(channel, source) do
     GRPC.Stub.disconnect(channel)
@@ -110,8 +124,8 @@ defmodule Signet.Workload do
 
   defp open(addr, source, trust_domain, opts) do
     with {:ok, context} <- identity(source),
-         {:ok, ssl_opts} <- tls_opts(context, trust_domain) do
-      dial(addr, ssl_opts, opts)
+         {:ok, _ssl_opts} <- tls_opts(context, trust_domain) do
+      dial(addr, source, trust_domain, opts)
     end
   end
 
@@ -122,12 +136,17 @@ defmodule Signet.Workload do
     end
   end
 
-  defp dial(addr, ssl_opts, opts) do
-    connect_opts = [
-      cred: GRPC.Credential.new(ssl: ssl_opts),
-      adapter_opts: Keyword.get(opts, :adapter_opts, [])
-    ]
-
-    GRPC.Stub.connect(addr, connect_opts)
+  defp dial(addr, source, trust_domain, opts) do
+    GRPC.Stub.connect(addr,
+      # For the https scheme alone: the adapter builds each connection's
+      # credential from the SVID it presents.
+      cred: GRPC.Credential.new(ssl: []),
+      adapter: Signet.Workload.Connection,
+      adapter_opts: [
+        source: source,
+        trust_domain: trust_domain,
+        gun: Keyword.get(opts, :adapter_opts, [])
+      ]
+    )
   end
 end

@@ -3,20 +3,24 @@ defmodule Signet.Workload.ConnectionTest do
 
   alias Signet.FakeSignetServer, as: Server
   alias Signet.FakeWorkloadAPI, as: Fake
+  alias Signet.Restart
   alias Signet.Spiffe.X509Source
   alias Signet.TestCerts
-  alias Signet.V1.{GetSecretRequest, GetSecretResponse}
+  alias Signet.V1.{GetSecretRequest, GetSecretResponse, WatchServiceBundleRequest}
   alias Signet.V1.SecretsService.Stub
   alias Signet.Workload
 
   @moduletag :capture_log
 
   @client_id "spiffe://example.org/ns/default/sa/app"
+  # A short-lived SVID: long enough to be used and rotated before its connection
+  # is closed, a second ahead of its expiry.
+  @short 6
 
   setup do
     ca = TestCerts.ca()
     server = start_supervised!({Server, {ca, self()}})
-    {:ok, ca: ca, address: Server.address(server)}
+    {:ok, ca: ca, server: server, address: Server.address(server)}
   end
 
   # An SVID of the workload that expires `seconds` from now.
@@ -35,36 +39,245 @@ defmodule Signet.Workload.ConnectionTest do
     {channel, source, workload}
   end
 
+  defp rotate(workload, svid), do: send(workload, {:rotate, Fake.response(@client_id, svid)})
+
   defp get_secret(channel) do
     request = %GetSecretRequest{namespace: "default", service: "app", name: "api-key"}
-    Stub.get_secret(channel, request, timeout: 2_000)
+    Stub.get_secret(channel, request)
   end
 
-  # I-0046, as the client stands: the test that fixes it turns the assertion on
-  # the channel round.
-  test "a channel stops serving at its SVID's expiry, though the source holds the next",
-       %{ca: ca, address: address} do
-    first = svid(ca, 4)
-    second = svid(ca, 120)
-    {channel, source, workload} = connect(address, first)
+  # Calls until one is served on a connection presenting `cert`: the channel
+  # takes a new SVID once its connection is up, not as the source receives it.
+  defp served_with(channel, cert, attempts \\ 200) do
     assert {:ok, %GetSecretResponse{value: "s3cret"}} = get_secret(channel)
 
-    send(workload, {:rotate, Fake.response(@client_id, second)})
-    expired = first.cert
-    assert_receive {:signet_expired, ^expired}, 10_000
+    receive do
+      {:signet_call, "GetSecret", ^cert} ->
+        :ok
+
+      {:signet_call, "GetSecret", _other} when attempts > 0 ->
+        Process.sleep(25)
+        served_with(channel, cert, attempts - 1)
+    end
+  end
+
+  # Calls, each served with `cert`, until one of them dials again. A call made
+  # while the failing dial is still under way starts none.
+  defp assert_dialed_again(channel, cert, attempts \\ 100) do
+    served_with(channel, cert)
+
+    receive do
+      {:signet_refused, _} -> :ok
+    after
+      100 ->
+        assert attempts > 0, "no call dialed again"
+        assert_dialed_again(channel, cert, attempts - 1)
+    end
+  end
+
+  # Until grpc's restarted connection process has handed the channel a new one.
+  defp assert_restarted(channel, before, attempts \\ 400) do
+    case GRPC.Client.Connection.pick_channel(channel) do
+      {:ok, %{adapter_payload: %{conn_pid: rotation}}} when rotation != before ->
+        :ok
+
+      _ ->
+        assert attempts > 0, "the channel was not connected again"
+        Process.sleep(25)
+        assert_restarted(channel, before, attempts - 1)
+    end
+  end
+
+  defp sleep_past(%{cert: cert}) do
+    left = DateTime.diff(TestCerts.not_after(cert), DateTime.utc_now(), :millisecond)
+    Process.sleep(max(left, 0) + 100)
+  end
+
+  defp assert_unavailable(result) do
+    assert {:error, %GRPC.RPCError{status: status}} = result
+    assert status == GRPC.Status.unavailable()
+  end
+
+  test "a channel serves past its first SVID's expiry, with the next one",
+       %{ca: ca, address: address} do
+    first = svid(ca, @short)
+    second = svid(ca, 120)
+    {channel, source, workload} = connect(address, first)
+    served_with(channel, first.cert)
+
+    rotate(workload, second)
+    served_with(channel, second.cert)
+    sleep_past(first)
+
     assert X509Source.current(source).cert_chain == [second.cert]
+    served_with(channel, second.cert)
+    # Nothing tried the expired SVID again.
+    refute_received {:signet_refused, _}
+    :ok = Workload.disconnect(channel, source)
+  end
 
-    assert {:error, %GRPC.RPCError{}} = get_secret(channel)
-    # gun reconnects by itself, with the expired SVID it was opened with.
-    assert_receive {:signet_refused, {:tls_alert, {:certificate_expired, _}}}, 10_000
-    renewed = second.cert
-    refute_received {:signet_connected, ^renewed}
+  test "a connection is closed ahead of its SVID's expiry", %{ca: ca, address: address} do
+    first = svid(ca, @short)
+    {channel, source, _workload} = connect(address, first)
 
-    {fresh, fresh_source, _} = connect(address, second)
-    assert {:ok, %GetSecretResponse{value: "s3cret"}} = get_secret(fresh)
-    assert_receive {:signet_connected, ^renewed}
+    cert = first.cert
+    assert_receive {:signet_closed, ^cert}, 15_000
+    refute_received {:signet_expired, ^cert}
+    :ok = Workload.disconnect(channel, source)
+  end
 
-    :ok = Workload.disconnect(fresh, fresh_source)
+  test "a bundle watch is opened again after the expiry and reports a later change",
+       %{ca: ca, server: server, address: address} do
+    first = svid(ca, @short)
+    second = svid(ca, 120)
+    {channel, source, workload} = connect(address, first)
+    {:ok, watcher} = Restart.watch_bundle(channel, "default", "app")
+    old = first.cert
+    assert_receive {:signet_watching, ^old}
+
+    rotate(workload, second)
+    new = second.cert
+    assert_receive {:signet_watching, ^new}, 15_000
+    Server.change_bundle(server)
+
+    assert :ok = Restart.next_change(watcher, 5_000)
+    GenServer.stop(watcher)
+    :ok = Workload.disconnect(channel, source)
+  end
+
+  test "a restart lock is lost at the expiry and can be taken again on the channel",
+       %{ca: ca, address: address} do
+    first = svid(ca, @short)
+    second = svid(ca, 120)
+    {channel, source, workload} = connect(address, first)
+    {:ok, lock} = Restart.acquire_lock(channel, "default", "app", 60_000)
+    rotate(workload, second)
+
+    assert_receive {:lock_lost, ^lock, %GRPC.RPCError{status: status}}, 15_000
+    assert status == GRPC.Status.unavailable()
+
+    assert {:ok, again} = Restart.acquire_lock(channel, "default", "app", 60_000)
+    new = second.cert
+    assert_receive {:signet_call, "AcquireRestartLock", ^new}
+    :ok = Restart.release(again)
+    assert_receive {:signet_released, ^new}
+    :ok = Workload.disconnect(channel, source)
+  end
+
+  test "a stream whose connection the server drops ends UNAVAILABLE, and the next call reconnects",
+       %{ca: ca, server: server, address: address} do
+    first = svid(ca, 120)
+    {channel, source, _workload} = connect(address, first)
+    test = self()
+
+    task =
+      Task.async(fn ->
+        request = %WatchServiceBundleRequest{namespace: "default", service: "app"}
+        {:ok, responses} = Stub.watch_service_bundle(channel, request)
+
+        Enum.map(responses, fn response ->
+          send(test, :watched)
+          response
+        end)
+      end)
+
+    assert_receive {:signet_watching, _}
+    Server.change_bundle(server)
+    assert_receive :watched
+    Server.drop(server)
+
+    assert [{:ok, _changed}, error] = Task.await(task, 10_000)
+    assert_unavailable(error)
+    served_with(channel, first.cert)
+    :ok = Workload.disconnect(channel, source)
+  end
+
+  test "with the Workload API silent past the expiry, calls fail and nothing is dialed",
+       %{ca: ca, address: address} do
+    first = svid(ca, @short)
+    {channel, source, workload} = connect(address, first)
+    served_with(channel, first.cert)
+    assert_receive {:signet_connected, _}
+    sleep_past(first)
+
+    assert_unavailable(get_secret(channel))
+    assert_unavailable(Restart.acquire_lock(channel, "default", "app", 60_000))
+    refute_receive {:signet_connected, _}, 500
+    refute_received {:signet_refused, _}
+
+    second = svid(ca, 120)
+    rotate(workload, second)
+    new = second.cert
+    assert_receive {:signet_connected, ^new}
+    served_with(channel, new)
+    :ok = Workload.disconnect(channel, source)
+  end
+
+  test "a failed connection for a new SVID keeps the old one and a later call tries again",
+       %{ca: ca, address: address} do
+    first = svid(ca, 120)
+    {channel, source, workload} = connect(address, first)
+    served_with(channel, first.cert)
+
+    # A bundle that does not hold the server's root: the handshake fails.
+    rotate(workload, %{svid(ca, 121) | cacerts: [TestCerts.ca().cert]})
+    assert_receive {:signet_refused, _}
+
+    assert_dialed_again(channel, first.cert)
+    :ok = Workload.disconnect(channel, source)
+  end
+
+  test "disconnect closes the connection of every SVID", %{ca: ca, address: address} do
+    first = svid(ca, 120)
+    second = svid(ca, 121)
+    {channel, source, workload} = connect(address, first)
+    rotate(workload, second)
+    served_with(channel, second.cert)
+
+    :ok = Workload.disconnect(channel, source)
+
+    {old, new} = {first.cert, second.cert}
+    assert_receive {:signet_closed, ^old}
+    assert_receive {:signet_closed, ^new}
+    assert_unavailable(get_secret(channel))
+  end
+
+  test "a source that stops closes the connections and refuses calls",
+       %{ca: ca, address: address} do
+    first = svid(ca, 120)
+    {channel, source, _workload} = connect(address, first)
+
+    X509Source.stop(source)
+
+    cert = first.cert
+    assert_receive {:signet_closed, ^cert}
+    assert_unavailable(get_secret(channel))
+    GRPC.Stub.disconnect(channel)
+  end
+
+  test "nothing outlives the gRPC connection process of the channel",
+       %{ca: ca, address: address} do
+    first = svid(ca, 120)
+    {channel, source, _workload} = connect(address, first)
+
+    {:ok, %{adapter_payload: %{conn_pid: rotation}}} =
+      GRPC.Client.Connection.pick_channel(channel)
+
+    monitor = Process.monitor(rotation)
+
+    [{connection, _}] =
+      Registry.lookup(GRPC.Client.Registry, {GRPC.Client.Connection, channel.ref})
+
+    Process.exit(connection, :kill)
+
+    cert = first.cert
+    assert_receive {:signet_connected, ^cert}
+    assert_receive {:DOWN, ^monitor, :process, ^rotation, _}
+    assert_receive {:signet_closed, ^cert}
+
+    # grpc restarts the process, which connects anew: the channel serves again.
+    assert_restarted(channel, rotation)
+    served_with(channel, cert)
     :ok = Workload.disconnect(channel, source)
   end
 end

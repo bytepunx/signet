@@ -11,6 +11,7 @@ defmodule Signet.FakeSignetServer do
     * `{:signet_connected, cert}` - a handshake completed
     * `{:signet_refused, reason}` - a handshake failed
     * `{:signet_expired, cert}` - the server closed a connection at expiry
+    * `{:signet_closed, cert}` - the client closed a connection
     * `{:signet_call, method, cert}` - a call or stream arrived
     * `{:signet_watching, cert}` - a bundle watch is registered
     * `{:signet_released, cert}` - a lock stream was closed by the client
@@ -43,6 +44,9 @@ defmodule Signet.FakeSignetServer do
   @doc "Sends a bundle change on every open watch."
   def change_bundle(server), do: GenServer.cast(server, :change_bundle)
 
+  @doc "Closes every open connection, as a restart of signet would."
+  def drop(server), do: GenServer.cast(server, :drop)
+
   @impl true
   def init({ca, test}) do
     identity = TestCerts.issue(ca, [{:uniformResourceIdentifier, @server_id}])
@@ -63,15 +67,23 @@ defmodule Signet.FakeSignetServer do
     {:ok, {_ip, port}} = :ssl.sockname(listener)
     server = self()
     spawn_link(fn -> accept(listener, server, test) end)
-    {:ok, %{address: "127.0.0.1:#{port}", watchers: []}}
+    {:ok, %{address: "127.0.0.1:#{port}", connections: [], watchers: []}}
   end
 
   @impl true
   def handle_call(:address, _from, state), do: {:reply, state.address, state}
 
   @impl true
+  def handle_cast({:serving, connection}, state),
+    do: {:noreply, %{state | connections: [connection | state.connections]}}
+
   def handle_cast({:watching, connection}, state),
     do: {:noreply, %{state | watchers: Enum.uniq([connection | state.watchers])}}
+
+  def handle_cast(:drop, state) do
+    Enum.each(state.connections, &send(&1, :drop))
+    {:noreply, %{state | connections: [], watchers: []}}
+  end
 
   def handle_cast(:change_bundle, state) do
     Enum.each(state.watchers, &send(&1, :change_bundle))
@@ -100,6 +112,7 @@ defmodule Signet.FakeSignetServer do
 
   defp serve(socket, server, test) do
     {:ok, cert} = :ssl.peercert(socket)
+    GenServer.cast(server, {:serving, self()})
     send(test, {:signet_connected, cert})
     left = DateTime.diff(TestCerts.not_after(cert), DateTime.utc_now(), :millisecond)
     Process.send_after(self(), :expired, max(left, 0))
@@ -125,10 +138,13 @@ defmodule Signet.FakeSignetServer do
         loop(read(%{state | buffer: state.buffer <> data}))
 
       {:ssl_closed, ^socket} ->
-        :ok
+        send(state.test, {:signet_closed, state.cert})
 
       {:ssl_error, ^socket, _reason} ->
-        :ok
+        send(state.test, {:signet_closed, state.cert})
+
+      :drop ->
+        :ssl.close(socket)
 
       :expired ->
         _ = :ssl.close(socket)
