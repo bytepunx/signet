@@ -1,6 +1,6 @@
 ---
 title: Work management
-updated: 2026-12-08
+updated: 2026-12-09
 audience: agent
 order: 30
 status: active
@@ -82,3 +82,8 @@ How work is pulled, sized, tracked, and finished. The board is `wip/kanban`; the
   - What only a publish can show goes in a follow-up story, made when the operator asks for it or confirms it on the thread: `flai story new "<title>" --draft --after S-nnnn`, naming the story that makes the change. Its Notes name that story, and hold a line that begins `Waits for the publish of` and names the components.
   - `after` clears when that story is done, not when it is published. So the follow-up stays a draft until the publish is out. Nobody finalizes it before then: not with `flai edit --no-draft`, not with `flai move S-nnnn ready --yes`, and not the orchestrator with `finalize_drafts`.
   - The publish is out when its workflow runs succeeded and what the criterion looks for is there. A pushed tag is not enough (I-0039).
+- Settle what awaits another story before you hold for a job that `flai serve` holds for an upgrade (I-0056). `verify` and `kluster_deploy` answer held while `flai serve` upgrades. The next `wait_for_events` then answers `end: true` with the job pending, because a conversation awaits the other story and no task is in progress: a pending close-out or deploy job is not among its conditions.
+  - Before the wait that follows a held answer, reply `settled` (`message_reply` with `settled`) on each conversation whose last entry is your story's own, such as the `notice` `task_done` sends. A settled reply leaves the conversation awaiting neither story (ADR-0154), so `wait_for_events` should wait for the `verified` or `kluster` event. This is read from the tool's description, not shown by a run.
+  - When the answer is still `end: true` with a job pending, write the narrative's `## Current state` and `## Next steps` with `stream_state`, naming each pending job and that you ask for it again, and end. `flai serve` starts you again on a reply or a new message to your story. Until then the story stays in progress.
+  - Ask for each held job again once you run again, and read the `verified` or `kluster` event it answers with.
+  - What stays flai's: `wait_for_events` counting a pending close-out or deploy job as a reason to wait, and a settled reply of the other story's agent starting an ended agent again. The operator records both in system-flow. Remove this rule once `wait_for_events` waits while a job is pending.
