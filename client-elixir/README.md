@@ -218,7 +218,11 @@ The three operations map one to one onto the Go client's:
   `{:bundle_changed, watcher}` message per burst of changes: the next is sent only once the
   owner has acknowledged the last with `Signet.Restart.next_change/2` (receive then
   acknowledge, like `<-changes`) or `Signet.Restart.acknowledge/1` from a `GenServer`'s
-  `handle_info/2`. The message says at least one change happened, never how many.
+  `handle_info/2`. The message says at least one change happened, never how many. A change
+  made while the stream was closed is reported when it reopens: signet sends the bundle's
+  revision then, and the watcher compares it with the last it saw. A signet older than that
+  sends no revision, so such a change is missed. A watcher you start again, as on a new
+  connection, has nothing to compare.
 - `Signet.Restart.acquire_lock/5` is `AcquireLock`: it opens the bidirectional
   `AcquireRestartLock` stream, enters the queue, and blocks until `ACQUIRED`. The lock is a
   `Signet.Restart.Lock` process that heartbeats every TTL/4 (signet's convention: four

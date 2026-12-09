@@ -103,9 +103,17 @@ defmodule Signet.FakeRestartStreams do
   @spec closed?(pid()) :: boolean()
   def closed?(stream), do: LockStream.closed?(stream)
 
-  @doc "A bundle-changed notification."
-  @spec changed() :: WatchServiceBundleResponse.t()
-  def changed, do: %WatchServiceBundleResponse{event_type: :EVENT_TYPE_CHANGED}
+  @doc "A bundle-changed notification, with the bundle's `revision` if any."
+  @spec changed(String.t()) :: WatchServiceBundleResponse.t()
+  def changed(revision \\ "") do
+    %WatchServiceBundleResponse{event_type: :EVENT_TYPE_CHANGED, revision: revision}
+  end
+
+  @doc "The event that opens a watch stream, with the bundle's `revision`."
+  @spec current(String.t()) :: WatchServiceBundleResponse.t()
+  def current(revision) do
+    %WatchServiceBundleResponse{event_type: :EVENT_TYPE_CURRENT, revision: revision}
+  end
 
   @doc "The server's ACQUIRED message."
   @spec acquired(String.t(), DateTime.t()) :: AcquireRestartLockResponse.t()

@@ -14,7 +14,8 @@ defmodule Signet.Restart.Streams do
 
   @typedoc """
   The responses of one `WatchServiceBundle` stream, in order: each element is
-  a `WatchServiceBundleResponse`, or the error that ended the stream.
+  a `WatchServiceBundleResponse`, or the error that ended the stream. signet's
+  first response is `EVENT_TYPE_CURRENT`, with the bundle's revision.
   """
   @type watch_stream :: Enumerable.t({:ok, WatchServiceBundleResponse.t()} | {:error, term()})
 

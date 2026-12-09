@@ -8,6 +8,13 @@ defmodule Signet.Restart.Watcher do
   it ends or fails. Every `EVENT_TYPE_CHANGED` event reaches this process, which
   tells its owner.
 
+  signet replays nothing, so a change made while no stream was open is found by
+  its revision. The reader remembers the last one received, across streams. The
+  `EVENT_TYPE_CURRENT` that opens a stream counts as a change only when its
+  revision differs from the remembered one, so the first stream's never does. A
+  server that predates the revision sends neither. A new watcher remembers
+  nothing.
+
   Go hands the owner a channel of capacity one, so rapid changes coalesce into
   a single pending signal. Here the owner gets one `{:bundle_changed, watcher}`
   message per burst: it is sent when a change arrives and none is outstanding,
@@ -96,7 +103,7 @@ defmodule Signet.Restart.Watcher do
     state = %{
       owner: Keyword.fetch!(opts, :owner),
       outstanding: false,
-      reader: spawn_link(fn -> watch_loop(reader, @backoff_min_ms) end)
+      reader: spawn_link(fn -> watch_loop(reader, @backoff_min_ms, "") end)
     }
 
     {:ok, state}
@@ -128,30 +135,38 @@ defmodule Signet.Restart.Watcher do
 
   def terminate(_reason, _state), do: :ok
 
-  # The Go watchLoop: open, forward every CHANGED event, and on any end sleep
-  # the backoff and reopen. Any event received resets the backoff.
-  defp watch_loop(reader, backoff) do
-    backoff =
+  # The Go watchLoop: open, forward every change, and on any end sleep the
+  # backoff and reopen. Any event received resets the backoff. `seen` is the
+  # last non-empty revision received, "" before any, and outlives each stream.
+  defp watch_loop(reader, backoff, seen) do
+    {backoff, seen} =
       case reader.streams.watch(reader.channel, reader.request) do
-        {:ok, stream} -> consume(stream, reader, backoff)
-        {:error, _reason} -> backoff
+        {:ok, stream} -> consume(stream, reader, {backoff, seen})
+        {:error, _reason} -> {backoff, seen}
       end
 
     reader.sleep.(backoff)
-    watch_loop(reader, next_backoff(backoff))
+    watch_loop(reader, next_backoff(backoff), seen)
   end
 
-  defp consume(stream, reader, backoff) do
-    Enum.reduce_while(stream, backoff, fn
-      {:ok, response}, _backoff ->
-        if response.event_type == :EVENT_TYPE_CHANGED do
-          send(reader.watcher, {:changed, self()})
-        end
+  defp consume(stream, reader, acc) do
+    Enum.reduce_while(stream, acc, fn
+      {:ok, response}, {_backoff, seen} ->
+        if change?(response, seen), do: send(reader.watcher, {:changed, self()})
+        {:cont, {@backoff_min_ms, remember(response.revision, seen)}}
 
-        {:cont, @backoff_min_ms}
-
-      {:error, _reason}, backoff ->
-        {:halt, backoff}
+      {:error, _reason}, acc ->
+        {:halt, acc}
     end)
   end
+
+  defp change?(%{event_type: :EVENT_TYPE_CHANGED}, _seen), do: true
+
+  defp change?(%{event_type: :EVENT_TYPE_CURRENT, revision: revision}, seen),
+    do: seen != "" and revision != "" and revision != seen
+
+  defp change?(_response, _seen), do: false
+
+  defp remember("", seen), do: seen
+  defp remember(revision, _seen), do: revision
 end

@@ -42,7 +42,21 @@ defmodule Signet.Restart.WatcherTest do
 
   defp feed(reader, item), do: send(reader, {:item, item})
 
-  defp changed, do: {:ok, Fake.changed()}
+  defp changed(revision \\ ""), do: {:ok, Fake.changed(revision)}
+  defp current(revision), do: {:ok, Fake.current(revision)}
+
+  # A watcher on its first of two streams the test feeds.
+  defp start_two_streams do
+    {_channel, watcher} = start([{:ok, feedable(self())}, {:ok, feedable(self())}])
+    assert_receive {:reader, reader}
+    {watcher, reader}
+  end
+
+  # Ends the stream the reader is on and waits until it reads the next one.
+  defp reopen(reader) do
+    feed(reader, {:error, :dropped})
+    assert_receive {:reader, ^reader}
+  end
 
   test "watches the namespace and service it was started for" do
     {channel, _watcher} = start([])
@@ -112,6 +126,72 @@ defmodule Signet.Restart.WatcherTest do
     assert_receive {:watch, ^channel, _}
     assert_receive {:watch, ^channel, _}
     assert slept() == [1_000]
+  end
+
+  test "reports a change made while the watch was closed" do
+    {watcher, reader} = start_two_streams()
+    feed(reader, current("r1"))
+    reopen(reader)
+    feed(reader, current("r2"))
+
+    assert_receive {:bundle_changed, ^watcher}
+    :ok = Watcher.acknowledge(watcher)
+    refute_receive {:bundle_changed, _}, 100
+  end
+
+  test "does not report the first current revision" do
+    {_watcher, reader} = start_two_streams()
+    feed(reader, current("r1"))
+
+    refute_receive {:bundle_changed, _}, 100
+  end
+
+  test "does not report a reopen with the same revision" do
+    {_watcher, reader} = start_two_streams()
+    feed(reader, current("r1"))
+    reopen(reader)
+    feed(reader, current("r1"))
+
+    refute_receive {:bundle_changed, _}, 100
+  end
+
+  test "does not report again a revision a change already carried" do
+    {watcher, reader} = start_two_streams()
+    feed(reader, current("r1"))
+    feed(reader, changed("r2"))
+    assert_receive {:bundle_changed, ^watcher}
+    :ok = Watcher.acknowledge(watcher)
+
+    reopen(reader)
+    feed(reader, current("r2"))
+
+    refute_receive {:bundle_changed, _}, 100
+  end
+
+  test "keeps the last revision through a change without one" do
+    {watcher, reader} = start_two_streams()
+    feed(reader, current("r1"))
+    feed(reader, changed())
+    assert_receive {:bundle_changed, ^watcher}
+    :ok = Watcher.acknowledge(watcher)
+
+    reopen(reader)
+    feed(reader, current("r2"))
+
+    assert_receive {:bundle_changed, ^watcher}
+  end
+
+  test "keeps the revision across a failed open, and the current event resets the backoff" do
+    {_channel, watcher} =
+      start([
+        {:error, :boom},
+        {:ok, [current("r1")]},
+        {:error, :boom},
+        {:ok, then_silent([current("r2")])}
+      ])
+
+    assert_receive {:bundle_changed, ^watcher}
+    assert slept() == [1_000, 1_000, 2_000]
   end
 
   test "stop ends the watcher and its reader" do
