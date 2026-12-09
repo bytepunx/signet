@@ -16,6 +16,12 @@
 # design/conventions/work-management.md asks for: a section directly under
 # `## Notes`, above `### Planning`, merges clean, however many lines main adds.
 #
+# It also runs scripts/check-story-tail.sh, the close-out's guard against that
+# cause, on the same branches: it refuses the branch that writes at the end of
+# its story file, and passes the one that writes above `### Planning`, one that
+# changes only front matter and a criterion, and a repository it has nothing to
+# compare to.
+#
 # Needs git 2.38 or later; no flai, no Docker, no network.
 #
 #   scripts/test-story-file-merge.sh                   # .gitattributes
@@ -27,7 +33,8 @@ case "${attributes}" in
   *) attributes="$(pwd)/${attributes}" ;;
 esac
 cd "$(dirname "$0")/.."
-attributes="${attributes:-$(pwd)/.gitattributes}"
+root="$(pwd)"
+attributes="${attributes:-${root}/.gitattributes}"
 
 # The fixture is a repository of its own, whatever the caller's git state.
 unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
@@ -88,6 +95,8 @@ start() {
   cd "${repo}"
   git init -q -b main
   cp "${attributes}" .gitattributes
+  mkdir scripts
+  cp "${root}/scripts/check-story-tail.sh" scripts/
   story >"${file}"
   git add -A
   git commit -q -m base
@@ -165,11 +174,30 @@ holds() {
   done
 }
 
+# guard <case> <branch> <want> — the guard, run on that branch for the story,
+# exits 0 or 1 as wanted, and says nothing on stdout or stderr that a reader
+# could not act on: a refusal names the file and the fix.
+guard() {
+  git checkout -q "$2"
+  status=0
+  CLOSE_OUT_STORY=S-0001 scripts/check-story-tail.sh >"${work}/out" 2>&1 || status=$?
+  git checkout -q main
+  if [ "${status}" -ne "$3" ]; then
+    fail "$1: the guard exits ${status}, not $3"
+    cat "${work}/out" >&2
+  elif [ "$3" -eq 1 ]; then
+    for want in "${file}" '### Planning' 'work-management.md'; do
+      grep -qF -- "${want}" "${work}/out" || fail "$1: the guard's refusal does not name ${want}"
+    done
+  fi
+}
+
 # I-0060: text after `### Planning` conflicts with the send-back line.
 start
 branch tail tail
 sendback 1
 conflicts "text after Planning" tail
+guard "text after Planning" tail 1
 
 # The rule: a section directly under `## Notes` merges clean.
 start
@@ -177,6 +205,7 @@ branch top top
 sendback 1
 if merge top; then
   holds "section above Planning" 1
+  guard "section above Planning" top 0
 else
   fail "section above Planning: a merge conflicts"
 fi
@@ -191,8 +220,47 @@ else
   fail "section above Planning, seven send-backs: a merge conflicts"
 fi
 
+# A branch that changes only the front matter and a criterion, as flai does
+# when it widens touches and ticks one, passes.
+start
+git checkout -q -b flai main
+sed -i -e 's/^touches: .*/touches: [scripts\/example.sh, scripts\/other.sh]/' -e 's/^- \[ \] The cause no longer occurs/- [x] The cause no longer occurs/' "${file}"
+git commit -q -am "tick"
+sendback 1
+guard "front matter and a criterion" flai 0
+
+# A branch that deletes the end of the file is refused too.
+start
+git checkout -q -b cut main
+head -n -2 "${file}" >"${file}.new"
+mv "${file}.new" "${file}"
+git commit -q -am "cut"
+guard "end of the file deleted" cut 1
+
+# Nothing to compare to: a repository with no main branch.
+start
+git checkout -q -b elsewhere
+git branch -q -m main trunk
+git checkout -q -b tail trunk
+printf 'more\n' >>"${file}"
+git commit -q -am tail
+if ! CLOSE_OUT_STORY=S-0001 scripts/check-story-tail.sh >"${work}/out" 2>&1; then
+  fail "no main branch: the guard refuses"
+  cat "${work}/out" >&2
+fi
+
+# Not a story branch, and no story named.
+start
+git checkout -q -b feature main
+printf 'more\n' >>"${file}"
+git commit -q -am more
+if ! scripts/check-story-tail.sh >"${work}/out" 2>&1; then
+  fail "not a story branch: the guard refuses"
+  cat "${work}/out" >&2
+fi
+
 if [ "${failures}" -ne 0 ]; then
   echo "test-story-file-merge: ${failures} failed" >&2
   exit 1
 fi
-echo "test-story-file-merge: text after Planning conflicts with the send-back line and a section above it merges clean, in a rebase and in a trial merge"
+echo "test-story-file-merge: text after Planning conflicts with the send-back line and a section above it merges clean, in a rebase and in a trial merge, and the guard refuses the first"
