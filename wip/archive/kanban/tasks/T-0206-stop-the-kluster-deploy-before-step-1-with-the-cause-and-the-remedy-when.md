@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 12
-      output: 3206
-      cache_read: 863807
-      cache_write: 18775
-      cost: 0.1904
+      input: 11
+      output: 2859
+      cache_read: 848801
+      cache_write: 30071
+      cost: 0.2314
 ---
 # T-0206 Stop the kluster deploy before step 1 with the cause and the remedy when kubectl does not trust the API certificate
 

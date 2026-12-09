@@ -1,19 +1,19 @@
 ---
 title: Active streams
-updated: 2026-12-08T06:16:48Z
+updated: 2026-12-09T00:18:17Z
 ---
 
 # Active streams
 
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
-| [S-0053](S-0053.md) | flai serve's kluster deploy fails at the namespace step: kubectl cannot verify the cluster API certificate (x509: signed by unknown authority) | in-progress | agent-S-0053 | 2026-12-08T04:01:35Z |
-| [S-0064](S-0064.md) | Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict | in-progress | agent-S-0064 | 2026-12-08T03:54:50Z |
+| [S-0064](S-0064.md) | Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict | review | agent-S-0064 | 2026-12-09T00:13:11Z |
+| [S-0066](S-0066.md) | Nothing checks a story's kluster namespace before acceptance, because signet's manifest names no checks | in-progress | agent-S-0066 | 2026-12-09T00:16:41Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
 | [planner](planner.md) | 46 | 80.3337 USD | 74522 | 2026-12-08T05:32:01Z |
-| [orchestrator](orchestrator.md) | 434 | 58.0140 USD | 162671 | 2026-12-08T05:45:49Z |
-| [curator](curator.md) | 55 | 21.3460 USD | 2722 | 2026-12-08T05:41:03Z |
+| [orchestrator](orchestrator.md) | 440 | 58.7786 USD | 162775 | 2026-12-09T00:14:22Z |
+| [curator](curator.md) | 56 | 21.7928 USD | 2776 | 2026-12-08T06:17:45Z |

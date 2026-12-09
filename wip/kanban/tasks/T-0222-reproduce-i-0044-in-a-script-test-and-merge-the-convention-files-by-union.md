@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 29
-      output: 11337
-      cache_read: 1408310
-      cache_write: 68802
-      cost: 0.5054
+      input: 23
+      output: 7573
+      cache_read: 1378588
+      cache_write: 68148
+      cost: 0.4722
 ---
 # T-0222 Reproduce I-0044 in a script test and merge the convention files by union
 

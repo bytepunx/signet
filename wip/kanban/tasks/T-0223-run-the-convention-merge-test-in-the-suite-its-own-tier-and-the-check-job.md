@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 21
-      output: 8138
-      cache_read: 1010879
-      cache_write: 49385
-      cost: 0.3628
+      input: 16
+      output: 5436
+      cache_read: 989545
+      cache_write: 48917
+      cost: 0.339
 ---
 # T-0223 Run the convention merge test in the suite, its own tier, and the check job
 

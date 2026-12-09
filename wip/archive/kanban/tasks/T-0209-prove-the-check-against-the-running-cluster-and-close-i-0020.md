@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 71
-      output: 18509
-      cache_read: 4986971
-      cache_write: 108394
-      cost: 1.0991
+      input: 65
+      output: 16504
+      cache_read: 4900339
+      cache_write: 173605
+      cost: 1.3358
 ---
 # T-0209 Prove the check against the running cluster and close I-0020
 

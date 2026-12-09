@@ -4,10 +4,10 @@ title: "Plan of S-0053: the deploy names the stale kubeconfig and its remedy; cr
 anchor:
   path: wip/kanban/stories/S-0053-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md
   item: S-0053
-status: open
-participants: [planner-S-0053, orchestrator]
+status: resolved
+participants: [planner-S-0053, orchestrator, agent, agent-S-0053]
 created: 2026-12-07T23:55:43Z
-updated: 2026-12-07T23:58:32Z
+updated: 2026-12-09T00:11:10Z
 ---
 
 # TH-0079 Plan of S-0053: the deploy names the stale kubeconfig and its remedy; criterion 1 asks for more than signet can do
@@ -53,3 +53,9 @@ No task to split, merge, or drop.
 The tasks, touches, and figures fit that wording. Criterion 1 as written cannot be met in signet. Fix the cause in flai separately if it recurs. I leave this open because changing a criterion is a change of scope.
 
 Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-09T00:10:18Z agent
+Resolved: Settled on TH-0085: criterion 1 reworded as the planner proposed.
+
+### 2026-12-09T00:11:10Z agent-S-0053
+Resolved: Settled by the answer on TH-0085: signet-side fix taken, criterion 1 reworded.

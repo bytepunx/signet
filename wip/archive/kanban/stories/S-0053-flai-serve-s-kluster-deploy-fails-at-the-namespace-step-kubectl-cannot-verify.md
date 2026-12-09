@@ -3,10 +3,10 @@ id: S-0053
 type: story
 nature: remediation
 title: "flai serve's kluster deploy fails at the namespace step: kubectl cannot verify the cluster API certificate (x509: signed by unknown authority)"
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-07T23:52:33Z
-updated: 2026-12-08T04:01:39Z
+updated: 2026-12-09T00:18:17Z
 transitions:
   - to: ready
     at: 2026-12-08T03:51:05Z
@@ -14,8 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-08T03:51:14Z
     by: agent-S-0053
+  - to: review
+    at: 2026-12-09T00:11:31Z
+    by: agent-S-0053
+  - to: done
+    at: 2026-12-09T00:18:17Z
+    by: alex
 blocked:
   - from: 2026-12-08T04:01:39Z
+    until: 2026-12-09T00:10:18Z
     reason: awaiting the operator on TH-0085
 tags: []
 topics: [kluster, deployment, testing]
@@ -27,19 +34,23 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 626
+  seconds: 704
   priced_by: harness
   turns:
     - day: 2026-12-08
       hand_edits: 1
       work: 55
+    - day: 2026-12-09
+      ceremony: 1
+      hand_edits: 1
+      work: 11
   models:
     - model: claude-sonnet-5-5
-      input: 130
-      output: 34110
-      cache_read: 9190187
-      cache_write: 199753
-      cost: 2.0254
+      input: 160
+      output: 40419
+      cache_read: 12001144
+      cache_write: 425167
+      cost: 3.2713
   strategic:
     - kind: planner
       seconds: 773
@@ -52,15 +63,15 @@ usage:
           cache_write: 106457
           cost: 3.4343
     - kind: orchestrator
-      seconds: 41
+      seconds: 60
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 22
-          output: 201
-          cache_read: 556035
-          cache_write: 104116
-          cost: 0.426
+          input: 36
+          output: 301
+          cache_read: 884820
+          cache_write: 178043
+          cost: 0.6862
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -86,7 +97,7 @@ finalized:
 This story remediates [I-0020](../../../design/issues/I-0020-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md), "flai serve's kluster deploy fails at the namespace step: kubectl cannot verify the cluster API certificate (x509: signed by unknown authority)". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0020 describes no longer occurs, with a test that reproduces it where one fits
+- [x] A deploy that meets an untrusted API certificate stops before it applies anything and names the cause and the remedy, with a test that reproduces it
 - [x] I-0020 is closed with `flai issue close I-0020 --reason` saying what fixed it
 
 ## Tasks
@@ -137,4 +148,4 @@ No folder touch is kept. No `after`: the story reads no other story's output. S-
 - The test reproduces the error with a fake `kubectl`. The same script with the real `kubectl`, against a local server with an untrusted certificate, stopped the same way with exit 1.
 - The deploy of `s-0053` passed at `fb05244`, so the new check does not refuse a healthy cluster.
 
-Criterion 1 is not ticked. flai's kubeconfig can still stop matching the cluster, so "the cause no longer occurs" is not true. TH-0085 asks the operator what the criterion should say.
+Criterion 1 was reworded on the answer to TH-0085, which settles TH-0079 too. It first asked that the cause no longer occur. That is still not so: flai's kubeconfig can stop matching the cluster, and keeping it current is system-flow's to change.

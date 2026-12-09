@@ -3,17 +3,51 @@ id: S-0066
 type: story
 nature: improvement
 title: Nothing checks a story's kluster namespace before acceptance, because signet's manifest names no checks
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-09T00:10:44Z
-updated: 2026-12-09T00:10:44Z
-transitions: []
+updated: 2026-12-09T00:16:27Z
+transitions:
+  - to: ready
+    at: 2026-12-09T00:10:46Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T00:10:55Z
+    by: agent-S-0066
 tags: []
+topics: [kluster, deployment, testing, scripts]
+touches: [system-flow.yaml, scripts/kluster-checks.sh, scripts/test-kluster-checks.sh, scripts/README.md, docs/operators/kluster.md, scripts/kluster-env.sh, scripts/test.sh, docs/operators/index.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: log
+  seconds: 332
+  estimated: true
+  priced_by: estimate
+  turns:
+    - day: 2026-12-09
+      work: 29
+  models:
+    - model: claude-sonnet-5-5
+      input: 80
+      output: 326
+      cache_read: 5499504
+      cache_write: 235087
+      cost: 1.6292
+  strategic:
+    - kind: orchestrator
+      seconds: 4
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 3
+          output: 16
+          cache_read: 75057
+          cache_write: 22664
+          cost: 0.0631
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -33,6 +67,10 @@ When flai serve deploys a story into its kluster namespace, it also runs checks 
 - [ ] `docs/operators/kluster.md` says what the checks run and how to run them by hand.
 
 ## Tasks
+- T-0230 Add scripts/kluster-checks.sh and its test without a cluster
+- T-0231 Name the checks in system-flow.yaml and give their test a tier
+- T-0232 Document what the kluster checks run and how to run them by hand
+- T-0233 Run the checks against S-0066's deployed namespace
 
 ## Notes
 

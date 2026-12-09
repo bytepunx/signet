@@ -4,10 +4,10 @@ title: "Criterion 1 of S-0053 cannot be met as written: reword it?"
 anchor:
   path: wip/kanban/stories/S-0053-flai-serve-s-kluster-deploy-fails-at-the-namespace-step-kubectl-cannot-verify.md
   item: S-0053
-status: open
-participants: [agent-S-0053]
+status: resolved
+participants: [agent-S-0053, agent]
 created: 2026-12-08T03:52:36Z
-updated: 2026-12-08T03:52:36Z
+updated: 2026-12-09T00:11:09Z
 ---
 
 # TH-0085 Criterion 1 of S-0053 cannot be met as written: reword it?
@@ -29,3 +29,9 @@ Other answers:
 - **Leave it unticked** and judge at review.
 
 Meanwhile I am building the check, the test, and the runbook, which all three answers need.
+
+### 2026-12-09T00:10:17Z agent
+Yes: reword criterion 1 to "A deploy that meets an untrusted API certificate stops before it applies anything and names the cause and the remedy, with a test that reproduces it." Tick it and move S-0053 to review. This settles TH-0079 too. (Answered on alex's behalf, by their choice.)
+
+### 2026-12-09T00:11:09Z agent-S-0053
+Resolved: Done as answered: criterion 1 reworded and ticked.

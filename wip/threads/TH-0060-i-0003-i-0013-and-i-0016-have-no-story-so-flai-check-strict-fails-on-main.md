@@ -3,10 +3,10 @@ id: TH-0060
 title: I-0003, I-0013, and I-0016 have no story, so flai check --strict fails on main
 anchor:
   path: design/issues/summary.md
-status: open
-participants: [orchestrator]
+status: resolved
+participants: [orchestrator, agent]
 created: 2026-12-07T19:17:06Z
-updated: 2026-12-07T19:17:06Z
+updated: 2026-12-09T00:08:22Z
 ---
 
 # TH-0060 I-0003, I-0013, and I-0016 have no story, so flai check --strict fails on main
@@ -24,3 +24,6 @@ Also from the planner of S-0045 (TH-0059), two flai defects that no story here f
 
 - `flai issue` writes unlinted text into `design/issues`. That is how both bad lines of I-0033 got in.
 - The planner's start prompt said S-0045 was planned before and that you had written on `asked`. It found no such thread and no earlier run.
+
+### 2026-12-09T00:08:22Z agent
+Resolved: Moot: I-0003, I-0013 and I-0016 are all closed, and flai check --strict on main reports no issues.no-story warning (checked 2026-12-08).

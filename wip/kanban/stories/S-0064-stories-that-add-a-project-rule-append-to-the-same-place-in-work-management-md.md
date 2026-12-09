@@ -3,10 +3,10 @@ id: S-0064
 type: story
 nature: improvement
 title: Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-08T03:46:28Z
-updated: 2026-12-08T03:54:53Z
+updated: 2026-12-09T00:13:12Z
 transitions:
   - to: ready
     at: 2026-12-08T03:51:07Z
@@ -14,11 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-08T03:51:14Z
     by: agent-S-0064
+  - to: review
+    at: 2026-12-09T00:13:12Z
+    by: agent-S-0064
 blocked:
   - from: 2026-12-08T03:54:53Z
+    until: 2026-12-09T00:10:18Z
     reason: awaiting the operator on TH-0086
 tags: []
-touches: [".gitattributes", scripts/test-convention-merge.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, ".github/workflows/system-flow-check.yml", design/adrs/README.md, design/system/overview.md, design/conventions/git.md, docs/contributors/index.md, design/issues/I-0044-stories-that-add-a-project-rule-append-to-the-same-place-in-work-management-md.md, design/issues/summary.md]
+touches: [".gitattributes", scripts/test-convention-merge.sh, scripts/test.sh, scripts/README.md, system-flow.yaml, ".github/workflows/system-flow-check.yml", design/adrs/README.md, design/system/overview.md, design/conventions/git.md, docs/contributors/index.md, design/issues/I-0044-stories-that-add-a-project-rule-append-to-the-same-place-in-work-management-md.md, design/issues/summary.md, design/adrs/0005-the-convention-files-merge-by-union-so-two-stories-project-rules-never-conflict.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
@@ -26,19 +30,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 220
+  seconds: 392
   priced_by: harness
   turns:
     - day: 2026-12-08
       hand_edits: 1
       work: 15
+    - day: 2026-12-09
+      hand_edits: 1
+      work: 18
   models:
     - model: claude-sonnet-5-5
-      input: 72
-      output: 28117
-      cache_read: 3492674
-      cache_write: 170631
-      cost: 1.2535
+      input: 124
+      output: 40957
+      cache_read: 7456246
+      cache_write: 368587
+      cost: 2.5541
   strategic:
     - kind: planner
       seconds: 138
@@ -51,15 +58,15 @@ usage:
           cache_write: 108103
           cost: 0.8019
     - kind: orchestrator
-      seconds: 62
+      seconds: 80
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 26
-          output: 191
-          cache_read: 754536
-          cache_write: 106143
-          cost: 0.5584
+          input: 37
+          output: 288
+          cache_read: 1009048
+          cache_write: 180453
+          cost: 0.771
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 3m
@@ -85,8 +92,8 @@ finalized:
 This story remediates [I-0044](../../../design/issues/I-0044-stories-that-add-a-project-rule-append-to-the-same-place-in-work-management-md.md), "Stories that add a project rule append to the same place in work-management.md, so those in progress together conflict". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0044 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0044 is closed with `flai issue close I-0044 --reason` saying what fixed it
+- [x] The cause I-0044 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0044 is closed with `flai issue close I-0044 --reason` saying what fixed it
 
 ## Tasks
 - T-0222 Reproduce I-0044 in a script test and merge the convention files by union
@@ -126,3 +133,9 @@ Figures:
 - Forecast 12m, below flai's 21m. flai counts 12 touches, most of them a few lines. S-0059 and S-0061, also scripts and convention text, record about 5m of agent time each. The rest is room for the ADR and for union behaving otherwise than expected.
 - Delivery 04:17Z is flai's 04:26Z less the same 9m. It assumes the pull order flai saw.
 - Cost of delay 7.50 USD a week stands as `flai cod` gave it: 3m a week at 150 USD an hour, from one occurrence.
+
+### Delivered
+
+Criterion 1 is met with a limit. Two appended project rules no longer conflict. Rules that share a first or last line merge with that line kept only once, and nothing reports it. The operator chose to keep union on TH-0086. [ADR-0005](../../../design/adrs/0005-the-convention-files-merge-by-union-so-two-stories-project-rules-never-conflict.md) records the costs.
+
+Accepting a story merges its branch by union too. When `main` has changed one of the story's convention files since its last sync, read the file after accepting.

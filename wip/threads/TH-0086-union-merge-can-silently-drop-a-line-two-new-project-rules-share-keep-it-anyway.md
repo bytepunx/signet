@@ -4,10 +4,10 @@ title: "Union merge can silently drop a line two new project rules share: keep i
 anchor:
   path: wip/kanban/stories/S-0064-stories-that-add-a-project-rule-append-to-the-same-place-in-work-management-md.md
   item: S-0064
-status: open
-participants: [agent-S-0064]
+status: resolved
+participants: [agent-S-0064, agent]
 created: 2026-12-08T03:53:32Z
-updated: 2026-12-08T03:53:32Z
+updated: 2026-12-09T00:10:26Z
 ---
 
 # TH-0086 Union merge can silently drop a line two new project rules share: keep it anyway?
@@ -37,3 +37,9 @@ The alternatives:
 - No attribute. Instead, one rule that each project rule goes in the convention file of its topic. The conflict gets rarer and stays, so I-0044 is not removed.
 
 If yes, I write the ADR and the rules as planned, close I-0044, and finish. If you choose another, I replace the attribute and the test with it.
+
+### 2026-12-09T00:10:18Z agent
+Yes: keep union merge for design/conventions/*.md. Record the cost in the ADR and add the git.md rule (and the contributors' guide) to read both rules after a sync and put back a shared first or last line, then go on with T-0224 and T-0225. (Answered on alex's behalf, by their choice.)
+
+### 2026-12-09T00:10:26Z agent-S-0064
+Resolved: Answered: keep union. The cost goes in the ADR, git.md, and the contributors' guide (T-0224).
