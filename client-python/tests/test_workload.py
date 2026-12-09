@@ -24,7 +24,7 @@ from signet_client import workload as workload_mod
 from signet_client.errors import SignetError
 
 
-def _self_signed(cn: str):
+def _self_signed(cn: str, lifetime=datetime.timedelta(days=1)):
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, cn)])
     cert = (
@@ -34,9 +34,7 @@ def _self_signed(cn: str):
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(datetime.datetime.now(datetime.timezone.utc))
-        .not_valid_after(
-            datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1)
-        )
+        .not_valid_after(datetime.datetime.now(datetime.timezone.utc) + lifetime)
         .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
         .sign(key, hashes.SHA256())
     )
@@ -178,6 +176,23 @@ def test_dial_workload_missing_bundle_raises_clear_error_and_closes_source(monke
 
     # dial_workload must close the source it opened before raising, even on
     # this "connected fine, but nothing usable" failure path.
+    assert _FakeX509Source.instances[0].closed is True
+
+
+def test_dial_workload_expired_svid_raises_clear_error_and_closes_source(monkeypatch):
+    def _make_source_with_expired_svid(socket_path=None, timeout_in_seconds=None):
+        source = _FakeX509Source(socket_path=socket_path)
+        key, cert = _self_signed("workload", lifetime=datetime.timedelta(0))
+        source._context = _FakeContext(_FakeSvid(key, cert), _FakeBundle(cert))
+        return source
+
+    monkeypatch.setattr(real_spiffe, "X509Source", _make_source_with_expired_svid)
+
+    with pytest.raises(SignetError, match=r"SVID expired"):
+        workload_mod.dial_workload(
+            "signet.internal:8443", "unix:///tmp/agent.sock", "example.org"
+        )
+
     assert _FakeX509Source.instances[0].closed is True
 
 

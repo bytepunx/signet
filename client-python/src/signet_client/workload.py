@@ -5,11 +5,11 @@ Requires the optional ``spiffe`` extra: ``pip install signet-client[workload]``.
 That package (PyPI: ``spiffe``, https://github.com/HewlettPackard/py-spiffe)
 is the actively-maintained Python SPIFFE Workload API client — confirmed via
 its PyPI release history and GitHub activity while building this module (see
-python/README.md's "SPIFFE support" section for the full writeup, including
-a real gap: grpc-python has no public hook for inspecting the server's
-presented SPIFFE ID after the TLS handshake, so this module cannot fully
-replicate the Go client's ``tlsconfig.AuthorizeMemberOf`` semantics — see
-below and the README for what is and isn't covered).
+client-python/README.md's "SPIFFE support" section for the full writeup,
+including a real gap: grpc-python has no public hook for replacing its
+hostname check or inspecting the server's presented SPIFFE ID, so this module
+cannot replicate the Go client's ``tlsconfig.AuthorizeMemberOf`` semantics —
+see below and the README for what is and isn't covered).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import grpc
 
 from signet.v1 import secrets_pb2_grpc
 
+from ._rotation import RotatingChannel
 from .errors import SignetError
 
 __all__ = ["dial_workload", "secrets_client"]
@@ -55,6 +56,13 @@ def dial_workload(
             channel.close()
             source.close()
 
+    ``channel`` follows the SVID as the source rotates it, so it is dialed
+    once. It holds one connection per SVID: new calls use the current one,
+    and a connection closes one second before its SVID expires, ending the
+    calls, streams, and restart lock still on it with ``CANCELLED``. With no
+    unexpired SVID a call raises a ``grpc.RpcError`` with ``UNAVAILABLE``.
+    The server certificate's expiry is not watched.
+
     ``channel`` is also usable with :func:`~signet_client.admin.gitops_client`
     for the subset of GitOpsService reachable this way (``SyncBundle``,
     ``PatchServiceConfig``, ``GetSOPSPublicKey``) without needing an admin
@@ -73,13 +81,17 @@ def dial_workload(
     credentials do. In the common (non-federated) case this distinction is
     largely academic, since a trust domain's own CA only ever signs SVIDs
     for that trust domain; it matters mainly under federation, where a
-    single CA might be trusted by multiple trust domains. See
-    python/README.md for more detail.
+    single CA might be trusted by multiple trust domains.
+
+    grpc-python's hostname check also refuses a server certificate that has
+    only a SPIFFE URI and no DNS or IP name, which is normal for an SVID.
+    See "SPIFFE support" in client-python/README.md.
 
     Raises:
         SignetError: if the optional ``spiffe`` package isn't installed, the
             Workload API can't be reached, ``trust_domain`` is malformed, no
-            X.509 bundle is available for it, or the channel fails to dial.
+            X.509 bundle is available for it, the SVID has expired, or the
+            channel fails to dial.
     """
     try:
         from spiffe import TrustDomain, X509Source
@@ -87,10 +99,8 @@ def dial_workload(
         raise SignetError(
             "signet: dial_workload requires the optional 'spiffe' package; "
             "install with `pip install signet-client[workload]` (see "
-            "python/README.md's SPIFFE section)"
+            "client-python/README.md's SPIFFE section)"
         ) from e
-
-    from cryptography.hazmat.primitives import serialization
 
     try:
         td = TrustDomain(trust_domain)
@@ -107,34 +117,7 @@ def dial_workload(
         ) from e
 
     try:
-        context = source.get_x509_context()
-        svid = context.default_svid
-        bundle = context.x509_bundle_set.get_bundle_for_trust_domain(td)
-        if bundle is None:
-            raise SignetError(
-                f"signet: no X.509 bundle available for trust domain "
-                f"{trust_domain!r} (is the Workload API federated with it?)"
-            )
-
-        cert_chain_pem = b"".join(
-            cert.public_bytes(serialization.Encoding.PEM) for cert in svid.cert_chain
-        )
-        private_key_pem = svid.private_key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption(),
-        )
-        root_certificates_pem = b"".join(
-            cert.public_bytes(serialization.Encoding.PEM)
-            for cert in bundle.x509_authorities
-        )
-
-        creds = grpc.ssl_channel_credentials(
-            root_certificates=root_certificates_pem,
-            private_key=private_key_pem,
-            certificate_chain=cert_chain_pem,
-        )
-        channel = grpc.secure_channel(addr, creds)
+        channel = RotatingChannel(addr, source, td)
     except SignetError:
         source.close()
         raise
