@@ -1,0 +1,23 @@
+---
+id: I-0060
+title: Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
+class: defect
+status: open
+count: 1
+first_reported: 2026-12-09T16:37:23Z
+last_reported: 2026-12-09T16:37:23Z
+updated: 2026-12-09T16:37:23Z
+---
+
+# I-0060 Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
+
+## Description
+Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
+
+## Instances
+
+### 2026-12-09T16:37:23Z
+Story: S-0079.
+2026-12-09: S-0079 was sent back from review four times on TH-0107, TH-0108, TH-0109 and TH-0110, each because the rebase onto main stopped on the story file. flai appends a 'moved to in-progress' line at the end of the story's Notes at each send-back, and the agent's own section (Limit of criterion 1) sits at the same end, so the replay of the commit that added it conflicts every time main gains another such line. The agent keeps both sides and closes out again; each round costs a close-out and a move to review. The conflict is on a line only flai writes.
+
+## Remediation
