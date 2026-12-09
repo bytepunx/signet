@@ -6,7 +6,7 @@ title: wait_for_events ends a story's agent while its close-out and kluster depl
 status: review
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T16:05:57Z
+updated: 2026-12-09T16:35:37Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:37Z
@@ -35,6 +35,12 @@ transitions:
   - to: review
     at: 2026-12-09T16:05:57Z
     by: agent-S-0079
+  - to: in-progress
+    at: 2026-12-09T16:35:14Z
+    by: flai
+  - to: review
+    at: 2026-12-09T16:35:37Z
+    by: agent-S-0079
 tags: [flai, wait-for-events]
 topics: [flai, issues, wait-for-events]
 touches: [design/conventions/work-management.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, design/issues/summary.md, design/issues/I-0059-flai-serve-s-kluster-deploy-of-a-story-that-needs-none-fails-at-the-up-step.md]
@@ -45,20 +51,20 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 225
+  seconds: 246
   priced_by: harness
   turns:
     - day: 2026-12-09
-      ceremony: 3
+      ceremony: 4
       hand_edits: 3
-      work: 49
+      work: 54
   models:
     - model: claude-sonnet-5-5
-      input: 122
-      output: 15423
-      cache_read: 5310200
-      cache_write: 183915
-      cost: 1.4212
+      input: 136
+      output: 16855
+      cache_read: 6200629
+      cache_write: 189145
+      cost: 1.5455
   strategic:
     - kind: planner
       seconds: 33
@@ -71,15 +77,15 @@ usage:
           cache_write: 46331
           cost: 0.4365
     - kind: orchestrator
-      seconds: 89
+      seconds: 94
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 54
-          output: 442
-          cache_read: 1475238
-          cache_write: 332485
-          cost: 1.1894
+          input: 60
+          output: 498
+          cache_read: 1601300
+          cache_write: 368873
+          cost: 1.297
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -149,3 +155,4 @@ No `after`: the story reads no other story's output.
 - 2026-12-09T15:14:53Z: moved to in-progress: flai serve's kluster deploy of S-0079 failed at the up step, at commit 266b9cdb0b22
 - 2026-12-09T15:20:45Z: moved to in-progress: rebase and resolve job S-0079-20261209T152045Z: the rebase of story/S-0079 onto main stopped on conflicts in design/issues/summary.md, wip/kanban/stories/S-0079-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0079
 - 2026-12-09T16:05:26Z: moved to in-progress: rebase and resolve job S-0079-20261209T160525Z: the rebase of story/S-0079 onto main stopped on conflicts in design/issues/summary.md, wip/kanban/stories/S-0079-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0079
+- 2026-12-09T16:35:14Z: moved to in-progress: the rebase of story/S-0079 onto main stopped on conflicts in wip/kanban/stories/S-0079-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, which the acceptance of S-0079 by alex cannot settle, so it aborted the rebase; its agent settles it in the worktree and syncs it with flai stream sync S-0079
