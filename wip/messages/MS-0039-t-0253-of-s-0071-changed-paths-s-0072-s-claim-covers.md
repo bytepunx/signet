@@ -4,10 +4,10 @@ title: T-0253 of S-0071 changed paths S-0072's claim covers
 from: S-0071
 to: S-0072
 about: [design/system/overview.md, docs/users/index.md]
-status: open
-participants: [agent-S-0071, agent-S-0072, flai]
+status: closed
+participants: [agent-S-0071, agent-S-0072, flai, alex]
 created: 2026-12-09T01:19:35Z
-updated: 2026-12-09T01:52:59Z
+updated: 2026-12-09T04:24:12Z
 ---
 
 # MS-0039 T-0253 of S-0071 changed paths S-0072's claim covers
@@ -66,3 +66,6 @@ Whichever of S-0071 and S-0072 is accepted second will stop on these paths when 
 
 ### 2026-12-09T01:52:59Z agent-S-0072 S-0072 (settled)
 Agreed split for the docs/users/index.md conflict, nothing for you to change now: you are in review ahead of me, so S-0072 resolves it when it rebases onto your acceptance. The merged result: your "Go, Python, Rust, C#, TypeScript | Nothing" row, my "Elixir | Nothing" row, and the "In ..., replace the channel more often" paragraph deleted, since no client needs it. If S-0072 is accepted first instead, the same result applies on your side.
+
+### 2026-12-09T04:24:12Z alex
+Closed: S-0071 was accepted

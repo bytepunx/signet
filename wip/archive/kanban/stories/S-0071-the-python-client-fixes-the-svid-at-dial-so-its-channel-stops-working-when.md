@@ -3,10 +3,10 @@ id: S-0071
 type: story
 nature: remediation
 title: The Python client fixes the SVID at dial, so its channel stops working when signet closes the connection at that SVID's expiry
-status: review
+status: done
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T01:43:26Z
+updated: 2026-12-09T04:24:12Z
 transitions:
   - to: ready
     at: 2026-12-09T01:10:48Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T01:43:26Z
     by: agent-S-0071
+  - to: done
+    at: 2026-12-09T04:24:12Z
+    by: alex
 tags: [client-python]
 topics: [spiffe, security]
 touches: [client-python/src/signet_client/_rotation.py, client-python/src/signet_client/workload.py, client-python/tests/test_rotation.py, client-python/tests/test_workload.py, client-python/tests/test_workload_expiry.py, client-python/README.md, docs/users/index.md, design/adrs/README.md, design/issues/I-0045-the-python-client-fixes-the-svid-at-dial-so-its-channel-stops-working-when.md, design/issues/summary.md, design/issues/I-0051-python-s-dial-workload-cannot-connect-to-signet-whose-certificate-has-only-a.md, design/adrs/0007-a-dialed-python-workload-channel-holds-one-connection-per-svid-and-makes-no.md, design/system/overview.md]

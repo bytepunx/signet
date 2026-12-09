@@ -9,7 +9,7 @@ date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0072]
 ---
 
 # D-0040 The Elixir client's tests wait 5 s for a message, set in `test_helper.exs`, so no `assert_receive` gives a shorter timeout of its own

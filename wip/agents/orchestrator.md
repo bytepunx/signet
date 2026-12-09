@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 64.3444
-accrued_seconds: 163978
-tasks_completed: 490
-last_run: 2026-12-09T01:55:28Z
+accrued_cost: 64.4852
+accrued_seconds: 164004
+tasks_completed: 492
+last_run: 2026-12-09T03:50:11Z
 ---
 
 # Orchestrator activity
@@ -3441,6 +3441,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 19
 - Cost: 0.0932 USD, estimated
+
+### 2026-12-09T03:49:47Z
+
+- Summary: release-due S-0069: no action. orchestration.permissions.publish is off in system-flow.yaml (only plan_backlog_stories, promote_to_ready, order_ready are on), so I neither evaluated nor published a release.
+- Items: S-0069
+- Seconds: 2
+- Cost: 0.0578 USD, estimated
+
+### 2026-12-09T03:50:11Z
+
+- Summary: I did not evaluate or publish a release for S-0069. The `publish` permission is off in `system-flow.yaml`. Only `plan_backlog_stories`, `promote_to_ready` and `order_ready` are on.
+- Items: none
+- Seconds: 24
+- Cost: 0.0830 USD, estimated
 
 ## Refusals
 
