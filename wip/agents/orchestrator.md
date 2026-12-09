@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 72.5897
-accrued_seconds: 165072
-tasks_completed: 576
-last_run: 2026-12-09T18:02:35Z
+accrued_cost: 72.8055
+accrued_seconds: 165091
+tasks_completed: 578
+last_run: 2026-12-09T18:23:20Z
 ---
 
 # Orchestrator activity
@@ -4043,6 +4043,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0079
 - Seconds: 9
 - Cost: 0.1570 USD, estimated
+
+### 2026-12-09T18:23:07Z
+
+- Summary: S-0080 is in review at f5eddcbd3613, the branch head, with a passing close-out. I did not accept it, because orchestration.permissions.accept_reviews is off. It is left for the operator. The ready column is empty and no backlog story is a candidate, since S-0081 and S-0082 are drafts, so I did nothing else.
+- Items: S-0080
+- Seconds: 6
+- Cost: 0.1589 USD, estimated
+
+### 2026-12-09T18:23:20Z
+
+- Summary: I did not accept S-0080: `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`. It stays in review for the operator.
+- Items: none
+- Seconds: 13
+- Cost: 0.0569 USD, estimated
 
 ## Refusals
 

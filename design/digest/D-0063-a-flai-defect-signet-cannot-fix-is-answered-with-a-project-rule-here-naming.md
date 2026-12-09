@@ -2,9 +2,9 @@
 id: D-0063
 title: A flai defect signet cannot fix is answered with a project rule here, naming what stays flai's, and a criterion that rule meets is ticked with its limit written in the story's Notes
 kind: decision
-sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076, S-0062, I-0034, S-0058, I-0026, TH-0075, S-0065, I-0049, TH-0087, S-0070, I-0042]
+sources: [TH-0035, TH-0077, S-0061, I-0031, S-0059, I-0027, S-0052, I-0016, TH-0076, S-0062, I-0034, S-0058, I-0026, TH-0075, S-0065, I-0049, TH-0087, S-0070, I-0042, S-0079, I-0056]
 topics: [flai, issues]
-paths: [design/conventions, docs/operators/kluster.md, design/conventions/delegation.md]
+paths: [design/conventions, docs/operators/kluster.md, design/conventions/delegation.md, design/conventions/work-management.md]
 date: 2026-12-08
 status: active
 absorbed_by: ""
@@ -34,6 +34,8 @@ S-0065 did the same for flai answering a kluster teardown with the story's runni
 
 S-0070 did the same for `flai guard` refusing a task sub-agent the read-only `git for-each-ref` and `git check-ignore` (I-0042). It reproduced the refusal on flai 1.115.32, wrote the rule in `design/conventions/delegation.md` naming the forms the guard passes, and ticked criterion 1 with its limit in the story's Notes: the rule only keeps a sub-agent from needing the commands, and the guard change stays system-flow's. The operator accepted it.
 
+S-0079 did the same for `wait_for_events` ending a story's agent while its close-out and kluster deploy were held for a flai serve upgrade (I-0056). It wrote a project rule in `design/conventions/work-management.md`: settle what awaits another story before holding for a held job, and write the narrative's state naming each pending job when ended. It closed I-0056 naming what stays flai's, which is `wait_for_events` counting a pending close-out or deploy job as a reason to wait, and a settled reply starting an ended agent again. The plan was kept as the planner drafted it (TH-0099). The operator accepted the story.
+
 When a later flai release has already fixed the defect, D-0045 applies instead.
 
-Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076, S-0062 (`wip/archive/agents/S-0062.md`, Decisions), I-0034, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), I-0026, TH-0075, S-0065 (`wip/archive/agents/S-0065.md`, Decisions), I-0049, TH-0087, S-0070 (`wip/archive/agents/S-0070.md`, Decisions), I-0042.
+Sources: TH-0035, TH-0077, S-0061 (`wip/archive/agents/S-0061.md`, Decisions), I-0031, S-0059, I-0027, S-0052 (`wip/archive/agents/S-0052.md`, Decisions), I-0016, TH-0076, S-0062 (`wip/archive/agents/S-0062.md`, Decisions), I-0034, S-0058 (`wip/archive/agents/S-0058.md`, Decisions), I-0026, TH-0075, S-0065 (`wip/archive/agents/S-0065.md`, Decisions), I-0049, TH-0087, S-0070 (`wip/archive/agents/S-0070.md`, Decisions), I-0042, S-0079 (`wip/archive/agents/S-0079.md`, Decisions), I-0056.

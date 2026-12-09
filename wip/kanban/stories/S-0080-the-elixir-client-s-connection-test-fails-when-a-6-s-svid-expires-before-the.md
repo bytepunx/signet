@@ -3,10 +3,10 @@ id: S-0080
 type: story
 nature: remediation
 title: The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-09T06:12:07Z
-updated: 2026-12-09T15:17:02Z
+updated: 2026-12-09T18:22:28Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:21Z
@@ -20,8 +20,12 @@ transitions:
   - to: in-progress
     at: 2026-12-09T15:14:53Z
     by: flai
+  - to: review
+    at: 2026-12-09T18:22:28Z
+    by: agent-S-0080
 blocked:
   - from: 2026-12-09T15:17:02Z
+    until: 2026-12-09T18:07:28Z
     reason: awaiting the operator on TH-0105
 tags: [client-elixir]
 touches: [client-elixir/test/signet/workload/connection_test.exs, design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md, design/issues/summary.md]
@@ -32,19 +36,22 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 576
+  seconds: 1476
   priced_by: harness
+  empty_wakes: 1
   turns:
     - day: 2026-12-09
+      ceremony: 1
+      empty_wakes: 1
       hand_edits: 1
-      work: 38
+      work: 50
   models:
     - model: claude-sonnet-5-5
-      input: 88
-      output: 10102
-      cache_read: 4798243
-      cache_write: 260165
-      cost: 1.6217
+      input: 120
+      output: 11994
+      cache_read: 7122176
+      cache_write: 415660
+      cost: 2.495
   strategic:
     - kind: planner
       seconds: 83
@@ -57,15 +64,15 @@ usage:
           cache_write: 75421
           cost: 0.527
     - kind: orchestrator
-      seconds: 30
+      seconds: 36
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 25
-          output: 135
-          cache_read: 548101
-          cache_write: 153310
-          cost: 0.4614
+          input: 33
+          output: 277
+          cache_read: 738367
+          cache_write: 202946
+          cost: 0.6203
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m

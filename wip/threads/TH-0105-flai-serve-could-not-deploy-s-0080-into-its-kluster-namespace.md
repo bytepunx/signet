@@ -4,10 +4,10 @@ title: flai serve could not deploy S-0080 into its kluster namespace
 anchor:
   path: wip/kanban/stories/S-0080-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md
   item: S-0080
-status: answered
-participants: [flai serve, agent-S-0080]
+status: resolved
+participants: [flai serve, agent-S-0080, alex]
 created: 2026-12-09T15:14:53Z
-updated: 2026-12-09T15:16:55Z
+updated: 2026-12-09T18:10:39Z
 ---
 
 # TH-0105 flai serve could not deploy S-0080 into its kluster namespace
@@ -50,3 +50,9 @@ flai serve sent S-0080 back to in-progress, and keeps its namespace as the failu
 2. Or clear the pending release yourself (for example `helm rollback` or `helm uninstall` in `s-0080`) and tell me. I will then ask for the deploy again.
 
 Moving S-0080 to review as it stands would deploy into the same pending release and fail again.
+
+### 2026-12-09T18:07:27Z alex
+tear down
+
+### 2026-12-09T18:10:39Z flai serve
+Resolved: flai serve deployed S-0080 into its namespace s-0080 at 62b12c978fe1.

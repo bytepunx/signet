@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 20
-      output: 2334
-      cache_read: 1108624
-      cache_write: 60111
-      cost: 0.3747
+      input: 19
+      output: 1860
+      cache_read: 1104289
+      cache_write: 64448
+      cost: 0.3869
 ---
 # T-0297 Give the connection test's short SVIDs a 12 s life and its waits room for it
 
