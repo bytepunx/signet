@@ -210,6 +210,12 @@ while no change has arrived yet: signet sends nothing on `WatchServiceBundle`, r
 headers included, until the first change. A `wait_for_restart` still waiting for that change
 then returns `RestartError::WatchStopped`.
 
+Cancelling the token ends `wait_for_restart` after that change too. During the debounce it
+returns `RestartError::Cancelled` or `RestartError::WatchStopped`. While it is queued for the
+lock it returns `RestartError::Cancelled` and ends the lock stream, so signet drops the queued
+request, or releases a lock it had just granted. Once `wait_for_restart` has returned a `Lock`,
+cancelling does nothing to it: call `release()`.
+
 Heartbeats are sent at `ttl / 4`, not `ttl / 2` — this was a real bug found (and already
 fixed) in [kickr](https://github.com/bytepunx/kickr)'s own restart-lock client, and is
 called out explicitly in
@@ -279,6 +285,9 @@ change. The tests cover:
   eventually delivers a change.
 - Cancelling while that server has not answered the watch call closes `watch_bundle`'s
   receiver, and makes `wait_for_restart` return `RestartError::WatchStopped`.
+- Against a server that reports one change and then only queues the lock request,
+  cancelling makes `wait_for_restart` return `RestartError::Cancelled` and ends the lock
+  stream; cancelled after the change but before the lock wait, it sends no lock request.
 - `dial_admin`/`admin_transport_decision`: empty/whitespace-only token rejected; loopback
   address defaults to plaintext; non-loopback address requires TLS; `force_tls` upgrades a
   loopback address; a CA PEM bundle forces TLS even on loopback; an invalid CA PEM bundle

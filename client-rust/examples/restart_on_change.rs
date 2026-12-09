@@ -77,9 +77,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = parse_args();
     let cancel = CancellationToken::new();
 
-    // SIGTERM/SIGINT should look like "shut down cleanly, no change arrived
-    // yet" — cancel the wait so `wait_for_restart` returns promptly instead
-    // of blocking forever.
+    // SIGTERM/SIGINT should look like "shut down cleanly, no restart to
+    // coordinate" — cancel the wait so `wait_for_restart` returns promptly,
+    // whether it is waiting for a change or queued for the lock.
     #[cfg(unix)]
     {
         let cancel = cancel.clone();
@@ -123,7 +123,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         Ok(lock) => lock,
         Err(_) if cancel.is_cancelled() => {
-            eprintln!("shutting down: cancelled before any change arrived");
+            eprintln!("shutting down: cancelled before the restart lock was acquired");
             return Ok(());
         }
         Err(e) => return Err(e.into()),

@@ -87,7 +87,8 @@ pub enum RestartError {
     WatchOpen(String),
 
     /// [`wait_for_restart`]'s change-watch stopped (the supplied
-    /// [`CancellationToken`] fired) before a change was observed.
+    /// [`CancellationToken`] fired) before a change was observed, or during
+    /// the debounce that follows one.
     #[error("signet: watch_bundle stopped before a restart could be coordinated")]
     WatchStopped,
 
@@ -602,6 +603,14 @@ async fn sleep_or_cancelled(d: Duration, cancel: &CancellationToken) -> bool {
 /// its own normal startup. See the crate README's "Coordinated restarts"
 /// section for the full rationale.
 ///
+/// Cancelling `cancel` ends the call at any point before it returns the lock:
+/// with [`RestartError::WatchStopped`] while it waits for the first change,
+/// with that or [`RestartError::Cancelled`] during the debounce, and with
+/// [`RestartError::Cancelled`] while it is queued for the lock. The lock stream
+/// then ends, so signetd drops the queued request, or releases a lock it had
+/// just granted. Cancelling after the call has returned a [`Lock`] does not
+/// release it: call [`Lock::release`].
+///
 /// Typical caller shape:
 ///
 /// ```no_run
@@ -656,7 +665,16 @@ pub async fn wait_for_restart(
         }
     }
 
-    acquire_lock(client, namespace, service, ttl).await
+    // The wait for the lock lasts as long as the replicas ahead hold it.
+    // Dropping the pending future ends the stream. Biased, so that a token
+    // already cancelled sends no lock request. A `Lock` is never dropped here:
+    // `acquire_lock` hands one over in the same poll that creates it.
+    tokio::select! {
+        biased;
+
+        () = cancel.cancelled() => Err(RestartError::Cancelled),
+        lock = acquire_lock(client, namespace, service, ttl) => lock,
+    }
 }
 
 #[cfg(test)]
@@ -999,18 +1017,29 @@ mod tests {
             GetServiceConfigResponse, WatchSecretRequest, WatchSecretResponse,
             WatchServiceConfigRequest, WatchServiceConfigResponse,
         };
+        use std::task::{Context, Wake, Waker};
         use tonic::transport::server::TcpIncoming;
         use tonic::transport::Server;
         use tonic::{Request, Response, Status, Streaming};
 
         /// Serves one `AcquireRestartLock` stream: the answers given, or a
         /// refusal with the given code. Everything it reads goes to `received`,
-        /// which closes when that stream ends. With `watched` set, each
-        /// `WatchServiceBundle` call is reported there and never answered.
+        /// which closes when that stream ends. `watch` says what it does with a
+        /// `WatchServiceBundle` call.
         struct LockServer {
             answer: Result<Vec<AcquireRestartLockResponse>, tonic::Code>,
             received: StdMutex<Option<mpsc::UnboundedSender<AcquireRestartLockRequest>>>,
-            watched: Option<mpsc::UnboundedSender<WatchServiceBundleRequest>>,
+            watch: Watch,
+        }
+
+        /// What a [`LockServer`] does with a bundle watch.
+        enum Watch {
+            /// Refuses it.
+            Unused,
+            /// Reports the call here and never answers it.
+            Silent(mpsc::UnboundedSender<WatchServiceBundleRequest>),
+            /// Reports one change and leaves the stream open.
+            OneChange,
         }
 
         fn unused<T>() -> Result<T, Status> {
@@ -1103,11 +1132,20 @@ mod tests {
                 &self,
                 request: Request<WatchServiceBundleRequest>,
             ) -> Result<Response<Self::WatchServiceBundleStream>, Status> {
-                let Some(watched) = &self.watched else {
-                    return unused();
-                };
-                let _ = watched.send(request.into_inner());
-                std::future::pending().await
+                match &self.watch {
+                    Watch::Unused => unused(),
+                    Watch::Silent(watched) => {
+                        let _ = watched.send(request.into_inner());
+                        std::future::pending().await
+                    }
+                    Watch::OneChange => {
+                        let (tx, rx) = mpsc::channel(1);
+                        tx.try_send(Ok(changed_resp())).expect("empty channel");
+                        // Held until the client goes, so the watch stays open.
+                        tokio::spawn(async move { tx.closed().await });
+                        Ok(Response::new(ReceiverStream::new(rx)))
+                    }
+                }
             }
         }
 
@@ -1140,7 +1178,7 @@ mod tests {
             let client = serve(LockServer {
                 answer,
                 received: StdMutex::new(Some(received_tx)),
-                watched: None,
+                watch: Watch::Unused,
             })
             .await;
 
@@ -1208,7 +1246,7 @@ mod tests {
             let client = serve(LockServer {
                 answer: Ok(Vec::new()),
                 received: StdMutex::new(None),
-                watched: Some(watched_tx),
+                watch: Watch::Silent(watched_tx),
             })
             .await;
             (client, watched_rx)
@@ -1264,6 +1302,103 @@ mod tests {
                 matches!(result, Err(RestartError::WatchStopped)),
                 "expected WatchStopped, got {result:?}"
             );
+        }
+
+        /// A client of a [`LockServer`] that reports one bundle change and
+        /// then queues the lock request without ever granting it. The receiver
+        /// gets what the server reads on the lock stream.
+        async fn queued_after_one_change() -> (
+            SecretsServiceClient<Channel>,
+            mpsc::UnboundedReceiver<AcquireRestartLockRequest>,
+        ) {
+            let (received_tx, received_rx) = mpsc::unbounded_channel();
+            let client = serve(LockServer {
+                answer: Ok(vec![queue_position_resp(1)]),
+                received: StdMutex::new(Some(received_tx)),
+                watch: Watch::OneChange,
+            })
+            .await;
+            (client, received_rx)
+        }
+
+        #[tokio::test]
+        async fn cancel_stops_wait_for_restart_while_queued_for_the_lock() {
+            let (client, mut received) = queued_after_one_change().await;
+            let cancel = CancellationToken::new();
+            let waiting = tokio::spawn(wait_for_restart(
+                client,
+                "ns",
+                "svc",
+                Duration::from_secs(30),
+                Duration::ZERO,
+                cancel.clone(),
+            ));
+            tokio::time::timeout(DEADLOCK, received.recv())
+                .await
+                .expect("the server never got the lock request")
+                .expect("server gone");
+
+            cancel.cancel();
+
+            let result = tokio::time::timeout(DEADLOCK, waiting)
+                .await
+                .expect("wait_for_restart ignored cancel while queued for the lock")
+                .expect("wait_for_restart panicked");
+            assert!(
+                matches!(result, Err(RestartError::Cancelled)),
+                "expected Cancelled, got {result:?}"
+            );
+            let after = tokio::time::timeout(DEADLOCK, received.recv())
+                .await
+                .expect("server stream never ended after cancel");
+            assert_eq!(after, None);
+        }
+
+        /// Notifies when the future it was given to is woken.
+        struct Woken(tokio::sync::Notify);
+
+        impl Wake for Woken {
+            fn wake(self: Arc<Self>) {
+                self.0.notify_one();
+            }
+        }
+
+        #[tokio::test]
+        async fn a_cancel_before_the_lock_wait_sends_no_lock_request() {
+            let (client, mut received) = queued_after_one_change().await;
+            let cancel = CancellationToken::new();
+            let mut waiting = std::pin::pin!(wait_for_restart(
+                client,
+                "ns",
+                "svc",
+                Duration::from_secs(30),
+                Duration::ZERO,
+                cancel.clone(),
+            ));
+            // Polled by hand, to cancel between the change arriving and the
+            // call acting on it: the first poll starts the watch, and the wake
+            // is the change.
+            let woken = Arc::new(Woken(tokio::sync::Notify::new()));
+            let waker = Waker::from(woken.clone());
+            assert!(waiting
+                .as_mut()
+                .poll(&mut Context::from_waker(&waker))
+                .is_pending());
+            tokio::time::timeout(DEADLOCK, woken.0.notified())
+                .await
+                .expect("no change reached wait_for_restart");
+
+            cancel.cancel();
+
+            let result = tokio::time::timeout(DEADLOCK, waiting)
+                .await
+                .expect("wait_for_restart ignored a cancel made after the change");
+            assert!(
+                matches!(result, Err(RestartError::Cancelled)),
+                "expected Cancelled, got {result:?}"
+            );
+            let request = tokio::time::timeout(Duration::from_millis(200), received.recv()).await;
+            assert!(request.is_err(), "a lock request was sent: {request:?}");
         }
     }
 
