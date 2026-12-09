@@ -52,3 +52,16 @@ Show I-0041 on the installed flai without running a real tier. It comes first: t
 - Or the Notes say that the installed flai no longer takes the outer root. Then no rule is written, and the story's agent follows D-0045.
 
 ## Notes
+
+Run on flai 1.115.32 (commit 1d374f768), 2026-12-09, in fixtures under the git-ignored `bin/S-0068/probe/`. Each manifest has one tier that only echoes `RAN-<name>`.
+
+| Folder | Own manifest | Own `.git` | `git rev-parse --show-toplevel` | Tier `flai test --all` ran |
+|--------|--------------|------------|----------------------------------|----------------------------|
+| `outer` | yes | yes | `outer` | `outer` |
+| `outer/nogit` | yes (tier `nogit`) | no | `outer` | `outer` |
+| `outer/withgit` | yes (tier `withgit`) | yes | `outer/withgit` | `withgit` |
+
+- The folder with no `.git` ran the enclosing checkout's tier, not its own. The folder with one ran its own. I-0041 holds on this flai.
+- The fixture's outer checkout stands in for the story's worktree, so no tier of this project ran. A probe whose top level is the worktree would run the real suite, which this task did not do.
+- The commands: `git init` in `outer` and `outer/withgit`, a `system-flow.yaml` in each of the three, then `flai test --all` from each folder, `GIT_CONFIG_GLOBAL=/dev/null`.
+- `git init` was not refused here: the fixtures sit under the git-ignored `bin/S-0068/`, which the session grants.
