@@ -384,7 +384,9 @@ func (s *SecretsServer) GetServiceBundle(ctx context.Context, req *signetv1.GetS
 // WatchServiceBundle streams change notifications when any secret or config for
 // the service changes. No values are sent in notifications — the intended client
 // pattern is to initiate a coordinated shutdown and call GetServiceBundle fresh
-// on the next startup. No event is sent on initial connection.
+// on the next startup. The stream opens with the bundle's current revision, and
+// each change carries one, so a client that reopens a watch can tell whether the
+// bundle changed while it had none (ADR-0006).
 func (s *SecretsServer) WatchServiceBundle(req *signetv1.WatchServiceBundleRequest, stream grpc.ServerStreamingServer[signetv1.WatchServiceBundleResponse]) error {
 	ctx := stream.Context()
 
@@ -401,8 +403,9 @@ func (s *SecretsServer) WatchServiceBundle(req *signetv1.WatchServiceBundleReque
 		return toGRPCError(err)
 	}
 	// No secret or config values flow through this stream — only a
-	// change-notification flag — so one audit entry at subscription time is
-	// sufficient; there is no per-notification data access to record.
+	// change-notification flag and a hash that nothing is decrypted to build —
+	// so one audit entry at subscription time is sufficient; there is no
+	// per-notification data access to record.
 	if auditErr := s.auditOrDeny(ctx, spiffeID, "watch_bundle", req.Namespace, bundleAuditName, "permitted"); auditErr != nil {
 		return auditErr
 	}
@@ -410,16 +413,44 @@ func (s *SecretsServer) WatchServiceBundle(req *signetv1.WatchServiceBundleReque
 	ch := s.bus.SubscribeBundle(req.Namespace, req.Service)
 	defer s.bus.UnsubscribeBundle(req.Namespace, req.Service, ch)
 
+	send := func(event signetv1.WatchServiceBundleResponse_EventType, revision string) error {
+		return stream.Send(&signetv1.WatchServiceBundleResponse{
+			EventType: event,
+			Namespace: req.Namespace,
+			Service:   req.Service,
+			Revision:  revision,
+		})
+	}
+
+	// Read after subscribing, so a change made between the two is not lost.
+	revision, err := s.bundleRevision(ctx, req.Namespace, req.Service)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		slog.Error("bundle watch refused, its revision could not be read",
+			"namespace", req.Namespace, "service", req.Service, "err", err)
+		return status.Error(codes.Unavailable, "bundle revision unavailable; open the watch again")
+	}
+	if err := send(signetv1.WatchServiceBundleResponse_EVENT_TYPE_CURRENT, revision); err != nil {
+		return err
+	}
+
 	for {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-ch:
-			if err := stream.Send(&signetv1.WatchServiceBundleResponse{
-				EventType: signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED,
-				Namespace: req.Namespace,
-				Service:   req.Service,
-			}); err != nil {
+			// The change is reported even when its revision cannot be read.
+			revision, err := s.bundleRevision(ctx, req.Namespace, req.Service)
+			if err != nil {
+				if ctx.Err() != nil {
+					return ctx.Err()
+				}
+				slog.Warn("bundle change sent without a revision",
+					"namespace", req.Namespace, "service", req.Service, "err", err)
+			}
+			if err := send(signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED, revision); err != nil {
 				return err
 			}
 		}

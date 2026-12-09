@@ -814,8 +814,8 @@ func TestWatchServiceBundle_NotificationTriggersSend(t *testing.T) {
 	defer cancel()
 	stream := newFakeBundleStream(ctx)
 	go srv.WatchServiceBundle(&signetv1.WatchServiceBundleRequest{Namespace: "ns", Service: "svc"}, stream) //nolint:errcheck
-	// Allow the watcher goroutine to reach its select before we fire.
-	time.Sleep(10 * time.Millisecond)
+	// The opening message shows the watcher has subscribed.
+	nextBundleEvent(t, stream)
 	bus.NotifyBundle("ns", "svc")
 	select {
 	case msg := <-stream.sends:

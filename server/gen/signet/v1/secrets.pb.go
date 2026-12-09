@@ -78,6 +78,10 @@ const (
 	WatchServiceBundleResponse_EVENT_TYPE_UNSPECIFIED WatchServiceBundleResponse_EventType = 0
 	// EVENT_TYPE_CHANGED fires when any secret or config for this service changes.
 	WatchServiceBundleResponse_EVENT_TYPE_CHANGED WatchServiceBundleResponse_EventType = 1
+	// EVENT_TYPE_CURRENT is sent once, first, when a stream opens. It reports the
+	// bundle as it is now. It is a change only when its revision differs from
+	// one the client saw on an earlier stream.
+	WatchServiceBundleResponse_EVENT_TYPE_CURRENT WatchServiceBundleResponse_EventType = 2
 )
 
 // Enum value maps for WatchServiceBundleResponse_EventType.
@@ -85,10 +89,12 @@ var (
 	WatchServiceBundleResponse_EventType_name = map[int32]string{
 		0: "EVENT_TYPE_UNSPECIFIED",
 		1: "EVENT_TYPE_CHANGED",
+		2: "EVENT_TYPE_CURRENT",
 	}
 	WatchServiceBundleResponse_EventType_value = map[string]int32{
 		"EVENT_TYPE_UNSPECIFIED": 0,
 		"EVENT_TYPE_CHANGED":     1,
+		"EVENT_TYPE_CURRENT":     2,
 	}
 )
 
@@ -915,13 +921,22 @@ func (x *WatchServiceBundleRequest) GetService() string {
 }
 
 // WatchServiceBundleResponse is a change notification — no values are included.
-// Clients should respond by initiating a coordinated shutdown and calling
-// GetServiceBundle on the next startup to pick up the updated values.
+// Clients should respond to a change by initiating a coordinated shutdown and
+// calling GetServiceBundle on the next startup to pick up the updated values.
 type WatchServiceBundleResponse struct {
-	state         protoimpl.MessageState               `protogen:"open.v1"`
-	EventType     WatchServiceBundleResponse_EventType `protobuf:"varint,1,opt,name=event_type,json=eventType,proto3,enum=signet.v1.WatchServiceBundleResponse_EventType" json:"event_type,omitempty"`
-	Namespace     string                               `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	Service       string                               `protobuf:"bytes,3,opt,name=service,proto3" json:"service,omitempty"`
+	state     protoimpl.MessageState               `protogen:"open.v1"`
+	EventType WatchServiceBundleResponse_EventType `protobuf:"varint,1,opt,name=event_type,json=eventType,proto3,enum=signet.v1.WatchServiceBundleResponse_EventType" json:"event_type,omitempty"`
+	Namespace string                               `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	Service   string                               `protobuf:"bytes,3,opt,name=service,proto3" json:"service,omitempty"`
+	// revision identifies the content of the service's bundle. It is opaque: only
+	// equality with an earlier revision means anything. It is set on
+	// EVENT_TYPE_CURRENT and on EVENT_TYPE_CHANGED, and is empty on a change whose
+	// revision the server could not read, and from a server that predates it.
+	//
+	// A client remembers the last non-empty revision it received, across streams.
+	// On EVENT_TYPE_CURRENT it acts as for a change only when it remembers a
+	// revision and this one differs. On EVENT_TYPE_CHANGED it always acts.
+	Revision      string `protobuf:"bytes,4,opt,name=revision,proto3" json:"revision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -973,6 +988,13 @@ func (x *WatchServiceBundleResponse) GetNamespace() string {
 func (x *WatchServiceBundleResponse) GetService() string {
 	if x != nil {
 		return x.Service
+	}
+	return ""
+}
+
+func (x *WatchServiceBundleResponse) GetRevision() string {
+	if x != nil {
+		return x.Revision
 	}
 	return ""
 }
@@ -1255,15 +1277,17 @@ const file_signet_v1_secrets_proto_rawDesc = "" +
 	"\x0econfig_version\x18\x02 \x01(\x05R\rconfigVersion\"S\n" +
 	"\x19WatchServiceBundleRequest\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x18\n" +
-	"\aservice\x18\x02 \x01(\tR\aservice\"\xe5\x01\n" +
+	"\aservice\x18\x02 \x01(\tR\aservice\"\x99\x02\n" +
 	"\x1aWatchServiceBundleResponse\x12N\n" +
 	"\n" +
 	"event_type\x18\x01 \x01(\x0e2/.signet.v1.WatchServiceBundleResponse.EventTypeR\teventType\x12\x1c\n" +
 	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12\x18\n" +
-	"\aservice\x18\x03 \x01(\tR\aservice\"?\n" +
+	"\aservice\x18\x03 \x01(\tR\aservice\x12\x1a\n" +
+	"\brevision\x18\x04 \x01(\tR\brevision\"W\n" +
 	"\tEventType\x12\x1a\n" +
 	"\x16EVENT_TYPE_UNSPECIFIED\x10\x00\x12\x16\n" +
-	"\x12EVENT_TYPE_CHANGED\x10\x01\"\x92\x01\n" +
+	"\x12EVENT_TYPE_CHANGED\x10\x01\x12\x16\n" +
+	"\x12EVENT_TYPE_CURRENT\x10\x02\"\x92\x01\n" +
 	"\x19AcquireRestartLockRequest\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x18\n" +
 	"\aservice\x18\x02 \x01(\tR\aservice\x12\x1f\n" +

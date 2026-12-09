@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/json"
 	"io"
 	"math/big"
 	"net"
@@ -100,6 +101,26 @@ func (s *countingSecrets) GetSecret(context.Context, *signetv1.GetSecretRequest)
 	return &signetv1.GetSecretResponse{}, nil
 }
 
+// emptyStore holds no config and no secrets: enough for a bundle watch to read
+// the revision it opens with.
+type emptyStore struct{}
+
+func (emptyStore) GetSecret(context.Context, string, string, string) (*store.Secret, error) {
+	return nil, store.ErrNotFound
+}
+
+func (emptyStore) GetServiceConfig(context.Context, string, string) (json.RawMessage, int, error) {
+	return nil, 0, store.ErrNotFound
+}
+
+func (emptyStore) FetchServiceSecrets(context.Context, string, string) ([]store.Secret, error) {
+	return nil, nil
+}
+
+func (emptyStore) GetKEKByID(context.Context, string) (*store.KEK, error) {
+	return nil, store.ErrNotFound
+}
+
 type allowAll struct{}
 
 func (allowAll) Allow(context.Context, string, string, string, string, string) error { return nil }
@@ -187,7 +208,7 @@ func TestWorkloadConnectionEndsAtClientCertificateExpiry(t *testing.T) {
 
 	bus := api.NewBus()
 	secrets := &countingSecrets{SecretsServer: api.NewSecretsServer(
-		nil, nil, allowAll{}, discardAudit{}, bus,
+		emptyStore{}, nil, allowAll{}, discardAudit{}, bus,
 		api.NewLockManager(&memLocks{held: map[string]string{}}), true)}
 	creds := MTLSCredentials(ca.issue(t, serverID, time.Now().Add(time.Hour)), bundle, tlsconfig.AuthorizeMemberOf(td))
 	srv, err := New(
@@ -213,6 +234,11 @@ func TestWorkloadConnectionEndsAtClientCertificateExpiry(t *testing.T) {
 	require.NoError(t, err)
 	longWatch, err := long.WatchServiceBundle(ctx, watchReq)
 	require.NoError(t, err)
+	for _, watch := range []grpc.ServerStreamingClient[signetv1.WatchServiceBundleResponse]{shortWatch, longWatch} {
+		opened, err := watch.Recv()
+		require.NoError(t, err)
+		require.Equal(t, signetv1.WatchServiceBundleResponse_EVENT_TYPE_CURRENT, opened.EventType)
+	}
 
 	lockReq := &signetv1.AcquireRestartLockRequest{Namespace: "prod", Service: "api", TtlSeconds: 60}
 	holder, err := short.AcquireRestartLock(ctx)
