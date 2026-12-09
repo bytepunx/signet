@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-09T18:22:28Z
+updated: 2026-12-09T18:24:09Z
 ---
 
 # Active streams
@@ -8,12 +8,11 @@ updated: 2026-12-09T18:22:28Z
 | Stream | Title | Status | Last agent | Updated |
 |--------|-------|--------|------------|---------|
 | [S-0078](S-0078.md) | The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record | cancelled | agent-S-0078 | 2026-12-09T05:30:20Z |
-| [S-0080](S-0080.md) | The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host | review | agent-S-0080 | 2026-12-09T15:16:58Z |
 
 ## Strategic agents
 
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
 | [planner](planner.md) | 61 | 98.8089 USD | 77044 | 2026-12-09T06:14:10Z |
-| [orchestrator](orchestrator.md) | 576 | 72.5897 USD | 165072 | 2026-12-09T18:02:35Z |
+| [orchestrator](orchestrator.md) | 578 | 72.8055 USD | 165091 | 2026-12-09T18:23:20Z |
 | [curator](curator.md) | 71 | 26.9613 USD | 3335 | 2026-12-09T18:06:55Z |

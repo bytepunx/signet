@@ -3,10 +3,10 @@ id: S-0080
 type: story
 nature: remediation
 title: The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host
-status: review
+status: done
 owner: alex
 created: 2026-12-09T06:12:07Z
-updated: 2026-12-09T18:22:28Z
+updated: 2026-12-09T18:24:09Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:21Z
@@ -23,6 +23,9 @@ transitions:
   - to: review
     at: 2026-12-09T18:22:28Z
     by: agent-S-0080
+  - to: done
+    at: 2026-12-09T18:24:09Z
+    by: alex
 blocked:
   - from: 2026-12-09T15:17:02Z
     until: 2026-12-09T18:07:28Z
