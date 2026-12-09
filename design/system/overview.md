@@ -26,6 +26,7 @@ flowchart LR
 - A channel from the Python client's `dial_workload` holds one connection per SVID, so it follows rotation without being dialed again ([ADR-0007](../adrs/0007-a-dialed-python-workload-channel-holds-one-connection-per-svid-and-makes-no.md)).
 - The admin web interface is planned, not built; see [admin.md](admin.md).
 - A workload connection lasts no longer than the client certificate it was authenticated with: the server closes it at the expiry, and the workload connects again with a new SVID ([ADR-0004](../adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md)).
+- A bundle watch carries a revision of the bundle, sent when it opens and with each change, so a client that reopens a watch reports a change made while it was closed ([ADR-0006](../adrs/0006-signet-sends-a-bundle-s-revision-when-a-watch-opens-and-with-each-change-and-a.md)).
 
 ## Principles
 
