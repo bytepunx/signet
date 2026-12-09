@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 2
-      output: 208
-      cache_read: 76672
-      cache_write: 2339
-      cost: 0.0191
+      output: 207
+      cache_read: 76902
+      cache_write: 2110
+      cost: 0.0182
 ---
 # T-0281 Add the project rule: settle what awaits another story before holding for a job a flai serve upgrade holds
 

@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 71.5966
-accrued_seconds: 164958
-tasks_completed: 566
-last_run: 2026-12-09T16:36:15Z
+accrued_cost: 71.8534
+accrued_seconds: 165003
+tasks_completed: 569
+last_run: 2026-12-09T17:04:02Z
 ---
 
 # Orchestrator activity
@@ -3973,6 +3973,27 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0079
 - Seconds: 5
 - Cost: 0.1076 USD, estimated
+
+### 2026-12-09T16:36:33Z
+
+- Summary: S-0079 is in review, and I did not accept it, because `accept_reviews` is off in `system-flow.yaml`. Accepting it is the operator's.
+- Items: none
+- Seconds: 18
+- Cost: 0.0554 USD, estimated
+
+### 2026-12-09T17:03:41Z
+
+- Summary: Reviewed S-0079 in review: verify passed at head 696ed793e16f, but accept_reviews is off, so no acceptance. Left for the operator. No ready, candidate, or planner work.
+- Items: S-0079
+- Seconds: 6
+- Cost: 0.1563 USD, estimated
+
+### 2026-12-09T17:04:02Z
+
+- Summary: I did not accept S-0079, because `accept_reviews` is off in `system-flow.yaml`. Acceptance is the operator's.
+- Items: none
+- Seconds: 21
+- Cost: 0.0451 USD, estimated
 
 ## Refusals
 
