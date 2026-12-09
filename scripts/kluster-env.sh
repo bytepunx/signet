@@ -2,12 +2,13 @@
 # The names the kluster scripts share. Sourced, never run, by
 # scripts/kluster-build.sh, scripts/kluster-deploy.sh, and
 # scripts/kluster-teardown.sh, which flai runs as the manifest's kluster build,
-# deploy, and teardown commands:
+# deploy, and teardown commands, and by scripts/kluster-checks.sh, which it runs
+# as the manifest's check:
 #
 #   . "$(dirname "$0")/kluster-env.sh"
 #
 # It runs nothing and changes no state. It reads the variables flai gives a
-# kluster job (design/system/kluster.md in system-flow):
+# kluster job and a checks run (design/system/kluster.md in system-flow):
 #
 #   FLAI_KLUSTER_NAMESPACE  the namespace being deployed: s-0035, or signet
 #   FLAI_KLUSTER_TAG        the image tag: s-0035-<12 hex digits>, or main-<...>
