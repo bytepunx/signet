@@ -39,12 +39,16 @@ defmodule SignetClient.MixProject do
     [
       # gRPC client. 1.0 split the old :grpc package into a client (:grpc, on
       # :grpc_core) and a server (:grpc_server); this library only ever calls.
-      {:grpc, "~> 1.0.5"},
+      {:grpc, "~> 1.1.0"},
       # The HTTP/2 transport :grpc drives by default, and the only one of its
       # two adapters whose Unix-socket support (:gun.open_unix/2) the SPIFFE
       # Workload API dial depends on. :grpc lists it optional, so it is
       # pinned here.
-      {:gun, "~> 2.4.0"},
+      {:gun, "~> 2.7.0"},
+      # Floor for the advisories fixed in cowlib 2.22 (EEF-CVE-2026-43966 and
+      # EEF-CVE-2026-113431), so a later mix deps.update never resolves below
+      # it. :gun pulls cowlib in; this only raises its lower bound.
+      {:cowlib, ">= 2.22.0"},
       # Runtime for the stubs protoc-gen-elixir generates into lib/gen, and the
       # Google well-known types (Struct, Value, Timestamp) signet-proto imports.
       {:protobuf, "~> 0.17.1"},

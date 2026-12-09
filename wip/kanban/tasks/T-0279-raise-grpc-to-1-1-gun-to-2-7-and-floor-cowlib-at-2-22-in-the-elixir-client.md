@@ -48,3 +48,6 @@ EEF-CVE-2026-121808 is fixed in `grpc_core` 1.1.0, and `grpc` 1.1.0 is the relea
 - `mix hex.audit` reports neither EEF-CVE-2026-121808 nor EEF-CVE-2026-113431, and its output is pasted in the task's Notes.
 
 ## Notes
+
+Resolved: grpc 1.1.0, grpc_core 1.1.0, gun 2.7.0, cowlib 2.23.0 (telemetry 1.4.3). `mix compile --warnings-as-errors` exit 0.
+`mix hex.audit` output: `No retired or security advisory packages found`.
