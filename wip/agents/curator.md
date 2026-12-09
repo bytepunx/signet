@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 25.0372
-accrued_seconds: 3156
-tasks_completed: 64
-last_run: 2026-12-09T04:40:25Z
+accrued_cost: 25.3204
+accrued_seconds: 3182
+tasks_completed: 65
+last_run: 2026-12-09T05:14:21Z
 ---
 
 # Curator activity
@@ -523,3 +523,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0065
 - Seconds: 21
 - Cost: 0.2067 USD, estimated
+
+### 2026-12-09T05:14:21Z
+
+- Summary: Wrote D-0071 (why the Python TLS bridge closes grpc's socket before the HTTP/2 handshake; from S-0075 and I-0051); merged none, absorbed none, and `flai digest compact` compacted none. The rest of the harvest (the I-0051 cause and the other S-0075 decisions) is already in ADR-0010 or is plan chatter.
+- Trigger: accepted S-0075
+- Items: D-0045, D-0063, D-0071
+- Seconds: 26
+- Cost: 0.2832 USD, estimated

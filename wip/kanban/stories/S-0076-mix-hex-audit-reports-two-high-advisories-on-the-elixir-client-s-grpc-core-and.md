@@ -3,11 +3,17 @@ id: S-0076
 type: story
 nature: remediation
 title: mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-09T04:27:00Z
-updated: 2026-12-09T05:16:15Z
-transitions: []
+updated: 2026-12-09T05:16:29Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:16:26Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T05:16:29Z
+    by: agent-S-0076
 tags: [client-elixir]
 topics: [client-elixir, grpc]
 touches: [client-elixir/mix.exs, client-elixir/mix.lock, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, design/tech/grpc-elixir.md, client-elixir/README.md]

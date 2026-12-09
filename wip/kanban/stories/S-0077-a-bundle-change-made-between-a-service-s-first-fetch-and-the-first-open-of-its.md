@@ -3,11 +3,17 @@ id: S-0077
 type: story
 nature: remediation
 title: A bundle change made between a service's first fetch and the first open of its watch is never reported
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T05:16:30Z
-transitions: []
+updated: 2026-12-09T05:16:45Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:16:42Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T05:16:45Z
+    by: agent-S-0077
 tags: [server]
 topics: [bundle, restart-lock]
 touches: [proto/proto/signet/v1/secrets.proto, design/adrs/README.md, design/system/overview.md, server/gen/signet/v1/secrets.pb.go, server/internal/api/secrets.go, server/internal/api/revision.go, server/internal/api/revision_test.go, server/internal/api/secrets_test.go, client-go/restart.go, client-go/restart_test.go, client-go/gen/signet/v1/secrets.pb.go, client-go/README.md, client-go/examples/restart-on-change/main.go, client-go/examples/echo/main.go, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/src/gen/signet/v1/secrets.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/test_wait_for_restart.py, client-python/tests/fakes.py, client-python/README.md, client-python/examples/restart_on_change/main.py, client-python/examples/echo/main.py, client-rust/src/restart.rs, client-rust/src/lib.rs, client-rust/README.md, client-rust/examples/restart_on_change.rs, client-rust/examples/echo.rs, client-csharp/Watch.cs, client-csharp/Restart.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/README.md, client-csharp/examples/echo/Program.cs, client-elixir/lib/gen/signet/v1/secrets.pb.ex, client-elixir/lib/signet/restart.ex, client-elixir/lib/signet/restart/watcher.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/signet/restart_test.exs, client-elixir/README.md, client-elixir/examples/restart_on_change.exs, docs/users/index.md, server/docs/configuration.md, design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md, design/issues/summary.md]

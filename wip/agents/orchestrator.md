@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 67.6122
-accrued_seconds: 164417
-tasks_completed: 522
-last_run: 2026-12-09T04:59:23Z
+accrued_cost: 67.9912
+accrued_seconds: 164461
+tasks_completed: 527
+last_run: 2026-12-09T05:16:18Z
 ---
 
 # Orchestrator activity
@@ -3665,6 +3665,41 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 14
 - Cost: 0.0595 USD, estimated
+
+### 2026-12-09T05:14:28Z
+
+- Summary: release-due S-0075: no action. orchestration.permissions.publish is off in system-flow.yaml (only plan_backlog_stories, promote_to_ready, order_ready are on), so I neither evaluated nor published. Five accepted stories await release (S-0069, S-0071, S-0072, S-0074, S-0075).
+- Items: S-0075
+- Seconds: 2
+- Cost: 0.0622 USD, estimated
+
+### 2026-12-09T05:14:40Z
+
+- Summary: I did not evaluate or publish a release for S-0075, because the `publish` permission is off in `system-flow.yaml`. Only `plan_backlog_stories`, `promote_to_ready` and `order_ready` are on.
+- Items: none
+- Seconds: 12
+- Cost: 0.0591 USD, estimated
+
+### 2026-12-09T05:15:54Z
+
+- Summary: Answered TH-0094, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0073
+- Seconds: 6
+- Cost: 0.1771 USD, estimated
+
+### 2026-12-09T05:16:05Z
+
+- Summary: Settled planner thread TH-0094 on S-0073: the operator confirmed my recommendation (grpcio first, else relay). No new input to set; time_lost_per_cycle 30m already stands (value 75). Replied and resolved the thread.
+- Items: S-0073, TH-0094
+- Seconds: 11
+- Cost: 0.0429 USD, estimated
+
+### 2026-12-09T05:16:18Z
+
+- Summary: TH-0094 is resolved. Its only open question was how the Python client reads the server's certificate. The operator confirmed my recommendation: check grpcio first, and use the in-process relay if grpcio can't show the certificate.
+- Items: none
+- Seconds: 13
+- Cost: 0.0377 USD, estimated
 
 ## Refusals
 

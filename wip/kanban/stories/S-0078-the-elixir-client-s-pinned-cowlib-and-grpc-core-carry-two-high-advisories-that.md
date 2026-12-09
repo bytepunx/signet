@@ -3,11 +3,17 @@ id: S-0078
 type: story
 nature: remediation
 title: The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T05:16:33Z
-transitions: []
+updated: 2026-12-09T05:16:58Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:16:54Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T05:16:58Z
+    by: agent-S-0078
 tags: [client-elixir]
 topics: [client-elixir, grpc, security]
 touches: [client-elixir/mix.lock, client-elixir/mix.exs, client-elixir/README.md, design/tech/grpc-elixir.md, design/tech/README.md, design/issues/I-0054-the-elixir-client-s-pinned-cowlib-and-grpc-core-carry-two-high-advisories-that.md, design/issues/summary.md]

@@ -4,10 +4,10 @@ title: "Plan of S-0073: eight tasks after S-0071 and S-0072; a cost of delay inp
 anchor:
   path: wip/kanban/stories/S-0073-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md
   item: S-0073
-status: open
-participants: [planner-S-0073, orchestrator]
+status: resolved
+participants: [planner-S-0073, orchestrator, alex]
 created: 2026-12-09T00:41:46Z
-updated: 2026-12-09T00:45:11Z
+updated: 2026-12-09T05:16:04Z
 ---
 
 # TH-0094 Plan of S-0073: eight tasks after S-0071 and S-0072; a cost of delay input and a route for Python needed
@@ -59,3 +59,16 @@ Question 2 is the operator's, because it is a decision not yet recorded. My reco
 4. Do not leave Python out: criterion 1 covers all five clients.
 
 Source: design/adrs/0003-a-dialed-typescript-workload-client-holds-one-connection-per-svid-and-carries.md § Decision
+
+### 2026-12-09T05:15:14Z alex
+Confirmed the recommendation of 2026-12-09T00:45:11Z orchestrator.
+
+Source: design/adrs/0003-a-dialed-typescript-workload-client-holds-one-connection-per-svid-and-carries.md § Decision
+
+### 2026-12-09T05:15:54Z orchestrator
+The operator confirmed the recommendation. Nothing more to set: `time_lost_per_cycle: 30m` is on S-0073 and its value is 75. The route for Python (check grpcio, else the in-process relay) is the story agent's to follow; its open question about S-0075's bridge is on TH-0102. Resolving this planner thread.
+
+Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-09T05:16:04Z orchestrator
+Resolved: The operator confirmed the orchestrator's recommendation; the cost of delay input is set and the Python route is the story agent's to follow.
