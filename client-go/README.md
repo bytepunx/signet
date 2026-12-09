@@ -118,7 +118,8 @@ bundle, err := client.GetServiceBundle(ctx, &signetv1.GetServiceBundleRequest{
 // lock (at most one replica restarts at a time, fleet-wide).
 lock, err := signet.WaitForRestart(ctx, client, "default", "example",
     30*time.Second /* lock TTL — must cover your graceful shutdown */,
-    10*time.Second /* debounce — absorb rapid successive changes */)
+    10*time.Second /* debounce — absorb rapid successive changes */,
+    signet.WithRevision(bundle.GetRevision()) /* the revision of your fetch */)
 if err != nil {
     log.Fatal(err)
 }
@@ -131,11 +132,17 @@ os.Exit(0)      // Kubernetes restarts the pod; the new process fetches fresh co
 
 The watch reconnects on its own when its stream breaks, as it does at each SVID expiry.
 signet sends a revision of the bundle when a watch opens and with each change, so a change
-made while the watch was closed is signalled when it reopens. Two cases are not covered:
+made while the watch was closed is signalled when it reopens.
 
-- a change between your `GetServiceBundle` and the first open of the watch;
-- an older signetd, which sends no revision: a change made while the watch was closed is
-  then never signalled.
+A watch that was never open has no revision to compare. To report a change made between your
+`GetServiceBundle` and the first open of the watch, hand it the revision of your fetch:
+`signet.WithRevision(bundle.GetRevision())`, the last argument of `WatchBundle` and
+`WaitForRestart`. The watch then signals when its first open shows a different revision. Without
+the option the first open signals nothing, so that change goes unreported.
+
+An older signetd sends no revision, in `GetServiceBundle` or on the watch. `WithRevision("")`
+then has no effect, a change made after your fetch is never signalled, and neither is one made
+while the watch was closed.
 
 `Release` half-closes the lock stream and waits up to 1s for the server to end it. A server
 that does not end the stream (older signetd) has the call cancelled after that grace, which

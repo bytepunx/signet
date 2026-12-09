@@ -820,6 +820,13 @@ type GetServiceBundleResponse struct {
 	// config_version is the version of the config document at the time of this
 	// response; 0 if no config has been stored for this service.
 	ConfigVersion int32 `protobuf:"varint,2,opt,name=config_version,json=configVersion,proto3" json:"config_version,omitempty"`
+	// revision is the bundle's revision, computed from the config document and the
+	// secret rows this call read. It is the same opaque value as
+	// WatchServiceBundleResponse.revision, so it equals the revision of the
+	// EVENT_TYPE_CURRENT message of a watch opened now when nothing changed between.
+	// A caller hands it to the watch it starts next, which then reports a change made
+	// after this call read the bundle. It is empty from a server that predates it.
+	Revision      string `protobuf:"bytes,3,opt,name=revision,proto3" json:"revision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -866,6 +873,13 @@ func (x *GetServiceBundleResponse) GetConfigVersion() int32 {
 		return x.ConfigVersion
 	}
 	return 0
+}
+
+func (x *GetServiceBundleResponse) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
 }
 
 type WatchServiceBundleRequest struct {
@@ -1271,10 +1285,11 @@ const file_signet_v1_secrets_proto_rawDesc = "" +
 	"\aservice\x18\x02 \x01(\tR\aservice\"Q\n" +
 	"\x17GetServiceBundleRequest\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x18\n" +
-	"\aservice\x18\x02 \x01(\tR\aservice\"r\n" +
+	"\aservice\x18\x02 \x01(\tR\aservice\"\x8e\x01\n" +
 	"\x18GetServiceBundleResponse\x12/\n" +
 	"\x06bundle\x18\x01 \x01(\v2\x17.google.protobuf.StructR\x06bundle\x12%\n" +
-	"\x0econfig_version\x18\x02 \x01(\x05R\rconfigVersion\"S\n" +
+	"\x0econfig_version\x18\x02 \x01(\x05R\rconfigVersion\x12\x1a\n" +
+	"\brevision\x18\x03 \x01(\tR\brevision\"S\n" +
 	"\x19WatchServiceBundleRequest\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x18\n" +
 	"\aservice\x18\x02 \x01(\tR\aservice\"\x99\x02\n" +

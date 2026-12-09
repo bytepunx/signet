@@ -123,8 +123,10 @@ func main() {
 
 	// Block until signet reports a change and this replica holds the
 	// fleet-wide restart lock — the steady-state behavior while nothing has
-	// changed is to block here, potentially indefinitely.
-	lock, err := signet.WaitForRestart(ctx, client, namespace, service, lockTTL, debounce)
+	// changed is to block here, potentially indefinitely. The revision of
+	// the first fetch lets it report a change made since.
+	lock, err := signet.WaitForRestart(ctx, client, namespace, service, lockTTL, debounce,
+		signet.WithRevision(bundle.GetRevision()))
 	if err != nil {
 		exitIfShuttingDown(ctx, "WaitForRestart")
 		log.Fatalf("WaitForRestart: %v", err)

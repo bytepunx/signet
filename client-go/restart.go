@@ -35,6 +35,22 @@ type watchStream interface {
 	Recv() (*signetv1.WatchServiceBundleResponse, error)
 }
 
+// WatchOption configures WatchBundle and WaitForRestart.
+type WatchOption func(*watchConfig)
+
+type watchConfig struct {
+	revision string
+}
+
+// WithRevision tells the watch the revision of the bundle the caller fetched,
+// as GetServiceBundleResponse.Revision, which it treats as the last revision
+// it saw. If the bundle has changed since, its first open signals a change.
+// An empty revision, as an older signetd returns, has no effect: a change
+// made after the fetch then goes unreported.
+func WithRevision(revision string) WatchOption {
+	return func(c *watchConfig) { c.revision = revision }
+}
+
 // WatchBundle watches for signet bundle-change notifications for
 // namespace/service, reconnecting with exponential backoff (1s, doubling,
 // capped at 30s, reset to 1s on any successful receive) if the stream
@@ -44,9 +60,18 @@ type watchStream interface {
 // reopens, from the bundle revision signet sends then; an older signetd sends
 // none, and such a change goes unreported. The channel is closed when ctx is
 // done.
-func WatchBundle(ctx context.Context, client signetv1.SecretsServiceClient, namespace, service string) <-chan struct{} {
+//
+// WithRevision starts the watch from the revision of a GetServiceBundle
+// fetch, so a change made after that fetch is signalled when the watch first
+// opens. Without it, or with an empty revision, the first open signals
+// nothing.
+func WatchBundle(ctx context.Context, client signetv1.SecretsServiceClient, namespace, service string, opts ...WatchOption) <-chan struct{} {
+	var cfg watchConfig
+	for _, opt := range opts {
+		opt(&cfg)
+	}
 	changes := make(chan struct{}, 1)
-	go watchLoop(ctx, changes, func() (watchStream, error) {
+	go watchLoop(ctx, changes, cfg.revision, func() (watchStream, error) {
 		return client.WatchServiceBundle(ctx, &signetv1.WatchServiceBundleRequest{
 			Namespace: namespace,
 			Service:   service,
@@ -55,13 +80,16 @@ func WatchBundle(ctx context.Context, client signetv1.SecretsServiceClient, name
 	return changes
 }
 
-func watchLoop(ctx context.Context, changes chan<- struct{}, open func() (watchStream, error)) {
+// watchLoop signals on changes for each stream open returns. seed is the
+// revision the watch starts from, "" for none.
+func watchLoop(ctx context.Context, changes chan<- struct{}, seed string, open func() (watchStream, error)) {
 	defer close(changes)
 
 	backoff := watchBackoffMin
-	// revision is the last non-empty bundle revision received. It outlives
-	// each stream, so that a change made while none was open is seen.
-	revision := ""
+	// revision is the last non-empty bundle revision received, or seed until
+	// one is. It outlives each stream, so that a change made while none was
+	// open is seen.
+	revision := seed
 	for {
 		if ctx.Err() != nil {
 			return
@@ -376,7 +404,8 @@ func heartbeatLoop(ctx context.Context, l *Lock, ttlSecs int32) {
 // the first event immediately), then acquires the restart lock, returning
 // once held. It does not fetch the updated bundle: since this call doesn't
 // spawn a replacement process, the next process instance fetches it fresh
-// during its own normal startup.
+// during its own normal startup. Pass WithRevision(bundle.GetRevision()) with
+// the revision of your own fetch, so that a change made since is not missed.
 //
 // Typical caller shape:
 //
@@ -384,8 +413,8 @@ func heartbeatLoop(ctx context.Context, l *Lock, ttlSecs int32) {
 //	// ... graceful shutdown: drain in-flight requests, close resources ...
 //	lock.Release()
 //	os.Exit(0)
-func WaitForRestart(ctx context.Context, client signetv1.SecretsServiceClient, namespace, service string, ttl, debounce time.Duration) (*Lock, error) {
-	changes := WatchBundle(ctx, client, namespace, service)
+func WaitForRestart(ctx context.Context, client signetv1.SecretsServiceClient, namespace, service string, ttl, debounce time.Duration, opts ...WatchOption) (*Lock, error) {
+	changes := WatchBundle(ctx, client, namespace, service, opts...)
 
 	if _, ok := <-changes; !ok {
 		return nil, ctx.Err()

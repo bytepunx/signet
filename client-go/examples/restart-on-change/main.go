@@ -65,7 +65,9 @@ func main() {
 	// 2. Serve traffic normally (omitted — this is a minimal example).
 
 	// 3. Block until a change is reported and this replica holds the lock.
-	lock, err := signet.WaitForRestart(ctx, client, *namespace, *service, *lockTTL, *debounce)
+	// Handing over the revision of the fetch reports a change made since it.
+	lock, err := signet.WaitForRestart(ctx, client, *namespace, *service, *lockTTL, *debounce,
+		signet.WithRevision(bundle.GetRevision()))
 	if err != nil {
 		if ctx.Err() != nil {
 			// SIGTERM/SIGINT arrived before any change did — ordinary shutdown.

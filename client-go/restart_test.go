@@ -431,7 +431,7 @@ func TestWatchLoop_CoalescesRapidChanges(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	go watchLoop(ctx, changes, func() (watchStream, error) {
+	go watchLoop(ctx, changes, "", func() (watchStream, error) {
 		return stream, nil
 	})
 
@@ -474,7 +474,7 @@ func TestWatchLoop_ReconnectsAfterStreamError(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	go watchLoop(ctx, changes, func() (watchStream, error) {
+	go watchLoop(ctx, changes, "", func() (watchStream, error) {
 		mu.Lock()
 		defer mu.Unlock()
 		attempt++
@@ -536,7 +536,7 @@ func TestWatchLoop_RevisionAcrossReconnect(t *testing.T) {
 			// Room for every signal, so that none is coalesced away.
 			changes := make(chan struct{}, 8)
 			attempt := 0
-			go watchLoop(ctx, changes, func() (watchStream, error) {
+			go watchLoop(ctx, changes, "", func() (watchStream, error) {
 				attempt++
 				if attempt == 1 {
 					return first, nil
@@ -558,5 +558,73 @@ func TestWatchLoop_RevisionAcrossReconnect(t *testing.T) {
 				t.Fatalf("got %d change signals, want %d", got, tc.want)
 			}
 		})
+	}
+}
+
+// A watch started from the revision of a fetch treats it as the last one seen,
+// so that a change made after the fetch is signalled when the watch first
+// opens, and nothing else is.
+func TestWatchLoop_SeededRevision(t *testing.T) {
+	const (
+		current = signetv1.WatchServiceBundleResponse_EVENT_TYPE_CURRENT
+		changed = signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED
+	)
+	type event struct {
+		kind     signetv1.WatchServiceBundleResponse_EventType
+		revision string
+	}
+	tests := []struct {
+		name   string
+		seed   string
+		events []event
+		want   int
+	}{
+		{"seed differs from first current", "a", []event{{current, "b"}}, 1},
+		{"seed equals first current", "a", []event{{current, "a"}}, 0},
+		{"no seed", "", []event{{current, "b"}}, 0},
+		{"seeded, then a change", "a", []event{{current, "a"}, {changed, "b"}}, 1},
+		{"seeded, older server sends no revision", "a", []event{{current, ""}}, 0},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// The stream stays open once its events are read.
+			stream := newFakeWatchStream(4)
+			for _, e := range tc.events {
+				stream.push(e.kind, e.revision)
+			}
+
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+
+			// Room for every signal, so that none is coalesced away.
+			changes := make(chan struct{}, 8)
+			go watchLoop(ctx, changes, tc.seed, func() (watchStream, error) {
+				return stream, nil
+			})
+
+			// The Recv after the last event is the one that blocks.
+			deadline := time.After(5 * time.Second)
+			for stream.recvCalls() < len(tc.events)+1 {
+				select {
+				case <-deadline:
+					t.Fatal("watchLoop did not read the watch")
+				case <-time.After(5 * time.Millisecond):
+				}
+			}
+
+			if got := len(changes); got != tc.want {
+				t.Fatalf("got %d change signals, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestWithRevision(t *testing.T) {
+	var cfg watchConfig
+	WithRevision("rev")(&cfg)
+	if cfg.revision != "rev" {
+		t.Fatalf("revision = %q, want %q", cfg.revision, "rev")
 	}
 }
