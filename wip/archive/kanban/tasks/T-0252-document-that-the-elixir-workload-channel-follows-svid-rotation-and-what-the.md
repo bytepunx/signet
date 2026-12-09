@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 18
-      output: 13903
-      cache_read: 1454093
-      cache_write: 68677
-      cost: 0.4907
+      input: 16
+      output: 11071
+      cache_read: 1430680
+      cache_write: 72741
+      cost: 0.4915
 ---
 # T-0252 Document that the Elixir workload channel follows SVID rotation, and what the caller still does
 

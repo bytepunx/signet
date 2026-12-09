@@ -3,10 +3,10 @@ id: S-0072
 type: story
 nature: remediation
 title: The Elixir client fixes the SVID at connect, so its channel stops working when signet closes the connection at that SVID's expiry
-status: review
+status: done
 owner: alex
 created: 2026-12-09T00:36:53Z
-updated: 2026-12-09T01:54:21Z
+updated: 2026-12-09T04:27:00Z
 transitions:
   - to: ready
     at: 2026-12-09T01:10:54Z
@@ -17,6 +17,15 @@ transitions:
   - to: review
     at: 2026-12-09T01:54:21Z
     by: agent-S-0072
+  - to: in-progress
+    at: 2026-12-09T04:24:15Z
+    by: flai
+  - to: review
+    at: 2026-12-09T04:25:49Z
+    by: agent-S-0072
+  - to: done
+    at: 2026-12-09T04:27:00Z
+    by: alex
 tags: [client-elixir]
 topics: [client-elixir, spiffe, security]
 touches: [client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/lib/signet/spiffe/x509_source.ex, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/signet/spiffe/x509_source_test.exs, client-elixir/test/signet/spiffe/x509_context_test.exs, client-elixir/test/support/test_certs.ex, client-elixir/test/support/fake_workload_api.ex, client-elixir/test/support/fake_signet_server.ex, client-elixir/README.md, docs/users/elixir-client.md, docs/users/index.md, design/tech/grpc-elixir.md, design/adrs/README.md, design/system/overview.md, design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md, design/issues/summary.md, client-elixir/lib/signet/workload/rotation.ex, design/adrs/0008-a-dialed-elixir-workload-channel-holds-one-connection-per-svid-under-a-grpc.md, design/issues/I-0057-mix-hex-audit-reports-two-high-advisories-on-the-elixir-client-s-grpc-core-and.md]
@@ -27,19 +36,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 2605
+  seconds: 2695
   priced_by: harness
   turns:
     - day: 2026-12-09
-      ceremony: 1
-      work: 34
+      ceremony: 2
+      work: 48
   models:
     - model: claude-sonnet-5-5
-      input: 180
-      output: 142892
-      cache_read: 14945033
-      cache_write: 705855
-      cost: 5.0432
+      input: 212
+      output: 146165
+      cache_read: 18888571
+      cache_write: 960362
+      cost: 6.4884
   strategic:
     - kind: planner
       seconds: 45
@@ -52,15 +61,15 @@ usage:
           cache_write: 41041
           cost: 0.9777
     - kind: orchestrator
-      seconds: 23
+      seconds: 30
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 7
-          output: 42
-          cache_read: 203897
-          cache_write: 70233
-          cost: 0.1781
+          input: 15
+          output: 148
+          cache_read: 362446
+          cache_write: 116338
+          cost: 0.3121
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 30m
@@ -127,3 +136,4 @@ Figures:
 
 - Forecast 45m, delivery 2026-12-09T01:56:00Z. flai gave 30m and 01:41:00Z. Raised by 15m for the test server and adapter, which have no precedent in this client.
 - Cost of delay 75 USD a week, as `flai cod` gives it: 30m of time lost per weekly cycle at 150 USD an hour. Not adjusted. The orchestrator set the input on 2026-12-09, as recommended on TH-0093.
+- 2026-12-09T04:24:15Z: moved to in-progress: rebase and resolve job S-0072-20261209T042415Z: the rebase of story/S-0072 onto main stopped on conflicts in docs/users/index.md, which flai aborted, so the branch is as it was; its agent settles it in the worktree and syncs it with flai stream sync S-0072

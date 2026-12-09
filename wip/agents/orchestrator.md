@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 64.4852
-accrued_seconds: 164004
-tasks_completed: 492
-last_run: 2026-12-09T03:50:11Z
+accrued_cost: 64.8078
+accrued_seconds: 164052
+tasks_completed: 496
+last_run: 2026-12-09T04:26:39Z
 ---
 
 # Orchestrator activity
@@ -3455,6 +3455,34 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 24
 - Cost: 0.0830 USD, estimated
+
+### 2026-12-09T04:24:53Z
+
+- Summary: No action. release: publish permission is off, so no evaluate or publish (2 accepted unreleased stories, 37.5 USD/week, policy judgement, not met). TH-0083: the three backlog stories (S-0068, S-0070, S-0075) are drafts and finalize_drafts is off; promote_candidates lists none; the operator finalizes them. TH-0096: flai's thread for S-0072's agent, which was restarted to resolve the rebase conflict in docs/users/index.md; not mine to answer. answer_threads is off.
+- Items: S-0071, S-0069, TH-0083, TH-0096, S-0072
+- Seconds: 7
+- Cost: 0.1162 USD, estimated
+
+### 2026-12-09T04:25:17Z
+
+- Summary: I took no action on any of the three reasons, because the permissions each one needs are off in `system-flow.yaml`. Only `plan_backlog_stories`, `promote_to_ready` and `order_ready` are on.
+- Items: none
+- Seconds: 24
+- Cost: 0.0708 USD, estimated
+
+### 2026-12-09T04:26:27Z
+
+- Summary: S-0072 is in review (close-out passed at 4f2ad3f1f343). I did not accept it, because orchestration.permissions.accept_reviews is off in system-flow.yaml. Acceptance stays with the operator. No other action fits my permissions: no ready story can start (S-0073 waits on S-0072, review is full), and I did not touch the threads TH-0094 and TH-0095, which I had already answered.
+- Items: S-0072
+- Seconds: 5
+- Cost: 0.0953 USD, estimated
+
+### 2026-12-09T04:26:39Z
+
+- Summary: I did not accept S-0072. `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`, so acceptance is the operator's.
+- Items: none
+- Seconds: 12
+- Cost: 0.0403 USD, estimated
 
 ## Refusals
 

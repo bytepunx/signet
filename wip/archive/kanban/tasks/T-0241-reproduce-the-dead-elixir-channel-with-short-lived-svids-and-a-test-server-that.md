@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 36
-      output: 28286
-      cache_read: 2958433
-      cache_write: 139727
-      cost: 0.9983
+      input: 33
+      output: 22525
+      cache_read: 2910798
+      cache_write: 147995
+      cost: 0.9999
 ---
 # T-0241 Reproduce the dead Elixir channel with short-lived SVIDs and a test server that closes at their expiry
 

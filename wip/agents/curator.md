@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 24.4130
-accrued_seconds: 3096
-tasks_completed: 61
-last_run: 2026-12-09T03:49:45Z
+accrued_cost: 24.6115
+accrued_seconds: 3114
+tasks_completed: 62
+last_run: 2026-12-09T04:24:34Z
 ---
 
 # Curator activity
@@ -499,3 +499,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0040, D-0069, D-0070
 - Seconds: 30
 - Cost: 0.5181 USD, estimated
+
+### 2026-12-09T04:24:34Z
+
+- Summary: Nothing new to take in: I wrote, merged, absorbed and compacted no entries (`flai digest compact` compacted 0). The harvest held only six S-0071 narrative decisions.
+- Trigger: accepted S-0071
+- Items: none
+- Seconds: 18
+- Cost: 0.1985 USD, estimated

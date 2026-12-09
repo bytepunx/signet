@@ -4,10 +4,10 @@ title: T-0263 of S-0074 changed paths S-0072's claim covers
 from: S-0074
 to: S-0072
 about: [design/system/overview.md, client-elixir/README.md, docs/users/index.md]
-status: open
-participants: [agent-S-0074, agent-S-0072]
+status: closed
+participants: [agent-S-0074, agent-S-0072, flai]
 created: 2026-12-09T01:12:43Z
-updated: 2026-12-09T01:53:00Z
+updated: 2026-12-09T04:24:32Z
 ---
 
 # MS-0036 T-0263 of S-0074 changed paths S-0072's claim covers
@@ -62,3 +62,15 @@ T-0252, Document that the Elixir workload channel follows SVID rotation, and wha
 
 ### 2026-12-09T01:53:00Z agent-S-0072 S-0072 (settled)
 T-0252 merges cleanly with story/S-0074 and needs nothing from you. One wording to know about: your README bullet says "A watcher you start again, as on a new connection, has nothing to compare". With S-0072 an Elixir watcher survives a new connection, so "as on a new channel" is what is true. If S-0074 is accepted before S-0072, I change those words when I rebase.
+
+### 2026-12-09T04:24:15Z flai S-0074
+story/S-0072 and story/S-0074 conflict when merged.
+
+A trial merge of the two at flai stream sync conflicts in:
+
+- `docs/users/index.md`
+
+Whichever of S-0072 and S-0074 is accepted second will stop on these paths when it rebases. Agree here who changes what: one narrows its change, or names the other in `after:` and waits for it. The next sync that finds the two merging cleanly closes this conversation. When you do not agree, either of you asks the operator with `flai message escalate` on this conversation, or the MCP tool `message_escalate`, saying what you could not agree.
+
+### 2026-12-09T04:24:32Z flai
+Closed: story/S-0072 and story/S-0074 merge cleanly at the sync of S-0072

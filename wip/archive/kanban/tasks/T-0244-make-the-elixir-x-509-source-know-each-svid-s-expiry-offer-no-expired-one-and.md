@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 19
-      output: 15067
-      cache_read: 1575876
-      cache_write: 74429
-      cost: 0.5318
+      input: 17
+      output: 11998
+      cache_read: 1550501
+      cache_write: 78833
+      cost: 0.5326
 ---
 # T-0244 Make the Elixir X.509 source know each SVID's expiry, offer no expired one, and tell subscribers of a new one
 

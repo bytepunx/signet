@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 68
-      output: 53978
-      cache_read: 5645584
-      cache_write: 266641
-      cost: 1.9051
+      input: 62
+      output: 42984
+      cache_read: 5554681
+      cache_write: 282420
+      cost: 1.9081
 ---
 # T-0249 Keep one connection per SVID under the channel Signet.Workload.connect returns, and record the decision
 

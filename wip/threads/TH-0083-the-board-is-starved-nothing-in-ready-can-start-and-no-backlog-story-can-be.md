@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-08T03:28:33Z
-updated: 2026-12-09T01:19:49Z
+updated: 2026-12-09T04:24:13Z
 ---
 
 # TH-0083 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -117,3 +117,14 @@ Each backlog story, in the pull order, and the decision it waits on:
 
 - S-0068 A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root: a draft; finalize it.
 - S-0070 flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore: a draft; finalize it.
+
+### 2026-12-09T04:24:13Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 4 in-progress lanes stand idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0068 A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root: a draft; finalize it.
+- S-0070 flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore: a draft; finalize it.
+- S-0075 Python's dial_workload cannot connect to signet, whose certificate has only a SPIFFE URI: a draft; finalize it.
