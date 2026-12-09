@@ -8,6 +8,7 @@ import (
 	"time"
 
 	signetv1 "github.com/bytepunx/signet/server/gen/signet/v1"
+	icrypto "github.com/bytepunx/signet/server/internal/crypto"
 	"github.com/bytepunx/signet/server/internal/store"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -195,4 +196,93 @@ func TestRevisionOf(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) { assert.NotEqual(t, base, got) })
 	}
+}
+
+// decryptableSecret is a stored secret GetServiceBundle can decrypt, with the
+// version and creation time of a row.
+func decryptableSecret(t *testing.T, masterKey []byte, version int, created time.Time) store.Secret {
+	t.Helper()
+	sec, err := buildSecret(t, masterKey, []byte("topsecret"))
+	require.NoError(t, err)
+	sec.Version, sec.CreatedAt, sec.UpdatedAt = version, created, created
+	return *sec
+}
+
+// fetchRevision fetches the bundle of ns/svc and returns its revision.
+func fetchRevision(t *testing.T, srv *SecretsServer) string {
+	t.Helper()
+	resp, err := srv.GetServiceBundle(spiffeCtx("spiffe://example.org/workload"),
+		&signetv1.GetServiceBundleRequest{Namespace: "ns", Service: "svc"})
+	require.NoError(t, err)
+	return resp.Revision
+}
+
+// watchRevision opens a watch and returns the revision of its first message,
+// which must be CURRENT.
+func watchRevision(t *testing.T, srv *SecretsServer) string {
+	t.Helper()
+	stream, stop := openBundleWatch(t, srv)
+	current := nextBundleEvent(t, stream)
+	stop()
+	require.Equal(t, signetv1.WatchServiceBundleResponse_EVENT_TYPE_CURRENT, current.EventType)
+	return current.Revision
+}
+
+func TestGetServiceBundle_RevisionMatchesTheWatchWhenNothingChangedBetween(t *testing.T) {
+	masterKey, err := icrypto.GenerateKey()
+	require.NoError(t, err)
+	fetcher := &bundleFetcher{
+		config: json.RawMessage(`{"port":8080}`), version: 2,
+		secrets: []store.Secret{decryptableSecret(t, masterKey, 1, writtenAt)},
+	}
+	rec := &fakeRecorder{}
+	srv := NewSecretsServer(fetcher, &fakeKeyUnwrapper{key: masterKey}, &fakeChecker{}, rec, NewBus(), NewLockManager(&fakeLockStore{}), false)
+
+	fetched := fetchRevision(t, srv)
+
+	require.NotEmpty(t, fetched)
+	assert.Equal(t, fetched, watchRevision(t, srv))
+	assert.Len(t, rec.entries, 2, "one audit entry for the fetch and one for the watch, none for the revision")
+}
+
+func TestGetServiceBundle_RevisionDiffersFromTheWatchAfterAChangeBetween(t *testing.T) {
+	masterKey, err := icrypto.GenerateKey()
+	require.NoError(t, err)
+	original := decryptableSecret(t, masterKey, 1, writtenAt)
+	config := json.RawMessage(`{"port":8080}`)
+
+	for name, change := range map[string]func(f *bundleFetcher){
+		"a secret is changed": func(f *bundleFetcher) {
+			f.secrets = []store.Secret{decryptableSecret(t, masterKey, 2, writtenAt.Add(time.Hour))}
+		},
+		"the config is changed": func(f *bundleFetcher) {
+			f.config, f.version = json.RawMessage(`{"port":9090}`), 3
+		},
+		"a secret is deleted and written again": func(f *bundleFetcher) {
+			// The version starts over, so only the creation time tells it apart.
+			f.secrets = []store.Secret{decryptableSecret(t, masterKey, 1, writtenAt.Add(time.Hour))}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fetcher := &bundleFetcher{config: config, version: 2, secrets: []store.Secret{original}}
+			srv := NewSecretsServer(fetcher, &fakeKeyUnwrapper{key: masterKey}, &fakeChecker{}, &fakeRecorder{}, NewBus(), NewLockManager(&fakeLockStore{}), false)
+
+			fetched := fetchRevision(t, srv)
+			change(fetcher)
+			watched := watchRevision(t, srv)
+
+			require.NotEmpty(t, fetched)
+			require.NotEmpty(t, watched)
+			assert.NotEqual(t, fetched, watched)
+		})
+	}
+}
+
+func TestGetServiceBundle_RevisionOfAServiceWithNoConfigAndNoSecretsMatchesTheWatch(t *testing.T) {
+	srv := NewSecretsServer(&bundleFetcher{}, &fakeKeyUnwrapper{}, &fakeChecker{}, &fakeRecorder{}, NewBus(), NewLockManager(&fakeLockStore{}), false)
+
+	fetched := fetchRevision(t, srv)
+
+	require.NotEmpty(t, fetched)
+	assert.Equal(t, fetched, watchRevision(t, srv))
 }

@@ -326,6 +326,7 @@ func (s *SecretsServer) GetServiceBundle(ctx context.Context, req *signetv1.GetS
 	// Build the merged map starting from config (may be absent).
 	merged := make(map[string]interface{})
 	configVersion := 0
+	var configDoc json.RawMessage // nil when the service has no config
 
 	raw, version, configErr := s.store.GetServiceConfig(ctx, req.Namespace, req.Service)
 	if configErr == nil {
@@ -341,6 +342,7 @@ func (s *SecretsServer) GetServiceBundle(ctx context.Context, req *signetv1.GetS
 			merged[k] = v
 		}
 		configVersion = version
+		configDoc = raw
 	} else if !errors.Is(configErr, store.ErrNotFound) {
 		return nil, toGRPCError(configErr)
 	}
@@ -351,6 +353,15 @@ func (s *SecretsServer) GetServiceBundle(ctx context.Context, req *signetv1.GetS
 	secs, err := s.store.FetchServiceSecrets(ctx, req.Namespace, req.Service)
 	if err != nil {
 		return nil, toGRPCError(err)
+	}
+
+	// The revision is taken from the rows read above, not from a second read, so
+	// it describes what this bundle holds even if the service changes after
+	// (ADR-0011). A failure leaves it empty; the bundle is still good.
+	revision, revErr := revisionOf(configDoc, secs)
+	if revErr != nil {
+		slog.Warn("bundle revision unavailable", "namespace", req.Namespace, "service", req.Service, "err", revErr)
+		revision = ""
 	}
 
 	for _, sec := range secs {
@@ -378,6 +389,7 @@ func (s *SecretsServer) GetServiceBundle(ctx context.Context, req *signetv1.GetS
 	return &signetv1.GetServiceBundleResponse{
 		Bundle:        pbStruct,
 		ConfigVersion: int32(configVersion),
+		Revision:      revision,
 	}, nil
 }
 
