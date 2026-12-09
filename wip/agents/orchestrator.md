@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 59.1863
-accrued_seconds: 162830
-tasks_completed: 444
-last_run: 2026-12-09T00:34:06Z
+accrued_cost: 62.1770
+accrued_seconds: 163513
+tasks_completed: 471
+last_run: 2026-12-09T00:57:47Z
 ---
 
 # Orchestrator activity
@@ -3119,6 +3119,195 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 22
 - Cost: 0.0655 USD, estimated
+
+### 2026-12-09T00:37:02Z
+
+- Summary: Published nothing for release-due S-0066: orchestration.permissions.publish is off, and nothing is waiting (pack figures: policy judgement, 0 pending, 0 USD/week; tag server/v0.12.2 is on the S-0066 acceptance commit c3d2021).
+- Items: S-0066
+- Seconds: 13
+- Cost: 0.1371 USD, estimated
+
+### 2026-12-09T00:37:20Z
+
+- Summary: I checked whether a release was due after S-0066 was accepted, and I published nothing. My reasons are done, so I'm ending the run.
+- Items: none
+- Seconds: 18
+- Cost: 0.0716 USD, estimated
+
+### 2026-12-09T00:39:29Z
+
+- Summary: Left S-0067 as a draft: flai promote --drafts lists it complete (fifo rank 1; value 0 a week, forecast 10m), but finalize_drafts is off, so finalizing is the operator's; flai promote --candidates lists none, so nothing was promoted or ordered.
+- Items: S-0067
+- Seconds: 15
+- Cost: 0.2342 USD, estimated
+
+### 2026-12-09T00:39:46Z
+
+- Summary: Started the planner for S-0068 and S-0070 (plan_backlog_stories on): flai plan --candidates listed both as backlog stories without touches, forecast, cost of delay value, or tasks.
+- Items: S-0068, S-0070
+- Seconds: 17
+- Cost: 0.0470 USD, estimated
+
+### 2026-12-09T00:40:07Z
+
+- Summary: S-0067 is still a draft: it is complete, but `finalize_drafts` is off, so finalizing it is yours.
+- Items: none
+- Seconds: 21
+- Cost: 0.0399 USD, estimated
+
+### 2026-12-09T00:40:35Z
+
+- Summary: Answered TH-0088, citing no source
+- Items: S-0067
+- Seconds: 24
+- Cost: 0.2000 USD, estimated
+
+### 2026-12-09T00:40:50Z
+
+- Summary: Approved S-0067's plan (T-0235 to T-0237; forecast 10m, value 0 USD/week) and resolved TH-0088; S-0067 stays a draft for the operator to finalize, as finalize_drafts is off; the planner also reported a likely flai defect (its start prompt named a nonexistent thread `asked`), recorded in no issue.
+- Items: S-0067
+- Seconds: 15
+- Cost: 0.0540 USD, estimated
+
+### 2026-12-09T00:41:24Z
+
+- Summary: No action on draft S-0069: its planner is still running and finalize_drafts is off; flai plan --candidates lists nothing (planners run on S-0068 to S-0074) and flai promote --candidates (fifo) lists none, every backlog story being a draft, so nothing was promoted or reordered.
+- Items: S-0069
+- Seconds: 34
+- Cost: 0.0549 USD, estimated
+
+### 2026-12-09T00:41:56Z
+
+- Summary: I approved the S-0067 plan and resolved TH-0088. Nothing can move to ready, because all eight backlog stories are drafts and `finalize_drafts` is off.
+- Items: none
+- Seconds: 32
+- Cost: 0.0515 USD, estimated
+
+### 2026-12-09T00:43:06Z
+
+- Summary: Answered TH-0089, citing no source
+- Items: S-0069
+- Seconds: 60
+- Cost: 0.4526 USD, estimated
+
+### 2026-12-09T00:43:42Z
+
+- Summary: Answered TH-0090, citing design/digest/D-0063-a-flai-defect-signet-cannot-fix-is-answered-with-a-project-rule-here-naming.md
+- Items: S-0070
+- Seconds: 36
+- Cost: 0.0000 USD
+
+### 2026-12-09T00:44:08Z
+
+- Summary: Answered TH-0092, citing design/digest/D-0063-a-flai-defect-signet-cannot-fix-is-answered-with-a-project-rule-here-naming.md
+- Items: S-0068
+- Seconds: 26
+- Cost: 0.0000 USD
+
+### 2026-12-09T00:44:28Z
+
+- Summary: Answered TH-0093, citing no source
+- Items: S-0072
+- Seconds: 20
+- Cost: 0.0000 USD
+
+### 2026-12-09T00:44:49Z
+
+- Summary: Recommended an answer on TH-0091, citing design/adrs/0004-signet-s-server-closes-a-workload-connection-when-the-client-certificate-it-was.md
+- Items: S-0071
+- Seconds: 21
+- Cost: 0.0000 USD
+
+### 2026-12-09T00:45:11Z
+
+- Summary: Recommended an answer on TH-0094, citing design/adrs/0003-a-dialed-typescript-workload-client-holds-one-connection-per-svid-and-carries.md § Decision
+- Items: S-0073
+- Seconds: 22
+- Cost: 0.0000 USD
+
+### 2026-12-09T00:45:35Z
+
+- Summary: Approved the plans of S-0068, S-0069, S-0070, S-0072 and resolved TH-0092, TH-0089, TH-0090, TH-0093; set first time_lost_per_cycle as each planner recommended: S-0069 5m, S-0070 2m, S-0072 30m (S-0068 already valued at 7.50 USD/week)
+- Items: S-0068, S-0069, S-0070, S-0072
+- Seconds: 24
+- Cost: 0.0974 USD, estimated
+
+### 2026-12-09T00:45:54Z
+
+- Summary: Set first time_lost_per_cycle as recommended: S-0071 10m, S-0073 30m; left TH-0091 (keep, widen, or drop S-0071) and TH-0094 (Python route in S-0073) open with recommendations for the operator, since each is a scope or unrecorded decision
+- Items: S-0071, S-0073
+- Seconds: 19
+- Cost: 0.0000 USD
+
+### 2026-12-09T00:46:21Z
+
+- Summary: Finalized and promoted nothing: finalize_drafts is off and flai promote --candidates is empty (S-0068 to S-0074 are drafts); ready is empty so no ordering; left TH-0083, flai serve's notice, to the operator (answer_threads off)
+- Items: none
+- Seconds: 27
+- Cost: 0.2118 USD, estimated
+
+### 2026-12-09T00:46:45Z
+
+- Summary: I settled the planner threads for S-0068 to S-0073, but nothing could be promoted: those stories are still drafts and `finalize_drafts` is off.
+- Items: none
+- Seconds: 24
+- Cost: 0.1046 USD, estimated
+
+### 2026-12-09T00:48:18Z
+
+- Summary: Recommended an answer on TH-0095, citing design/adrs/0001-the-mono-repo-releases-from-flai-tags-per-component-with-github-actions.md § Decision
+- Items: S-0074
+- Seconds: 40
+- Cost: 0.4388 USD, estimated
+
+### 2026-12-09T00:48:51Z
+
+- Summary: Set S-0074's first cost of delay input, time_lost_per_cycle 1h, as its planner recommended; found its tasks, touches, and 1h forecast fit; left TH-0095 open with a recommendation, because the watch protocol change is the operator's decision.
+- Items: S-0074
+- Seconds: 33
+- Cost: 0.0809 USD, estimated
+
+### 2026-12-09T00:49:13Z
+
+- Summary: No change to S-0069 to S-0073: TH-0089, TH-0090, and TH-0093 are already resolved with plans approved; the drafts stay because finalize_drafts is off; flai plan --candidates has nothing to plan and flai promote --candidates has none by fifo, so nothing was promoted or ordered.
+- Items: none
+- Seconds: 22
+- Cost: 0.0000 USD
+
+### 2026-12-09T00:49:46Z
+
+- Summary: I settled the one open thread in my reasons, TH-0095. Nothing could be promoted, because every backlog story is still a draft.
+- Items: none
+- Seconds: 33
+- Cost: 0.0783 USD, estimated
+
+### 2026-12-09T00:50:26Z
+
+- Summary: No change: S-0067 stays in review (accept_reviews off); drafts S-0071 (25 USD/week) and S-0074 (150 USD/week) stay drafts (finalize_drafts off); TH-0091 and TH-0095 already await the operator; nothing to plan, and no promote candidates under fifo (all backlog stories are drafts).
+- Items: S-0067, S-0071, S-0074
+- Seconds: 16
+- Cost: 0.2412 USD, estimated
+
+### 2026-12-09T00:51:01Z
+
+- Summary: I changed no stories or threads; everything left on these four reasons is yours. I logged the run, and flai says my reasons are done.
+- Items: none
+- Seconds: 35
+- Cost: 0.1345 USD, estimated
+
+### 2026-12-09T00:57:27Z
+
+- Summary: TH-0083 (board starved): changed nothing; flai plan --candidates: nothing to plan; flai promote --candidates: none (fifo); S-0068 to S-0074 are drafts that flai promote --drafts lists complete (ranks 1-7), finalize_drafts is off so the operator finalizes them; TH-0083 not answered (answer_threads off, flai serve notice).
+- Items: S-0068, S-0069, S-0070, S-0071, S-0072, S-0073, S-0074
+- Seconds: 16
+- Cost: 0.2111 USD, estimated
+
+### 2026-12-09T00:57:47Z
+
+- Summary: TH-0083 is checked and logged: nothing I'm permitted to do can unblock the board, so I changed nothing and I'm closing the run with the report.
+- Items: none
+- Seconds: 20
+- Cost: 0.0493 USD, estimated
 
 ## Refusals
 

@@ -3,11 +3,23 @@ id: S-0067
 type: story
 nature: remediation
 title: A kluster deploy of signet runs the host's golden-path check, whose script signet does not have, so the deploy job ends failed
-status: backlog
+status: done
 owner: alex
 created: 2026-12-09T00:36:51Z
-updated: 2026-12-09T00:42:23Z
-transitions: []
+updated: 2026-12-09T01:10:31Z
+transitions:
+  - to: ready
+    at: 2026-12-09T00:42:25Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T00:42:32Z
+    by: agent-S-0067
+  - to: review
+    at: 2026-12-09T00:48:27Z
+    by: agent-S-0067
+  - to: done
+    at: 2026-12-09T01:10:31Z
+    by: alex
 tags: []
 topics: [kluster]
 touches: [design/issues/I-0043-a-kluster-deploy-of-signet-runs-the-host-s-golden-path-check-whose-script.md, design/issues/summary.md, docs/operators/kluster.md]
@@ -17,9 +29,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 361
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      hand_edits: 2
+      work: 42
+  models:
+    - model: claude-sonnet-5-5
+      input: 92
+      output: 14188
+      cache_read: 6271974
+      cache_write: 166482
+      cost: 1.4352
   strategic:
     - kind: planner
       seconds: 136
@@ -38,15 +61,15 @@ usage:
           cache_write: 469400
           cost: 1.1236
     - kind: orchestrator
-      seconds: 54
+      seconds: 60
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 24
-          output: 351
-          cache_read: 648003
-          cache_write: 105267
-          cost: 0.4882
+          input: 28
+          output: 379
+          cache_read: 747538
+          cache_write: 130204
+          cost: 0.5686
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 5m
@@ -72,8 +95,8 @@ finalized:
 This story remediates [I-0043](../../../design/issues/I-0043-a-kluster-deploy-of-signet-runs-the-host-s-golden-path-check-whose-script.md), "A kluster deploy of signet runs the host's golden-path check, whose script signet does not have, so the deploy job ends failed". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0043 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0043 is closed with `flai issue close I-0043 --reason` saying what fixed it
+- [x] The cause I-0043 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0043 is closed with `flai issue close I-0043 --reason` saying what fixed it
 
 ## Tasks
 - T-0235 Show that a kluster deploy of S-0067 runs signet's own check and no golden-path
@@ -108,3 +131,10 @@ No `after`: what this story reads from S-0066 is on main already.
 Forecast: 10m. flai gives 5m, and the deploy and teardown the story waits on add to that. Delivery is flai's 2026-12-09T01:59:00Z, plus the 5m.
 
 Cost of delay value: 0 USD a week. flai cod gives 12.50 USD a week from the 5m input, but the failure no longer happens, so waiting loses no time. The input is unchanged.
+
+### Verification
+
+Criterion 1 is met by flai's change, not by one in signet. It was observed on 2026-12-09: deploy job `S-0067-deploy-20261209T004313Z` ran signet's `kluster` check alone, and it passed (T-0235).
+
+- No test goes with it. The cause was in how flai picked the list of checks, and no tier here covers flai (D-0045). The failure was not reproduced again: that needs a host-wide list, which is the operator's setting and refuses every project's checks.
+- Not explained: why the S-0054 job ran checks while the `checks` action was listed as off. The journal records no checks run for the three deploys of S-0066, made while it was off.

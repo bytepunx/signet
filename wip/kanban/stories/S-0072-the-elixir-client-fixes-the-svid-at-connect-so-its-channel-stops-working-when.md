@@ -6,15 +6,56 @@ title: The Elixir client fixes the SVID at connect, so its channel stops working
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:53Z
-updated: 2026-12-09T00:36:53Z
+updated: 2026-12-09T00:43:08Z
 transitions: []
-tags: []
+tags: [client-elixir]
+topics: [client-elixir, spiffe, security]
+touches: [client-elixir/lib/signet/workload.ex, client-elixir/lib/signet/workload/connection.ex, client-elixir/lib/signet/spiffe/x509_source.ex, client-elixir/lib/signet/spiffe/x509_context.ex, client-elixir/test/signet/workload_test.exs, client-elixir/test/signet/workload/connection_test.exs, client-elixir/test/signet/spiffe/x509_source_test.exs, client-elixir/test/signet/spiffe/x509_context_test.exs, client-elixir/test/support/test_certs.ex, client-elixir/test/support/fake_workload_api.ex, client-elixir/test/support/fake_signet_server.ex, client-elixir/mix.exs, client-elixir/mix.lock, client-elixir/README.md, docs/users/elixir-client.md, docs/users/index.md, design/tech/grpc-elixir.md, design/adrs/README.md, design/system/overview.md, design/issues/I-0046-the-elixir-client-fixes-the-svid-at-connect-so-its-channel-stops-working-when.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 45
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 63
+          output: 4121
+          cache_read: 5135534
+          cache_write: 41041
+          cost: 0.9777
+    - kind: orchestrator
+      seconds: 8
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 1
+          output: 9
+          cache_read: 74578
+          cache_write: 9744
+          cost: 0.0546
 draft: true
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 30m
+    by: orchestrator
+    at: 2026-12-09T00:42:54Z
+  value: 75
+  by: planner-S-0072
+  at: 2026-12-09T00:43:08Z
+forecast:
+  duration: 45m
+  delivery: 2026-12-09T01:56:00Z
+  basis: "flai gave 30m (76 s per unit over 11 large remediation stories, size 23); raised to 45m for a gRPC test server and a client adapter that do not exist yet, with S-0044, the TypeScript half, at 40m forecast and 82m of agent work."
+  by: planner-S-0072
+  at: 2026-12-09T00:41:25Z
 ---
 # S-0072 The Elixir client fixes the SVID at connect, so its channel stops working when signet closes the connection at that SVID's expiry
 
@@ -27,5 +68,40 @@ This story remediates [I-0046](../../../design/issues/I-0046-the-elixir-client-f
 - [ ] I-0046 is closed with `flai issue close I-0046 --reason` saying what fixed it
 
 ## Tasks
+- T-0241 Reproduce the dead Elixir channel with short-lived SVIDs and a test server that closes at their expiry
+- T-0244 Make the Elixir X.509 source know each SVID's expiry, offer no expired one, and tell subscribers of a new one
+- T-0249 Keep one connection per SVID under the channel Signet.Workload.connect returns, and record the decision
+- T-0252 Document that the Elixir workload channel follows SVID rotation, and what the caller still does
+- T-0255 Close I-0046 with what fixed it
 
 ## Notes
+
+### Planning
+
+Proposed solution: the channel `Signet.Workload.connect` returns stays the same to the caller and holds one connection per SVID beneath it, as ADR-0003 does for TypeScript. The X.509 source offers no expired SVID and tells the channel of each new one. gun reconnects with the TLS options it was opened with, so new options need a new connection. That shape is read from `grpc` 1.0.5's `:adapter` option and has not been run.
+
+Not in scope: the server certificate's expiry (I-0047, S-0073) and changes missed while a watch is closed (I-0048, S-0074).
+
+`after`: none. The story reads no unmerged story's output; what it builds on, ADR-0003 and ADR-0004, is on main.
+
+Touches. The story declared none. No folder touch is kept.
+
+| Touch | From |
+|-------|------|
+| `client-elixir/lib/signet/workload.ex`, `lib/signet/spiffe/x509_source.ex` | design: I-0046 names them |
+| `lib/signet/spiffe/x509_context.ex` | layout: it holds the identity and no expiry |
+| `lib/signet/workload/connection.ex` | layout: new module, name predicted |
+| `test/signet/workload_test.exs`, `workload/connection_test.exs`, `spiffe/x509_source_test.exs`, `spiffe/x509_context_test.exs` | layout |
+| `test/support/test_certs.ex`, `fake_workload_api.ex`, `fake_signet_server.ex` | layout; the last is new |
+| `client-elixir/mix.exs`, `mix.lock` | layout: only if the test server adds `grpc_server` |
+| `client-elixir/README.md`, `docs/users/index.md`, `docs/users/elixir-client.md` | design: each says what a connection does on rotation or expiry; the last also co-change |
+| `design/tech/grpc-elixir.md` | design: what the client relies on in `grpc` |
+| `design/adrs/README.md`, `design/system/overview.md` | design: the new ADR is listed there |
+| I-0046's file, `design/issues/summary.md` | design: criterion 2 |
+
+`flai touches suggest` also listed `system-flow.yaml`, `client-erlang/README.md`, and scripts. They are left out: no task changes the build or the tiers. `restart/watcher.ex` and `restart/lock.ex` are left out: they keep the channel, which stays valid.
+
+Figures:
+
+- Forecast 45m, delivery 2026-12-09T01:56:00Z. flai gave 30m and 01:41:00Z. Raised by 15m for the test server and adapter, which have no precedent in this client.
+- Cost of delay 75 USD a week, as `flai cod` gives it: 30m of time lost per weekly cycle at 150 USD an hour. Not adjusted. The orchestrator set the input on 2026-12-09, as recommended on TH-0093.

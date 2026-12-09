@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 22.7742
-accrued_seconds: 2919
-tasks_completed: 58
-last_run: 2026-12-09T00:25:52Z
+accrued_cost: 23.3177
+accrued_seconds: 3001
+tasks_completed: 59
+last_run: 2026-12-09T00:37:41Z
 ---
 
 # Curator activity
@@ -475,3 +475,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0064
 - Seconds: 47
 - Cost: 0.3577 USD, estimated
+
+### 2026-12-09T00:37:41Z
+
+- Summary: Wrote D-0068 (the chart's Helm test could not fail before S-0066, so earlier passes are no evidence), merged S-0066 into D-0067, absorbed none, compacted none (S-0066's other decisions are already documented or are progress notes).
+- Trigger: accepted S-0066
+- Items: D-0067, D-0068
+- Seconds: 82
+- Cost: 0.5435 USD, estimated

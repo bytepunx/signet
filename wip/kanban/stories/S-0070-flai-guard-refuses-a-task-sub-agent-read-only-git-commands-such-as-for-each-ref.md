@@ -6,15 +6,56 @@ title: flai guard refuses a task sub-agent read-only git commands such as for-ea
 status: backlog
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T00:36:52Z
+updated: 2026-12-09T00:43:07Z
 transitions: []
 tags: []
+topics: [flai, issues, guard]
+touches: [design/conventions/delegation.md, design/issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: planner
+      seconds: 40
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 100
+          output: 4887
+          cache_read: 7916596
+          cache_write: 79241
+          cost: 1.4907
+    - kind: orchestrator
+      seconds: 16
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 3
+          output: 22
+          cache_read: 110663
+          cache_write: 9877
+          cost: 0.0781
 draft: true
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 2m
+    by: orchestrator
+    at: 2026-12-09T00:42:53Z
+  value: 5
+  by: planner-S-0070
+  at: 2026-12-09T00:43:07Z
+forecast:
+  duration: 4m
+  delivery: 2026-12-09T01:11:00Z
+  basis: "flai forecast's 3m from criteria and touches, plus 1m for the guard probe it does not count; S-0061, of the same shape, took 260 s."
+  by: planner-S-0070
+  at: 2026-12-09T00:41:03Z
 ---
 # S-0070 flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore
 
@@ -27,5 +68,43 @@ This story remediates [I-0042](../../../design/issues/I-0042-flai-guard-refuses-
 - [ ] I-0042 is closed with `flai issue close I-0042 --reason` saying what fixed it
 
 ## Tasks
+- T-0246 Reproduce I-0042 on the installed flai and find which read-only git forms the guard passes
+- T-0248 Add the project rule: a sub-agent reads refs and ignored paths with the git forms the guard passes
+- T-0251 Close I-0042, naming the rule and what stays flai's
 
 ## Notes
+
+### Planning
+
+Written by `planner-S-0070`.
+
+What I found:
+
+- The defect is in flai, whose code is in the system-flow repository. The git commands `flai guard` lets a sub-agent read with are a fixed list, `gitReads` in `flai/internal/guard/guard_tables.go`. Neither `for-each-ref` nor `check-ignore` is in it.
+- That holds in the help of the installed flai 1.115.26 (commit 0ac1719c8) and in system-flow's source at a1cd87f79. I found no issue or story for it there. I read both and ran no refused command.
+- Other forms pass and should give the same answers: `git branch --list` and `git tag --list` for refs, `git ls-files --others --ignored --exclude-standard` and `git status --ignored` for ignored paths. T-0246 checks this.
+
+Proposed solution, since I-0042 recommends none, put to the operator on TH-0090:
+
+- In signet, as D-0063 does for a flai defect: a project rule in `design/conventions/delegation.md`, then close I-0042 naming what stays flai's. Criterion 1 then holds only while sub-agents follow the rule.
+- In system-flow, for the operator to record: add the two commands to the guard's git reads.
+
+No repository test is planned. The behaviour is flai's, and T-0246's probe is the reproduction (D-0045).
+
+Touches:
+
+| Touch | From |
+|-------|------|
+| `design/conventions/delegation.md` | design: it holds the rules for what a sub-agent may run |
+| `design/issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md` | design: the goal and criterion 2 name it |
+| `design/issues/summary.md` | layout: `flai issue close` regenerates it |
+
+None was declared before. `flai touches suggest` listed co-changes of the issue and of `delegation.md` from three template-wide commits. None is taken. No folder touch is kept.
+
+Figures:
+
+- Forecast 4m, not `flai forecast`'s 3m. Its size counts criteria and touches, not the probe. S-0061, a probe, a rule, and a close, took 260 s.
+- Delivery 01:11 on 2026-12-09: flai's 01:10 at the time plus that 1m. It does not count a wait for the operator to finalize the draft.
+- Cost of delay 5.00 USD a week: `flai cod` on the 2m input at 150 USD an hour. The orchestrator set the input on 2026-12-09, as TH-0090 recommended. Not adjusted: one occurrence gives no better rate.
+
+No `after`: the story reads no other story's output.
