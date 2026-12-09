@@ -1,15 +1,15 @@
 ---
 title: Deploying signet into the local kluster
-updated: 2026-12-08
+updated: 2026-12-09
 status: active
 topics: [kluster, deployment, testing]
 ---
 
 # Deploying signet into the local kluster
 
-`flai serve` deploys each story in review into a namespace of its own in the project's local k3d cluster, made by `bytepunx/kluster`, and deploys main into the default namespace on each acceptance. How flai runs the cluster is in system-flow's `design/system/kluster.md`. This page covers what this project's three scripts do, and what they need.
+`flai serve` deploys each story in review into a namespace of its own in the project's local k3d cluster, made by `bytepunx/kluster`, and deploys main into the default namespace on each acceptance. How flai runs the cluster is in system-flow's `design/system/kluster.md`. This page covers what this project's scripts do, and what they need: three that build, deploy, and tear down, and one that [checks the deploy](#checks).
 
-The `kluster:` block of `system-flow.yaml` names them:
+The `kluster:` block of `system-flow.yaml` names the first three:
 
 ```yaml
 kluster:
@@ -93,15 +93,16 @@ A teardown asked with `--job`, or with the MCP tool `kluster_teardown`, while a 
 
 | Tool | Used by |
 |------|---------|
-| `docker` | `kluster-build.sh` |
-| `helm` | `kluster-deploy.sh`, `kluster-teardown.sh` |
-| `kubectl` | `kluster-deploy.sh`, `kluster-teardown.sh` |
+| `docker` | `kluster-build.sh`, `kluster-checks.sh` |
+| `helm` | `kluster-deploy.sh`, `kluster-teardown.sh`, `kluster-checks.sh` |
+| `kubectl` | `kluster-deploy.sh`, `kluster-teardown.sh`, `kluster-checks.sh` |
+| `timeout` (coreutils) | `kluster-checks.sh` |
 
 A script exits 127 naming a missing tool. The scripts run on the host, as the operator.
 
 ## Names
 
-`scripts/kluster-env.sh` defines the names the three scripts share.
+`scripts/kluster-env.sh` defines the names the scripts share.
 
 | Name | Default namespace (`signet`) | A story's namespace (`s-0035`) |
 |------|------------------------------|--------------------------------|
@@ -116,7 +117,9 @@ The release name carries the namespace because the chart's ClusterRole and Clust
 |---------|-------|---------|---------|
 | `SIGNET_KLUSTER_TRUST_DOMAIN` | Environment of the deploy | `dev.cluster.local` | The SPIFFE trust domain, kluster's default |
 | `SIGNET_KLUSTER_UNSEAL_ATTEMPTS` | Environment of the deploy | `24` | Checks of the log for the unseal line |
-| `SIGNET_KLUSTER_POLL_SECONDS` | Environment of the deploy | `5` | Seconds between those checks |
+| `SIGNET_KLUSTER_POLL_SECONDS` | Environment of the deploy and of the checks | `5` for the deploy, `1` for the checks | Seconds between the deploy's checks of the log, or the checks' looks for the port-forward |
+| `SIGNET_KLUSTER_FORWARD_ATTEMPTS` | Environment of the checks | `30` | Looks for the port-forward before the checks give up |
+| `SIGNET_KLUSTER_CALL_TIMEOUT` | Environment of the checks | `60` | Seconds the admin call may take |
 
 ## Build
 
@@ -191,6 +194,51 @@ bin/signet bundle push "$scratch" --config-path config/ --server localhost:8444 
 
 Then stop the port-forward with `kill %1` and remove the scratch repository.
 
+## Checks
+
+A deploy that passed says the release installed. The check says signet in the namespace answers. The `checks:` list of `system-flow.yaml` names it:
+
+```yaml
+checks:
+  - name: kluster
+    command: [scripts/kluster-checks.sh]
+```
+
+`scripts/kluster-checks.sh` reads `FLAI_KLUSTER_NAMESPACE`, which also gives the release name, and `KUBECONFIG`, both as flai gives them to a checks run. It stops at the first of its steps that fails:
+
+1. Runs `helm test` on the namespace's release. The chart's test pod (`templates/tests/test-connection.yaml`) connects to the workload port through the Service.
+1. Builds the `signet` CLI of the checkout, the `signet` target of `server/Dockerfile`. The host needs no Go.
+1. Makes a token for the namespace's [`signet-admin`](#admin-access), good for ten minutes. It is never printed.
+1. Forwards a free local port to the admin port.
+1. Runs `signet repo list` through it. It fails when the call is refused or signet is not reached, and changes nothing.
+
+A failure prints the failing command's output, then `kluster-checks.sh: FAILED at [n/5] <step>: <cause>`. A failed Helm test also prints the test pod's log. The script exits 1 for a failed step, 2 without its variables, and 127 without a tool.
+
+### When flai runs the checks
+
+flai runs them only while the `checks` host action is on, which the operator turns on with `flai serve enable checks`. With the `kluster` action on too, they run:
+
+- after each deploy of a story that passes: of a story in review, or one its agent asked for
+- when a story's agent asks for them alone, with `flai checks run S-nnnn --job` or the MCP tool `kluster_checks`
+
+flai takes the `checks:` list from the main checkout, and runs it in the story's worktree. So a branch's change to the script is checked, and its change to the list is not until the story is accepted. A branch cut before the script was added fails the check until `flai stream sync S-nnnn` brings it in. A host's own list, set with `flai serve checks`, replaces the manifest's. One run may take 15 minutes unless the manifest or the host says otherwise.
+
+### Run the checks by hand
+
+The namespace must be deployed. For a story's namespace, from the repository root:
+
+```sh
+flai kluster exec S-nnnn -- scripts/kluster-checks.sh
+```
+
+It runs the script of the story's worktree, with the namespace's variables and its own kubeconfig.
+
+For the default namespace, which holds main, this is the operator's, since it uses the kubeconfig of the whole cluster. Run it from the root of the main checkout:
+
+```sh
+FLAI_KLUSTER_NAMESPACE=signet KUBECONFIG="$PWD/.flai-cache/kluster/kubeconfig" scripts/kluster-checks.sh
+```
+
 ## Teardown
 
 `scripts/kluster-teardown.sh` runs before flai deletes the namespace. It uninstalls the release when it exists, then deletes any `<release>-tokenreview` ClusterRole and ClusterRoleBinding left behind by an interrupted deploy. A release already gone is not an error. Each namespace has its own CockroachDB, so nothing in a shared service needs removing.
@@ -198,5 +246,7 @@ Then stop the port-forward with `kill %1` and remove the scratch repository.
 ## Tests
 
 `scripts/test-kluster-env.sh`, `test-kluster-build.sh`, `test-kluster-deploy.sh`, and `test-kluster-teardown.sh` run from `scripts/test.sh`. They put fake `docker`, `helm`, and `kubectl` first on `PATH`. The deploy test also renders the chart for real in the pinned `alpine/helm` image, so a value the chart's schema rejects fails there; it skips that part, with a message, when Docker or the image is not available.
+
+`scripts/test-kluster-checks.sh` runs from `scripts/test.sh` too. With the same fakes and a fake `signet` CLI, it shows the checks passing, and failing at each step with the step and the cause named. It needs no cluster and no Docker.
 
 `scripts/test-kluster-needed.sh` runs from `scripts/test.sh` too. It tests `kluster-needed.sh` against throwaway git repositories.
