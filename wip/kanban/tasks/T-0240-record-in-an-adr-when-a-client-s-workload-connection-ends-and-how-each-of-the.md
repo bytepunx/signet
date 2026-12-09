@@ -28,11 +28,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 144
-      output: 79177
-      cache_read: 6305237
-      cache_write: 272106
-      cost: 2.2089
+      input: 142
+      output: 76629
+      cache_read: 6305799
+      cache_write: 264036
+      cost: 2.1618
 ---
 # T-0240 Record in an ADR when a client's workload connection ends, and how each of the five clients enforces it
 

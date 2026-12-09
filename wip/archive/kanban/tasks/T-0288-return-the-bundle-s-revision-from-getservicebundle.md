@@ -3,16 +3,37 @@ id: T-0288
 type: task
 nature: remediation
 title: Return the bundle's revision from GetServiceBundle
-status: backlog
+status: done
 parent: S-0077
 owner: alex
 created: 2026-12-09T04:41:34Z
-updated: 2026-12-09T04:41:34Z
-transitions: []
+updated: 2026-12-09T05:24:02Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T05:24:02Z
+    by: agent-S-0077
 stream: S-0077
 tags: [server]
-touches: [server/gen/signet/v1/secrets.pb.go, server/internal/api/secrets.go, server/internal/api/revision.go, server/internal/api/revision_test.go, server/internal/api/secrets_test.go]
+touches: [server/gen/signet/v1/secrets.pb.go, server/internal/api/secrets.go, server/internal/api/revision_test.go]
 after: [T-0284]
+usage:
+  source: log
+  seconds: 376
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 7
+      output: 1437
+      cache_read: 390784
+      cache_write: 9576
+      cost: 0.083
 ---
 # T-0288 Return the bundle's revision from GetServiceBundle
 

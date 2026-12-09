@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 67.9912
-accrued_seconds: 164461
-tasks_completed: 527
-last_run: 2026-12-09T05:16:18Z
+accrued_cost: 68.8844
+accrued_seconds: 164575
+tasks_completed: 538
+last_run: 2026-12-09T05:44:11Z
 ---
 
 # Orchestrator activity
@@ -3700,6 +3700,83 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 13
 - Cost: 0.0377 USD, estimated
+
+### 2026-12-09T05:17:10Z
+
+- Summary: TH-0083 (flai serve's board-starved notice): no action. The operator already moved S-0076, S-0077, S-0078 to ready and their agents started, so in-progress is full (4 of 4). The backlog holds only drafts (S-0068, S-0070, S-0079), which only the operator finalizes: finalize_drafts and answer_threads are off. promote_candidates lists none; plan --candidates says nothing to plan.
+- Items: TH-0083, S-0068, S-0070, S-0079
+- Seconds: 7
+- Cost: 0.1091 USD, estimated
+
+### 2026-12-09T05:17:25Z
+
+- Summary: I took no action on TH-0083. The board is no longer starved, and what remains is the operator's to decide.
+- Items: none
+- Seconds: 15
+- Cost: 0.0992 USD, estimated
+
+### 2026-12-09T05:17:51Z
+
+- Summary: Recommended an answer on TH-0098, citing design/conventions/strategic-agents.md § As the orchestrator
+- Items: S-0078
+- Seconds: 9
+- Cost: 0.0988 USD, estimated
+
+### 2026-12-09T05:18:04Z
+
+- Summary: TH-0098: S-0078's agent reports S-0076 in progress on the same fix. Reposted the recommendation to cancel S-0078 and keep S-0076 (cost of delay 25/week set on S-0076 only). Cancelling is the operator's; thread left open.
+- Items: TH-0098, S-0078, S-0076
+- Seconds: 13
+- Cost: 0.0000 USD
+
+### 2026-12-09T05:18:18Z
+
+- Summary: I posted a recommendation on TH-0098 to cancel S-0078 and keep S-0076, and left the thread open. Cancelling is the operator's call, because it decides scope and I have no permission to do it.
+- Items: none
+- Seconds: 14
+- Cost: 0.0943 USD, estimated
+
+### 2026-12-09T05:31:15Z
+
+- Summary: S-0076 in review: not accepted, accept_reviews is off (permissions on: plan_backlog_stories, promote_to_ready, order_ready); the queue also lists thread_open TH-0100 (operator's, on cancelling S-0078). Ready empty: promote_candidates lists none (S-0068, S-0070, S-0079 are drafts; finalize_drafts is off); flai plan --candidates: nothing to plan. No change made.
+- Items: S-0076, S-0068, S-0070, S-0079
+- Seconds: 5
+- Cost: 0.1115 USD, estimated
+
+### 2026-12-09T05:31:27Z
+
+- Summary: I changed nothing: neither reason has anything I'm permitted to act on.
+- Items: none
+- Seconds: 12
+- Cost: 0.0567 USD, estimated
+
+### 2026-12-09T05:32:22Z
+
+- Summary: TH-0083 (board starved): no action. promote_candidates and plan --candidates list none; S-0068, S-0070, S-0079 are drafts and finalize_drafts is off, so finalizing them is the operator's. answer_threads is off and the thread's last entry is flai serve's notice.
+- Items: TH-0083, S-0068, S-0070, S-0079
+- Seconds: 7
+- Cost: 0.1557 USD, estimated
+
+### 2026-12-09T05:32:35Z
+
+- Summary: I took no action on TH-0083. The board is starved because the only backlog stories left are three drafts, and finalizing a draft is the operator's call.
+- Items: none
+- Seconds: 13
+- Cost: 0.0425 USD, estimated
+
+### 2026-12-09T05:43:55Z
+
+- Summary: Reason review:S-0077: no action. orchestration.permissions.accept_reviews is not on (only plan_backlog_stories, promote_to_ready, order_ready), so acceptance stays with the operator.
+- Items: S-0077
+- Seconds: 3
+- Cost: 0.0570 USD, estimated
+
+### 2026-12-09T05:44:11Z
+
+- Summary: I did not accept S-0077. `accept_reviews` is off in `system-flow.yaml`; only `plan_backlog_stories`, `promote_to_ready` and `order_ready` are on. The story stays in review for you to accept.
+- Items: none
+- Seconds: 16
+- Cost: 0.0684 USD, estimated
 
 ## Refusals
 

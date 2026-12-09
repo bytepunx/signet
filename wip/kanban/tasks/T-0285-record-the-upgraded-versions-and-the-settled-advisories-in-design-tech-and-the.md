@@ -3,16 +3,37 @@ id: T-0285
 type: task
 nature: remediation
 title: Record the upgraded versions and the settled advisories in design/tech and the Elixir README
-status: backlog
+status: done
 parent: S-0076
 owner: alex
 created: 2026-12-09T04:41:26Z
-updated: 2026-12-09T04:41:31Z
-transitions: []
+updated: 2026-12-09T05:29:33Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:28:08Z
+    by: agent-S-0076
+  - to: in-progress
+    at: 2026-12-09T05:28:08Z
+    by: agent-S-0076
+  - to: done
+    at: 2026-12-09T05:29:33Z
+    by: agent-S-0076
 stream: S-0076
 tags: [client-elixir, docs]
-touches: [design/tech/grpc-elixir.md, client-elixir/README.md]
+touches: [design/tech/grpc-elixir.md, client-elixir/README.md, design/tech/README.md]
 after: [T-0279, T-0282]
+usage:
+  source: log
+  seconds: 85
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 15
+      output: 3199
+      cache_read: 1129781
+      cache_write: 20250
+      cost: 0.226
 ---
 # T-0285 Record the upgraded versions and the settled advisories in design/tech and the Elixir README
 

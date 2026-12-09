@@ -3,16 +3,37 @@ id: T-0289
 type: task
 nature: remediation
 title: Let the Go client's watch start from the revision of a fetch
-status: backlog
+status: done
 parent: S-0077
 owner: alex
 created: 2026-12-09T04:41:40Z
-updated: 2026-12-09T04:41:40Z
-transitions: []
+updated: 2026-12-09T05:24:04Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T05:24:04Z
+    by: agent-S-0077
 stream: S-0077
 tags: [client-go]
 touches: [client-go/restart.go, client-go/restart_test.go, client-go/gen/signet/v1/secrets.pb.go, client-go/README.md, client-go/examples/restart-on-change/main.go, client-go/examples/echo/main.go]
 after: [T-0284]
+usage:
+  source: log
+  seconds: 378
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 8
+      output: 1556
+      cache_read: 423100
+      cache_write: 10368
+      cost: 0.0899
 ---
 # T-0289 Let the Go client's watch start from the revision of a fetch
 

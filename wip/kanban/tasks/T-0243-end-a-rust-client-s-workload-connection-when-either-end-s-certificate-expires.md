@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 78
-      output: 43100
-      cache_read: 3432288
-      cache_write: 148122
-      cost: 1.2024
+      input: 77
+      output: 41713
+      cache_read: 3432594
+      cache_write: 143729
+      cost: 1.1768
 ---
 # T-0243 End a Rust client's workload connection when either end's certificate expires
 

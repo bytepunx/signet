@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 14
-      output: 7769
-      cache_read: 618705
-      cache_write: 26701
-      cost: 0.2167
+      output: 7519
+      cache_read: 618760
+      cache_write: 25909
+      cost: 0.2121
 ---
 # T-0242 End a Go client's workload connection when either end's certificate expires
 

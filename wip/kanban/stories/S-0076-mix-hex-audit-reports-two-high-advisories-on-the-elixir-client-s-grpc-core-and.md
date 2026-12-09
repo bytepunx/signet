@@ -3,10 +3,10 @@ id: S-0076
 type: story
 nature: remediation
 title: mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record
-status: in-progress
+status: review
 owner: alex
 created: 2026-12-09T04:27:00Z
-updated: 2026-12-09T05:16:29Z
+updated: 2026-12-09T05:30:38Z
 transitions:
   - to: ready
     at: 2026-12-09T05:16:26Z
@@ -14,18 +14,33 @@ transitions:
   - to: in-progress
     at: 2026-12-09T05:16:29Z
     by: agent-S-0076
+  - to: review
+    at: 2026-12-09T05:30:38Z
+    by: agent-S-0076
 tags: [client-elixir]
 topics: [client-elixir, grpc]
-touches: [client-elixir/mix.exs, client-elixir/mix.lock, client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs, design/tech/grpc-elixir.md, client-elixir/README.md]
+touches: [client-elixir/mix.exs, client-elixir/mix.lock, client-elixir/lib/signet/workload/connection.ex, design/tech/grpc-elixir.md, client-elixir/README.md, client-elixir/lib/signet/workload/rotation.ex, client-elixir/test/support/fake_signet_server.ex, design/tech/README.md, design/issues/I-0057-mix-hex-audit-reports-two-high-advisories-on-the-elixir-client-s-grpc-core-and.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 855
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      hand_edits: 3
+      work: 62
+  models:
+    - model: claude-sonnet-5-5
+      input: 140
+      output: 30425
+      cache_read: 10746007
+      cache_write: 192605
+      cost: 2.1496
   strategic:
     - kind: planner
       seconds: 61
@@ -38,15 +53,15 @@ usage:
           cache_write: 94521
           cost: 0.7776
     - kind: orchestrator
-      seconds: 42
+      seconds: 44
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 23
-          output: 153
-          cache_read: 674112
-          cache_write: 110244
-          cost: 0.5136
+          input: 25
+          output: 163
+          cache_read: 706173
+          cache_write: 120698
+          cost: 0.5415
 cost_of_delay:
   inputs:
     penalty_per_week: 25
@@ -72,8 +87,8 @@ finalized:
 This story remediates [I-0057](../../../design/issues/I-0057-mix-hex-audit-reports-two-high-advisories-on-the-elixir-client-s-grpc-core-and.md), "mix hex.audit reports two HIGH advisories on the Elixir client's grpc_core and cowlib that design/tech does not record". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0057 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0057 is closed with `flai issue close I-0057 --reason` saying what fixed it
+- [x] The cause I-0057 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0057 is closed with `flai issue close I-0057 --reason` saying what fixed it
 
 ## Tasks
 - T-0279 Raise grpc to 1.1, gun to 2.7, and floor cowlib at 2.22 in the Elixir client

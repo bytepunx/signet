@@ -6,7 +6,7 @@ title: The Elixir client's pinned cowlib and grpc_core carry two high advisories
 status: in-progress
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T05:16:58Z
+updated: 2026-12-09T05:30:20Z
 transitions:
   - to: ready
     at: 2026-12-09T05:16:54Z
@@ -14,6 +14,12 @@ transitions:
   - to: in-progress
     at: 2026-12-09T05:16:58Z
     by: agent-S-0078
+blocked:
+  - from: 2026-12-09T05:17:13Z
+    until: 2026-12-09T05:29:47Z
+    reason: awaiting the operator on TH-0098
+  - from: 2026-12-09T05:30:20Z
+    reason: "awaiting the operator on TH-0098: cancel S-0078 as a duplicate of S-0076, or keep it"
 tags: [client-elixir]
 topics: [client-elixir, grpc, security]
 touches: [client-elixir/mix.lock, client-elixir/mix.exs, client-elixir/README.md, design/tech/grpc-elixir.md, design/tech/README.md, design/issues/I-0054-the-elixir-client-s-pinned-cowlib-and-grpc-core-carry-two-high-advisories-that.md, design/issues/summary.md]
@@ -23,9 +29,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 37
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      work: 14
+  models:
+    - model: claude-sonnet-5-5
+      input: 44
+      output: 4915
+      cache_read: 904564
+      cache_write: 112438
+      cost: 0.5894
   strategic:
     - kind: planner
       seconds: 98
@@ -38,15 +54,15 @@ usage:
           cache_write: 288492
           cost: 1.4213
     - kind: orchestrator
-      seconds: 9
+      seconds: 18
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 5
-          output: 42
-          cache_read: 120637
-          cache_write: 24341
-          cost: 0.0951
+          input: 11
+          output: 72
+          cache_read: 236191
+          cache_write: 59446
+          cost: 0.1939
 forecast:
   duration: 2h
   delivery: 2026-12-09T09:04:00Z

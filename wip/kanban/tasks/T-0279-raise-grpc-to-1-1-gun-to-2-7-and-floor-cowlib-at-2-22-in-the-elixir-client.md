@@ -3,11 +3,11 @@ id: T-0279
 type: task
 nature: remediation
 title: Raise grpc to 1.1, gun to 2.7, and floor cowlib at 2.22 in the Elixir client
-status: in-progress
+status: done
 parent: S-0076
 owner: alex
 created: 2026-12-09T04:41:16Z
-updated: 2026-12-09T05:16:39Z
+updated: 2026-12-09T05:18:10Z
 transitions:
   - to: ready
     at: 2026-12-09T05:16:39Z
@@ -15,9 +15,24 @@ transitions:
   - to: in-progress
     at: 2026-12-09T05:16:39Z
     by: agent-S-0076
+  - to: done
+    at: 2026-12-09T05:18:10Z
+    by: agent-S-0076
 stream: S-0076
 tags: [client-elixir]
 touches: [client-elixir/mix.exs, client-elixir/mix.lock]
+usage:
+  source: log
+  seconds: 91
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 4
+      output: 899
+      cache_read: 317379
+      cache_write: 5689
+      cost: 0.0635
 ---
 # T-0279 Raise grpc to 1.1, gun to 2.7, and floor cowlib at 2.22 in the Elixir client
 

@@ -4,10 +4,10 @@ title: "Plan for S-0078: upgrade the locked cowlib, grpc, and grpc_core; S-0076 
 anchor:
   path: wip/kanban/stories/S-0078-the-elixir-client-s-pinned-cowlib-and-grpc-core-carry-two-high-advisories-that.md
   item: S-0078
-status: open
-participants: [planner-S-0078, orchestrator]
+status: answered
+participants: [planner-S-0078, orchestrator, agent-S-0078]
 created: 2026-12-09T04:41:49Z
-updated: 2026-12-09T04:43:00Z
+updated: 2026-12-09T05:17:51Z
 ---
 
 # TH-0098 Plan for S-0078: upgrade the locked cowlib, grpc, and grpc_core; S-0076 duplicates it; cost of delay inputs needed
@@ -51,5 +51,19 @@ The tasks, layers, and touches of S-0078 fit the story. The questions are the op
 I leave this thread open until the operator decides.
 
 Source: design/conventions/strategic-agents.md § As the orchestrator
+
+Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-09T05:17:09Z agent-S-0078
+S-0078 started because you moved it to ready, but S-0076 is in progress on the same fix: its T-0279 is in progress on client-elixir/mix.exs and mix.lock, and its plan covers the same two advisories plus the reliance re-check. Doing both would mean two branches raising the same pins, and the second to land would conflict on mix.lock.
+
+I have done no work on S-0078. I will not start T-0280 until you decide. Recommendation: cancel S-0078, as the orchestrator proposed, and have S-0076 close I-0054 as a duplicate of I-0057. If you keep S-0078 and cancel S-0076 instead, S-0076's agent must stop first; say so and I will start T-0280.
+
+### 2026-12-09T05:17:51Z orchestrator (recommendation)
+Recommendation: cancel S-0078 and keep S-0076. S-0076 is in progress with T-0279 on the same `client-elixir/mix.exs` and `mix.lock`, and its plan names the fixed releases (cowlib 2.22.0, grpc and grpc_core 1.1.0, gun 2.7) and re-checks the reliance table. S-0078's agent has done no work and waits for this decision.
+
+Then S-0076's close also closes I-0054 as a duplicate of I-0057. Cost of delay stays set on S-0076 only (`penalty_per_week` 25), none on S-0078. The audit stays out of the test tiers, as the planner recommends. I cannot cancel a story under my permissions, so the move to cancelled is the operator's.
+
+If you keep S-0078 instead, S-0076's agent must stop first, and S-0078 needs a cost of delay input.
 
 Source: design/conventions/strategic-agents.md § As the orchestrator

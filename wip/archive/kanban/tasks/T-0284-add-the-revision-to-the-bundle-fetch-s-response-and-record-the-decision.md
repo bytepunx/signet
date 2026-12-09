@@ -3,15 +3,36 @@ id: T-0284
 type: task
 nature: remediation
 title: Add the revision to the bundle fetch's response, and record the decision
-status: backlog
+status: done
 parent: S-0077
 owner: alex
 created: 2026-12-09T04:41:23Z
-updated: 2026-12-09T04:41:23Z
-transitions: []
+updated: 2026-12-09T05:17:22Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:03Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-09T05:17:03Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T05:17:22Z
+    by: agent-S-0077
 stream: S-0077
 tags: [proto]
-touches: [proto/proto/signet/v1/secrets.proto, design/adrs/README.md, design/system/overview.md]
+touches: [proto/proto/signet/v1/secrets.proto, design/adrs/README.md, design/system/overview.md, design/adrs/0011-getservicebundle-returns-the-bundle-s-revision-and-a-caller-hands-it-to-the.md]
+usage:
+  source: log
+  seconds: 19
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 12
+      output: 2332
+      cache_read: 634155
+      cache_write: 15540
+      cost: 0.1348
 ---
 # T-0284 Add the revision to the bundle fetch's response, and record the decision
 

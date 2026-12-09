@@ -3,16 +3,37 @@ id: T-0292
 type: task
 nature: remediation
 title: Let the Rust client's watch start from the revision of a fetch
-status: backlog
+status: done
 parent: S-0077
 owner: alex
 created: 2026-12-09T04:41:50Z
-updated: 2026-12-09T04:41:50Z
-transitions: []
+updated: 2026-12-09T05:24:07Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T05:24:07Z
+    by: agent-S-0077
 stream: S-0077
 tags: [client-rust]
 touches: [client-rust/src/restart.rs, client-rust/src/lib.rs, client-rust/README.md, client-rust/examples/restart_on_change.rs, client-rust/examples/echo.rs]
 after: [T-0284]
+usage:
+  source: log
+  seconds: 381
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 9
+      output: 1797
+      cache_read: 488677
+      cache_write: 11975
+      cost: 0.1039
 ---
 # T-0292 Let the Rust client's watch start from the revision of a fetch
 

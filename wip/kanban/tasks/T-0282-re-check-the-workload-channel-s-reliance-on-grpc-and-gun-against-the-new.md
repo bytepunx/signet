@@ -3,16 +3,37 @@ id: T-0282
 type: task
 nature: remediation
 title: Re-check the workload channel's reliance on grpc and gun against the new releases
-status: backlog
+status: done
 parent: S-0076
 owner: alex
 created: 2026-12-09T04:41:22Z
-updated: 2026-12-09T04:41:22Z
-transitions: []
+updated: 2026-12-09T05:27:17Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:18:16Z
+    by: agent-S-0076
+  - to: in-progress
+    at: 2026-12-09T05:18:16Z
+    by: agent-S-0076
+  - to: done
+    at: 2026-12-09T05:27:17Z
+    by: agent-S-0076
 stream: S-0076
 tags: [client-elixir]
-touches: [client-elixir/lib/signet/workload/connection.ex, client-elixir/test/signet/workload/connection_test.exs]
+touches: [client-elixir/lib/signet/workload/connection.ex, client-elixir/lib/signet/workload/rotation.ex, client-elixir/test/support/fake_signet_server.ex]
 after: [T-0279]
+usage:
+  source: log
+  seconds: 541
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 60
+      output: 12991
+      cache_read: 4588425
+      cache_write: 82240
+      cost: 0.9178
 ---
 # T-0282 Re-check the workload channel's reliance on grpc and gun against the new releases
 

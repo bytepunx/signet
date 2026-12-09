@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 62
-      output: 34213
-      cache_read: 2724514
-      cache_write: 117578
-      cost: 0.9545
+      input: 61
+      output: 33111
+      cache_read: 2724757
+      cache_write: 114091
+      cost: 0.9341
 ---
 # T-0250 End an Elixir client's workload connection when either end's certificate expires
 

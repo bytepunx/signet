@@ -3,16 +3,37 @@ id: T-0291
 type: task
 nature: remediation
 title: Let the Python client's watch start from the revision of a fetch
-status: backlog
+status: done
 parent: S-0077
 owner: alex
 created: 2026-12-09T04:41:46Z
-updated: 2026-12-09T04:41:46Z
-transitions: []
+updated: 2026-12-09T05:24:06Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T05:24:06Z
+    by: agent-S-0077
 stream: S-0077
 tags: [client-python]
-touches: [client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/test_wait_for_restart.py, client-python/tests/fakes.py, client-python/README.md, client-python/examples/restart_on_change/main.py, client-python/examples/echo/main.py]
+touches: [client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/test_wait_for_restart.py, client-python/README.md, client-python/examples/restart_on_change/main.py, client-python/examples/echo/main.py]
 after: [T-0284]
+usage:
+  source: log
+  seconds: 380
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 11
+      output: 2226
+      cache_read: 605373
+      cache_write: 14835
+      cost: 0.1287
 ---
 # T-0291 Let the Python client's watch start from the revision of a fetch
 

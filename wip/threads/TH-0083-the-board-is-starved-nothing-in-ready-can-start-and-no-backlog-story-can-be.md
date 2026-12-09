@@ -6,7 +6,7 @@ anchor:
 status: open
 participants: [flai serve]
 created: 2026-12-08T03:28:33Z
-updated: 2026-12-09T05:16:30Z
+updated: 2026-12-09T05:31:41Z
 ---
 
 # TH-0083 The board is starved: nothing in ready can start and no backlog story can be promoted
@@ -166,4 +166,15 @@ Each backlog story, in the pull order, and the decision it waits on:
 - S-0070 flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore: a draft; finalize it.
 - S-0077 A bundle change made between a service's first fetch and the first open of its watch is never reported: a draft; finalize it.
 - S-0078 The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record: a draft; finalize it. It waits on TH-0098 Plan for S-0078: upgrade the locked cowlib, grpc, and grpc_core; S-0076 duplicates it; cost of delay inputs needed.
+- S-0079 wait_for_events ends a story's agent while its close-out and kluster deploy are held for a flai serve upgrade: a draft; finalize it.
+
+### 2026-12-09T05:31:41Z flai serve
+The list changed. No story in ready can start, no backlog story can be promoted, and 1 in-progress lane stands idle.
+
+This host has no reminder channel, so without one nothing reminds you of this thread off the dashboard. Set one in a shell on the host with `flai serve notify set --url <webhook>` or `flai serve notify set --command <command>`.
+
+Each backlog story, in the pull order, and the decision it waits on:
+
+- S-0068 A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root: a draft; finalize it.
+- S-0070 flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore: a draft; finalize it.
 - S-0079 wait_for_events ends a story's agent while its close-out and kluster deploy are held for a flai serve upgrade: a draft; finalize it.

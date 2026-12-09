@@ -3,10 +3,10 @@ id: S-0077
 type: story
 nature: remediation
 title: A bundle change made between a service's first fetch and the first open of its watch is never reported
-status: in-progress
+status: done
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T05:16:45Z
+updated: 2026-12-09T06:12:07Z
 transitions:
   - to: ready
     at: 2026-12-09T05:16:42Z
@@ -14,18 +14,38 @@ transitions:
   - to: in-progress
     at: 2026-12-09T05:16:45Z
     by: agent-S-0077
+  - to: review
+    at: 2026-12-09T05:43:18Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T06:12:07Z
+    by: alex
 tags: [server]
 topics: [bundle, restart-lock]
-touches: [proto/proto/signet/v1/secrets.proto, design/adrs/README.md, design/system/overview.md, server/gen/signet/v1/secrets.pb.go, server/internal/api/secrets.go, server/internal/api/revision.go, server/internal/api/revision_test.go, server/internal/api/secrets_test.go, client-go/restart.go, client-go/restart_test.go, client-go/gen/signet/v1/secrets.pb.go, client-go/README.md, client-go/examples/restart-on-change/main.go, client-go/examples/echo/main.go, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/src/gen/signet/v1/secrets.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/test_wait_for_restart.py, client-python/tests/fakes.py, client-python/README.md, client-python/examples/restart_on_change/main.py, client-python/examples/echo/main.py, client-rust/src/restart.rs, client-rust/src/lib.rs, client-rust/README.md, client-rust/examples/restart_on_change.rs, client-rust/examples/echo.rs, client-csharp/Watch.cs, client-csharp/Restart.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/README.md, client-csharp/examples/echo/Program.cs, client-elixir/lib/gen/signet/v1/secrets.pb.ex, client-elixir/lib/signet/restart.ex, client-elixir/lib/signet/restart/watcher.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/signet/restart_test.exs, client-elixir/README.md, client-elixir/examples/restart_on_change.exs, docs/users/index.md, server/docs/configuration.md, design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md, design/issues/summary.md]
+touches: [proto/proto/signet/v1/secrets.proto, design/adrs/README.md, design/system/overview.md, server/gen/signet/v1/secrets.pb.go, server/internal/api/secrets.go, server/internal/api/revision_test.go, client-go/restart.go, client-go/restart_test.go, client-go/gen/signet/v1/secrets.pb.go, client-go/README.md, client-go/examples/restart-on-change/main.go, client-go/examples/echo/main.go, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/src/gen/signet/v1/secrets.ts, client-typescript/README.md, client-python/src/signet_client/restart.py, client-python/tests/test_watch.py, client-python/tests/test_wait_for_restart.py, client-python/README.md, client-python/examples/restart_on_change/main.py, client-python/examples/echo/main.py, client-rust/src/restart.rs, client-rust/src/lib.rs, client-rust/README.md, client-rust/examples/restart_on_change.rs, client-rust/examples/echo.rs, client-csharp/Watch.cs, client-csharp/Restart.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/README.md, client-csharp/examples/echo/Program.cs, client-elixir/lib/signet/restart.ex, client-elixir/lib/signet/restart/watcher.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/signet/restart_test.exs, client-elixir/README.md, client-elixir/examples/restart_on_change.exs, docs/users/index.md, server/docs/configuration.md, design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md, design/issues/summary.md, design/adrs/0011-getservicebundle-returns-the-bundle-s-revision-and-a-caller-hands-it-to-the.md, design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 1598
+  priced_by: harness
+  empty_wakes: 9
+  turns:
+    - day: 2026-12-09
+      ceremony: 2
+      empty_wakes: 9
+      hand_edits: 1
+      work: 88
+  models:
+    - model: claude-sonnet-5-5
+      input: 360
+      output: 71969
+      cache_read: 19574107
+      cache_write: 479664
+      cost: 4.1598
   strategic:
     - kind: planner
       seconds: 17
@@ -38,15 +58,15 @@ usage:
           cache_write: 10256
           cost: 0.0869
     - kind: orchestrator
-      seconds: 20
+      seconds: 23
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 12
-          output: 83
-          cache_read: 316300
-          cache_write: 99820
-          cost: 0.2728
+          input: 16
+          output: 115
+          cache_read: 378082
+          cache_write: 124873
+          cost: 0.3298
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 1h
@@ -69,8 +89,8 @@ finalized:
 This story remediates [I-0052](../../../design/issues/I-0052-a-bundle-change-made-between-a-service-s-first-fetch-and-the-first-open-of-its.md), "A bundle change made between a service's first fetch and the first open of its watch is never reported". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0052 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0052 is closed with `flai issue close I-0052 --reason` saying what fixed it
+- [x] The cause I-0052 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0052 is closed with `flai issue close I-0052 --reason` saying what fixed it
 
 ## Tasks
 - T-0284 Add the revision to the bundle fetch's response, and record the decision

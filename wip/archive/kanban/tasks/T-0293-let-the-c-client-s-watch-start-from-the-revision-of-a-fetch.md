@@ -3,16 +3,37 @@ id: T-0293
 type: task
 nature: remediation
 title: "Let the C# client's watch start from the revision of a fetch"
-status: backlog
+status: done
 parent: S-0077
 owner: alex
 created: 2026-12-09T04:41:53Z
-updated: 2026-12-09T04:41:53Z
-transitions: []
+updated: 2026-12-09T05:24:07Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T05:24:07Z
+    by: agent-S-0077
 stream: S-0077
 tags: [client-csharp]
 touches: [client-csharp/Watch.cs, client-csharp/Restart.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/README.md, client-csharp/examples/echo/Program.cs]
 after: [T-0284]
+usage:
+  source: log
+  seconds: 381
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 7
+      output: 1308
+      cache_read: 355689
+      cache_write: 8716
+      cost: 0.0756
 ---
 # T-0293 Let the C# client's watch start from the revision of a fetch
 

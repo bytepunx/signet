@@ -29,11 +29,11 @@ usage:
   priced_by: harness
   models:
     - model: claude-sonnet-5-5
-      input: 33
-      output: 18031
-      cache_read: 1435913
-      cache_write: 61968
-      cost: 0.503
+      input: 32
+      output: 17451
+      cache_read: 1436041
+      cache_write: 60130
+      cost: 0.4923
 ---
 # T-0245 End a C# client's workload connection when either end's certificate expires
 

@@ -3,16 +3,37 @@ id: T-0294
 type: task
 nature: remediation
 title: Let the Elixir client's watch start from the revision of a fetch
-status: backlog
+status: done
 parent: S-0077
 owner: alex
 created: 2026-12-09T04:41:57Z
-updated: 2026-12-09T04:41:57Z
-transitions: []
+updated: 2026-12-09T05:24:08Z
+transitions:
+  - to: ready
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: in-progress
+    at: 2026-12-09T05:17:46Z
+    by: agent-S-0077
+  - to: done
+    at: 2026-12-09T05:24:08Z
+    by: agent-S-0077
 stream: S-0077
 tags: [client-elixir]
-touches: [client-elixir/lib/gen/signet/v1/secrets.pb.ex, client-elixir/lib/signet/restart.ex, client-elixir/lib/signet/restart/watcher.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/signet/restart_test.exs, client-elixir/README.md, client-elixir/examples/restart_on_change.exs]
+touches: [client-elixir/lib/signet/restart.ex, client-elixir/lib/signet/restart/watcher.ex, client-elixir/test/signet/restart/watcher_test.exs, client-elixir/test/signet/restart_test.exs, client-elixir/README.md, client-elixir/examples/restart_on_change.exs]
 after: [T-0284]
+usage:
+  source: log
+  seconds: 382
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 11
+      output: 2112
+      cache_read: 574337
+      cache_write: 14074
+      cost: 0.1221
 ---
 # T-0294 Let the Elixir client's watch start from the revision of a fetch
 

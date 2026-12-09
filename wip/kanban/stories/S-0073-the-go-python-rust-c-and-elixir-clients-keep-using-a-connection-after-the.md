@@ -6,7 +6,7 @@ title: "The Go, Python, Rust, C#, and Elixir clients keep using a connection aft
 status: in-progress
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T04:55:14Z
+updated: 2026-12-09T05:29:56Z
 transitions:
   - to: ready
     at: 2026-12-09T01:13:12Z
@@ -19,6 +19,9 @@ blocked:
     until: 2026-12-09T04:55:07Z
     reason: awaiting the operator on TH-0102
   - from: 2026-12-09T04:55:14Z
+    until: 2026-12-09T05:29:47Z
+    reason: awaiting the operator on TH-0102
+  - from: 2026-12-09T05:29:56Z
     reason: awaiting the operator on TH-0102
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 topics: [spiffe, security, client-go, client-python, client-rust, client-csharp, client-elixir]
@@ -31,19 +34,19 @@ agent:
     effort: high
 usage:
   source: log
-  seconds: 1679
+  seconds: 1685
   priced_by: harness
   turns:
     - day: 2026-12-09
       ceremony: 1
-      work: 28
+      work: 30
   models:
     - model: claude-sonnet-5-5
-      input: 392
-      output: 215781
-      cache_read: 17183683
-      cache_write: 741571
-      cost: 6.0199
+      input: 400
+      output: 216441
+      cache_read: 17811008
+      cache_write: 745781
+      cost: 6.1061
   strategic:
     - kind: planner
       seconds: 1353
