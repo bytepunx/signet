@@ -3,10 +3,10 @@ id: I-0060
 title: Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
 class: defect
 status: open
-count: 3
+count: 4
 first_reported: 2026-12-09T16:37:23Z
-last_reported: 2026-12-09T17:19:39Z
-updated: 2026-12-09T17:19:39Z
+last_reported: 2026-12-09T17:23:44Z
+updated: 2026-12-09T17:23:44Z
 ---
 
 # I-0060 Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
@@ -27,5 +27,9 @@ Story: S-0079.
 ### 2026-12-09T17:19:39Z
 Story: S-0079.
 2026-12-09: a sixth send-back (TH-0112). The line reaches main through 'chore: [S-0079] commit the main checkout's wip and design before accepting', which commits the main checkout's story file with the new line at each acceptance. The branch's own Notes section sits at the same tail, so every acceptance conflicts again until the story's own commits no longer append there; the agent can only resolve and close out again.
+
+### 2026-12-09T17:23:44Z
+Story: S-0079.
+2026-12-09: a seventh send-back (TH-0113), same cause. Each round costs a rebase, a close-out and a move to review.
 
 ## Remediation
