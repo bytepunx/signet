@@ -12,21 +12,38 @@ internal sealed class FakeWatchStream : IWatchStream
 {
     private readonly Channel<(Signet.V1.WatchServiceBundleResponse? Resp, Exception? Err)> _responses;
     private int _receiveCalls;
+    private int _pushed;
 
     internal FakeWatchStream(int capacity = 16)
     {
         _responses = Channel.CreateBounded<(Signet.V1.WatchServiceBundleResponse?, Exception?)>(capacity);
     }
 
-    internal void PushChanged() => _responses.Writer.TryWrite(
-        (new Signet.V1.WatchServiceBundleResponse
-        {
-            EventType = Signet.V1.WatchServiceBundleResponse.Types.EventType.Changed,
-        }, null));
+    internal void PushChanged(string revision = "") =>
+        PushEvent(Signet.V1.WatchServiceBundleResponse.Types.EventType.Changed, revision);
 
-    internal void PushError(Exception error) => _responses.Writer.TryWrite((null, error));
+    internal void PushCurrent(string revision) =>
+        PushEvent(Signet.V1.WatchServiceBundleResponse.Types.EventType.Current, revision);
+
+    internal void PushError(Exception error) => Push((null, error));
 
     internal int ReceiveCalls => Volatile.Read(ref _receiveCalls);
+
+    /// <summary>True once everything pushed has been handled and the next receive is waiting.</summary>
+    internal bool Drained => ReceiveCalls > _pushed;
+
+    private void PushEvent(Signet.V1.WatchServiceBundleResponse.Types.EventType type, string revision) =>
+        Push((new Signet.V1.WatchServiceBundleResponse { EventType = type, Revision = revision }, null));
+
+    private void Push((Signet.V1.WatchServiceBundleResponse? Resp, Exception? Err) item)
+    {
+        if (!_responses.Writer.TryWrite(item))
+        {
+            throw new InvalidOperationException("FakeWatchStream is full: raise its capacity");
+        }
+
+        _pushed++;
+    }
 
     public async Task<Signet.V1.WatchServiceBundleResponse> ReceiveAsync(CancellationToken cancellationToken = default)
     {

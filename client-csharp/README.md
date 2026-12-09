@@ -155,6 +155,13 @@ await @lock.ReleaseAsync(); // release the lock for the next waiting replica
 Environment.Exit(0);         // Kubernetes restarts the pod; the new process fetches fresh config
 ```
 
+A change made while the watch stream was closed, such as between a drop and the reconnect, is
+signalled when the watch reopens. signet sends the bundle's revision at each open, and the watch
+compares it with the last one it saw. The first open signals nothing, so a change between your
+startup fetch and that open is not reported, and a new call to `WatchBundleAsync` or
+`WaitForRestartAsync` has nothing to compare. A signetd that predates the revision sends none: a
+change made while the watch was closed is then lost.
+
 `Lock.Lost` is a `Task<Exception>` that completes, at most once, if the lock is lost unexpectedly
 (stream error, missed heartbeats) before you call `ReleaseAsync` — treat completion as "another
 replica may now restart concurrently." It deliberately never completes for a clean, intentional

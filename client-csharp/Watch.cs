@@ -39,7 +39,9 @@ public static partial class Restart
     /// <summary>
     /// Watches for signet bundle-change notifications for <paramref name="namespace"/>/<paramref name="service"/>,
     /// reconnecting with exponential backoff (1s, doubling, capped at 30s, reset to 1s on any
-    /// successful receive) if the stream breaks. Rapid successive changes are coalesced: the
+    /// successful receive) if the stream breaks. A change made while the stream was closed is
+    /// signalled when it reopens, from the bundle revision signet sends at each open; the first
+    /// open signals nothing. Rapid successive changes are coalesced: the
     /// returned reader only ever has at most one pending "at least one change happened since you
     /// last read" signal — never a backlog/count. The channel completes when
     /// <paramref name="cancellationToken"/> is canceled.
@@ -80,6 +82,9 @@ public static partial class Restart
         try
         {
             var backoff = WatchBackoffMin;
+            // The last non-empty bundle revision received, kept across reconnects so that a
+            // change made while no stream was open shows as a different one (ADR-0006).
+            var revision = string.Empty;
             while (!cancellationToken.IsCancellationRequested)
             {
                 IWatchStream stream;
@@ -111,7 +116,13 @@ public static partial class Restart
                     }
 
                     backoff = WatchBackoffMin;
-                    if (resp.EventType == Signet.V1.WatchServiceBundleResponse.Types.EventType.Changed)
+                    var changed = IsChange(resp, revision);
+                    if (resp.Revision.Length > 0)
+                    {
+                        revision = resp.Revision;
+                    }
+
+                    if (changed)
                     {
                         // Bounded(1) + DropWrite: if a signal is already pending and unread, this
                         // silently drops the new one instead of queuing a backlog — coalescing.
@@ -137,6 +148,19 @@ public static partial class Restart
             writer.TryComplete();
         }
     }
+
+    /// <summary>
+    /// A CHANGED event is always a change. A CURRENT event, sent when a stream opens, is one only
+    /// when it names another revision than the one remembered from an earlier stream.
+    /// </summary>
+    private static bool IsChange(Signet.V1.WatchServiceBundleResponse resp, string remembered) =>
+        resp.EventType switch
+        {
+            Signet.V1.WatchServiceBundleResponse.Types.EventType.Changed => true,
+            Signet.V1.WatchServiceBundleResponse.Types.EventType.Current =>
+                remembered.Length > 0 && resp.Revision.Length > 0 && resp.Revision != remembered,
+            _ => false,
+        };
 
     private static async Task<bool> DelayOrDoneAsync(TimeSpan delay, CancellationToken cancellationToken)
     {

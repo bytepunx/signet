@@ -82,4 +82,105 @@ public class WatchTests
         var read = await channel.Reader.WaitToReadAsync(cts.Token);
         Assert.True(read, "expected the watch loop to reconnect and eventually deliver a change");
     }
+
+    [Fact]
+    public async Task WatchLoop_SignalsChangeMadeWhileTheStreamWasClosed()
+    {
+        var first = Dropped(s => s.PushCurrent("r1"));
+        var second = new FakeWatchStream();
+        second.PushCurrent("r2");
+
+        Assert.Equal(1, await CountSignalsAsync(first, second));
+    }
+
+    [Fact]
+    public async Task WatchLoop_DoesNotSignalTheFirstCurrent()
+    {
+        var stream = new FakeWatchStream();
+        stream.PushCurrent("r1");
+
+        Assert.Equal(0, await CountSignalsAsync(stream));
+    }
+
+    [Fact]
+    public async Task WatchLoop_DoesNotSignalReopenWithTheSameRevision()
+    {
+        var first = Dropped(s => s.PushCurrent("r1"));
+        var second = new FakeWatchStream();
+        second.PushCurrent("r1");
+
+        Assert.Equal(0, await CountSignalsAsync(first, second));
+    }
+
+    [Fact]
+    public async Task WatchLoop_DoesNotSignalAgainForARevisionAChangeCarried()
+    {
+        var first = Dropped(s =>
+        {
+            s.PushCurrent("r1");
+            s.PushChanged("r2");
+        });
+        var second = new FakeWatchStream();
+        second.PushCurrent("r2");
+
+        // The one signal is the CHANGED itself.
+        Assert.Equal(1, await CountSignalsAsync(first, second));
+    }
+
+    [Fact]
+    public async Task WatchLoop_KeepsTheRevisionAfterAChangeWithoutOne()
+    {
+        var first = Dropped(s =>
+        {
+            s.PushCurrent("r1");
+            s.PushChanged();
+        });
+        var second = new FakeWatchStream();
+        second.PushCurrent("r2");
+
+        // One for the CHANGED, one for the revision that differs from the one still remembered.
+        Assert.Equal(2, await CountSignalsAsync(first, second));
+    }
+
+    /// <summary>A stream that delivers what <paramref name="script"/> pushes, then breaks.</summary>
+    private static FakeWatchStream Dropped(Action<FakeWatchStream> script)
+    {
+        var stream = new FakeWatchStream();
+        script(stream);
+        stream.PushError(new StreamClosedException("dropped"));
+        return stream;
+    }
+
+    /// <summary>
+    /// Runs the watch loop over <paramref name="streams"/>, one per open, until the last, which
+    /// stays open, is drained. Returns the number of signals written, uncoalesced.
+    /// </summary>
+    private static async Task<int> CountSignalsAsync(params FakeWatchStream[] streams)
+    {
+        var channel = Channel.CreateUnbounded<bool>();
+        var opened = 0;
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var loop = Restart.WatchLoopAsync(
+            channel.Writer,
+            _ => Task.FromResult<IWatchStream>(streams[Math.Min(opened++, streams.Length - 1)]),
+            cts.Token);
+
+        while (!streams[^1].Drained && !cts.IsCancellationRequested)
+        {
+            await Task.Delay(5);
+        }
+
+        Assert.True(streams[^1].Drained, "the watch loop never drained the last stream");
+        cts.Cancel();
+        await loop;
+
+        var signals = 0;
+        while (channel.Reader.TryRead(out _))
+        {
+            signals++;
+        }
+
+        return signals;
+    }
 }
