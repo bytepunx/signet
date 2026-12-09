@@ -112,6 +112,14 @@ tests:
     command: [scripts/test-convention-merge.sh]
     paths: [scripts/test-convention-merge.sh, ".gitattributes", "design/conventions/*.md"]
     format: plain
+  - name: story-file-merge
+    command: [scripts/test-story-file-merge.sh]
+    paths: [scripts/test-story-file-merge.sh, scripts/check-story-tail.sh, ".gitattributes"]
+    format: plain
+  - name: story-file-tail
+    command: [scripts/check-story-tail.sh]
+    paths: ["wip/kanban/stories/*.md", scripts/check-story-tail.sh]
+    format: plain
   - name: check-release-head
     command: [scripts/test-check-release-head.sh]
     paths: [scripts/test-check-release-head.sh, scripts/check-release-head.sh, scripts/fetch.sh]

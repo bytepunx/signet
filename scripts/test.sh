@@ -32,6 +32,11 @@ if ! scripts/test-convention-merge.sh; then
   echo "test.sh: convention-merge FAILED" >&2
   failed="${failed} convention-merge"
 fi
+echo "test.sh: story-file-merge"
+if ! scripts/test-story-file-merge.sh; then
+  echo "test.sh: story-file-merge FAILED" >&2
+  failed="${failed} story-file-merge"
+fi
 echo "test.sh: buf-generate"
 if ! scripts/test-buf-generate.sh; then
   echo "test.sh: buf-generate FAILED" >&2

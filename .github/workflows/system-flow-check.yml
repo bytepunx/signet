@@ -41,6 +41,9 @@ jobs:
       - name: Test how the convention files merge
         if: ${{ !cancelled() }}
         run: scripts/test-convention-merge.sh
+      - name: Test how a story file merges with a send-back's line
+        if: ${{ !cancelled() }}
+        run: scripts/test-story-file-merge.sh
       - name: Check standard conformance
         if: ${{ !cancelled() }}
         run: flai check --strict

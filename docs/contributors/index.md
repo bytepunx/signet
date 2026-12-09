@@ -49,6 +49,7 @@ flai test --all                    # every tier
 - A change that no tier selects runs no test, such as to `Makefile` or `kluster.yaml` alone.
 - A new test script or component needs a tier. A component's tier takes the component's name. Add it with `flai manifest set tests=<JSON>`, which replaces the whole list. `scripts/test-tiers.sh` fails when a script that `test.sh` runs, or a component, has no tier.
 - No tier runs `scripts/test.sh`. A failing tier's report holds only the tail of its output, so one tier over the whole suite loses why an earlier component failed (I-0022). `scripts/test-tiers.sh` fails when a tier runs it, or when a failing script's output does not reach the report.
+- The `story-file-tail` tier runs `scripts/check-story-tail.sh` when a branch changes a story file. It refuses a branch whose own change to its story file reaches the file's last line. Each send-back from review appends a `moved to in-progress` line there in the main checkout, so text the branch wrote at the end of the file conflicts at the next acceptance (I-0060). Put a section you add to Notes directly under `## Notes`, above `### Planning`, in the commit that added it. `scripts/test-story-file-merge.sh` reproduces the conflict and tests the guard.
 
 ## Schema changes
 
