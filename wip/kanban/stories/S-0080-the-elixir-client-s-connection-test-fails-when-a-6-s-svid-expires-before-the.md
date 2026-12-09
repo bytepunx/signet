@@ -6,7 +6,7 @@ title: The Elixir client's connection test fails when a 6 s SVID expires before 
 status: backlog
 owner: alex
 created: 2026-12-09T06:12:07Z
-updated: 2026-12-09T06:21:58Z
+updated: 2026-12-09T09:27:51Z
 transitions: []
 tags: [client-elixir]
 touches: [client-elixir/test/signet/workload/connection_test.exs, design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md, design/issues/summary.md]
@@ -51,10 +51,10 @@ cost_of_delay:
   at: 2026-12-09T06:13:46Z
 forecast:
   duration: 15m
-  delivery: 2026-12-09T08:13:00Z
-  basis: "Its own forecast of 15m; 4th in the pull order with an in-progress limit of 4, behind S-0073, S-0078, S-0068, S-0070 and S-0079."
+  delivery: 2026-12-09T11:13:00Z
+  basis: "Its own forecast of 15m; 4th in the pull order with an in-progress limit of 4, behind S-0073, S-0068, S-0070 and S-0079."
   by: flai
-  at: 2026-12-09T06:21:58Z
+  at: 2026-12-09T09:27:51Z
 ---
 # S-0080 The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host
 
