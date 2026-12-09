@@ -199,7 +199,8 @@ bundle = client.GetServiceBundle(pb.GetServiceBundleRequest(
 # lock (at most one replica restarts at a time, fleet-wide).
 lock = wait_for_restart(client, "default", "example",
     ttl_seconds=30,       # must cover your graceful shutdown
-    debounce_seconds=10)  # absorb rapid successive changes
+    debounce_seconds=10,  # absorb rapid successive changes
+    revision=bundle.revision)  # the fetch's revision, so a change since it is reported
 
 # Do your own graceful shutdown: drain in-flight requests, close resources.
 
@@ -209,10 +210,14 @@ sys.exit(0)      # Kubernetes restarts the pod; the new process fetches fresh co
 
 A change made while the watch stream was closed, as while it reconnects, is reported
 when the stream reopens: signet sends the bundle's revision then, and the watch compares
-it with the last one it saw. The comparison belongs to one `Watch`. A watch you start
-again, as on a new channel, has nothing to compare with, and a change made in between is
-not reported. An older signetd sends no revision, so with it such a change is not
-reported either.
+it with the last one it saw. A change made between your `GetServiceBundle` and the first
+open of the watch is reported the same way if you hand the fetch's revision over: pass
+`bundle.revision` as the `revision` argument of `watch_bundle` or `wait_for_restart`, and
+the watch's first open signals a change when its revision differs. Without it the watch
+has nothing to compare on its first open, and such a change is not reported. The
+comparison belongs to one `Watch`: a watch you start again, as on a new channel, has only
+the revision you give it. An older signetd returns no revision, in `GetServiceBundle` or
+on the watch, so `bundle.revision` is empty and a change made in between is not reported.
 
 `Lock.lost_event` (a `threading.Event`) is set, at most once, if the lock is lost
 unexpectedly (stream error, or the server closing the stream) before you call
@@ -272,6 +277,8 @@ narrow `LockStream`/`WatchStream` protocols the state machines depend on (see
   change; backoff is verified to actually elapse between retries.
 - `watch_bundle` reports a change made while its stream was closed, and nothing for its
   first stream or for a reopen on an unchanged bundle.
+- `watch_bundle` given a revision signals when its first stream's bundle differs from it,
+  and nothing when it is the same or none is given; `wait_for_restart` passes it on.
 - `wait_for_restart`'s debounce coalescing, that it never calls anything resembling
   `GetServiceBundle`, and that it always closes its watch — including when
   `acquire_lock` raises.

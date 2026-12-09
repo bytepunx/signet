@@ -47,7 +47,7 @@ class _FakeWatch:
 def test_wait_for_restart_debounces_rapid_changes(monkeypatch):
     fake_watch = _FakeWatch(num_changes=3)
     monkeypatch.setattr(
-        restart_mod, "watch_bundle", lambda client, ns, svc: fake_watch
+        restart_mod, "watch_bundle", lambda client, ns, svc, revision="": fake_watch
     )
 
     calls = []
@@ -71,7 +71,7 @@ def test_wait_for_restart_debounces_rapid_changes(monkeypatch):
 def test_wait_for_restart_zero_debounce_acts_immediately(monkeypatch):
     fake_watch = _FakeWatch(num_changes=1)
     monkeypatch.setattr(
-        restart_mod, "watch_bundle", lambda client, ns, svc: fake_watch
+        restart_mod, "watch_bundle", lambda client, ns, svc, revision="": fake_watch
     )
 
     calls = []
@@ -91,7 +91,7 @@ def test_wait_for_restart_zero_debounce_acts_immediately(monkeypatch):
 def test_wait_for_restart_closes_watch_even_if_acquire_lock_raises(monkeypatch):
     fake_watch = _FakeWatch(num_changes=1)
     monkeypatch.setattr(
-        restart_mod, "watch_bundle", lambda client, ns, svc: fake_watch
+        restart_mod, "watch_bundle", lambda client, ns, svc, revision="": fake_watch
     )
 
     def fake_acquire_lock(client, ns, svc, ttl_seconds):
@@ -115,7 +115,7 @@ def test_wait_for_restart_does_not_fetch_bundle(monkeypatch):
     """
     fake_watch = _FakeWatch(num_changes=1)
     monkeypatch.setattr(
-        restart_mod, "watch_bundle", lambda client, ns, svc: fake_watch
+        restart_mod, "watch_bundle", lambda client, ns, svc, revision="": fake_watch
     )
     monkeypatch.setattr(restart_mod, "acquire_lock", lambda client, ns, svc, ttl: "lock")
 
@@ -129,3 +129,35 @@ def test_wait_for_restart_does_not_fetch_bundle(monkeypatch):
     wait_for_restart(
         _ClientThatExplodesOnBundleFetch(), "ns", "svc", ttl_seconds=30, debounce_seconds=0
     )
+
+
+def test_wait_for_restart_hands_the_revision_to_its_watch(monkeypatch):
+    fake_watch = _FakeWatch(num_changes=1)
+    seen = []
+
+    def fake_watch_bundle(client, ns, svc, revision=""):
+        seen.append((ns, svc, revision))
+        return fake_watch
+
+    monkeypatch.setattr(restart_mod, "watch_bundle", fake_watch_bundle)
+    monkeypatch.setattr(restart_mod, "acquire_lock", lambda client, ns, svc, ttl: "lock")
+
+    wait_for_restart(None, "ns", "svc", ttl_seconds=30, revision="r1")
+
+    assert seen == [("ns", "svc", "r1")]
+
+
+def test_wait_for_restart_without_a_revision_gives_its_watch_none(monkeypatch):
+    fake_watch = _FakeWatch(num_changes=1)
+    seen = []
+
+    def fake_watch_bundle(client, ns, svc, revision=""):
+        seen.append(revision)
+        return fake_watch
+
+    monkeypatch.setattr(restart_mod, "watch_bundle", fake_watch_bundle)
+    monkeypatch.setattr(restart_mod, "acquire_lock", lambda client, ns, svc, ttl: "lock")
+
+    wait_for_restart(None, "ns", "svc", ttl_seconds=30)
+
+    assert seen == [""]

@@ -83,9 +83,10 @@ def test_watch_loop_reconnects_after_stream_error():
         stop_event.set()
 
 
-def _signals_across_streams(monkeypatch, *scripts) -> int:
+def _signals_across_streams(monkeypatch, *scripts, seed: str = "") -> int:
     """Runs _watch_loop over one stream per script, each dropped after its
-    events but the last, and returns how many change signals it put.
+    events but the last, and returns how many change signals it put. ``seed``
+    is the revision the loop starts from.
     """
     import signet_client.restart as restart_mod
 
@@ -106,7 +107,7 @@ def _signals_across_streams(monkeypatch, *scripts) -> int:
     stop_event = threading.Event()
     thread = threading.Thread(
         target=restart_mod._watch_loop,
-        args=(lambda: next(unopened), changes, stop_event),
+        args=(lambda: next(unopened), changes, stop_event, seed),
         daemon=True,
     )
     thread.start()
@@ -157,6 +158,59 @@ def _signals_across_streams(monkeypatch, *scripts) -> int:
 )
 def test_watch_loop_signals_a_change_found_on_reopening(monkeypatch, scripts, signals):
     assert _signals_across_streams(monkeypatch, *scripts) == signals
+
+
+@pytest.mark.parametrize(
+    "revision, scripts, signals",
+    [
+        pytest.param("r1", [[("push_current", "r2")]], 1, id="seeded-first-current-differs"),
+        pytest.param("r1", [[("push_current", "r1")]], 0, id="seeded-first-current-same"),
+        pytest.param("", [[("push_current", "r2")]], 0, id="not-seeded-first-current"),
+        pytest.param(
+            "r1",
+            [[("push_current", "r1")], [("push_current", "r2")]],
+            1,
+            id="seeded-then-changed-while-closed",
+        ),
+        pytest.param("r1", [[("push_current", "")]], 0, id="seeded-server-sends-none"),
+    ],
+)
+def test_watch_loop_starts_from_the_revision_it_is_given(monkeypatch, revision, scripts, signals):
+    assert _signals_across_streams(monkeypatch, *scripts, seed=revision) == signals
+
+
+def test_watch_bundle_hands_the_revision_to_its_loop():
+    """watch_bundle(revision=...) reaches the loop: a first CURRENT of another
+    revision is signalled through the public Watch.
+    """
+
+    class _Client:
+        def __init__(self) -> None:
+            self.stream = FakeWatchStream()
+            self.stream.push_current("r2")
+
+        def WatchServiceBundle(self, request):
+            return _Call(self.stream)
+
+    class _Call:
+        def __init__(self, stream) -> None:
+            self._stream = stream
+
+        def __next__(self):
+            return self._stream.recv()
+
+        def cancel(self) -> None:
+            self._stream.cancel()
+
+    from signet_client.restart import watch_bundle
+
+    seeded = _Client()
+    with watch_bundle(seeded, "ns", "svc", revision="r1") as watch:
+        assert watch.wait_for_change(timeout=2) is True
+
+    plain = _Client()
+    with watch_bundle(plain, "ns", "svc") as watch:
+        assert watch.wait_for_change(timeout=0.3) is False
 
 
 def test_watch_loop_backoff_on_repeated_open_failure(monkeypatch):

@@ -71,9 +71,12 @@ def main() -> int:
         # 2. Serve traffic normally (omitted — this is a minimal example).
 
         # 3. Block until a change is reported and this replica holds the lock.
+        # The fetch's revision goes to the watch, so a change made after the
+        # fetch is reported when the watch first opens.
         try:
             lock = wait_for_restart(
-                client, args.namespace, args.service, args.lock_ttl, args.debounce
+                client, args.namespace, args.service, args.lock_ttl, args.debounce,
+                revision=bundle.revision,
             )
         except KeyboardInterrupt:
             log.info("shutting down: interrupted before any change arrived")

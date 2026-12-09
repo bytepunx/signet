@@ -161,10 +161,13 @@ def main() -> int:
         print(f"ECHO_BUNDLE: {_bundle_to_json(resp)}", flush=True)
 
         # 4. Block until signet reports a change AND this replica holds the
-        # restart lock. Steady state: this blocks indefinitely.
+        # restart lock. Steady state: this blocks indefinitely. The fetch's
+        # revision goes to the watch, so a change made after the fetch is
+        # reported when the watch first opens.
         lock = wait_for_restart(
             client, namespace, service,
             ttl_seconds=ttl_seconds, debounce_seconds=debounce_seconds,
+            revision=resp.revision,
         )
 
         # 5. Report, release, and let Kubernetes restart the pod.

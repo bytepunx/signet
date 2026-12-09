@@ -390,6 +390,7 @@ def _watch_loop(
     open_stream: Callable[[], WatchStream],
     changes: "queue.Queue[bool]",
     stop_event: threading.Event,
+    revision: str = "",
 ) -> None:
     """Watches for bundle-change notifications, reconnecting with
     exponential backoff (1s, doubling, capped at 30s, reset to 1s on any
@@ -400,9 +401,13 @@ def _watch_loop(
     A change made while no stream was open is signalled when the next one
     opens: its ``EVENT_TYPE_CURRENT`` carries another revision than the last
     one received. A server that sends no revision gives nothing to compare.
+
+    ``revision`` is the one the caller's fetch returned, taken as the last one
+    received: the first ``EVENT_TYPE_CURRENT`` signals a change when it
+    differs. Empty, the first ``EVENT_TYPE_CURRENT`` signals nothing.
     """
     backoff = _WATCH_BACKOFF_MIN
-    revision = ""  # the last non-empty one received, kept across reconnects
+    # The last non-empty one received, kept across reconnects.
     while not stop_event.is_set():
         try:
             stream = open_stream()
@@ -467,14 +472,17 @@ class Watch:
     """
 
     def __init__(
-        self, open_stream: Callable[[], WatchStream], holder: Optional[_StreamHolder] = None
+        self,
+        open_stream: Callable[[], WatchStream],
+        holder: Optional[_StreamHolder] = None,
+        revision: str = "",
     ) -> None:
         self._changes: "queue.Queue[bool]" = queue.Queue(maxsize=1)
         self._stop = threading.Event()
         self._holder = holder
         self._thread = threading.Thread(
             target=_watch_loop,
-            args=(open_stream, self._changes, self._stop),
+            args=(open_stream, self._changes, self._stop, revision),
             daemon=True,
             name="signet-watch",
         )
@@ -505,10 +513,15 @@ class Watch:
         self.close()
 
 
-def watch_bundle(client, namespace: str, service: str) -> Watch:
+def watch_bundle(client, namespace: str, service: str, *, revision: str = "") -> Watch:
     """Watches for signet bundle-change notifications for
     ``namespace``/``service``, reconnecting with exponential backoff if the
     stream breaks. See :class:`Watch`.
+
+    Pass ``revision``, the ``revision`` of the ``GetServiceBundleResponse``
+    you configured from, and a change made after that fetch is signalled when
+    the watch first opens. Empty, as from a signetd that returns none, the
+    first open signals nothing.
     """
     holder = _StreamHolder()
 
@@ -520,7 +533,7 @@ def watch_bundle(client, namespace: str, service: str) -> Watch:
         holder.set(stream)
         return stream
 
-    return Watch(open_stream, holder=holder)
+    return Watch(open_stream, holder=holder, revision=revision)
 
 
 # =====================================================================
@@ -534,6 +547,8 @@ def wait_for_restart(
     service: str,
     ttl_seconds: float,
     debounce_seconds: float = 0.0,
+    *,
+    revision: str = "",
 ) -> Lock:
     """Convenience combining :func:`watch_bundle` and :func:`acquire_lock`:
     waits for the next bundle change (debounced by ``debounce_seconds`` — 0
@@ -545,14 +560,19 @@ def wait_for_restart(
     its own normal startup. The caller — never this library — decides when
     to actually terminate the process.
 
+    ``revision`` is handed to the watch: pass the ``revision`` of the
+    ``GetServiceBundleResponse`` you configured from. See :func:`watch_bundle`.
+
     Typical caller shape::
 
-        lock = wait_for_restart(client, ns, svc, ttl_seconds=30, debounce_seconds=10)
+        lock = wait_for_restart(
+            client, ns, svc, ttl_seconds=30, debounce_seconds=10, revision=bundle.revision
+        )
         # ... graceful shutdown: drain in-flight requests, close resources ...
         lock.release()
         sys.exit(0)
     """
-    watch = watch_bundle(client, namespace, service)
+    watch = watch_bundle(client, namespace, service, revision=revision)
     try:
         watch.wait_for_change()
 
