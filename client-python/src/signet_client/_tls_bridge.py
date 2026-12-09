@@ -339,6 +339,7 @@ class TlsBridge:
         if tls.selected_alpn_protocol() != "h2":
             raise _Refused("the server did not negotiate HTTP/2")
         connection.peer_not_after = leaf.not_valid_after_utc
+        self.refusal = None
 
     def _refuse(self, connection: _Connection, reason: str) -> None:
         """Closes grpc's connection before the HTTP/2 handshake, which grpc

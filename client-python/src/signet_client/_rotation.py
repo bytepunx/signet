@@ -6,16 +6,22 @@ this one holds an underlying channel, and so a connection, per SVID. Each call
 reads the source's current SVID and runs on its channel. A channel closes just
 before its SVID expires, and no call is made on an expired one. The server
 certificate's expiry is not watched.
+
+Each connection's TLS runs in a :class:`~signet_client._tls_bridge.TlsBridge`,
+because grpc-python refuses signet's certificate, which has only a SPIFFE URI
+(ADR-0010).
 """
 
 from __future__ import annotations
 
+import functools
 import threading
 from datetime import datetime, timedelta, timezone
 from typing import Callable, List, Optional, Tuple
 
 import grpc
 
+from ._tls_bridge import TlsBridge
 from .errors import SignetError
 
 # A connection closes this long before the first certificate of its SVID's
@@ -43,28 +49,57 @@ class _Unavailable(grpc.RpcError):
         return self._details
 
 
-def _open_channel(target: str, svid, authorities) -> grpc.Channel:
-    """Opens a channel that presents ``svid`` and trusts ``authorities``."""
-    from cryptography.hazmat.primitives import serialization
+class _BridgedChannel:
+    """A channel to a :class:`TlsBridge`, which closes with it."""
 
-    def pem(certificates) -> bytes:
-        return b"".join(
-            c.public_bytes(serialization.Encoding.PEM) for c in certificates
+    def __init__(self, channel: grpc.Channel, bridge: TlsBridge) -> None:
+        self._channel = channel
+        self._bridge = bridge
+
+    @property
+    def refusal(self) -> Optional[str]:
+        """Why the bridge last refused a connection, or ``None``."""
+        return self._bridge.refusal
+
+    def close(self) -> None:
+        try:
+            self._channel.close()
+        finally:
+            self._bridge.close()
+
+    def __getattr__(self, name: str):
+        return getattr(self._channel, name)
+
+
+def _open_channel(
+    target: str, svid, authorities, trust_domain: str = ""
+) -> _BridgedChannel:
+    """Opens a channel that presents ``svid`` and trusts ``authorities``, through
+    a bridge that checks the server is a member of ``trust_domain``.
+
+    Raises:
+        SignetError: if ``target`` is not ``host:port``, or the SVID cannot be
+            loaded.
+    """
+    bridge = TlsBridge(
+        target,
+        svid,
+        authorities,
+        trust_domain,
+        min(c.not_valid_after_utc for c in svid.cert_chain),
+        # Half of the channel's own margin, so that the channel closes first and
+        # ends its calls with CANCELLED, and the bridge is the backstop.
+        expiry_margin=_EXPIRY_MARGIN / 2,
+    )
+    try:
+        # Its own subchannel pool: closing this channel closes its connection.
+        channel = grpc.insecure_channel(
+            bridge.address, options=[("grpc.use_local_subchannel_pool", 1)]
         )
-
-    credentials = grpc.ssl_channel_credentials(
-        root_certificates=pem(authorities),
-        private_key=svid.private_key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption(),
-        ),
-        certificate_chain=pem(svid.cert_chain),
-    )
-    # Its own subchannel pool: closing this channel closes its connection.
-    return grpc.secure_channel(
-        target, credentials, options=[("grpc.use_local_subchannel_pool", 1)]
-    )
+    except BaseException:
+        bridge.close()
+        raise
+    return _BridgedChannel(channel, bridge)
 
 
 def _utc_now() -> datetime:
@@ -113,6 +148,16 @@ class _MultiCallable:
                 *self._args, **self._kwargs
             )
             return getattr(method, how)(*args, **kwargs)
+        except grpc.RpcError as e:
+            reason = getattr(connection.channel, "refusal", None)
+            if (
+                how == "future"
+                or reason is None
+                or not hasattr(e, "code")
+                or e.code() != grpc.StatusCode.UNAVAILABLE
+            ):
+                raise
+            raise _Unavailable(f"signet: {reason} ({e.details()})") from e
         except ValueError as e:
             if connection.retired.is_set():
                 raise _Unavailable(
@@ -141,13 +186,15 @@ class RotatingChannel(grpc.Channel):
         source,
         trust_domain,
         *,
-        open_channel: Callable[..., grpc.Channel] = _open_channel,
+        open_channel: Optional[Callable[..., grpc.Channel]] = None,
         now: Callable[[], datetime] = _utc_now,
     ) -> None:
         self._target = target
         self._source = source
         self._trust_domain = trust_domain
-        self._open_channel = open_channel
+        self._open_channel = open_channel or functools.partial(
+            _open_channel, trust_domain=str(trust_domain)
+        )
         self._now = now
         # Reentrant: subscribe() holds it while it reads the current connection.
         self._mu = threading.RLock()
@@ -241,9 +288,11 @@ class RotatingChannel(grpc.Channel):
             if latest and latest.key == key and not latest.retired.is_set():
                 return latest
 
-            connection = _Connection(
-                self._open_channel(self._target, svid, authorities), key, deadline
-            )
+            try:
+                channel = self._open_channel(self._target, svid, authorities)
+            except SignetError as e:
+                raise _Unavailable(str(e)) from e
+            connection = _Connection(channel, key, deadline)
             for callback, try_to_connect in self._subscribers:
                 if latest and not latest.retired.is_set():
                     latest.channel.unsubscribe(callback)

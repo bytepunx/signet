@@ -5,11 +5,10 @@ Requires the optional ``spiffe`` extra: ``pip install signet-client[workload]``.
 That package (PyPI: ``spiffe``, https://github.com/HewlettPackard/py-spiffe)
 is the actively-maintained Python SPIFFE Workload API client — confirmed via
 its PyPI release history and GitHub activity while building this module (see
-client-python/README.md's "SPIFFE support" section for the full writeup,
-including a real gap: grpc-python has no public hook for replacing its
-hostname check or inspecting the server's presented SPIFFE ID, so this module
-cannot replicate the Go client's ``tlsconfig.AuthorizeMemberOf`` semantics —
-see below and the README for what is and isn't covered).
+client-python/README.md's "SPIFFE support" section for the full writeup).
+grpc-python accepts a server certificate with a DNS name or IP address only,
+and has no hook to check the server's SPIFFE ID in place of that, so the TLS
+connection to signet is made in a bridge in the process (ADR-0010).
 """
 
 from __future__ import annotations
@@ -69,23 +68,17 @@ def dial_workload(
     bearer token at all. See ``gitops_client``'s docstring and
     ``examples/gitops_workload``.
 
-    Authorization note: the returned channel only trusts certificate chains
-    that validate against ``trust_domain``'s own X.509 CA bundle (fetched
-    from the Workload API), which is the primary SPIFFE mTLS authorization
-    boundary. Unlike the Go client's ``tlsconfig.AuthorizeMemberOf``, this
-    does **not** perform an additional post-handshake check that the
-    server's leaf certificate SPIFFE ID SAN is itself a member of
-    ``trust_domain`` — grpc-python's public ``grpc.secure_channel`` /
-    ``grpc.ssl_channel_credentials`` API has no hook to inspect the peer
-    certificate after the handshake the way Go's ``grpc-go`` transport
-    credentials do. In the common (non-federated) case this distinction is
-    largely academic, since a trust domain's own CA only ever signs SVIDs
-    for that trust domain; it matters mainly under federation, where a
-    single CA might be trusted by multiple trust domains.
-
-    grpc-python's hostname check also refuses a server certificate that has
-    only a SPIFFE URI and no DNS or IP name, which is normal for an SVID.
-    See "SPIFFE support" in client-python/README.md.
+    Authorization note: the TLS connection to signet is made by a bridge in the
+    process, on a unix socket that only the process's own user can reach
+    (ADR-0010). Like the Go client's ``tlsconfig.AuthorizeMemberOf``, it trusts
+    only certificate chains that validate against ``trust_domain``'s own X.509
+    CA bundle (fetched from the Workload API), and refuses a server whose
+    certificate does not have exactly one URI SAN, a SPIFFE ID that is a member
+    of ``trust_domain``. signet's certificate has no DNS name, so grpc-python's
+    own hostname check is not used. A call that fails because the bridge
+    refused the server, or could not reach it, raises a ``grpc.RpcError`` with
+    ``UNAVAILABLE``, and ``__call__`` and ``with_call`` give the reason in its
+    details.
 
     Raises:
         SignetError: if the optional ``spiffe`` package isn't installed, the

@@ -6,7 +6,7 @@ test says. The server is two pieces. A TLS front requires a client certificate,
 refuses an expired one, and closes each connection when its certificate
 expires, as signet's server does (ADR-0004); grpc-python gives a server no way
 to close one connection. Behind it a gRPC server answers in plaintext. The
-server certificate has a DNS name, which grpc-python needs.
+server certificate has one SPIFFE URI SAN and nothing else, as signet's has.
 """
 
 from __future__ import annotations
@@ -128,7 +128,11 @@ class _Front:
 
     def __init__(self, ca, backend_port, directory):
         key, cert = ca.issue(
-            "signet", _LONG, x509.SubjectAlternativeName([x509.DNSName("localhost")])
+            "signet",
+            _LONG,
+            x509.SubjectAlternativeName(
+                [x509.UniformResourceIdentifier("spiffe://example.org/ns/signet")]
+            ),
         )
         (directory / "server.key").write_bytes(_key_pem(key))
         (directory / "server.crt").write_bytes(_pem(cert))

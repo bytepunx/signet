@@ -123,9 +123,14 @@ class Source:
     """Stands in for ``spiffe.X509Source``, holding one SVID and one bundle."""
 
     def __init__(self, ca: Ca, client_id: str = CLIENT_ID) -> None:
-        key, cert = ca.issue(uri_sans(client_id))
-        self._svid = SimpleNamespace(private_key=key, cert_chain=[cert])
+        self._ca = ca
         self._bundle = SimpleNamespace(x509_authorities={ca.cert})
+        self.rotate(client_id)
+
+    def rotate(self, client_id: str = CLIENT_ID) -> None:
+        """Replaces the SVID with a new one for ``client_id``."""
+        key, cert = self._ca.issue(uri_sans(client_id))
+        self._svid = SimpleNamespace(private_key=key, cert_chain=[cert])
 
     def get_x509_context(self):
         return SimpleNamespace(
