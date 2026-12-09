@@ -3,12 +3,18 @@ id: T-0297
 type: task
 nature: remediation
 title: Give the connection test's short SVIDs a 12 s life and its waits room for it
-status: backlog
+status: in-progress
 parent: S-0080
 owner: alex
 created: 2026-12-09T06:13:55Z
-updated: 2026-12-09T06:13:55Z
-transitions: []
+updated: 2026-12-09T09:28:36Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:28:36Z
+    by: agent-S-0080
+  - to: in-progress
+    at: 2026-12-09T09:28:36Z
+    by: agent-S-0080
 stream: S-0080
 tags: [client-elixir]
 touches: [client-elixir/test/signet/workload/connection_test.exs]

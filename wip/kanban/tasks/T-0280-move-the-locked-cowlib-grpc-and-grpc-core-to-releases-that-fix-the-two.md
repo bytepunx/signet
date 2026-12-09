@@ -3,12 +3,15 @@ id: T-0280
 type: task
 nature: remediation
 title: Move the locked cowlib, grpc, and grpc_core to releases that fix the two advisories, or record why the paths are unreachable
-status: backlog
+status: cancelled
 parent: S-0078
 owner: alex
 created: 2026-12-09T04:41:17Z
-updated: 2026-12-09T04:41:26Z
-transitions: []
+updated: 2026-12-09T09:27:50Z
+transitions:
+  - to: cancelled
+    at: 2026-12-09T09:27:50Z
+    by: alex
 stream: S-0078
 tags: [client-elixir]
 touches: [client-elixir/mix.lock, client-elixir/mix.exs]
@@ -35,3 +38,4 @@ The documents wait for this task because they state its result.
 - `flai check --strict` passes.
 
 ## Notes
+- 2026-12-09T09:27:50Z: moved to cancelled: S-0078 cancelled: duplicate work of S-0076

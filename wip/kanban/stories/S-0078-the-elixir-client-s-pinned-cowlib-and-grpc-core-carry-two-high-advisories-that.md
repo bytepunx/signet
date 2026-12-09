@@ -3,10 +3,10 @@ id: S-0078
 type: story
 nature: remediation
 title: The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record
-status: in-progress
+status: cancelled
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T05:30:20Z
+updated: 2026-12-09T09:27:50Z
 transitions:
   - to: ready
     at: 2026-12-09T05:16:54Z
@@ -14,11 +14,15 @@ transitions:
   - to: in-progress
     at: 2026-12-09T05:16:58Z
     by: agent-S-0078
+  - to: cancelled
+    at: 2026-12-09T09:27:50Z
+    by: alex
 blocked:
   - from: 2026-12-09T05:17:13Z
     until: 2026-12-09T05:29:47Z
     reason: awaiting the operator on TH-0098
   - from: 2026-12-09T05:30:20Z
+    until: 2026-12-09T09:27:50Z
     reason: "awaiting the operator on TH-0098: cancel S-0078 as a duplicate of S-0076, or keep it"
 tags: [client-elixir]
 topics: [client-elixir, grpc, security]
@@ -112,3 +116,4 @@ No `after`. The story reads no output of another story.
 Forecast: flai gives 2 minutes (median 59 s per unit of size over 7 done remediation stories, size 2, 0 touches). Seven touches, a Docker run of the Elixir suite, and the recheck of the relied-on table make it about 2h: 45 minutes to find and apply the fixed releases and audit, 30 minutes for the suite and any breakage, 30 minutes for the documents, 15 for closing the issue. The delivery is a guess within the pull order.
 
 Cost of delay: not set. `flai cod S-0078` refuses a story with no inputs, and the inputs are the operator's. They are asked for on the plan's thread, with a recommendation.
+- 2026-12-09T09:27:50Z: moved to cancelled: duplicate work of S-0076

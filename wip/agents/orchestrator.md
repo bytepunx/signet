@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 69.3306
-accrued_seconds: 164626
-tasks_completed: 543
-last_run: 2026-12-09T06:14:52Z
+accrued_cost: 69.9358
+accrued_seconds: 164746
+tasks_completed: 549
+last_run: 2026-12-09T09:33:26Z
 ---
 
 # Orchestrator activity
@@ -3812,6 +3812,48 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 12
 - Cost: 0.0952 USD, estimated
+
+### 2026-12-09T06:22:34Z
+
+- Summary: release-due S-0076: did not publish. orchestration.permissions.publish is off in system-flow.yaml. The evaluation (policy judgement, not met) shows 2 accepted stories unreleased (S-0076, S-0077), worth 25 USD/week, S-0077 unvalued. Publishing stays with the operator.
+- Items: S-0076, S-0077
+- Seconds: 3
+- Cost: 0.0983 USD, estimated
+
+### 2026-12-09T06:22:45Z
+
+- Summary: I did not publish a release, because `orchestration.permissions.publish` is off in `system-flow.yaml`. I logged that decision with `activity_log`.
+- Items: none
+- Seconds: 11
+- Cost: 0.0439 USD, estimated
+
+### 2026-12-09T09:30:27Z
+
+- Summary: No action. S-0068 and S-0070 are in review, but accept_reviews is off, so neither was verified or accepted. The ready column and the backlog hold no story: promote_candidates lists none and plan --candidates has nothing to plan. TH-0083 is a flai serve notice that the backlog is empty, so I left it alone.
+- Items: S-0068, S-0070, TH-0083
+- Seconds: 5
+- Cost: 0.1145 USD, estimated
+
+### 2026-12-09T09:31:18Z
+
+- Summary: I took no action. None of the four reasons needed or allowed one.
+- Items: none
+- Seconds: 51
+- Cost: 0.0950 USD, estimated
+
+### 2026-12-09T09:32:46Z
+
+- Summary: S-0079 is in review, and I did not accept it because orchestration.permissions.accept_reviews is off in system-flow.yaml. Its last verify passed at 7a0443e8, which is the head of story/S-0079. The operator accepts it.
+- Items: S-0079
+- Seconds: 10
+- Cost: 0.2043 USD, estimated
+
+### 2026-12-09T09:33:26Z
+
+- Summary: I did not accept S-0079. `orchestration.permissions.accept_reviews` is off in `system-flow.yaml`, so accepting it is the operator's call.
+- Items: none
+- Seconds: 40
+- Cost: 0.0492 USD, estimated
 
 ## Refusals
 

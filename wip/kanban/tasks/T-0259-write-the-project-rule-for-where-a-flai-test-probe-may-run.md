@@ -3,16 +3,37 @@ id: T-0259
 type: task
 nature: improvement
 title: Write the project rule for where a flai test probe may run
-status: backlog
+status: done
 parent: S-0068
 owner: alex
 created: 2026-12-09T00:40:57Z
-updated: 2026-12-09T00:40:57Z
-transitions: []
+updated: 2026-12-09T09:29:08Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:28:56Z
+    by: agent-S-0068
+  - to: in-progress
+    at: 2026-12-09T09:28:56Z
+    by: agent-S-0068
+  - to: done
+    at: 2026-12-09T09:29:08Z
+    by: agent-S-0068
 stream: S-0068
 tags: [flai, testing]
 touches: [design/conventions/tooling.md]
 after: [T-0256]
+usage:
+  source: log
+  seconds: 12
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 4
+      output: 536
+      cache_read: 181751
+      cache_write: 5770
+      cost: 0.0466
 ---
 # T-0259 Write the project rule for where a flai test probe may run
 

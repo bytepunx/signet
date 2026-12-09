@@ -3,11 +3,20 @@ id: S-0070
 type: story
 nature: improvement
 title: flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T09:28:05Z
-transitions: []
+updated: 2026-12-09T09:29:59Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:28:33Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T09:28:37Z
+    by: agent-S-0070
+  - to: review
+    at: 2026-12-09T09:29:59Z
+    by: agent-S-0070
 tags: []
 topics: [flai, issues, guard]
 touches: [design/conventions/delegation.md, design/issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md, design/issues/summary.md]
@@ -17,9 +26,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 87
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      hand_edits: 4
+      work: 26
+  models:
+    - model: claude-sonnet-5-5
+      input: 66
+      output: 9186
+      cache_read: 3318118
+      cache_write: 107276
+      cost: 0.8529
   strategic:
     - kind: planner
       seconds: 40
@@ -32,15 +53,15 @@ usage:
           cache_write: 79241
           cost: 1.4907
     - kind: orchestrator
-      seconds: 31
+      seconds: 33
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 10
-          output: 82
-          cache_read: 281686
-          cache_write: 46696
-          cost: 0.2142
+          input: 13
+          output: 102
+          cache_read: 332617
+          cache_write: 82974
+          cost: 0.2715
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -66,8 +87,8 @@ finalized:
 This story remediates [I-0042](../../../design/issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md), "flai guard refuses a task sub-agent read-only git commands such as for-each-ref and check-ignore". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0042 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0042 is closed with `flai issue close I-0042 --reason` saying what fixed it
+- [x] The cause I-0042 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0042 is closed with `flai issue close I-0042 --reason` saying what fixed it
 
 ## Tasks
 - T-0246 Reproduce I-0042 on the installed flai and find which read-only git forms the guard passes

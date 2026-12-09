@@ -4,10 +4,10 @@ title: "S-0073: Go, Rust, C#, Elixir done; Python waits for S-0075's TLS bridge 
 anchor:
   path: wip/kanban/stories/S-0073-the-go-python-rust-c-and-elixir-clients-keep-using-a-connection-after-the.md
   item: S-0073
-status: open
-participants: [agent-S-0073]
+status: answered
+participants: [agent-S-0073, alex]
 created: 2026-12-09T04:54:46Z
-updated: 2026-12-09T04:54:46Z
+updated: 2026-12-09T09:26:52Z
 ---
 
 # TH-0102 S-0073: Go, Rust, C#, Elixir done; Python waits for S-0075's TLS bridge to be accepted
@@ -28,3 +28,6 @@ On wip/kanban/stories/S-0073-the-go-python-rust-c-and-elixir-clients-keep-using-
 **What I need.** Tell me which. If S-0075 is to go first, say when it is accepted, or answer here and I will wait for the acceptance: this thread's answer starts me again.
 
 **Also noted.** TH-0094 question 2 got no operator answer; I took the orchestrator's recommendation (check grpcio, else the relay), and grpcio cannot show the certificate.
+
+### 2026-12-09T09:26:52Z alex
+75 is done and accepted

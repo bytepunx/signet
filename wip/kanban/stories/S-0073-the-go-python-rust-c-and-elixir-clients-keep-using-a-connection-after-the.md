@@ -6,7 +6,7 @@ title: "The Go, Python, Rust, C#, and Elixir clients keep using a connection aft
 status: in-progress
 owner: alex
 created: 2026-12-09T00:36:54Z
-updated: 2026-12-09T05:29:56Z
+updated: 2026-12-09T09:26:52Z
 transitions:
   - to: ready
     at: 2026-12-09T01:13:12Z
@@ -22,6 +22,7 @@ blocked:
     until: 2026-12-09T05:29:47Z
     reason: awaiting the operator on TH-0102
   - from: 2026-12-09T05:29:56Z
+    until: 2026-12-09T09:26:52Z
     reason: awaiting the operator on TH-0102
 tags: [client-go, client-python, client-rust, client-csharp, client-elixir]
 topics: [spiffe, security, client-go, client-python, client-rust, client-csharp, client-elixir]

@@ -3,16 +3,37 @@ id: T-0262
 type: task
 nature: improvement
 title: Close I-0041, naming the rule and what stays flai's
-status: backlog
+status: done
 parent: S-0068
 owner: alex
 created: 2026-12-09T00:41:02Z
-updated: 2026-12-09T00:41:02Z
-transitions: []
+updated: 2026-12-09T09:29:34Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:29:10Z
+    by: agent-S-0068
+  - to: in-progress
+    at: 2026-12-09T09:29:10Z
+    by: agent-S-0068
+  - to: done
+    at: 2026-12-09T09:29:34Z
+    by: agent-S-0068
 stream: S-0068
 tags: [issues]
 touches: [design/issues/I-0041-a-flai-test-probe-in-a-scratch-folder-under-a-worktree-runs-the-real-suite.md, design/issues/summary.md]
 after: [T-0259]
+usage:
+  source: log
+  seconds: 24
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 21
+      output: 2788
+      cache_read: 945611
+      cache_write: 30019
+      cost: 0.2426
 ---
 # T-0262 Close I-0041, naming the rule and what stays flai's
 

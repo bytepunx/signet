@@ -3,16 +3,37 @@ id: T-0281
 type: task
 nature: improvement
 title: "Add the project rule: settle what awaits another story before holding for a job a flai serve upgrade holds"
-status: backlog
+status: done
 parent: S-0079
 owner: alex
 created: 2026-12-09T04:41:22Z
-updated: 2026-12-09T04:41:22Z
-transitions: []
+updated: 2026-12-09T09:30:34Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:30:29Z
+    by: agent-S-0079
+  - to: in-progress
+    at: 2026-12-09T09:30:29Z
+    by: agent-S-0079
+  - to: done
+    at: 2026-12-09T09:30:34Z
+    by: agent-S-0079
 stream: S-0079
 tags: [flai, wait-for-events]
 touches: [design/conventions/work-management.md]
 after: [T-0278]
+usage:
+  source: log
+  seconds: 5
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 2
+      output: 333
+      cache_read: 76157
+      cache_write: 2854
+      cost: 0.0224
 ---
 # T-0281 Add the project rule: settle what awaits another story before holding for a job a flai serve upgrade holds
 

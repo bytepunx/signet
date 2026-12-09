@@ -3,11 +3,17 @@ id: S-0080
 type: story
 nature: remediation
 title: The Elixir client's connection test fails when a 6 s SVID expires before the test connects, under a loaded host
-status: backlog
+status: in-progress
 owner: alex
 created: 2026-12-09T06:12:07Z
-updated: 2026-12-09T09:28:12Z
-transitions: []
+updated: 2026-12-09T09:28:25Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:28:21Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T09:28:25Z
+    by: agent-S-0080
 tags: [client-elixir]
 touches: [client-elixir/test/signet/workload/connection_test.exs, design/issues/I-0058-the-elixir-client-s-connection-test-fails-when-a-6-s-svid-expires-before-the.md, design/issues/summary.md]
 agent:

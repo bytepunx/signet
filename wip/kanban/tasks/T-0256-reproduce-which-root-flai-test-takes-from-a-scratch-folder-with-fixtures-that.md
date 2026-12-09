@@ -3,14 +3,35 @@ id: T-0256
 type: task
 nature: research
 title: Reproduce which root flai test takes from a scratch folder, with fixtures that run nothing real
-status: backlog
+status: done
 parent: S-0068
 owner: alex
 created: 2026-12-09T00:40:52Z
-updated: 2026-12-09T00:40:52Z
-transitions: []
+updated: 2026-12-09T09:28:55Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:28:40Z
+    by: agent-S-0068
+  - to: in-progress
+    at: 2026-12-09T09:28:40Z
+    by: agent-S-0068
+  - to: done
+    at: 2026-12-09T09:28:55Z
+    by: agent-S-0068
 stream: S-0068
 tags: [flai, testing]
+usage:
+  source: log
+  seconds: 15
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 8
+      output: 1042
+      cache_read: 353416
+      cache_write: 11219
+      cost: 0.0907
 ---
 # T-0256 Reproduce which root flai test takes from a scratch folder, with fixtures that run nothing real
 

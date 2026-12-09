@@ -3,12 +3,18 @@ id: T-0247
 type: task
 nature: remediation
 title: End a Python client's workload connection when either end's certificate expires
-status: backlog
+status: in-progress
 parent: S-0073
 owner: alex
 created: 2026-12-09T00:40:42Z
-updated: 2026-12-09T00:41:26Z
-transitions: []
+updated: 2026-12-09T09:27:27Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:27:27Z
+    by: agent-S-0073
+  - to: in-progress
+    at: 2026-12-09T09:27:27Z
+    by: agent-S-0073
 stream: S-0073
 tags: [client-python]
 touches: [client-python/src/signet_client/workload.py, client-python/src/signet_client/_rotation.py, client-python/src/signet_client/expiry.py, client-python/tests/test_rotation.py, client-python/tests/test_workload_expiry.py, client-python/pyproject.toml, client-python/README.md]

@@ -3,11 +3,20 @@ id: S-0079
 type: story
 nature: improvement
 title: wait_for_events ends a story's agent while its close-out and kluster deploy are held for a flai serve upgrade
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T04:40:01Z
-updated: 2026-12-09T09:28:08Z
-transitions: []
+updated: 2026-12-09T09:31:35Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:28:37Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T09:29:53Z
+    by: agent-S-0079
+  - to: review
+    at: 2026-12-09T09:31:35Z
+    by: agent-S-0079
 tags: [flai, wait-for-events]
 topics: [flai, issues, wait-for-events]
 touches: [design/conventions/work-management.md, design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md, design/issues/summary.md]
@@ -17,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 107
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      hand_edits: 2
+      work: 24
+  models:
+    - model: claude-sonnet-5-5
+      input: 58
+      output: 8535
+      cache_read: 1949455
+      cache_write: 73051
+      cost: 0.5726
   strategic:
     - kind: planner
       seconds: 33
@@ -32,15 +52,15 @@ usage:
           cache_write: 46331
           cost: 0.4365
     - kind: orchestrator
-      seconds: 41
+      seconds: 51
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 24
-          output: 177
-          cache_read: 790708
-          cache_write: 128646
-          cost: 0.6029
+          input: 34
+          output: 290
+          cache_read: 1050429
+          cache_write: 179300
+          cost: 0.8072
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -66,8 +86,8 @@ finalized:
 This story remediates [I-0056](../../../design/issues/I-0056-wait-for-events-ends-a-story-s-agent-while-its-close-out-and-kluster-deploy-are.md), "wait_for_events ends a story's agent while its close-out and kluster deploy are held for a flai serve upgrade". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0056 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0056 is closed with `flai issue close I-0056 --reason` saying what fixed it
+- [x] The cause I-0056 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0056 is closed with `flai issue close I-0056 --reason` saying what fixed it
 
 ## Tasks
 - T-0278 Find from S-0074's record what ended the agent while its jobs were held, and which replies keep it waiting

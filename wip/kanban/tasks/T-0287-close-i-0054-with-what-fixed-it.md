@@ -3,12 +3,15 @@ id: T-0287
 type: task
 nature: improvement
 title: Close I-0054 with what fixed it
-status: backlog
+status: cancelled
 parent: S-0078
 owner: alex
 created: 2026-12-09T04:41:30Z
-updated: 2026-12-09T04:41:30Z
-transitions: []
+updated: 2026-12-09T09:27:50Z
+transitions:
+  - to: cancelled
+    at: 2026-12-09T09:27:50Z
+    by: alex
 stream: S-0078
 tags: [client-elixir]
 touches: [design/issues/I-0054-the-elixir-client-s-pinned-cowlib-and-grpc-core-carry-two-high-advisories-that.md, design/issues/summary.md]
@@ -30,3 +33,4 @@ Close the issue once the lock and the documents say what T-0280 and T-0283 settl
 - `flai check --strict` passes.
 
 ## Notes
+- 2026-12-09T09:27:50Z: moved to cancelled: S-0078 cancelled: duplicate work of S-0076

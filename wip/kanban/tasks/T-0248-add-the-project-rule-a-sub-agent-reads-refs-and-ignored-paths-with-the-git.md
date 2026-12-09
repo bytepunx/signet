@@ -3,16 +3,37 @@ id: T-0248
 type: task
 nature: improvement
 title: "Add the project rule: a sub-agent reads refs and ignored paths with the git forms the guard passes"
-status: backlog
+status: done
 parent: S-0070
 owner: alex
 created: 2026-12-09T00:40:44Z
-updated: 2026-12-09T00:40:44Z
-transitions: []
+updated: 2026-12-09T09:29:22Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:29:08Z
+    by: agent-S-0070
+  - to: in-progress
+    at: 2026-12-09T09:29:08Z
+    by: agent-S-0070
+  - to: done
+    at: 2026-12-09T09:29:22Z
+    by: agent-S-0070
 stream: S-0070
 tags: [flai, guard]
 touches: [design/conventions/delegation.md]
 after: [T-0246]
+usage:
+  source: log
+  seconds: 14
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 4
+      output: 596
+      cache_read: 215113
+      cache_write: 6955
+      cost: 0.0553
 ---
 # T-0248 Add the project rule: a sub-agent reads refs and ignored paths with the git forms the guard passes
 

@@ -3,14 +3,29 @@ id: T-0278
 type: task
 nature: research
 title: Find from S-0074's record what ended the agent while its jobs were held, and which replies keep it waiting
-status: backlog
+status: done
 parent: S-0079
 owner: alex
 created: 2026-12-09T04:41:16Z
-updated: 2026-12-09T04:41:16Z
-transitions: []
+updated: 2026-12-09T09:30:27Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:30:19Z
+    by: agent-S-0079
+  - to: in-progress
+    at: 2026-12-09T09:30:19Z
+    by: agent-S-0079
+  - to: done
+    at: 2026-12-09T09:30:27Z
+    by: agent-S-0079
 stream: S-0079
 tags: [flai, wait-for-events]
+usage:
+  source: log
+  seconds: 8
+  estimated: true
+  priced_by: harness
+  models: []
 ---
 # T-0278 Find from S-0074's record what ended the agent while its jobs were held, and which replies keep it waiting
 

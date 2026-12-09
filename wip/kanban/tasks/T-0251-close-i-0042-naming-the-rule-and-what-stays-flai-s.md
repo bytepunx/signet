@@ -3,16 +3,37 @@ id: T-0251
 type: task
 nature: improvement
 title: Close I-0042, naming the rule and what stays flai's
-status: backlog
+status: done
 parent: S-0070
 owner: alex
 created: 2026-12-09T00:40:48Z
-updated: 2026-12-09T00:40:48Z
-transitions: []
+updated: 2026-12-09T09:29:41Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:29:23Z
+    by: agent-S-0070
+  - to: in-progress
+    at: 2026-12-09T09:29:23Z
+    by: agent-S-0070
+  - to: done
+    at: 2026-12-09T09:29:41Z
+    by: agent-S-0070
 stream: S-0070
 tags: [flai, guard]
 touches: [design/issues/I-0042-flai-guard-refuses-a-task-sub-agent-read-only-git-commands-such-as-for-each-ref.md, design/issues/summary.md]
 after: [T-0248]
+usage:
+  source: log
+  seconds: 18
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 16
+      output: 2163
+      cache_read: 781358
+      cache_write: 25262
+      cost: 0.2008
 ---
 # T-0251 Close I-0042, naming the rule and what stays flai's
 

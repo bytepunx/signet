@@ -3,12 +3,15 @@ id: T-0283
 type: task
 nature: improvement
 title: Record the two advisories and the new versions in design/tech and the Elixir client's README
-status: backlog
+status: cancelled
 parent: S-0078
 owner: alex
 created: 2026-12-09T04:41:23Z
-updated: 2026-12-09T04:41:23Z
-transitions: []
+updated: 2026-12-09T09:27:50Z
+transitions:
+  - to: cancelled
+    at: 2026-12-09T09:27:50Z
+    by: alex
 stream: S-0078
 tags: [client-elixir]
 touches: [design/tech/grpc-elixir.md, design/tech/README.md, client-elixir/README.md]
@@ -33,3 +36,4 @@ Write plainly, and do not copy the table into the README.
 - `flai test` on the three paths and `flai check --strict` pass.
 
 ## Notes
+- 2026-12-09T09:27:50Z: moved to cancelled: S-0078 cancelled: duplicate work of S-0076

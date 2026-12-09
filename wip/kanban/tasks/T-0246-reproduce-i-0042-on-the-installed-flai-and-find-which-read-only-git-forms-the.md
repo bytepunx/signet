@@ -3,14 +3,35 @@ id: T-0246
 type: task
 nature: research
 title: Reproduce I-0042 on the installed flai and find which read-only git forms the guard passes
-status: backlog
+status: done
 parent: S-0070
 owner: alex
 created: 2026-12-09T00:40:40Z
-updated: 2026-12-09T00:40:40Z
-transitions: []
+updated: 2026-12-09T09:29:06Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:29:03Z
+    by: agent-S-0070
+  - to: in-progress
+    at: 2026-12-09T09:29:03Z
+    by: agent-S-0070
+  - to: done
+    at: 2026-12-09T09:29:06Z
+    by: agent-S-0070
 stream: S-0070
 tags: [flai, guard]
+usage:
+  source: log
+  seconds: 3
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 2
+      output: 289
+      cache_read: 104497
+      cache_write: 3378
+      cost: 0.0269
 ---
 # T-0246 Reproduce I-0042 on the installed flai and find which read-only git forms the guard passes
 

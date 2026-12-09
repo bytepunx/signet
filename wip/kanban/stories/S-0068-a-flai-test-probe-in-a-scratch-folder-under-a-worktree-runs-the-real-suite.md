@@ -3,11 +3,20 @@ id: S-0068
 type: story
 nature: improvement
 title: A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root
-status: backlog
+status: review
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T09:28:02Z
-transitions: []
+updated: 2026-12-09T09:29:49Z
+transitions:
+  - to: ready
+    at: 2026-12-09T09:28:30Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-09T09:28:33Z
+    by: agent-S-0068
+  - to: review
+    at: 2026-12-09T09:29:49Z
+    by: agent-S-0068
 tags: []
 topics: [flai, testing, issues]
 touches: [design/conventions/tooling.md, design/issues/I-0041-a-flai-test-probe-in-a-scratch-folder-under-a-worktree-runs-the-real-suite.md, design/issues/summary.md]
@@ -17,9 +26,21 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 79
+  priced_by: harness
+  turns:
+    - day: 2026-12-09
+      ceremony: 1
+      hand_edits: 2
+      work: 27
+  models:
+    - model: claude-sonnet-5-5
+      input: 62
+      output: 8209
+      cache_read: 2783954
+      cache_write: 88377
+      cost: 0.7141
   strategic:
     - kind: planner
       seconds: 113
@@ -38,15 +59,15 @@ usage:
           cache_write: 415753
           cost: 2.6729
     - kind: orchestrator
-      seconds: 35
+      seconds: 38
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 12
-          output: 86
-          cache_read: 281689
-          cache_write: 46698
-          cost: 0.2142
+          input: 15
+          output: 106
+          cache_read: 332621
+          cache_write: 82977
+          cost: 0.2715
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 3m
@@ -72,8 +93,8 @@ finalized:
 This story remediates [I-0041](../../../design/issues/I-0041-a-flai-test-probe-in-a-scratch-folder-under-a-worktree-runs-the-real-suite.md), "A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0041 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0041 is closed with `flai issue close I-0041 --reason` saying what fixed it
+- [x] The cause I-0041 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0041 is closed with `flai issue close I-0041 --reason` saying what fixed it
 
 ## Tasks
 - T-0256 Reproduce which root flai test takes from a scratch folder, with fixtures that run nothing real
@@ -119,3 +140,7 @@ Figures:
 - Cost of delay 7.50 USD a week: `flai cod` on the 3m input at 150 USD an hour. Not adjusted: one occurrence in under one cycle gives no better rate.
 
 No `after`: the story reads no open story's output.
+
+### Delivery
+
+Criterion 1 is ticked with its limit, as D-0063 does for a flai defect: flai still takes git's top level as the root of `flai test`, as T-0256 showed on flai 1.115.32. The cause no longer occurs only while agents follow the rule in `design/conventions/tooling.md`, which keeps a probe out of a folder under a checkout. No repository test was added, because the behaviour is flai's and T-0256 is the reproduction. Taking a scratch folder's own manifest as the root, or refusing to pass over it, is a system-flow change for the operator to record.
