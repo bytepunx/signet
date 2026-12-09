@@ -3,7 +3,6 @@ using Grpc.Core;
 using Grpc.Net.Client;
 using Spiffe.Grpc;
 using Spiffe.Id;
-using Spiffe.Ssl;
 using Spiffe.WorkloadApi;
 
 namespace Signet;
@@ -185,6 +184,14 @@ public static partial class SignetConnect
     /// retry remains as a safety net for any further transient hiccup, but the race this method
     /// exists to close has already been won by then.
     /// </para>
+    /// <para>
+    /// Each connection ends one second before the first certificate to expire on either end: the
+    /// client's SVID, or the server's verified chain up to and including its trust anchor. Calls
+    /// still on it fail with <c>UNAVAILABLE</c> and nothing is delivered after it. No handshake is
+    /// made with an expired SVID, nor with an expired server certificate. The next call connects
+    /// again with the SVID and the server certificate current then. The channel is made for an
+    /// <c>http://</c> address with the TLS done under it, so its address shows that scheme.
+    /// </para>
     /// </remarks>
     /// <exception cref="SignetConnectionException">
     /// The Workload API could not be reached (including exhausting the identity-readiness retry
@@ -230,13 +237,15 @@ public static partial class SignetConnect
             throw new ArgumentException($"invalid trust domain '{trustDomain}': {ex.Message}", nameof(trustDomain), ex);
         }
 
-        var sslOptions = SpiffeSslConfig.GetMtlsClientOptions(source, Authorizers.AuthorizeMemberOf(trustDomainId));
-        var handler = new SocketsHttpHandler { SslOptions = sslOptions };
+        // The handler does the TLS itself, so that each connection ends when either end's
+        // certificate expires (ADR-0009), and the channel is made for an http:// address: with
+        // https:// the handler would layer TLS of its own over the stream.
+        var handler = ConnectionExpiry.CreateHandler(source, trustDomainId);
 
         GrpcChannel channel;
         try
         {
-            channel = GrpcChannel.ForAddress($"https://{addr}", new GrpcChannelOptions { HttpHandler = handler });
+            channel = GrpcChannel.ForAddress($"http://{addr}", new GrpcChannelOptions { HttpHandler = handler });
         }
         catch (Exception ex)
         {

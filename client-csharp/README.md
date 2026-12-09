@@ -92,6 +92,20 @@ immediately, unretried. See bytepunx/signet-clients#33 and `WorkloadDialRetry`'s
 can't be used to implement this (its own internal watch retries the same failure forever with an
 uncontrollable backoff, masking it).
 
+A workload connection ends one second before the first certificate on either end expires: the
+client's SVID, or the first certificate of the server's verified chain to expire, from its leaf up
+to and including the trust anchor. Calls and streams still on it fail with `UNAVAILABLE`, nothing
+is delivered after it, and the next call connects again with the SVID and the server certificate
+current then. No handshake is made with an expired SVID, and none succeeds against an expired
+server certificate; both fail the call with `UNAVAILABLE` (ADR-0009). A caller that builds a
+channel from the SVID itself gets no such bound.
+
+To do this the handler's `ConnectCallback` makes the TCP connection and the TLS handshake itself
+(`SslStream`, ALPN `h2`) and returns a stream that closes at the deadline: a timer closes it, and
+each read and write also checks the wall clock. The channel is therefore made for an `http://`
+address, with the TLS under it: with `https://` the handler would layer TLS of its own over the
+stream. `conn.Channel` shows that scheme. The logic is in `ConnectionExpiry.cs`.
+
 ### Operator access (AdminService/GitOpsService, bearer token)
 
 ```csharp
