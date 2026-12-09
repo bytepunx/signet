@@ -112,14 +112,15 @@ class FakeWatchStream:
         self._lock = threading.Lock()
         self._recv_count = 0
 
-    def push_changed(self) -> None:
+    def push_changed(self, revision: str = "") -> None:
+        self._push_event(pb.WatchServiceBundleResponse.EVENT_TYPE_CHANGED, revision)
+
+    def push_current(self, revision: str) -> None:
+        self._push_event(pb.WatchServiceBundleResponse.EVENT_TYPE_CURRENT, revision)
+
+    def _push_event(self, event_type: int, revision: str) -> None:
         self._responses.put(
-            (
-                "resp",
-                pb.WatchServiceBundleResponse(
-                    event_type=pb.WatchServiceBundleResponse.EVENT_TYPE_CHANGED
-                ),
-            )
+            ("resp", pb.WatchServiceBundleResponse(event_type=event_type, revision=revision))
         )
 
     def push_error(self, err: BaseException) -> None:

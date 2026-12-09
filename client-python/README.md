@@ -215,6 +215,13 @@ lock.release()  # release the lock for the next waiting replica
 sys.exit(0)      # Kubernetes restarts the pod; the new process fetches fresh config
 ```
 
+A change made while the watch stream was closed, as while it reconnects, is reported
+when the stream reopens: signet sends the bundle's revision then, and the watch compares
+it with the last one it saw. The comparison belongs to one `Watch`. A watch you start
+again, as on a new channel, has nothing to compare with, and a change made in between is
+not reported. An older signetd sends no revision, so with it such a change is not
+reported either.
+
 `Lock.lost_event` (a `threading.Event`) is set, at most once, if the lock is lost
 unexpectedly (stream error, or the server closing the stream) before you call
 `release()` — `Lock.lost_error` then holds the triggering exception. Treat this as
@@ -271,6 +278,8 @@ narrow `LockStream`/`WatchStream` protocols the state machines depend on (see
 - `watch_bundle` coalesces rapid successive changes into one pending signal.
 - `watch_bundle` reconnects with backoff after a stream error and eventually delivers a
   change; backoff is verified to actually elapse between retries.
+- `watch_bundle` reports a change made while its stream was closed, and nothing for its
+  first stream or for a reopen on an unchanged bundle.
 - `wait_for_restart`'s debounce coalescing, that it never calls anything resembling
   `GetServiceBundle`, and that it always closes its watch — including when
   `acquire_lock` raises.

@@ -10,6 +10,8 @@ import queue
 import threading
 import time
 
+import pytest
+
 from signet_client.restart import Watch, _StreamHolder, _watch_loop
 
 from .fakes import FakeWatchStream
@@ -79,6 +81,82 @@ def test_watch_loop_reconnects_after_stream_error():
         assert got is True
     finally:
         stop_event.set()
+
+
+def _signals_across_streams(monkeypatch, *scripts) -> int:
+    """Runs _watch_loop over one stream per script, each dropped after its
+    events but the last, and returns how many change signals it put.
+    """
+    import signet_client.restart as restart_mod
+
+    monkeypatch.setattr(restart_mod, "_WATCH_BACKOFF_MIN", 0.01)
+
+    streams = []
+    for i, script in enumerate(scripts):
+        stream = FakeWatchStream()
+        for push, revision in script:
+            getattr(stream, push)(revision)
+        if i < len(scripts) - 1:
+            stream.push_error(RuntimeError("dropped"))
+        streams.append(stream)
+    unopened = iter(streams)
+
+    # Unbounded, so that no signal is coalesced away before it is counted.
+    changes: "queue.Queue[bool]" = queue.Queue()
+    stop_event = threading.Event()
+    thread = threading.Thread(
+        target=restart_mod._watch_loop,
+        args=(lambda: next(unopened), changes, stop_event),
+        daemon=True,
+    )
+    thread.start()
+    try:
+        # The recv() after the last stream's last event is the one that blocks.
+        last, want = streams[-1], len(scripts[-1]) + 1
+        deadline = time.monotonic() + 5
+        while last.recv_calls() < want and time.monotonic() < deadline:
+            time.sleep(0.005)
+        assert last.recv_calls() >= want, "the watch loop did not drain every stream"
+        return changes.qsize()
+    finally:
+        stop_event.set()
+        streams[-1].cancel()
+        thread.join(timeout=2)
+
+
+@pytest.mark.parametrize(
+    "scripts, signals",
+    [
+        pytest.param(
+            [[("push_current", "r1")], [("push_current", "r2")]],
+            1,
+            id="changed-while-closed",
+        ),
+        pytest.param([[("push_current", "r1")]], 0, id="first-open"),
+        pytest.param(
+            [[("push_current", "r1")], [("push_current", "r1")]],
+            0,
+            id="reopened-unchanged",
+        ),
+        pytest.param(
+            [[("push_current", "r1"), ("push_changed", "r2")], [("push_current", "r2")]],
+            1,
+            id="change-already-signalled",
+        ),
+        pytest.param(
+            [[("push_current", "r1"), ("push_changed", "")], [("push_current", "r2")]],
+            2,
+            id="change-without-revision-keeps-the-last-one",
+        ),
+        pytest.param(
+            [[("push_current", "r1")], [], [("push_current", "r2")]],
+            1,
+            id="remembered-past-a-stream-with-no-event",
+        ),
+    ],
+)
+def test_watch_loop_signals_a_change_found_on_reopening(monkeypatch, scripts, signals):
+    assert _signals_across_streams(monkeypatch, *scripts) == signals
 
 
 def test_watch_loop_backoff_on_repeated_open_failure(monkeypatch):

@@ -396,8 +396,13 @@ def _watch_loop(
     successful receive) if the stream breaks. Rapid successive changes are
     coalesced: ``changes`` only ever signals "at least one change happened
     since you last drained it," never a count.
+
+    A change made while no stream was open is signalled when the next one
+    opens: its ``EVENT_TYPE_CURRENT`` carries another revision than the last
+    one received. A server that sends no revision gives nothing to compare.
     """
     backoff = _WATCH_BACKOFF_MIN
+    revision = ""  # the last non-empty one received, kept across reconnects
     while not stop_event.is_set():
         try:
             stream = open_stream()
@@ -413,7 +418,13 @@ def _watch_loop(
             except Exception:
                 break
             backoff = _WATCH_BACKOFF_MIN
-            if resp.event_type == pb.WatchServiceBundleResponse.EVENT_TYPE_CHANGED:
+            changed = resp.event_type == pb.WatchServiceBundleResponse.EVENT_TYPE_CHANGED or (
+                resp.event_type == pb.WatchServiceBundleResponse.EVENT_TYPE_CURRENT
+                and revision != ""
+                and resp.revision not in ("", revision)
+            )
+            revision = resp.revision or revision
+            if changed:
                 try:
                     changes.put_nowait(True)
                 except queue.Full:

@@ -276,6 +276,28 @@ def test_watch_bundle_public_api_end_to_end():
     assert stub.watch_requests[0].service == "svc"
 
 
+def test_watch_bundle_reports_a_change_made_while_the_stream_was_closed():
+    def current(revision):
+        return pb.WatchServiceBundleResponse(
+            event_type=pb.WatchServiceBundleResponse.EVENT_TYPE_CURRENT,
+            revision=revision,
+        )
+
+    stub = _FakeSecretsStub()
+    watch = watch_bundle(stub, "ns", "svc")
+    try:
+        first = stub.next_watch_call()
+        first.push(current("r1"))
+        assert watch.wait_for_change(timeout=0.2) is False
+        first.close()
+
+        second = stub.next_watch_call(timeout=4)
+        second.push(current("r2"))
+        assert watch.wait_for_change(timeout=2) is True
+    finally:
+        watch.close(timeout=2)
+
+
 def test_acquire_lock_public_api_end_to_end():
     stub = _FakeSecretsStub()
     result: dict = {}
