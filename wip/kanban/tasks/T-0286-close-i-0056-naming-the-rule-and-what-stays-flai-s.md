@@ -30,10 +30,10 @@ usage:
   models:
     - model: claude-sonnet-5-5
       input: 8
-      output: 1021
-      cache_read: 398972
-      cache_write: 9896
-      cost: 0.0897
+      output: 1041
+      cache_read: 399636
+      cache_write: 9233
+      cost: 0.0873
 ---
 # T-0286 Close I-0056, naming the rule and what stays flai's
 
