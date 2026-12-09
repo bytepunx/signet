@@ -2,11 +2,11 @@
 id: I-0060
 title: Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
 class: defect
-status: open
+status: closed
 count: 4
 first_reported: 2026-12-09T16:37:23Z
 last_reported: 2026-12-09T17:23:44Z
-updated: 2026-12-09T18:06:23Z
+updated: 2026-12-09T18:38:56Z
 ---
 
 # I-0060 Each send-back from review appends a line to the end of the story file's Notes, which conflicts with the agent's own Notes text at the next acceptance rebase
@@ -35,3 +35,4 @@ Story: S-0079.
 ## Remediation
 
 Story S-0082 remediates this issue, created from it at 2026-12-09T18:06:23Z.
+Closed 2026-12-09T18:38:56Z: A branch's own text at the end of its story file is now stopped at the close-out: the story-file-tail tier runs scripts/check-story-tail.sh, which refuses a branch whose change to its story file reaches the file's last line, and scripts/test-story-file-merge.sh reproduces the conflict in a rebase and in a trial merge and pins that a section under ## Notes above ### Planning merges clean. What stays with flai is its own send-back line at the end of Notes and its commit after the acceptance's: system-flow S-0922. The rule in design/conventions/work-management.md stays until S-0922 ships and the project upgrades flai.
