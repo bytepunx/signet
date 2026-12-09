@@ -79,7 +79,9 @@ defmodule Signet.Spiffe.X509Context do
       {:error, "malformed certificate in SVID certificate chain"}
   end
 
-  defp not_after(der) do
+  @doc "When the certificate `der` stops being valid."
+  @spec not_after(binary()) :: DateTime.t()
+  def not_after(der) do
     {:OTPCertificate, certificate, _, _} = :public_key.pkix_decode_cert(der, :otp)
     {:Validity, _, time} = tbs(certificate, :validity)
     to_datetime(time)

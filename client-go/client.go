@@ -24,7 +24,6 @@ import (
 
 	adminv1 "github.com/bytepunx/signet/client-go/gen/admin/v1"
 	signetv1 "github.com/bytepunx/signet/client-go/gen/signet/v1"
-	grpccredentials "github.com/spiffe/go-spiffe/v2/spiffegrpc/grpccredentials"
 	"github.com/spiffe/go-spiffe/v2/spiffeid"
 	"github.com/spiffe/go-spiffe/v2/spiffetls/tlsconfig"
 	"github.com/spiffe/go-spiffe/v2/workloadapi"
@@ -62,6 +61,12 @@ const workloadDialMaxAttempts = len(workloadDialBackoff) + 1
 // socket (e.g. "unix:///run/spire/sockets/agent.sock"); trustDomain must
 // match the trust domain of the target signet instance. The returned closer
 // must be closed alongside the connection to release the X509Source.
+//
+// Each connection ends one second before the client's SVID or the server's
+// certificate chain (the trust anchor included) expires, whichever is first,
+// and no handshake is made with an SVID that is that close to expiry. Calls
+// still on the connection fail with UNAVAILABLE, and the channel connects
+// again with the SVID and the server's certificate current then (ADR-0009).
 //
 // The returned conn is a plain *grpc.ClientConn — pass it to SecretsClient
 // for the workload-facing SecretsService, or to GitOpsClient for the subset
@@ -127,7 +132,7 @@ func DialWorkload(ctx context.Context, addr, socketPath, trustDomain string) (co
 		return nil, nil, fmt.Errorf("connect to SPIFFE workload API at %s: %w", socketPath, err)
 	}
 
-	creds := grpccredentials.MTLSClientCredentials(source, source, tlsconfig.AuthorizeMemberOf(td))
+	creds := newExpiringCredentials(source, source, tlsconfig.AuthorizeMemberOf(td))
 	conn, err = grpc.NewClient(addr, grpc.WithTransportCredentials(creds))
 	if err != nil {
 		source.Close() //nolint:errcheck

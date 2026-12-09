@@ -56,6 +56,15 @@ retries up to 5 times total (the initial attempt plus 4 retries), backing off 1s
 downstream consumer that hit this race. See
 [bytepunx/signet-clients#33](https://github.com/bytepunx/signet-clients/issues/33).
 
+Each connection `DialWorkload` makes ends one second before either certificate expires: the
+SVID the client presented, or the first certificate of the server's chain to expire, the trust
+anchor included. A call or stream still on the connection then fails with `UNAVAILABLE`, and
+nothing is delivered or sent after the expiry. No handshake is made with an SVID that is within
+that second of expiring, and none succeeds against an expired server certificate; calls made
+then fail with `UNAVAILABLE` too. The channel you hold reconnects on its own for the next
+call, with the SVID and the server's certificate current then, so keep one channel and let it
+do so. A call made before the expiry may still have been carried out when its answer is cut.
+
 ### Operator access (AdminService/GitOpsService, bearer token)
 
 ```go

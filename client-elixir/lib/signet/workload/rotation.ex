@@ -6,7 +6,13 @@ defmodule Signet.Workload.Rotation do
   The process subscribes to the `Signet.Spiffe.X509Source`. For each new
   identity it opens a connection, and routes new calls to it once it is up.
   The connections before it take no new calls. Each is closed a second before
-  its SVID expires, failing the streams still on it. Until a new connection is
+  its SVID expires, or the first certificate of the server's chain does,
+  whichever is earlier, failing the streams still on it. The server's chain is
+  read in each handshake, and its trust anchor, which Erlang `ssl` does not
+  show, is the certificate of the bundle that issued it, so a connection made
+  later takes the server's certificate and the SVID current then. A server
+  certificate that has expired fails the handshake, and a call that needs one
+  fails with `UNAVAILABLE`. Until a new connection is
   up, and if opening it fails, the previous one is used while its SVID lasts,
   and a later call tries again. With no unexpired SVID, or with the source
   gone, nothing is dialed and every call is refused.
@@ -21,7 +27,7 @@ defmodule Signet.Workload.Rotation do
   use GenServer
 
   alias GRPC.Client.Adapters.Gun
-  alias Signet.Spiffe.X509Source
+  alias Signet.Spiffe.{X509Context, X509Source}
   alias Signet.Workload
 
   require Logger
@@ -193,6 +199,9 @@ defmodule Signet.Workload.Rotation do
 
   defp deadline(identity), do: DateTime.add(identity.expires_at, -@margin_s)
 
+  defp deadline(identity, server_expiry),
+    do: [deadline(identity), DateTime.add(server_expiry, -@margin_s)] |> Enum.min(DateTime)
+
   defp usable?(nil), do: false
   defp usable?(identity), do: before?(deadline(identity))
 
@@ -247,22 +256,81 @@ defmodule Signet.Workload.Rotation do
   # The Gun process is read from the connection process's state: closing it is
   # the only way to drop the socket while streams are open, and its exit is the
   # only sign that the server dropped the connection.
+  #
+  # The connection ends a second before the earlier of the SVID's expiry and the
+  # expiry of the server's chain. `ssl` shows the certificates of that chain to
+  # the `verify_fun` alone, so each is sent here as it is checked, and Gun's
+  # `await_up` returns, with the handshake made, only after they were.
   defp dial(channel, ssl_opts, gun, identity, trust_domain) do
+    seen = make_ref()
+    ssl_opts = ssl_opts |> report_chain(seen, self()) |> Keyword.put(:reuse_sessions, false)
     channel = %{channel | adapter: Gun, ref: nil, cred: GRPC.Credential.new(ssl: ssl_opts)}
+    connected = Gun.connect(channel, gun)
+    presented = presented(seen)
+    {_cert_chain, _key, bundle} = material = material(identity, trust_domain)
 
-    with {:ok, %{adapter_payload: %{conn_pid: pid}} = connected} <- Gun.connect(channel, gun) do
+    with {:ok, %{adapter_payload: %{conn_pid: pid}} = connected} <- connected do
       %{gun_pid: gun_pid} = :sys.get_state(pid)
+      connection = %{channel: connected, pid: pid, gun_pid: gun_pid, material: material}
 
-      {:ok,
-       %{
-         channel: connected,
-         pid: pid,
-         gun_pid: gun_pid,
-         deadline: deadline(identity),
-         material: material(identity, trust_domain)
-       }}
+      with {:ok, server_expiry} <- server_expiry(presented, bundle),
+           deadline = deadline(identity, server_expiry),
+           true <- before?(deadline) do
+        {:ok, Map.put(connection, :deadline, deadline)}
+      else
+        false ->
+          close(connection)
+          {:error, "the server's certificate expires within #{@margin_s} second"}
+
+        {:error, reason} ->
+          close(connection)
+          {:error, reason}
+      end
     end
   end
+
+  # Wraps the `verify_fun` so that each certificate it accepts is also sent to
+  # `dialer`, as `{ref, der}`. `ssl` calls it with each intermediate as
+  # `:valid` and the leaf as `:valid_peer`, never with the trust anchor.
+  defp report_chain(ssl_opts, ref, dialer) do
+    {verify, state} = Keyword.fetch!(ssl_opts, :verify_fun)
+
+    report = fn cert, event, state ->
+      with {:valid, _state} = valid when event in [:valid, :valid_peer] <-
+             verify.(cert, event, state) do
+        send(dialer, {ref, :public_key.pkix_encode(:OTPCertificate, cert, :otp)})
+        valid
+      end
+    end
+
+    Keyword.put(ssl_opts, :verify_fun, {report, state})
+  end
+
+  defp presented(ref, acc \\ []) do
+    receive do
+      {^ref, der} -> presented(ref, [der | acc])
+    after
+      0 -> acc
+    end
+  end
+
+  # When the first certificate of the server's chain expires, the trust anchor
+  # among them: the latest-expiring certificate of the bundle that issued one
+  # of those presented.
+  defp server_expiry([], _bundle), do: {:error, "the server presented no certificate"}
+
+  defp server_expiry(presented, bundle) do
+    case Enum.filter(bundle, fn anchor -> Enum.any?(presented, &issued?(&1, anchor)) end) do
+      [] ->
+        {:error, "no certificate in the trust bundle issued the server's certificate"}
+
+      anchors ->
+        anchor = anchors |> Enum.map(&X509Context.not_after/1) |> Enum.max(DateTime)
+        {:ok, [anchor | Enum.map(presented, &X509Context.not_after/1)] |> Enum.min(DateTime)}
+    end
+  end
+
+  defp issued?(der, issuer), do: :public_key.pkix_is_issuer(der, issuer)
 
   defp adopt(state, connection) do
     Process.link(connection.pid)
