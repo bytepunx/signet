@@ -3,10 +3,10 @@ id: S-0068
 type: story
 nature: improvement
 title: A flai test probe in a scratch folder under a worktree runs the real suite, because flai takes the worktree as its root
-status: review
+status: done
 owner: alex
 created: 2026-12-09T00:36:52Z
-updated: 2026-12-09T09:29:49Z
+updated: 2026-12-09T09:34:18Z
 transitions:
   - to: ready
     at: 2026-12-09T09:28:30Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-09T09:29:49Z
     by: agent-S-0068
+  - to: done
+    at: 2026-12-09T09:34:18Z
+    by: alex
 tags: []
 topics: [flai, testing, issues]
 touches: [design/conventions/tooling.md, design/issues/I-0041-a-flai-test-probe-in-a-scratch-folder-under-a-worktree-runs-the-real-suite.md, design/issues/summary.md]
