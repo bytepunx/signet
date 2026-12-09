@@ -104,6 +104,10 @@ tests:
     command: [scripts/test-kluster-needed.sh]
     paths: [scripts/test-kluster-needed.sh, scripts/kluster-needed.sh]
     format: plain
+  - name: kluster-ready
+    command: [scripts/test-kluster-ready.sh]
+    paths: [scripts/test-kluster-ready.sh, scripts/kluster-ready.sh]
+    format: plain
   - name: convention-merge
     command: [scripts/test-convention-merge.sh]
     paths: [scripts/test-convention-merge.sh, ".gitattributes", "design/conventions/*.md"]
