@@ -2,11 +2,11 @@
 id: I-0062
 title: "The Go, TypeScript, and C# clients' wait for restart leaves its bundle watch running after it returns"
 class: defect
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-10T21:44:31Z
 last_reported: 2026-12-10T21:44:31Z
-updated: 2026-12-10T21:51:07Z
+updated: 2026-12-10T22:13:57Z
 ---
 
 # I-0062 The Go, TypeScript, and C# clients' wait for restart leaves its bundle watch running after it returns
@@ -23,3 +23,4 @@ Found by reading while working S-0084, not run. The same leak I-0053 recorded in
 ## Remediation
 
 Story S-0087 remediates this issue, created from it at 2026-12-10T21:51:07Z.
+Closed 2026-12-10T22:13:57Z: Fixed by S-0087: each client's wait for restart now gives its watch a cancel of its own, tied to the caller's, and cancels it on every way out, while the lock request keeps the caller's. Go: WaitForRestart defers the cancel of a child context; TestWaitForRestart_StopsItsWatch in client-go/restart_test.go. TypeScript: waitForRestart aborts its own AbortController in a finally; the waitForRestart tests in client-typescript/src/restart.test.ts. C#: WaitForRestartCoreAsync cancels a linked CancellationTokenSource in a finally; the two WaitForRestart_StopsItsWatch tests in client-csharp/SignetClient.Tests/WatchTests.cs. The tests run against fakes and see the client cancel its watch call.
