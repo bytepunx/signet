@@ -1,6 +1,6 @@
 ---
 title: Active streams
-updated: 2026-12-09T19:03:12Z
+updated: 2026-12-10T20:40:29Z
 ---
 
 # Active streams
@@ -14,5 +14,5 @@ updated: 2026-12-09T19:03:12Z
 | Agent | Activities | Cost | Seconds | Last run |
 |-------|------------|------|---------|----------|
 | [planner](planner.md) | 64 | 100.4325 USD | 77238 | 2026-12-09T18:29:03Z |
-| [orchestrator](orchestrator.md) | 592 | 74.5856 USD | 165261 | 2026-12-09T18:47:32Z |
-| [curator](curator.md) | 73 | 27.4726 USD | 3400 | 2026-12-09T18:50:38Z |
+| [orchestrator](orchestrator.md) | 597 | 75.3969 USD | 165365 | 2026-12-10T20:40:10Z |
+| [curator](curator.md) | 74 | 27.6492 USD | 3416 | 2026-12-09T19:03:31Z |

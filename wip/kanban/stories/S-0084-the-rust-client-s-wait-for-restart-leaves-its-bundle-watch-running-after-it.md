@@ -6,15 +6,38 @@ title: The Rust client's wait_for_restart leaves its bundle watch running after 
 status: backlog
 owner: alex
 created: 2026-12-10T20:36:43Z
-updated: 2026-12-10T20:36:43Z
+updated: 2026-12-10T20:40:29Z
 transitions: []
-tags: []
+tags: [client-rust]
+topics: [restart-lock]
+touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0053-the-rust-client-s-wait-for-restart-leaves-its-bundle-watch-running-after-it.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: sum
+  seconds: 0
+  models: []
+  strategic:
+    - kind: orchestrator
+      seconds: 6
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 5
+          output: 41
+          cache_read: 125521
+          cache_write: 26506
+          cost: 0.1003
 draft: true
+forecast:
+  duration: 8m
+  delivery: 2026-12-10T21:59:00Z
+  basis: "Its own forecast of 8m; 2nd in the pull order with an in-progress limit of 4, behind S-0083."
+  by: flai
+  at: 2026-12-10T20:40:29Z
 ---
 # S-0084 The Rust client's wait_for_restart leaves its bundle watch running after it returns the lock
 
@@ -27,5 +50,38 @@ This story remediates [I-0053](../../../design/issues/I-0053-the-rust-client-s-w
 - [ ] I-0053 is closed with `flai issue close I-0053 --reason` saying what fixed it
 
 ## Tasks
+- T-0308 Stop the Rust client's bundle watch when wait_for_restart returns
+- T-0310 Close I-0053 and record the same leak in the Go, TypeScript, and C# clients
 
 ## Notes
+
+### Planning
+
+Planned 2026-12-10. The plan is on TH-0118.
+
+Proposed fix, from the one instance of I-0053: `wait_for_restart_from` in `client-rust/src/restart.rs` gives its watch a child of the caller's token and holds the drop guard, so the watch stops on every return and when the future is dropped. `watch_bundle` and `watch_loop` stay unchanged. The cause was found by reading and has not been run, so T-0308 sees the test fail first.
+
+| Layer | Task | Waits for |
+|-------|------|-----------|
+| 1 | T-0308 test, fix, rustdoc, README | nothing |
+| 2 | T-0310 close I-0053, record the leak in the other clients | T-0308 |
+
+Where each touch came from (none was declared before planning):
+
+| Touch | From |
+|-------|------|
+| `client-rust/src/restart.rs` | design: I-0053 names it |
+| `client-rust/README.md` | layout: its "Coordinated restarts" text says when the watch stops, and it lists the tests |
+| `design/issues/I-0053-the-rust-client-s-wait-for-restart-leaves-its-bundle-watch-running-after-it.md` | criterion 2 |
+| `design/issues/summary.md` | layout: `flai issue close` and `flai issue new` rewrite it |
+
+- No folder touch. The new issue T-0310 records has no file name yet; closing the task widens the touches to it.
+- `client-rust/Cargo.toml` is left out, though `flai touches suggest` lists it: `tokio-util` 0.7 is already a dependency and has the child token and its guard.
+- `client-rust/examples/restart_on_change.rs` is left out: its comments speak of cancel, which does not change.
+- No story in `after`: this story reads no other story's output.
+
+Tag `client-rust` and topic `restart-lock`, as S-0057 and S-0069 used.
+
+Forecast: 8m. flai gave 3m from 24 s per unit of size over 7 done improvement stories at size 6. Raised because T-0238 of S-0069, the same kind of test and fix in the same file, took 392 s of agent time, and the issue work follows. Delivery is flai's 21:09Z plus the same 5m.
+
+Cost of delay: not set. The story has no inputs and no epic. TH-0118 asks for them and recommends `time_lost_per_cycle: 2m`.
