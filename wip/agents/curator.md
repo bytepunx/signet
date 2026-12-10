@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 27.4726
-accrued_seconds: 3400
-tasks_completed: 73
-last_run: 2026-12-09T18:50:38Z
+accrued_cost: 27.6492
+accrued_seconds: 3416
+tasks_completed: 74
+last_run: 2026-12-09T19:03:31Z
 ---
 
 # Curator activity
@@ -595,3 +595,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0063, D-0064, D-0065, D-0075
 - Seconds: 34
 - Cost: 0.2873 USD, estimated
+
+### 2026-12-09T19:03:31Z
+
+- Summary: I found nothing to take in. The two S-0082 candidates were a plan layout and a "no kluster deploy" note, which are progress, not facts a later story would need. No entry was absorbed, because no design document, convention or ADR states the fact of any active entry. `flai digest compact` compacted 0 entries.
+- Trigger: accepted S-0082
+- Items: none
+- Seconds: 16
+- Cost: 0.1766 USD, estimated

@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 100.4325
-accrued_seconds: 77238
-tasks_completed: 64
-last_run: 2026-12-09T18:29:03Z
+accrued_cost: 103.1374
+accrued_seconds: 77509
+tasks_completed: 67
+last_run: 2026-12-10T20:41:23Z
 ---
 
 # Planner activity
@@ -523,3 +523,27 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0081
 - Seconds: 37
 - Cost: 0.2628 USD, estimated
+
+### 2026-12-10T20:40:30Z
+
+- Summary: Planned S-0083 (touches, topics, 7m forecast, cost of delay 25.00 USD a week, `### Planning` notes): created T-0309 → T-0311 → T-0312 (a project rule and recovery runbook, since the defect is flai's), revisited no tasks, and opened TH-0119, which needs no input but flags an uncounted second occurrence (S-0079) and that the "asked" thread in my start prompt does not exist.
+- Trigger: asked
+- Items: S-0083, T-0309, T-0311, T-0312
+- Seconds: 218
+- Cost: 2.1340 USD, estimated
+
+### 2026-12-10T20:40:40Z
+
+- Summary: Planned S-0085 (touches, 15m forecast, 12.50 USD/week cost of delay), created T-0306 and T-0307 and revisited no tasks; you then closed I-0054 and cancelled the story and both tasks as recommended, so only TH-0117 is left for you to resolve (`flai guard` doesn't let me).
+- Trigger: asked
+- Items: S-0085, T-0306, T-0307
+- Seconds: 10
+- Cost: 0.1184 USD, estimated
+
+### 2026-12-10T20:41:23Z
+
+- Summary: Planned S-0084 (touches, 8m forecast, 5.00 USD/week from the orchestrator's 2m input, plan approved on TH-0118): created T-0308 (fix the Rust watch leak) then T-0310 (close I-0053, record the same leak in Go, TypeScript, and C#), revisited no tasks, found no earlier plan or operator message (the start prompt named the thread only as `asked`), and left for you to finalize the draft, resolve TH-0118, and decide on a follow-up story for the other three clients.
+- Trigger: asked
+- Items: S-0084, T-0308, T-0310
+- Seconds: 43
+- Cost: 0.4525 USD, estimated

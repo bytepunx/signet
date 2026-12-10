@@ -4,10 +4,10 @@ title: "Plan for S-0078: upgrade the locked cowlib, grpc, and grpc_core; S-0076 
 anchor:
   path: wip/kanban/stories/S-0078-the-elixir-client-s-pinned-cowlib-and-grpc-core-carry-two-high-advisories-that.md
   item: S-0078
-status: answered
-participants: [planner-S-0078, orchestrator, agent-S-0078]
+status: resolved
+participants: [planner-S-0078, orchestrator, agent-S-0078, alex]
 created: 2026-12-09T04:41:49Z
-updated: 2026-12-09T05:17:51Z
+updated: 2026-12-10T20:40:50Z
 ---
 
 # TH-0098 Plan for S-0078: upgrade the locked cowlib, grpc, and grpc_core; S-0076 duplicates it; cost of delay inputs needed
@@ -67,3 +67,6 @@ Then S-0076's close also closes I-0054 as a duplicate of I-0057. Cost of delay s
 If you keep S-0078 instead, S-0076's agent must stop first, and S-0078 needs a cost of delay input.
 
 Source: design/conventions/strategic-agents.md § As the orchestrator
+
+### 2026-12-10T20:40:50Z alex
+Resolved: S-0078 was archived

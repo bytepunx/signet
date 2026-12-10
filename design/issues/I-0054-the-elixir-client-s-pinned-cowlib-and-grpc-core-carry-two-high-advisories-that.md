@@ -2,11 +2,11 @@
 id: I-0054
 title: The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record
 class: defect
-status: open
+status: closed
 count: 1
 first_reported: 2026-12-09T01:27:10Z
 last_reported: 2026-12-09T01:27:10Z
-updated: 2026-12-10T20:36:43Z
+updated: 2026-12-10T20:40:24Z
 ---
 
 # I-0054 The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record
@@ -25,3 +25,4 @@ Story: S-0074.
 Story S-0078 remediates this issue, created from it at 2026-12-09T04:40:01Z.
 
 Story S-0085 remediates this issue, created from it at 2026-12-10T20:36:43Z.
+Closed 2026-12-10T20:40:24Z: Fixed by S-0076, which closed the duplicate I-0057: grpc_core 1.1.0 and cowlib 2.23.0 are locked, and design/tech/grpc-elixir.md records the advisories.

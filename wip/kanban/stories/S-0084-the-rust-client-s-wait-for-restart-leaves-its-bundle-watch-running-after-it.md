@@ -6,7 +6,7 @@ title: The Rust client's wait_for_restart leaves its bundle watch running after 
 status: backlog
 owner: alex
 created: 2026-12-10T20:36:43Z
-updated: 2026-12-10T20:40:29Z
+updated: 2026-12-10T20:41:05Z
 transitions: []
 tags: [client-rust]
 topics: [restart-lock]
@@ -21,17 +21,35 @@ usage:
   seconds: 0
   models: []
   strategic:
-    - kind: orchestrator
-      seconds: 6
+    - kind: planner
+      seconds: 43
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 5
-          output: 41
-          cache_read: 125521
-          cache_write: 26506
-          cost: 0.1003
+          input: 31
+          output: 8468
+          cache_read: 1573258
+          cache_write: 52619
+          cost: 0.4525
+    - kind: orchestrator
+      seconds: 66
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 27
+          output: 280
+          cache_read: 907180
+          cache_write: 129684
+          cost: 0.6835
 draft: true
+cost_of_delay:
+  inputs:
+    time_lost_per_cycle: 2m
+    by: orchestrator
+    at: 2026-12-10T20:40:54Z
+  value: 5
+  by: planner-S-0084
+  at: 2026-12-10T20:41:05Z
 forecast:
   duration: 8m
   delivery: 2026-12-10T21:59:00Z
@@ -82,6 +100,6 @@ Where each touch came from (none was declared before planning):
 
 Tag `client-rust` and topic `restart-lock`, as S-0057 and S-0069 used.
 
-Forecast: 8m. flai gave 3m from 24 s per unit of size over 7 done improvement stories at size 6. Raised because T-0238 of S-0069, the same kind of test and fix in the same file, took 392 s of agent time, and the issue work follows. Delivery is flai's 21:09Z plus the same 5m.
+Forecast: 8m. flai gives 3m from 24 s per unit of size over 7 done improvement stories at size 6. Raised because T-0238 of S-0069, the same kind of test and fix in the same file, took 392 s of agent time, and the issue work follows. The delivery date is flai's to move as the pull order changes.
 
-Cost of delay: not set. The story has no inputs and no epic. TH-0118 asks for them and recommends `time_lost_per_cycle: 2m`.
+Cost of delay: 5.00 USD a week, as `flai cod` gives it: 2m of time lost per 168h cycle at 150 USD an hour. Not adjusted. The orchestrator set the 2m input on 2026-12-10, the figure TH-0118 recommends.

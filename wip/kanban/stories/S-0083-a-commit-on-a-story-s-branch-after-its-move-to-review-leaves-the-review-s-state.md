@@ -3,19 +3,71 @@ id: S-0083
 type: story
 nature: remediation
 title: A commit on a story's branch after its move to review leaves the review's state job waiting for a deploy at the old head, and stream sync refused
-status: backlog
+status: review
 owner: alex
 created: 2026-12-10T20:36:42Z
-updated: 2026-12-10T20:40:42Z
-transitions: []
+updated: 2026-12-10T20:45:53Z
+transitions:
+  - to: ready
+    at: 2026-12-10T20:40:44Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T20:41:04Z
+    by: agent-S-0083
+  - to: review
+    at: 2026-12-10T20:45:53Z
+    by: agent-S-0083
 tags: []
 topics: [flai, issues, kluster, git]
-touches: [design/conventions/work-management.md, docs/operators/kluster.md, design/issues/I-0055-a-commit-on-a-story-s-branch-after-its-move-to-review-leaves-the-review-s-state.md, design/issues/summary.md]
+touches: [design/issues/I-0055-a-commit-on-a-story-s-branch-after-its-move-to-review-leaves-the-review-s-state.md, design/issues/summary.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
+usage:
+  source: log
+  seconds: 294
+  priced_by: harness
+  turns:
+    - day: 2026-12-10
+      ceremony: 1
+      hand_edits: 3
+      work: 38
+  models:
+    - model: claude-sonnet-5-5
+      input: 88
+      output: 23194
+      cache_read: 6181524
+      cache_write: 185558
+      cost: 1.5925
+  strategic:
+    - kind: planner
+      seconds: 218
+      estimated: true
+      models:
+        - model: claude-haiku-5-5
+          input: 52
+          output: 17901
+          cache_read: 1584136
+          cache_write: 189256
+          cost: 0.0804
+        - model: claude-sonnet-5-5
+          input: 152
+          output: 20344
+          cache_read: 7431119
+          cache_write: 348356
+          cost: 2.0536
+    - kind: orchestrator
+      seconds: 26
+      estimated: true
+      models:
+        - model: claude-sonnet-5-5
+          input: 14
+          output: 131
+          cache_read: 381403
+          cache_write: 99414
+          cost: 0.3162
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -41,15 +93,23 @@ finalized:
 This story remediates [I-0055](../../../design/issues/I-0055-a-commit-on-a-story-s-branch-after-its-move-to-review-leaves-the-review-s-state.md), "A commit on a story's branch after its move to review leaves the review's state job waiting for a deploy at the old head, and stream sync refused". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0055 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0055 is closed with `flai issue close I-0055 --reason` saying what fixed it
+- [x] The cause I-0055 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0055 is closed with `flai issue close I-0055 --reason` saying what fixed it
 
 ## Tasks
 - T-0309 Confirm from the records that a review's state job outlives a moved head, and what ends it
 - T-0311 Add the project rule to commit nothing after the move to review, and the runbook that ends a waiting job
-- T-0312 Close I-0055, naming the rule and what stays flai's
+- T-0312 Close I-0055, naming the flai release that fixed it
 
 ## Notes
+
+### Outcome
+
+flai had already fixed the defect, so signet changes only the issue's record. The planned project rule and runbook were not written (T-0311, cancelled).
+
+- Fix: flai 1.115.46 (system-flow S-0923, commit 161d87cf5). A review's state job ends as `head moved` when the branch moves off the head it waits at, and a job starts at the new head. The installed flai is 1.115.54.
+- Criterion 1, verified with flai's test `TestAStateJobWhoseBranchMovesEndsAndOneStartsAtTheNewHead` on a copy of the installed source: it passes, and times out with the check removed. No test was added here, because the behaviour is flai's (D-0045). It has not been seen live: `flai serve`'s journal holds no `head moved` job yet.
+- D-0070 still says to commit nothing after the move to review because the review's job then waits at the old head. That reason no longer holds. The digest is the curator's to change.
 
 Cost of delay inputs set by flai from I-0055. time_lost_per_cycle 10m: 10m per occurrence × 1 occurrence ÷ 1 cycle of 168h (first reported 2026-12-09T01:27:15Z, 1.8 days before this story; under one cycle counts as one).
 
