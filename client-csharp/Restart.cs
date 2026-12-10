@@ -85,6 +85,11 @@ public static partial class Restart
     /// Pass the <c>Revision</c> of the bundle you fetched as <paramref name="revision"/> to have a
     /// change made after that fetch end the wait; see <see cref="WatchBundleAsync"/>.
     /// </para>
+    /// <para>
+    /// The bundle watch this call starts stops when the call ends, whether it returns the lock or
+    /// throws. <paramref name="cancellationToken"/> is not canceled, and the returned lock stays
+    /// held.
+    /// </para>
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="ttl"/> is zero or negative.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled first.</exception>
@@ -116,8 +121,27 @@ public static partial class Restart
         CancellationToken cancellationToken,
         string revision)
     {
-        var changes = WatchBundleAsync(client, @namespace, service, cancellationToken, revision);
+        // The watch is this call's own, so it gets a token this call can cancel. The lock keeps
+        // the caller's, and outlives the watch.
+        using var watchCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        try
+        {
+            var changes = WatchBundleAsync(client, @namespace, service, watchCts.Token, revision);
+            await WaitForChangeAsync(changes, debounce, cancellationToken).ConfigureAwait(false);
+            return await AcquireLockAsync(client, @namespace, service, ttl, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            watchCts.Cancel();
+        }
+    }
 
+    /// <summary>Waits for a change, then until none has followed it for <paramref name="debounce"/>.</summary>
+    private static async Task WaitForChangeAsync(
+        ChannelReader<bool> changes,
+        TimeSpan debounce,
+        CancellationToken cancellationToken)
+    {
         if (!await WaitAndDrainAsync(changes, cancellationToken).ConfigureAwait(false))
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -166,8 +190,6 @@ public static partial class Restart
                 await changes.ReadAsync(cancellationToken).ConfigureAwait(false);
             }
         }
-
-        return await AcquireLockAsync(client, @namespace, service, ttl, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task<bool> WaitAndDrainAsync(ChannelReader<bool> reader, CancellationToken cancellationToken)

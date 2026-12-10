@@ -58,11 +58,13 @@ export PATH="/tmp/dotnet-sdk:$PATH"
 
 Tests use [xUnit](https://xunit.net/) (the modern .NET default — first-class `async Task` test
 methods and `Assert.ThrowsAsync` for exception-type assertions, versus MSTest/NUnit's extra
-attribute ceremony for async cases). Every test runs against hand-written fakes
+attribute ceremony for async cases). The lock and watch tests run against hand-written fakes
 (`SignetClient.Tests/Fakes/FakeLockStream.cs`, `FakeWatchStream.cs`) implementing the same
 internal `ILockStream`/`IWatchStream` seams the real gRPC-backed implementations use — mirroring
-the Go client's fake-stream pattern in `restart_test.go`. None of the ~32 tests open a real
-network connection or require a live signet instance.
+the Go client's fake-stream pattern in `restart_test.go`. The `WaitForRestartAsync` tests in
+`WatchTests.cs` run the generated client over a fake `CallInvoker`, and check that its watch is
+canceled when it returns the lock and when the lock is not acquired. No test opens a connection to
+a live signet instance.
 
 ## Usage
 
@@ -169,6 +171,10 @@ var @lock = await Restart.WaitForRestartAsync(
 await @lock.ReleaseAsync(); // release the lock for the next waiting replica
 Environment.Exit(0);         // Kubernetes restarts the pod; the new process fetches fresh config
 ```
+
+The watch `WaitForRestartAsync` starts stops when the call ends, whether it returns the lock or
+throws. Your `cancellationToken` is not canceled, and the lock stays held until you release it. A
+watch you start with `WatchBundleAsync` runs until its token is canceled.
 
 A change made while the watch stream was closed, such as between a drop and the reconnect, is
 signalled when the watch reopens. signet sends the bundle's revision at each open, and the watch

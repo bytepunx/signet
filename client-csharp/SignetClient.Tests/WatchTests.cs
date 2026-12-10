@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using Grpc.Core;
 using Signet;
 using SignetClient.Tests.Fakes;
 using Xunit;
@@ -167,6 +168,138 @@ public class WatchTests
         stream.PushCurrent("B");
 
         Assert.Equal(0, await CountSignalsSeededAsync("", stream));
+    }
+
+    [Fact]
+    public async Task WaitForRestart_StopsItsWatchWhenItReturnsTheLock()
+    {
+        var signet = new FakeSignet();
+        signet.Watch.Push(Changed);
+        signet.Lock.Push(Acquired);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        await using var @lock = await Restart.WaitForRestartAsync(
+            new Signet.V1.SecretsService.SecretsServiceClient(signet),
+            "default", "example", TimeSpan.FromSeconds(30), TimeSpan.Zero, cts.Token);
+
+        Assert.True(signet.WatchToken.IsCancellationRequested, "the bundle watch is still running");
+        Assert.False(signet.LockToken.IsCancellationRequested, "the lock call was canceled with the watch");
+        Assert.False(@lock.Lost.IsCompleted, "the lock is no longer held");
+        Assert.False(cts.IsCancellationRequested, "the caller's token was canceled");
+    }
+
+    [Fact]
+    public async Task WaitForRestart_StopsItsWatchWhenTheLockIsNotAcquired()
+    {
+        var signet = new FakeSignet();
+        signet.Watch.Push(Changed);
+        signet.Lock.End();
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        await Assert.ThrowsAsync<LockAcquisitionException>(() => Restart.WaitForRestartAsync(
+            new Signet.V1.SecretsService.SecretsServiceClient(signet),
+            "default", "example", TimeSpan.FromSeconds(30), TimeSpan.Zero, cts.Token));
+
+        Assert.True(signet.WatchToken.IsCancellationRequested, "the bundle watch is still running");
+        Assert.False(cts.IsCancellationRequested, "the caller's token was canceled");
+    }
+
+    private static Signet.V1.WatchServiceBundleResponse Changed => new()
+    {
+        EventType = Signet.V1.WatchServiceBundleResponse.Types.EventType.Changed,
+    };
+
+    private static Signet.V1.AcquireRestartLockResponse Acquired => new()
+    {
+        MessageType = Signet.V1.AcquireRestartLockResponse.Types.MessageType.Acquired,
+        Token = "token",
+    };
+
+    /// <summary>
+    /// Stands in for signet under the generated client: one watch stream and one lock stream,
+    /// recording the token each call was made with.
+    /// </summary>
+    private sealed class FakeSignet : CallInvoker
+    {
+        internal FakeResponseStream<Signet.V1.WatchServiceBundleResponse> Watch { get; } = new();
+
+        internal FakeResponseStream<Signet.V1.AcquireRestartLockResponse> Lock { get; } = new();
+
+        internal CancellationToken WatchToken { get; private set; }
+
+        internal CancellationToken LockToken { get; private set; }
+
+        public override AsyncServerStreamingCall<TResponse> AsyncServerStreamingCall<TRequest, TResponse>(
+            Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request)
+        {
+            WatchToken = options.CancellationToken;
+            return new AsyncServerStreamingCall<TResponse>(
+                (IAsyncStreamReader<TResponse>)(object)Watch,
+                Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+        }
+
+        public override AsyncDuplexStreamingCall<TRequest, TResponse> AsyncDuplexStreamingCall<TRequest, TResponse>(
+            Method<TRequest, TResponse> method, string? host, CallOptions options)
+        {
+            LockToken = options.CancellationToken;
+            return new AsyncDuplexStreamingCall<TRequest, TResponse>(
+                new FakeRequestStream<TRequest>(Lock.End),
+                (IAsyncStreamReader<TResponse>)(object)Lock,
+                Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => new Metadata(), () => { });
+        }
+
+        public override TResponse BlockingUnaryCall<TRequest, TResponse>(
+            Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request) =>
+            throw new NotSupportedException();
+
+        public override AsyncUnaryCall<TResponse> AsyncUnaryCall<TRequest, TResponse>(
+            Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request) =>
+            throw new NotSupportedException();
+
+        public override AsyncClientStreamingCall<TRequest, TResponse> AsyncClientStreamingCall<TRequest, TResponse>(
+            Method<TRequest, TResponse> method, string? host, CallOptions options) =>
+            throw new NotSupportedException();
+    }
+
+    /// <summary>Delivers what was pushed, then waits until it is ended or its reader gives up.</summary>
+    private sealed class FakeResponseStream<T> : IAsyncStreamReader<T>
+        where T : class
+    {
+        private readonly Channel<T> _responses = Channel.CreateUnbounded<T>();
+        private T? _current;
+
+        public T Current => _current!;
+
+        internal void Push(T response) => _responses.Writer.TryWrite(response);
+
+        internal void End() => _responses.Writer.TryComplete();
+
+        public async Task<bool> MoveNext(CancellationToken cancellationToken)
+        {
+            if (!await _responses.Reader.WaitToReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                return false;
+            }
+
+            _current = await _responses.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+    }
+
+    /// <summary>Accepts every request; <paramref name="onComplete"/> runs on the half-close.</summary>
+    private sealed class FakeRequestStream<T>(Action onComplete) : IClientStreamWriter<T>
+    {
+        public WriteOptions? WriteOptions { get; set; }
+
+        public Task WriteAsync(T message) => Task.CompletedTask;
+
+        public Task WriteAsync(T message, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task CompleteAsync()
+        {
+            onComplete();
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>A stream that delivers what <paramref name="script"/> pushes, then breaks.</summary>
