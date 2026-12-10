@@ -3,10 +3,10 @@ id: S-0083
 type: story
 nature: remediation
 title: A commit on a story's branch after its move to review leaves the review's state job waiting for a deploy at the old head, and stream sync refused
-status: review
+status: done
 owner: alex
 created: 2026-12-10T20:36:42Z
-updated: 2026-12-10T20:45:53Z
+updated: 2026-12-10T21:39:06Z
 transitions:
   - to: ready
     at: 2026-12-10T20:40:44Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-10T20:45:53Z
     by: agent-S-0083
+  - to: done
+    at: 2026-12-10T21:39:06Z
+    by: alex
 tags: []
 topics: [flai, issues, kluster, git]
 touches: [design/issues/I-0055-a-commit-on-a-story-s-branch-after-its-move-to-review-leaves-the-review-s-state.md, design/issues/summary.md]
