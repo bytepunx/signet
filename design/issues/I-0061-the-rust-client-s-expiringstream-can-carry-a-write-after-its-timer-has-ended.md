@@ -2,12 +2,12 @@
 id: I-0061
 title: The Rust client's ExpiringStream can carry a write after its timer has ended reads, so its expiry test fails at times
 class: defect
-status: open
+status: closed
 count: 1
 cost: 3m
 first_reported: 2026-12-10T21:43:50Z
 last_reported: 2026-12-10T21:43:50Z
-updated: 2026-12-10T21:51:06Z
+updated: 2026-12-10T22:10:46Z
 ---
 
 # I-0061 The Rust client's ExpiringStream can carry a write after its timer has ended reads, so its expiry test fails at times
@@ -24,3 +24,4 @@ Story: S-0084.
 ## Remediation
 
 Story S-0086 remediates this issue, created from it at 2026-12-10T21:51:06Z.
+Closed 2026-12-10T22:10:46Z: Fixed by S-0086: ExpiringStream in client-rust/src/expiry.rs now ends reads, writes, and flushes on whichever of the wall clock and tokio's clock reaches the end first, and stays ended. The test expiry::tests::a_stream_whose_timer_has_fired_sends_nothing_though_the_wall_clock_is_early reproduces the cause: it failed before the fix.
