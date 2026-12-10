@@ -6,7 +6,7 @@ title: A commit on a story's branch after its move to review leaves the review's
 status: backlog
 owner: alex
 created: 2026-12-10T20:36:42Z
-updated: 2026-12-10T20:40:29Z
+updated: 2026-12-10T20:40:42Z
 transitions: []
 tags: []
 topics: [flai, issues, kluster, git]
@@ -16,7 +16,6 @@ agent:
   model: claude-sonnet-5-5
   config:
     effort: high
-draft: true
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 10m
@@ -31,6 +30,9 @@ forecast:
   basis: "Its own forecast of 7m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
   by: flai
   at: 2026-12-10T20:40:29Z
+finalized:
+  by: alex
+  at: 2026-12-10T20:40:42Z
 ---
 # S-0083 A commit on a story's branch after its move to review leaves the review's state job waiting for a deploy at the old head, and stream sync refused
 
