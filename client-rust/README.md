@@ -248,6 +248,11 @@ lock it returns `RestartError::Cancelled` and ends the lock stream, so signet dr
 request, or releases a lock it had just granted. Once `wait_for_restart` has returned a `Lock`,
 cancelling does nothing to it: call `release()`.
 
+`wait_for_restart` and `wait_for_restart_from` stop the watch they start when they return, with
+the lock or with an error, and when their future is dropped. Your token is not cancelled by
+that. A watch you start with `watch_bundle` or `watch_bundle_from` runs until you cancel its
+token.
+
 Heartbeats are sent at `ttl / 4`, not `ttl / 2` — this was a real bug found (and already
 fixed) in [kickr](https://github.com/bytepunx/kickr)'s own restart-lock client, and is
 called out explicitly in
@@ -332,6 +337,9 @@ nothing to a watch until the first bundle change. The tests cover:
 - Against a server that reports one change and then only queues the lock request,
   cancelling makes `wait_for_restart` return `RestartError::Cancelled` and ends the lock
   stream; cancelled after the change but before the lock wait, it sends no lock request.
+- That server sees `wait_for_restart`'s watch closed, with the token never cancelled, once the
+  call returns the lock, once it returns `RestartError::ClosedBeforeAcquired`, and when its
+  future is dropped while queued for the lock.
 - `dial_admin`/`admin_transport_decision`: empty/whitespace-only token rejected; loopback
   address defaults to plaintext; non-loopback address requires TLS; `force_tls` upgrades a
   loopback address; a CA PEM bundle forces TLS even on loopback; an invalid CA PEM bundle

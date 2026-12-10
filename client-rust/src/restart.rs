@@ -654,6 +654,9 @@ async fn sleep_or_cancelled(d: Duration, cancel: &CancellationToken) -> bool {
 /// just granted. Cancelling after the call has returned a [`Lock`] does not
 /// release it: call [`Lock::release`].
 ///
+/// The watch this call starts stops when the call returns, with the lock or with
+/// an error, and when its future is dropped. `cancel` is not cancelled by that.
+///
 /// Typical caller shape:
 ///
 /// ```no_run
@@ -725,12 +728,16 @@ pub async fn wait_for_restart_from(
     let namespace = namespace.into();
     let service = service.into();
 
+    // A child, cancelled by the guard on every way out of this function, so
+    // that the watch does not outlive the call. The caller's token is not.
+    let watching = cancel.child_token();
+    let _stop_watching = watching.clone().drop_guard();
     let mut changes = watch_bundle_from(
         client.clone(),
         namespace.clone(),
         service.clone(),
         revision,
-        cancel.clone(),
+        watching,
     );
 
     if changes.recv().await.is_none() {
@@ -1114,11 +1121,13 @@ mod tests {
         use tonic::{Request, Response, Status, Streaming};
 
         /// Serves one `AcquireRestartLock` stream: the answers given, or a
-        /// refusal with the given code. Everything it reads goes to `received`,
-        /// which closes when that stream ends. `watch` says what it does with a
+        /// refusal with the given code. With `hang_up` it ends the stream after
+        /// those answers. Everything it reads goes to `received`, which closes
+        /// when that stream ends. `watch` says what it does with a
         /// `WatchServiceBundle` call.
         struct LockServer {
             answer: Result<Vec<AcquireRestartLockResponse>, tonic::Code>,
+            hang_up: bool,
             received: StdMutex<Option<mpsc::UnboundedSender<AcquireRestartLockRequest>>>,
             watch: Watch,
         }
@@ -1129,8 +1138,9 @@ mod tests {
             Unused,
             /// Reports the call here and never answers it.
             Silent(mpsc::UnboundedSender<WatchServiceBundleRequest>),
-            /// Reports one change and leaves the stream open.
-            OneChange,
+            /// Reports one change and leaves the stream open, and reports here
+            /// when the client closes it.
+            OneChange(mpsc::UnboundedSender<()>),
         }
 
         fn unused<T>() -> Result<T, Status> {
@@ -1167,12 +1177,14 @@ mod tests {
                 for answer in answers {
                     tx.try_send(Ok(answer)).expect("channel sized to the answers");
                 }
+                // Dropped here to hang up, and otherwise held until the
+                // client's side ends, so the response stream stays open.
+                let held = (!self.hang_up).then_some(tx);
                 tokio::spawn(async move {
                     while let Ok(Some(req)) = inbound.message().await {
                         let _ = received.send(req);
                     }
-                    // Held until here so the response stream stays open.
-                    drop(tx);
+                    drop(held);
                 });
                 Ok(Response::new(ReceiverStream::new(rx)))
             }
@@ -1229,11 +1241,15 @@ mod tests {
                         let _ = watched.send(request.into_inner());
                         std::future::pending().await
                     }
-                    Watch::OneChange => {
+                    Watch::OneChange(closed) => {
                         let (tx, rx) = mpsc::channel(1);
                         tx.try_send(Ok(changed_resp())).expect("empty channel");
+                        let closed = closed.clone();
                         // Held until the client goes, so the watch stays open.
-                        tokio::spawn(async move { tx.closed().await });
+                        tokio::spawn(async move {
+                            tx.closed().await;
+                            let _ = closed.send(());
+                        });
                         Ok(Response::new(ReceiverStream::new(rx)))
                     }
                 }
@@ -1268,6 +1284,7 @@ mod tests {
             let (received_tx, received_rx) = mpsc::unbounded_channel();
             let client = serve(LockServer {
                 answer,
+                hang_up: false,
                 received: StdMutex::new(Some(received_tx)),
                 watch: Watch::Unused,
             })
@@ -1336,6 +1353,7 @@ mod tests {
             let (watched_tx, watched_rx) = mpsc::unbounded_channel();
             let client = serve(LockServer {
                 answer: Ok(Vec::new()),
+                hang_up: false,
                 received: StdMutex::new(None),
                 watch: Watch::Silent(watched_tx),
             })
@@ -1402,14 +1420,118 @@ mod tests {
             SecretsServiceClient<Channel>,
             mpsc::UnboundedReceiver<AcquireRestartLockRequest>,
         ) {
+            let (client, received, _) =
+                after_one_change(vec![queue_position_resp(1)], false).await;
+            (client, received)
+        }
+
+        /// A client of a [`LockServer`] that reports one bundle change and
+        /// answers the lock request with `answers`, then ends the lock stream
+        /// if `hang_up`. The first receiver gets what the server reads on the
+        /// lock stream, the second one message when the client closes its
+        /// watch.
+        async fn after_one_change(
+            answers: Vec<AcquireRestartLockResponse>,
+            hang_up: bool,
+        ) -> (
+            SecretsServiceClient<Channel>,
+            mpsc::UnboundedReceiver<AcquireRestartLockRequest>,
+            mpsc::UnboundedReceiver<()>,
+        ) {
             let (received_tx, received_rx) = mpsc::unbounded_channel();
+            let (closed_tx, closed_rx) = mpsc::unbounded_channel();
             let client = serve(LockServer {
-                answer: Ok(vec![queue_position_resp(1)]),
+                answer: Ok(answers),
+                hang_up,
                 received: StdMutex::new(Some(received_tx)),
-                watch: Watch::OneChange,
+                watch: Watch::OneChange(closed_tx),
             })
             .await;
-            (client, received_rx)
+            (client, received_rx, closed_rx)
+        }
+
+        /// Waits until the server has seen the client close its watch.
+        async fn assert_watch_closed(closed: &mut mpsc::UnboundedReceiver<()>, after: &str) {
+            tokio::time::timeout(DEADLOCK, closed.recv())
+                .await
+                .unwrap_or_else(|_| panic!("the watch stayed open after {after}"))
+                .expect("server gone");
+        }
+
+        #[tokio::test]
+        async fn wait_for_restart_closes_its_watch_when_it_returns_the_lock() {
+            let (client, _received, mut closed) =
+                after_one_change(vec![acquired_resp("tok-1", 30)], false).await;
+            // Never cancelled: returning is what must stop the watch.
+            let cancel = CancellationToken::new();
+
+            let lock = tokio::time::timeout(
+                DEADLOCK,
+                wait_for_restart(
+                    client,
+                    "ns",
+                    "svc",
+                    Duration::from_secs(30),
+                    Duration::ZERO,
+                    cancel.clone(),
+                ),
+            )
+            .await
+            .expect("wait_for_restart never returned")
+            .expect("wait_for_restart");
+
+            assert_watch_closed(&mut closed, "wait_for_restart returned the lock").await;
+            assert!(!cancel.is_cancelled(), "the caller's token was cancelled");
+            lock.release().await.unwrap();
+        }
+
+        #[tokio::test]
+        async fn wait_for_restart_closes_its_watch_when_it_returns_an_error() {
+            let (client, _received, mut closed) = after_one_change(Vec::new(), true).await;
+            let cancel = CancellationToken::new();
+
+            let result = tokio::time::timeout(
+                DEADLOCK,
+                wait_for_restart(
+                    client,
+                    "ns",
+                    "svc",
+                    Duration::from_secs(30),
+                    Duration::ZERO,
+                    cancel.clone(),
+                ),
+            )
+            .await
+            .expect("wait_for_restart never returned");
+
+            assert!(
+                matches!(result, Err(RestartError::ClosedBeforeAcquired)),
+                "expected ClosedBeforeAcquired, got {result:?}"
+            );
+            assert_watch_closed(&mut closed, "wait_for_restart returned an error").await;
+            assert!(!cancel.is_cancelled(), "the caller's token was cancelled");
+        }
+
+        #[tokio::test]
+        async fn dropping_wait_for_restart_closes_its_watch() {
+            let (client, mut received, mut closed) =
+                after_one_change(vec![queue_position_resp(1)], false).await;
+            let waiting = tokio::spawn(wait_for_restart(
+                client,
+                "ns",
+                "svc",
+                Duration::from_secs(30),
+                Duration::ZERO,
+                CancellationToken::new(),
+            ));
+            tokio::time::timeout(DEADLOCK, received.recv())
+                .await
+                .expect("the server never got the lock request")
+                .expect("server gone");
+
+            waiting.abort();
+
+            assert_watch_closed(&mut closed, "the wait_for_restart future was dropped").await;
         }
 
         #[tokio::test]
