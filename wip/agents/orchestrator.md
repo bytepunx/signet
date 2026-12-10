@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 79.0586
-accrued_seconds: 165792
-tasks_completed: 623
-last_run: 2026-12-10T22:17:37Z
+accrued_cost: 79.2554
+accrued_seconds: 165819
+tasks_completed: 625
+last_run: 2026-12-10T23:09:06Z
 ---
 
 # Orchestrator activity
@@ -4372,6 +4372,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 37
 - Cost: 0.1012 USD, estimated
+
+### 2026-12-10T23:08:48Z
+
+- Summary: Did not publish after S-0086's acceptance: orchestration.permissions.publish is off, so releasing is the operator's; release policy judgement (not met without a judgement), 2 accepted stories unreleased (S-0084 5, S-0086 7.5), worth 12.5 USD/week.
+- Items: S-0084, S-0086
+- Seconds: 9
+- Cost: 0.1285 USD, estimated
+
+### 2026-12-10T23:09:06Z
+
+- Summary: Wrapping up: nothing was published after S-0086's acceptance because the `publish` permission is off, I logged that, and `flai` reports my reasons are done, so I'm ending the run.
+- Items: none
+- Seconds: 18
+- Cost: 0.0683 USD, estimated
 
 ## Refusals
 

@@ -9,7 +9,7 @@ date: 2026-12-10
 status: active
 absorbed_by: ""
 asked_again: []
-cited: []
+cited: [S-0087]
 ---
 
 # D-0078 A client's bundle watch stops only when its token is cancelled, not when its receiver is dropped, so the Rust wait_for_restart gives its watch a child token and holds the drop guard

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 29.0352
-accrued_seconds: 3626
-tasks_completed: 76
-last_run: 2026-12-10T21:52:22Z
+accrued_cost: 29.8621
+accrued_seconds: 3695
+tasks_completed: 77
+last_run: 2026-12-10T23:09:17Z
 ---
 
 # Curator activity
@@ -619,3 +619,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0078
 - Seconds: 72
 - Cost: 0.4862 USD, estimated
+
+### 2026-12-10T23:09:17Z
+
+- Summary: Wrote D-0079 (from I-0061 and S-0086: the Rust client's expiring stream ends on whichever of its two clocks reaches the end first, and stays ended); merged none, absorbed none, and `flai digest compact` compacted none (it only recorded a new citer on D-0078).
+- Trigger: accepted S-0086
+- Items: D-0078, D-0079
+- Seconds: 69
+- Cost: 0.8269 USD, estimated

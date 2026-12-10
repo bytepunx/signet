@@ -3,10 +3,10 @@ id: S-0087
 type: story
 nature: remediation
 title: "The Go, TypeScript, and C# clients' wait for restart leaves its bundle watch running after it returns"
-status: review
+status: done
 owner: alex
 created: 2026-12-10T21:51:07Z
-updated: 2026-12-10T22:16:12Z
+updated: 2026-12-10T23:14:44Z
 transitions:
   - to: ready
     at: 2026-12-10T22:06:45Z
@@ -17,6 +17,9 @@ transitions:
   - to: review
     at: 2026-12-10T22:16:12Z
     by: agent-S-0087
+  - to: done
+    at: 2026-12-10T23:14:44Z
+    by: alex
 tags: [client-go, client-typescript, client-csharp]
 topics: [restart-lock]
 touches: [client-go/restart.go, client-go/restart_test.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/README.md, client-csharp/Restart.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/README.md, design/issues/I-0062-the-go-typescript-and-c-clients-wait-for-restart-leaves-its-bundle-watch.md, design/issues/summary.md]
