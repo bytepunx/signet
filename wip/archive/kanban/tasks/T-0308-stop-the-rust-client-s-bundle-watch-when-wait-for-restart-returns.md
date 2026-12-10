@@ -3,15 +3,36 @@ id: T-0308
 type: task
 nature: improvement
 title: Stop the Rust client's bundle watch when wait_for_restart returns
-status: backlog
+status: done
 parent: S-0084
 owner: alex
 created: 2026-12-10T20:39:37Z
-updated: 2026-12-10T20:39:37Z
-transitions: []
+updated: 2026-12-10T21:43:02Z
+transitions:
+  - to: ready
+    at: 2026-12-10T21:39:32Z
+    by: agent-S-0084
+  - to: in-progress
+    at: 2026-12-10T21:39:32Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-10T21:43:02Z
+    by: agent-S-0084
 stream: S-0084
 tags: [client-rust]
 touches: [client-rust/src/restart.rs, client-rust/README.md]
+usage:
+  source: log
+  seconds: 210
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 21
+      output: 6029
+      cache_read: 1310508
+      cache_write: 54928
+      cost: 0.4034
 ---
 # T-0308 Stop the Rust client's bundle watch when wait_for_restart returns
 

@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 27.6492
-accrued_seconds: 3416
-tasks_completed: 74
-last_run: 2026-12-09T19:03:31Z
+accrued_cost: 28.5490
+accrued_seconds: 3554
+tasks_completed: 75
+last_run: 2026-12-10T21:41:28Z
 ---
 
 # Curator activity
@@ -603,3 +603,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 16
 - Cost: 0.1766 USD, estimated
+
+### 2026-12-10T21:41:28Z
+
+- Summary: Wrote D-0077 (close an already-fixed issue before cancelling its story); merged I-0055 and S-0083 into D-0045 and D-0070, whose title still gives the now-outdated "commit nothing after review" advice (its body says flai 1.115.46 fixed it, and `flai digest edit` can't retitle); absorbed none; `flai digest compact` compacted none (it updated citations on D-0045, D-0063, D-0066 and D-0070).
+- Trigger: accepted S-0083
+- Items: D-0045, D-0063, D-0066, D-0070, D-0077
+- Seconds: 138
+- Cost: 0.8998 USD, estimated

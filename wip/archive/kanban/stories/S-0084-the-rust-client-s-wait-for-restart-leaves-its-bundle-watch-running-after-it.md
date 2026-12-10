@@ -3,23 +3,46 @@ id: S-0084
 type: story
 nature: improvement
 title: The Rust client's wait_for_restart leaves its bundle watch running after it returns the lock
-status: backlog
+status: done
 owner: alex
 created: 2026-12-10T20:36:43Z
-updated: 2026-12-10T21:39:12Z
-transitions: []
+updated: 2026-12-10T21:51:06Z
+transitions:
+  - to: ready
+    at: 2026-12-10T21:39:13Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T21:39:18Z
+    by: agent-S-0084
+  - to: review
+    at: 2026-12-10T21:45:17Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-10T21:51:06Z
+    by: alex
 tags: [client-rust]
 topics: [restart-lock]
-touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0053-the-rust-client-s-wait-for-restart-leaves-its-bundle-watch-running-after-it.md, design/issues/summary.md]
+touches: [client-rust/src/restart.rs, client-rust/README.md, design/issues/I-0053-the-rust-client-s-wait-for-restart-leaves-its-bundle-watch-running-after-it.md, design/issues/summary.md, design/issues/I-0061-the-rust-client-s-expiringstream-can-carry-a-write-after-its-timer-has-ended.md, design/issues/I-0062-the-go-typescript-and-c-clients-wait-for-restart-leaves-its-bundle-watch.md]
 agent:
   harness: claude-code
   model: claude-sonnet-5-5
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 364
+  priced_by: harness
+  turns:
+    - day: 2026-12-10
+      ceremony: 1
+      work: 24
+  models:
+    - model: claude-sonnet-5-5
+      input: 72
+      output: 20918
+      cache_read: 4547142
+      cache_write: 190587
+      cost: 1.3999
   strategic:
     - kind: planner
       seconds: 43
@@ -32,15 +55,15 @@ usage:
           cache_write: 52619
           cost: 0.4525
     - kind: orchestrator
-      seconds: 66
+      seconds: 79
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 27
-          output: 280
-          cache_read: 907180
-          cache_write: 129684
-          cost: 0.6835
+          input: 35
+          output: 358
+          cache_read: 1087030
+          cache_write: 182559
+          cost: 0.8367
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 2m
@@ -66,8 +89,8 @@ finalized:
 This story remediates [I-0053](../../../design/issues/I-0053-the-rust-client-s-wait-for-restart-leaves-its-bundle-watch-running-after-it.md), "The Rust client's wait_for_restart leaves its bundle watch running after it returns the lock". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0053 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0053 is closed with `flai issue close I-0053 --reason` saying what fixed it
+- [x] The cause I-0053 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0053 is closed with `flai issue close I-0053 --reason` saying what fixed it
 
 ## Tasks
 - T-0308 Stop the Rust client's bundle watch when wait_for_restart returns

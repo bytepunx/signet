@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 76.6924
-accrued_seconds: 165530
-tasks_completed: 607
-last_run: 2026-12-10T20:46:53Z
+accrued_cost: 76.9560
+accrued_seconds: 165559
+tasks_completed: 609
+last_run: 2026-12-10T21:46:19Z
 ---
 
 # Orchestrator activity
@@ -4260,6 +4260,20 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 17
 - Cost: 0.1403 USD, estimated
+
+### 2026-12-10T21:46:03Z
+
+- Summary: Left S-0084 in review for the operator to accept: accept_reviews is not on in system-flow.yaml. Its last flai verify passed at the branch head ced9368aef3b; value 5/week, forecast 8m.
+- Items: S-0084
+- Seconds: 13
+- Cost: 0.1532 USD, estimated
+
+### 2026-12-10T21:46:19Z
+
+- Summary: S-0084 stays in review for you to accept, because `accept_reviews` is off; I've logged that, and I'm ending the run now since flai reports my reasons done.
+- Items: none
+- Seconds: 16
+- Cost: 0.1104 USD, estimated
 
 ## Refusals
 

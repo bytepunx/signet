@@ -9,7 +9,7 @@ date: 2026-12-09
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0068]
+cited: [S-0068, TH-0119]
 ---
 
 # D-0066 A criterion asking that a cause no longer occurs, which signet's change cannot ensure, is reworded to what the change does, not ticked with a limit

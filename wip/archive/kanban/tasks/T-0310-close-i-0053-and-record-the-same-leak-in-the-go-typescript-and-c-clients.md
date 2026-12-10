@@ -3,16 +3,37 @@ id: T-0310
 type: task
 nature: improvement
 title: "Close I-0053 and record the same leak in the Go, TypeScript, and C# clients"
-status: backlog
+status: done
 parent: S-0084
 owner: alex
 created: 2026-12-10T20:39:42Z
-updated: 2026-12-10T20:39:42Z
-transitions: []
+updated: 2026-12-10T21:44:36Z
+transitions:
+  - to: ready
+    at: 2026-12-10T21:44:22Z
+    by: agent-S-0084
+  - to: in-progress
+    at: 2026-12-10T21:44:22Z
+    by: agent-S-0084
+  - to: done
+    at: 2026-12-10T21:44:36Z
+    by: agent-S-0084
 stream: S-0084
 tags: [client-rust]
 touches: [design/issues/I-0053-the-rust-client-s-wait-for-restart-leaves-its-bundle-watch-running-after-it.md, design/issues/summary.md]
 after: [T-0308]
+usage:
+  source: log
+  seconds: 14
+  estimated: true
+  priced_by: harness
+  models:
+    - model: claude-sonnet-5-5
+      input: 10
+      output: 3024
+      cache_read: 657409
+      cache_write: 27554
+      cost: 0.2024
 ---
 # T-0310 Close I-0053 and record the same leak in the Go, TypeScript, and C# clients
 

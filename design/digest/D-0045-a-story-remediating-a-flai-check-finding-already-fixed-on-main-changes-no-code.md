@@ -2,14 +2,14 @@
 id: D-0045
 title: "A story remediating a `flai check` finding already fixed on main changes no code and adds no repository test: it reproduces the finding once in a scratch copy and closes the issue"
 kind: decision
-sources: [S-0024, I-0008, S-0026, I-0001, S-0030, I-0010, S-0022, I-0004, S-0051, I-0013, S-0060, I-0029, S-0067, I-0043]
-topics: [ci, testing, roles, kluster]
-paths: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/workflows/roles, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md, design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, docs/operators/smoke-tests.md, design/issues/I-0043-a-kluster-deploy-of-signet-runs-the-host-s-golden-path-check-whose-script.md, docs/operators/kluster.md]
+sources: [S-0024, I-0008, S-0026, I-0001, S-0030, I-0010, S-0022, I-0004, S-0051, I-0013, S-0060, I-0029, S-0067, I-0043, S-0083, I-0055]
+topics: [ci, testing, roles, kluster, flai, issues]
+paths: [design/issues/I-0008-flai-check-finds-roles-baseline-outside-the-story-at-close-out.md, design/workflows/roles, design/issues/I-0001-item-new-refuses-an-epic-given-touches-with-unrelated-doc-topic-findings.md, design/issues/I-0010-flai-check-finds-item-blocked-closed-outside-the-story-at-close-out.md, design/issues/I-0004-flai-verify-panics-with-a-nil-pointer-dereference-at-verify-go-244-when-its-test-tier-is-interrupted.md, docs/operators/smoke-tests.md, design/issues/I-0043-a-kluster-deploy-of-signet-runs-the-host-s-golden-path-check-whose-script.md, docs/operators/kluster.md, design/issues/I-0055-a-commit-on-a-story-s-branch-after-its-move-to-review-leaves-the-review-s-state.md]
 date: 2026-12-06
 status: active
 absorbed_by: ""
 asked_again: []
-cited: [S-0051, S-0058, S-0060, S-0061, S-0062, S-0067, S-0070, S-0079, T-0175, T-0198, T-0210, T-0211, T-0227, T-0246, T-0256, T-0278, TH-0072, TH-0075, TH-0087, TH-0090, TH-0099]
+cited: [S-0051, S-0058, S-0060, S-0061, S-0062, S-0067, S-0070, S-0079, S-0083, T-0175, T-0198, T-0210, T-0211, T-0227, T-0246, T-0256, T-0278, T-0309, TH-0072, TH-0075, TH-0087, TH-0090, TH-0099, TH-0119]
 ---
 
 # D-0045 A story remediating a `flai check` finding already fixed on main changes no code and adds no repository test: it reproduces the finding once in a scratch copy and closes the issue
@@ -56,4 +56,10 @@ S-0067 did the same for I-0043, a kluster deploy that ran a host-wide checks lis
 
 One real deploy of the story, which ran signet's own check alone and passed, was the proof. The story documented the host's lists in [the kluster guide](../../docs/operators/kluster.md#when-flai-runs-the-checks), closed I-0043, and alex accepted it.
 
-Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008; S-0026 narrative, Decisions (`wip/archive/agents/S-0026.md`); I-0001; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); I-0010; S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`); I-0004; S-0051 narrative, Decisions (`wip/archive/agents/S-0051.md`); I-0013; S-0060 narrative, Log and Decisions (`wip/archive/agents/S-0060.md`); I-0029; S-0067 narrative, Decisions (`wip/archive/agents/S-0067.md`); I-0043.
+S-0083 applied it to a flai defect it had planned to answer with a project rule (D-0063): a review's state job that waited for a deploy at an old head (I-0055). Its first task found the fix already released:
+
+> Cancelled T-0311 and added no project rule or runbook: flai 1.115.46 ends a state job whose branch moved and starts one at the new head, which is the case the plan and TH-0119 set aside for it (D-0045).
+
+The proof was flai's own test, run in a scratch repository on a copy of the installed source, with and without the fix. The agent found that S-0079 had hit the same fault earlier. It named that case in the close reason and did not bump the issue, because the new instance would have named S-0083. It closed I-0055, and alex accepted the story.
+
+Sources: S-0024 narrative, Decisions (`wip/archive/agents/S-0024.md`); I-0008; S-0026 narrative, Decisions (`wip/archive/agents/S-0026.md`); I-0001; S-0030 narrative, Decisions (`wip/archive/agents/S-0030.md`); I-0010; S-0022 narrative, Decisions (`wip/archive/agents/S-0022.md`); I-0004; S-0051 narrative, Decisions (`wip/archive/agents/S-0051.md`); I-0013; S-0060 narrative, Log and Decisions (`wip/archive/agents/S-0060.md`); I-0029; S-0067 narrative, Decisions (`wip/archive/agents/S-0067.md`); I-0043; S-0083 narrative, Decisions (`wip/archive/agents/S-0083.md`); I-0055.
