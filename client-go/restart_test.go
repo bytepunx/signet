@@ -8,6 +8,7 @@ import (
 	"time"
 
 	signetv1 "github.com/bytepunx/signet/client-go/gen/signet/v1"
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -626,5 +627,99 @@ func TestWithRevision(t *testing.T) {
 	WithRevision("rev")(&cfg)
 	if cfg.revision != "rev" {
 		t.Fatalf("revision = %q, want %q", cfg.revision, "rev")
+	}
+}
+
+// restartClient is a SecretsServiceClient for WaitForRestart: its bundle watch
+// reports one change and then stays open until its context is done, and its
+// lock stream is lock.
+type restartClient struct {
+	signetv1.SecretsServiceClient
+	lock        *fakeLockStream
+	watchClosed chan struct{} // closed when the watch stream ends
+}
+
+func (c *restartClient) WatchServiceBundle(ctx context.Context, _ *signetv1.WatchServiceBundleRequest, _ ...grpc.CallOption) (grpc.ServerStreamingClient[signetv1.WatchServiceBundleResponse], error) {
+	return &openWatchStream{ctx: ctx, closed: c.watchClosed}, nil
+}
+
+func (c *restartClient) AcquireRestartLock(ctx context.Context, _ ...grpc.CallOption) (grpc.BidiStreamingClient[signetv1.AcquireRestartLockRequest, signetv1.AcquireRestartLockResponse], error) {
+	c.lock.callCtx = ctx
+	return bidiLockStream{lock: c.lock}, nil
+}
+
+type openWatchStream struct {
+	grpc.ClientStream
+	ctx    context.Context
+	sent   bool
+	closed chan struct{}
+}
+
+func (s *openWatchStream) Recv() (*signetv1.WatchServiceBundleResponse, error) {
+	if !s.sent {
+		s.sent = true
+		return &signetv1.WatchServiceBundleResponse{
+			EventType: signetv1.WatchServiceBundleResponse_EVENT_TYPE_CHANGED,
+		}, nil
+	}
+	<-s.ctx.Done()
+	close(s.closed)
+	return nil, s.ctx.Err()
+}
+
+// bidiLockStream presents a fakeLockStream as the generated client stream.
+type bidiLockStream struct {
+	grpc.ClientStream
+	lock *fakeLockStream
+}
+
+func (s bidiLockStream) Send(req *signetv1.AcquireRestartLockRequest) error { return s.lock.Send(req) }
+
+func (s bidiLockStream) Recv() (*signetv1.AcquireRestartLockResponse, error) { return s.lock.Recv() }
+
+func (s bidiLockStream) CloseSend() error { return s.lock.CloseSend() }
+
+func TestWaitForRestart_StopsItsWatch(t *testing.T) {
+	refused := errors.New("lock refused")
+	cases := []struct {
+		name    string
+		reply   lockRecvResult
+		wantErr error
+	}{
+		{name: "when it returns the lock", reply: lockRecvResult{resp: acquiredResp("tok-1", time.Now().Add(30*time.Second))}},
+		{name: "when the lock request fails", reply: lockRecvResult{err: refused}, wantErr: refused},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			client := &restartClient{lock: newFakeLockStream(1), watchClosed: make(chan struct{})}
+			client.lock.responses <- tc.reply
+
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+
+			lock, err := WaitForRestart(ctx, client, "ns", "svc", 30*time.Second, 0)
+			if !errors.Is(err, tc.wantErr) {
+				t.Fatalf("WaitForRestart error = %v, want %v", err, tc.wantErr)
+			}
+
+			select {
+			case <-client.watchClosed:
+			case <-time.After(2 * time.Second):
+				t.Fatal("watch stream still open after WaitForRestart returned")
+			}
+
+			if tc.wantErr != nil {
+				return
+			}
+			defer lock.Release()
+			if err := client.lock.callCtx.Err(); err != nil {
+				t.Fatalf("lock call ended with the watch: %v", err)
+			}
+			select {
+			case err := <-lock.Lost():
+				t.Fatalf("lock lost after the watch stopped: %v", err)
+			default:
+			}
+		})
 	}
 }

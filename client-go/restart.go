@@ -406,6 +406,7 @@ func heartbeatLoop(ctx context.Context, l *Lock, ttlSecs int32) {
 // spawn a replacement process, the next process instance fetches it fresh
 // during its own normal startup. Pass WithRevision(bundle.GetRevision()) with
 // the revision of your own fetch, so that a change made since is not missed.
+// The watch it starts stops when the call returns, with the lock or an error.
 //
 // Typical caller shape:
 //
@@ -414,7 +415,11 @@ func heartbeatLoop(ctx context.Context, l *Lock, ttlSecs int32) {
 //	lock.Release()
 //	os.Exit(0)
 func WaitForRestart(ctx context.Context, client signetv1.SecretsServiceClient, namespace, service string, ttl, debounce time.Duration, opts ...WatchOption) (*Lock, error) {
-	changes := WatchBundle(ctx, client, namespace, service, opts...)
+	// The watch has a context of its own, so that it ends with this call. The
+	// lock keeps ctx: its stream must outlive the watch.
+	watchCtx, stopWatch := context.WithCancel(ctx)
+	defer stopWatch()
+	changes := WatchBundle(watchCtx, client, namespace, service, opts...)
 
 	if _, ok := <-changes; !ok {
 		return nil, ctx.Err()

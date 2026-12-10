@@ -143,6 +143,9 @@ The watch reconnects on its own when its stream breaks, as it does at each SVID 
 signet sends a revision of the bundle when a watch opens and with each change, so a change
 made while the watch was closed is signalled when it reopens.
 
+`WaitForRestart` stops its watch when it returns, with the lock or an error. A watch you start
+with `WatchBundle` runs until its context is done.
+
 A watch that was never open has no revision to compare. To report a change made between your
 `GetServiceBundle` and the first open of the watch, hand it the revision of your fetch:
 `signet.WithRevision(bundle.GetRevision())`, the last argument of `WatchBundle` and
