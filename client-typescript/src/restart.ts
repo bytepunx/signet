@@ -622,7 +622,8 @@ export async function acquireLock(
  * the first event immediately), then acquires the restart lock, returning
  * once held. It does not fetch the updated bundle: since this call doesn't
  * spawn a replacement process, the next process instance fetches it fresh
- * during its own normal startup.
+ * during its own normal startup. The watch it starts stops when this call
+ * returns the lock or rejects; opts.signal is not aborted by that.
  */
 export async function waitForRestart(
   client: SecretsServiceClient,
@@ -632,18 +633,30 @@ export async function waitForRestart(
   debounceMs: number,
   opts: { signal?: AbortSignal; revision?: string } = {},
 ): Promise<Lock> {
-  const watch = watchBundle(client, namespace, service, { signal: opts.signal, revision: opts.revision });
+  // The watch gets a signal of its own, so that it can be stopped on the way
+  // out while the caller's signal stays live for the lock.
+  const watching = new AbortController();
+  const stopWatching = () => watching.abort();
+  if (opts.signal?.aborted) stopWatching();
+  else opts.signal?.addEventListener("abort", stopWatching, { once: true });
 
-  const first = await watch.next();
-  if (!first) {
-    throw abortedError(opts.signal, "waitForRestart");
+  try {
+    const watch = watchBundle(client, namespace, service, { signal: watching.signal, revision: opts.revision });
+
+    const first = await watch.next();
+    if (!first) {
+      throw abortedError(opts.signal, "waitForRestart");
+    }
+
+    if (debounceMs > 0) {
+      await debounceUntilQuiet(watch, debounceMs, opts.signal);
+    }
+
+    return await acquireLock(client, namespace, service, ttlSeconds, { signal: opts.signal });
+  } finally {
+    opts.signal?.removeEventListener("abort", stopWatching);
+    stopWatching();
   }
-
-  if (debounceMs > 0) {
-    await debounceUntilQuiet(watch, debounceMs, opts.signal);
-  }
-
-  return acquireLock(client, namespace, service, ttlSeconds, { signal: opts.signal });
 }
 
 async function debounceUntilQuiet(watch: BundleWatch, debounceMs: number, signal?: AbortSignal): Promise<void> {

@@ -5,16 +5,18 @@
 // hand-written fakes implementing LockStream/WatchStream — no real network
 // connection or signet instance is involved anywhere in this file.
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import { test } from "node:test";
 import {
   AcquireRestartLockResponse_MessageType,
   type AcquireRestartLockRequest,
   type AcquireRestartLockResponse,
+  type SecretsServiceClient,
   WatchServiceBundleResponse_EventType,
   type WatchServiceBundleResponse,
 } from "./gen/signet/v1/secrets.js";
 import { BundleWatch, Lock, acquireLockWithStream, runWatchLoop, type LockStream, type WatchStream } from "./restart.js";
-import { acquireLock } from "./restart.js";
+import { acquireLock, waitForRestart } from "./restart.js";
 
 // ---------------------------------------------------------------------------
 // Fakes (mirrors go/restart_test.go's fakeLockStream/fakeWatchStream)
@@ -555,6 +557,103 @@ test("watch loop stops and closes the BundleWatch when the signal is aborted", a
 
   const result = await raceTimeout(watch.next(), 500, TIMEOUT);
   assert.equal(result, false, "expected next() to resolve false once the watch is closed");
+});
+
+// ---------------------------------------------------------------------------
+// waitForRestart
+// ---------------------------------------------------------------------------
+
+/** Stands in for a grpc-js call: the events the stream adapters listen for, and cancel(). */
+class FakeCall extends EventEmitter {
+  cancelled = false;
+  ended = false;
+  write(): void {}
+  end(): void {
+    this.ended = true;
+    this.emit("end");
+  }
+  cancel(): void {
+    this.cancelled = true;
+    this.emit("error", new Error("cancelled"));
+  }
+}
+
+/** A client whose watch and lock calls are FakeCalls, answered by the callbacks once opened. */
+function fakeRestartClient(onWatch: (call: FakeCall) => void, onLock: (call: FakeCall) => void) {
+  const watches: FakeCall[] = [];
+  const locks: FakeCall[] = [];
+  const open = (calls: FakeCall[], answer: (call: FakeCall) => void) => () => {
+    const call = new FakeCall();
+    calls.push(call);
+    queueMicrotask(() => answer(call));
+    return call;
+  };
+  const client = {
+    watchServiceBundle: open(watches, onWatch),
+    acquireRestartLock: open(locks, onLock),
+  } as unknown as SecretsServiceClient;
+  return { client, watches, locks };
+}
+
+function reportChange(call: FakeCall): void {
+  call.emit("data", {
+    eventType: WatchServiceBundleResponse_EventType.EVENT_TYPE_CHANGED,
+    namespace: "ns",
+    service: "svc",
+    revision: "rev-2",
+  });
+}
+
+function grantLock(call: FakeCall): void {
+  call.emit("data", acquiredResp("tok-1", new Date(Date.now() + 30_000)));
+}
+
+test("waitForRestart stops its watch when it returns the lock, which stays held", async () => {
+  const { client, watches, locks } = fakeRestartClient(reportChange, grantLock);
+  const controller = new AbortController();
+
+  const lock = await waitForRestart(client, "ns", "svc", 30, 0, { signal: controller.signal });
+  try {
+    assert.equal(watches.length, 1);
+    assert.equal(watches[0]!.cancelled, true, "the watch was still open after waitForRestart returned");
+    assert.equal(controller.signal.aborted, false, "the caller's signal was aborted");
+    assert.equal(locks[0]!.cancelled, false, "stopping the watch cancelled the lock call");
+    assert.equal(locks[0]!.ended, false, "stopping the watch released the lock");
+  } finally {
+    await lock.release();
+  }
+});
+
+test("waitForRestart stops its watch when acquiring the lock fails", async () => {
+  const { client, watches } = fakeRestartClient(reportChange, (call) => call.emit("end"));
+
+  await assert.rejects(
+    () => waitForRestart(client, "ns", "svc", 30, 0),
+    /AcquireRestartLock stream ended before the lock was acquired/,
+  );
+  assert.equal(watches[0]!.cancelled, true, "the watch was still open after waitForRestart rejected");
+});
+
+test("waitForRestart rejects and stops its watch when the caller's signal aborts while waiting", async () => {
+  const controller = new AbortController();
+  const { client, watches, locks } = fakeRestartClient(() => controller.abort(new Error("shutting down")), grantLock);
+
+  await assert.rejects(
+    () => waitForRestart(client, "ns", "svc", 30, 0, { signal: controller.signal }),
+    /waitForRestart.*aborted.*shutting down/,
+  );
+  assert.equal(watches[0]!.cancelled, true, "the watch was still open after the abort");
+  assert.equal(locks.length, 0, "a lock was requested although no change was reported");
+});
+
+test("waitForRestart opens no watch when the caller's signal is already aborted", async () => {
+  const { client, watches } = fakeRestartClient(reportChange, grantLock);
+
+  await assert.rejects(
+    () => waitForRestart(client, "ns", "svc", 30, 0, { signal: AbortSignal.abort(new Error("shutting down")) }),
+    /waitForRestart.*aborted.*shutting down/,
+  );
+  assert.equal(watches.length, 0);
 });
 
 // ---------------------------------------------------------------------------

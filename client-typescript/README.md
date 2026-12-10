@@ -353,6 +353,10 @@ await lock.release(); // release the lock for the next waiting replica
 process.exit(0); // Kubernetes restarts the pod; the new process fetches fresh config
 ```
 
+The watch that `waitForRestart` starts stops when the call returns the lock or rejects. The
+lock stays held until you release it, and your `signal` is not aborted. A watch you start
+with `watchBundle` runs until its `signal` aborts.
+
 A change made while the watch was closed is not lost. signet sends the bundle's revision when
 a watch opens and with each change, and `watchBundle` signals a change when the revision on
 reopening differs from the last one it saw. To also catch a change made between your
@@ -423,7 +427,9 @@ sockets, TLS handshakes on localhost, and the fake Workload API and certificate 
   seeded with the fetched revision signals once when its first open differs, and not when it matches. Plus cases
   beyond the Go set: a failing (rejecting) `open()` is treated the same as a mid-stream error;
   `AbortSignal` cancellation while waiting to
-  acquire a lock, and while watching for changes, is honored promptly rather than hanging.
+  acquire a lock, and while watching for changes, is honored promptly rather than hanging;
+  `waitForRestart` stops its watch when it returns the lock, which stays held, when acquiring
+  the lock fails, and when its `signal` aborts, and opens none on a `signal` already aborted.
 - **`src/client.test.ts`** — every case in `go/client_test.go`, ported:
   `isLoopbackHost` table; loopback-defaults-to-plaintext / non-loopback-requires-TLS /
   `forceTLS`-forces-TLS-on-loopback; empty/whitespace token rejected with a clear message;
