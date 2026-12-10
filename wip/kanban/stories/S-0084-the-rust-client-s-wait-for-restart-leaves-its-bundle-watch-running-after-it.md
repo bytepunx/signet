@@ -6,7 +6,7 @@ title: The Rust client's wait_for_restart leaves its bundle watch running after 
 status: backlog
 owner: alex
 created: 2026-12-10T20:36:43Z
-updated: 2026-12-10T20:41:05Z
+updated: 2026-12-10T21:39:06Z
 transitions: []
 tags: [client-rust]
 topics: [restart-lock]
@@ -52,10 +52,10 @@ cost_of_delay:
   at: 2026-12-10T20:41:05Z
 forecast:
   duration: 8m
-  delivery: 2026-12-10T21:59:00Z
-  basis: "Its own forecast of 8m; 2nd in the pull order with an in-progress limit of 4, behind S-0083."
+  delivery: 2026-12-10T22:57:00Z
+  basis: "Its own forecast of 8m; 1st in the pull order with an in-progress limit of 4, with nothing ahead of it."
   by: flai
-  at: 2026-12-10T20:40:29Z
+  at: 2026-12-10T21:39:06Z
 ---
 # S-0084 The Rust client's wait_for_restart leaves its bundle watch running after it returns the lock
 
