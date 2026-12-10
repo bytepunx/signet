@@ -3,11 +3,20 @@ id: S-0087
 type: story
 nature: remediation
 title: "The Go, TypeScript, and C# clients' wait for restart leaves its bundle watch running after it returns"
-status: backlog
+status: review
 owner: alex
 created: 2026-12-10T21:51:07Z
-updated: 2026-12-10T22:06:42Z
-transitions: []
+updated: 2026-12-10T22:16:12Z
+transitions:
+  - to: ready
+    at: 2026-12-10T22:06:45Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T22:06:49Z
+    by: agent-S-0087
+  - to: review
+    at: 2026-12-10T22:16:12Z
+    by: agent-S-0087
 tags: [client-go, client-typescript, client-csharp]
 topics: [restart-lock]
 touches: [client-go/restart.go, client-go/restart_test.go, client-go/README.md, client-typescript/src/restart.ts, client-typescript/src/restart.test.ts, client-typescript/README.md, client-csharp/Restart.cs, client-csharp/SignetClient.Tests/WatchTests.cs, client-csharp/README.md, design/issues/I-0062-the-go-typescript-and-c-clients-wait-for-restart-leaves-its-bundle-watch.md, design/issues/summary.md]
@@ -17,9 +26,20 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 568
+  priced_by: harness
+  turns:
+    - day: 2026-12-10
+      ceremony: 1
+      work: 21
+  models:
+    - model: claude-sonnet-5-5
+      input: 98
+      output: 34931
+      cache_read: 5296826
+      cache_write: 231038
+      cost: 1.66
   strategic:
     - kind: planner
       seconds: 87
@@ -32,15 +52,15 @@ usage:
           cache_write: 86526
           cost: 0.6622
     - kind: orchestrator
-      seconds: 39
+      seconds: 50
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 27
-          output: 190
-          cache_read: 810667
-          cache_write: 119562
-          cost: 0.61
+          input: 35
+          output: 270
+          cache_read: 991580
+          cache_write: 169320
+          cost: 0.7609
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 6m
@@ -66,8 +86,8 @@ finalized:
 This story remediates [I-0062](../../../design/issues/I-0062-the-go-typescript-and-c-clients-wait-for-restart-leaves-its-bundle-watch.md), "The Go, TypeScript, and C# clients' wait for restart leaves its bundle watch running after it returns". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0062 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0062 is closed with `flai issue close I-0062 --reason` saying what fixed it
+- [x] The cause I-0062 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0062 is closed with `flai issue close I-0062 --reason` saying what fixed it
 
 ## Tasks
 - T-0314 Stop the Go client's bundle watch when WaitForRestart returns

@@ -1,9 +1,9 @@
 ---
 kind: planner
-accrued_cost: 103.1374
-accrued_seconds: 77509
-tasks_completed: 67
-last_run: 2026-12-10T20:41:23Z
+accrued_cost: 104.7242
+accrued_seconds: 77772
+tasks_completed: 69
+last_run: 2026-12-10T21:55:38Z
 ---
 
 # Planner activity
@@ -547,3 +547,19 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: S-0084, T-0308, T-0310
 - Seconds: 43
 - Cost: 0.4525 USD, estimated
+
+### 2026-12-10T21:54:11Z
+
+- Summary: Planned S-0086 (touches, topics, tag, 8m forecast, 7.50 USD/week cost of delay, `### Planning` notes): created T-0313 (reproduce and fix the Rust stream's late write) then T-0315 (close I-0061), revisited no tasks, and opened TH-0120, which needs no input and notes that the `asked` thread in my start prompt doesn't exist.
+- Trigger: asked
+- Items: S-0086, T-0313, T-0315
+- Seconds: 176
+- Cost: 0.9246 USD, estimated
+
+### 2026-12-10T21:55:38Z
+
+- Summary: Planned S-0087: created T-0314, T-0316 and T-0317 (Go, TypeScript, C# fixes, run together) and then T-0318 (close I-0062), revisited no tasks, and set tags, topic, touches, a 20m forecast and a 15 USD/week cost of delay; it is still a draft for you to finalize (TH-0121; my start prompt named a thread `asked` that doesn't exist, so I planned it fresh).
+- Trigger: asked
+- Items: S-0087, T-0314, T-0316, T-0317, T-0318
+- Seconds: 87
+- Cost: 0.6622 USD, estimated

@@ -3,11 +3,23 @@ id: S-0086
 type: story
 nature: remediation
 title: The Rust client's ExpiringStream can carry a write after its timer has ended reads, so its expiry test fails at times
-status: backlog
+status: done
 owner: alex
 created: 2026-12-10T21:51:06Z
-updated: 2026-12-10T22:06:40Z
-transitions: []
+updated: 2026-12-10T23:08:05Z
+transitions:
+  - to: ready
+    at: 2026-12-10T22:06:43Z
+    by: alex
+  - to: in-progress
+    at: 2026-12-10T22:06:48Z
+    by: agent-S-0086
+  - to: review
+    at: 2026-12-10T22:11:21Z
+    by: agent-S-0086
+  - to: done
+    at: 2026-12-10T23:08:05Z
+    by: alex
 tags: [client-rust]
 topics: [client-rust, spiffe, security]
 touches: [client-rust/src/expiry.rs, client-rust/README.md, design/issues/I-0061-the-rust-client-s-expiringstream-can-carry-a-write-after-its-timer-has-ended.md, design/issues/summary.md]
@@ -17,9 +29,19 @@ agent:
   config:
     effort: high
 usage:
-  source: sum
-  seconds: 0
-  models: []
+  source: log
+  seconds: 277
+  priced_by: harness
+  turns:
+    - day: 2026-12-10
+      work: 19
+  models:
+    - model: claude-sonnet-5-5
+      input: 50
+      output: 16008
+      cache_read: 2740406
+      cache_write: 139621
+      cost: 0.977
   strategic:
     - kind: planner
       seconds: 176
@@ -38,15 +60,15 @@ usage:
           cache_write: 206040
           cost: 0.8176
     - kind: orchestrator
-      seconds: 37
+      seconds: 46
       estimated: true
       models:
         - model: claude-sonnet-5-5
-          input: 19
-          output: 129
-          cache_read: 661948
-          cache_write: 72440
-          cost: 0.4828
+          input: 27
+          output: 207
+          cache_read: 841638
+          cache_write: 124962
+          cost: 0.6346
 cost_of_delay:
   inputs:
     time_lost_per_cycle: 3m
@@ -72,8 +94,8 @@ finalized:
 This story remediates [I-0061](../../../design/issues/I-0061-the-rust-client-s-expiringstream-can-carry-a-write-after-its-timer-has-ended.md), "The Rust client's ExpiringStream can carry a write after its timer has ended reads, so its expiry test fails at times". The issue recommends no solution yet: propose one from its instances before building it.
 
 ## Acceptance criteria
-- [ ] The cause I-0061 describes no longer occurs, with a test that reproduces it where one fits
-- [ ] I-0061 is closed with `flai issue close I-0061 --reason` saying what fixed it
+- [x] The cause I-0061 describes no longer occurs, with a test that reproduces it where one fits
+- [x] I-0061 is closed with `flai issue close I-0061 --reason` saying what fixed it
 
 ## Tasks
 - T-0313 Make ExpiringStream refuse writes and flushes once its end has passed on either clock

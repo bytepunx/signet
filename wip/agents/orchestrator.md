@@ -1,9 +1,9 @@
 ---
 kind: orchestrator
-accrued_cost: 76.9560
-accrued_seconds: 165559
-tasks_completed: 609
-last_run: 2026-12-10T21:46:19Z
+accrued_cost: 79.0586
+accrued_seconds: 165792
+tasks_completed: 623
+last_run: 2026-12-10T22:17:37Z
 ---
 
 # Orchestrator activity
@@ -4274,6 +4274,104 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: none
 - Seconds: 16
 - Cost: 0.1104 USD, estimated
+
+### 2026-12-10T21:51:47Z
+
+- Summary: Did not publish after S-0084's acceptance: orchestration.permissions.publish is off, so releasing is the operator's; the priming pack's figures show policy judgement, not met, 1 accepted unreleased story worth 5 USD/week.
+- Items: S-0084
+- Seconds: 8
+- Cost: 0.1678 USD, estimated
+
+### 2026-12-10T21:52:11Z
+
+- Summary: I did not publish S-0084, because `orchestration.permissions.publish` is off in `system-flow.yaml`. Releasing it is up to you.
+- Items: none
+- Seconds: 24
+- Cost: 0.0590 USD, estimated
+
+### 2026-12-10T21:54:26Z
+
+- Summary: Answered TH-0120, citing design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md § Decision
+- Items: S-0086
+- Seconds: 12
+- Cost: 0.2692 USD, estimated
+
+### 2026-12-10T21:54:41Z
+
+- Summary: Approved and resolved the planner's plan of S-0086 on TH-0120 (plan_backlog_stories): T-0313 then T-0315 cover both criteria, forecast 8m, cost of delay 7.50 USD/week, source ADR-0009; S-0086 left a draft because finalize_drafts is off.
+- Items: S-0086
+- Seconds: 15
+- Cost: 0.1241 USD, estimated
+
+### 2026-12-10T21:54:57Z
+
+- Summary: I approved the plan for S-0086 and resolved TH-0120, and logged it. The plan's two tasks, T-0313 then T-0315, cover both acceptance criteria. The forecast is 8m and the cost of delay 7.50 USD a week.
+- Items: none
+- Seconds: 16
+- Cost: 0.0972 USD, estimated
+
+### 2026-12-10T21:55:27Z
+
+- Summary: Answered TH-0121, citing design/issues/I-0062-the-go-typescript-and-c-clients-wait-for-restart-leaves-its-bundle-watch.md § Instances
+- Items: S-0087
+- Seconds: 18
+- Cost: 0.3113 USD, estimated
+
+### 2026-12-10T21:55:48Z
+
+- Summary: Settled TH-0121: approved S-0087's four-task plan (forecast 20m) and set its first cost of delay input, time_lost_per_cycle 6m, as the planner recommended (value now 15.00 USD a week); S-0086's plan was already approved on TH-0120; both drafts are complete and wait for the operator to finalize them (finalize_drafts is off), so there is no promotion candidate.
+- Items: S-0087, S-0086
+- Seconds: 21
+- Cost: 0.1789 USD, estimated
+
+### 2026-12-10T21:56:05Z
+
+- Summary: Wrapping up: all three reasons are handled and flai says to end.
+- Items: none
+- Seconds: 17
+- Cost: 0.0797 USD, estimated
+
+### 2026-12-10T21:56:20Z
+
+- Summary: No change on S-0087: TH-0121 is already approved and resolved, its 6m input and 15 USD/week value are set, and flai plan --candidates lists nothing; flai promote --candidates (fifo) lists none because S-0086 and S-0087 are drafts, and finalize_drafts is off, so finalizing them is the operator's (TH-0083 already asks).
+- Items: S-0087
+- Seconds: 10
+- Cost: 0.2092 USD, estimated
+
+### 2026-12-10T21:56:35Z
+
+- Summary: S-0087 needed no further action, so this run is finished.
+- Items: none
+- Seconds: 15
+- Cost: 0.0950 USD, estimated
+
+### 2026-12-10T22:12:11Z
+
+- Summary: Left S-0086 in review for the operator to accept: orchestration.permissions.accept_reviews is off; its last flai verify passed at the branch head 7218652 (value 7.50 a week, forecast 8m).
+- Items: S-0086
+- Seconds: 9
+- Cost: 0.1518 USD, estimated
+
+### 2026-12-10T22:12:31Z
+
+- Summary: S-0086 stays in review for you to accept, because `accept_reviews` is off; its last `flai verify` passed at the branch head `7218652`. I logged that, and flai reports my reasons are done, so I'm ending the run.
+- Items: none
+- Seconds: 20
+- Cost: 0.1073 USD, estimated
+
+### 2026-12-10T22:17:00Z
+
+- Summary: Left S-0087 in review for the operator to accept: accept_reviews is off in system-flow.yaml; its last flai verify passed at the branch head bc0540f, its forecast is 20m and its cost of delay 15 USD a week; review is full (2 of 2, with S-0086).
+- Items: S-0087
+- Seconds: 11
+- Cost: 0.1509 USD, estimated
+
+### 2026-12-10T22:17:37Z
+
+- Summary: S-0087 stays in review for you to accept, because `accept_reviews` is off. I've logged that, and `wait_for_events` says my reasons are done, so I'm ending the run.
+- Items: none
+- Seconds: 37
+- Cost: 0.1012 USD, estimated
 
 ## Refusals
 

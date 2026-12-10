@@ -1,9 +1,9 @@
 ---
 kind: curator
-accrued_cost: 28.5490
-accrued_seconds: 3554
-tasks_completed: 75
-last_run: 2026-12-10T21:41:28Z
+accrued_cost: 29.0352
+accrued_seconds: 3626
+tasks_completed: 76
+last_run: 2026-12-10T21:52:22Z
 ---
 
 # Curator activity
@@ -611,3 +611,11 @@ flai writes this document, one entry per activity, newest last; do not edit it b
 - Items: D-0045, D-0063, D-0066, D-0070, D-0077
 - Seconds: 138
 - Cost: 0.8998 USD, estimated
+
+### 2026-12-10T21:52:22Z
+
+- Summary: Finished: wrote D-0078 (the bundle watch leak, from I-0053 and S-0084); merged none, absorbed none, and `flai digest compact` compacted none.
+- Trigger: accepted S-0084
+- Items: D-0078
+- Seconds: 72
+- Cost: 0.4862 USD, estimated
