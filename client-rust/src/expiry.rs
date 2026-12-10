@@ -3,9 +3,10 @@
 //! A connection carries nothing after the earlier of the client SVID's expiry and the
 //! expiry of the server's verified chain, the trust anchor included, less [`MARGIN`]. The
 //! bound is set from the handshake that made the connection, so a reconnect takes the SVID
-//! and the server's certificate current then. [`ExpiringStream`] enforces it with a timer
-//! that wakes the connection and a wall-clock check on every read and write, for a host
-//! that was suspended or whose clock was set forward.
+//! and the server's certificate current then. [`ExpiringStream`] enforces it on two clocks:
+//! a timer on tokio's monotonic clock, which wakes the connection, and the wall clock, for a
+//! host that was suspended or whose clock was set forward. The connection ends on whichever
+//! reaches the end first, for reads, writes, and flushes alike, and stays ended.
 
 use std::future::Future;
 use std::io;
@@ -148,11 +149,13 @@ fn ended() -> io::Error {
     )
 }
 
-/// A connection that ends at a fixed instant: reads and writes then fail.
+/// A connection that ends at a fixed instant: reads, writes, and flushes then fail.
 pub(crate) struct ExpiringStream<S> {
     inner: S,
     end: SystemTime,
     timer: Pin<Box<tokio::time::Sleep>>,
+    /// Set once either clock has reached the end, and never cleared.
+    over: bool,
 }
 
 impl<S> ExpiringStream<S> {
@@ -163,12 +166,17 @@ impl<S> ExpiringStream<S> {
             inner,
             end,
             timer: Box::pin(tokio::time::sleep(left)),
+            over: false,
         }
     }
 
-    /// Whether the wall clock has reached the end.
-    fn over(&self) -> bool {
-        SystemTime::now() >= self.end
+    /// Whether the connection has ended: the wall clock has reached the end, or tokio's
+    /// clock the timer's deadline, now or at an earlier call.
+    fn over(&mut self) -> bool {
+        self.over = self.over
+            || SystemTime::now() >= self.end
+            || tokio::time::Instant::now() >= self.timer.deadline();
+        self.over
     }
 }
 
@@ -354,15 +362,59 @@ mod tests {
         assert!(stream.write_all(b"late").await.is_err());
     }
 
-    #[tokio::test]
-    async fn a_stream_checks_the_wall_clock_on_each_read_and_write() {
-        // A timer that has not fired (paused time) does not matter: the clock is read.
+    /// Asserts that a read, write, or flush failed because the connection has ended.
+    #[track_caller]
+    fn assert_ended<T: std::fmt::Debug>(result: io::Result<T>) {
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::ConnectionReset);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_stream_whose_timer_has_fired_sends_nothing_though_the_wall_clock_is_early() {
+        // Paused, tokio's clock jumps to the timer while the wall clock is an hour short.
+        let (near, _far) = tokio::io::duplex(64);
+        let end = SystemTime::now() + Duration::from_secs(3600);
+        let mut stream = TokioIo::new(ExpiringStream::new(TokioIo::new(near), end));
+        let mut got = [0u8; 1];
+        assert_ended(stream.read(&mut got).await);
+        assert!(SystemTime::now() < end);
+
+        assert_ended(stream.write_all(b"late").await);
+        assert_ended(stream.flush().await);
+        assert_ended(stream.read(&mut got).await);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_write_after_the_timers_deadline_fails_with_no_read_before_it() {
+        let (near, _far) = tokio::io::duplex(64);
+        let end = SystemTime::now() + Duration::from_secs(3600);
+        let mut stream = TokioIo::new(ExpiringStream::new(TokioIo::new(near), end));
+        stream.write_all(b"before").await.unwrap();
+
+        tokio::time::advance(Duration::from_secs(3600)).await;
+        assert_ended(stream.write_all(b"late").await);
+        assert_ended(stream.flush().await);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_stream_ends_on_the_wall_clock_and_stays_ended() {
+        // Paused, tokio's clock stands still while the wall clock passes the end, as on a
+        // host that was suspended: the timer has not fired.
         let (near, mut far) = tokio::io::duplex(64);
-        let end = SystemTime::now() - Duration::from_secs(1);
+        let end = SystemTime::now() + Duration::from_millis(50);
         let mut stream = TokioIo::new(ExpiringStream::new(TokioIo::new(near), end));
         far.write_all(b"x").await.unwrap();
+        std::thread::sleep(Duration::from_millis(100));
         let mut got = [0u8; 1];
-        assert!(stream.read(&mut got).await.is_err());
-        assert!(stream.write_all(b"y").await.is_err());
+        assert_ended(stream.write_all(b"y").await);
+        assert_ended(stream.flush().await);
+        assert_ended(stream.read(&mut got).await);
+
+        // A wall clock set back, here by moving the end ahead of it, does not reopen it.
+        let mut inner = stream.into_inner();
+        inner.end = SystemTime::now() + Duration::from_secs(3600);
+        let mut stream = TokioIo::new(inner);
+        assert_ended(stream.write_all(b"y").await);
+        assert_ended(stream.flush().await);
+        assert_ended(stream.read(&mut got).await);
     }
 }

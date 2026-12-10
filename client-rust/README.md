@@ -115,7 +115,9 @@ client's SVID and of the server's certificate chain, the trust anchor (taken fro
 bundle) included, as [ADR-0009](../design/adrs/0009-every-workload-client-ends-a-connection-one-second-before-either-end-s.md)
 sets for every workload client. A timer wakes the connection, and each read and write also
 checks the wall clock, so a host that was suspended, or whose clock was set forward, ends it
-too. A later call reconnects through the same `Channel`, with the SVID and the server's
+too. The connection ends on whichever of the two clocks reaches that instant first, for reads
+and writes alike, and stays ended, even if the wall clock is then set back. A later call
+reconnects through the same `Channel`, with the SVID and the server's
 certificate current then. No handshake is made with an expired SVID, nor with a server whose
 certificate has expired, and the call that needed the connection fails with `UNAVAILABLE`.
 A call or stream cut in flight surfaces as `UNKNOWN` (`h2 protocol error: error reading a
