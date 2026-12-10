@@ -6,7 +6,7 @@ status: open
 count: 1
 first_reported: 2026-12-09T01:27:10Z
 last_reported: 2026-12-09T01:27:10Z
-updated: 2026-12-09T04:40:01Z
+updated: 2026-12-10T20:36:43Z
 ---
 
 # I-0054 The Elixir client's pinned cowlib and grpc_core carry two high advisories that design/tech does not record
@@ -23,3 +23,5 @@ Story: S-0074.
 ## Remediation
 
 Story S-0078 remediates this issue, created from it at 2026-12-09T04:40:01Z.
+
+Story S-0085 remediates this issue, created from it at 2026-12-10T20:36:43Z.
