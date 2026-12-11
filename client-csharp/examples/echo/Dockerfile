@@ -38,11 +38,12 @@ COPY client-csharp/SignetClient.csproj ./
 COPY client-csharp/examples/echo/EchoExample.csproj examples/echo/
 RUN dotnet restore examples/echo/EchoExample.csproj
 
-# Copy source explicitly (rather than `COPY . .`) so a local `dotnet build`/`buf generate`
-# already having been run in this checkout — e.g. because the "before finishing" build/test
-# steps in this repo's workflow ran here first — can't leak host-specific bin/obj/gen
-# artifacts into the image.
-COPY client-csharp/AdminConnection.cs client-csharp/Exceptions.cs client-csharp/Lock.cs client-csharp/Restart.cs client-csharp/Watch.cs client-csharp/WorkloadConnection.cs ./
+# Copy only the library's top-level source files (rather than `COPY . .`) so a local
+# `dotnet build`/`buf generate` already having been run in this checkout — e.g. because the
+# "before finishing" build/test steps in this repo's workflow ran here first — can't leak
+# host-specific bin/obj/gen artifacts into the image. The glob, not a list of names, so a new
+# source file in client-csharp/ is built here without anyone having to remember this line.
+COPY client-csharp/*.cs ./
 COPY client-csharp/examples/echo/Program.cs examples/echo/
 COPY --from=proto /src/client-csharp/gen ./gen
 
